@@ -1,0 +1,13 @@
+{
+  "bindings": [
+    {
+      "name": "mySbMsg",
+      "type": "serviceBusTrigger",
+      "direction": "in",
+      "topicName": "dev-topic",
+      "subscriptionName": "dev-subscription",
+      "connection": ""
+    }
+  ],
+  "scriptFile": "../dist/TierClassificationFunction/index.js"
+}
