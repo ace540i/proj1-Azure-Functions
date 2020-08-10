@@ -1,20 +1,25 @@
 # Introduction 
-TODO: Give a short introduction of your project. Let this section explain the objectives or the motivation behind this project. 
 
-# Getting Started
-TODO: Guide users through getting your code up and running on their own system. In this section you can talk about:
-1.	Installation process
-2.	Software dependencies
-3.	Latest releases
-4.	API references
+This project contains Azure Functions for PLAC.
+- Data Import function, timer triggered
+- Tier Classification function, triggered by Service Bus Topic 
 
-# Build and Test
-TODO: Describe and show how to build your code and run the tests. 
+# Setup Oracle client
 
-# Contribute
-TODO: Explain how other users and developers can contribute to make your code better. 
+Please follow this link to setup Oracle Instant Client:
+https://dev.azure.com/SpectraLabs/PLAC/_wiki/wikis/PLAC.wiki/43/Oracle-Node-setup
 
-If you want to learn more about creating good readme files then refer the following [guidelines](https://docs.microsoft.com/en-us/azure/devops/repos/git/create-a-readme?view=azure-devops). You can also seek inspiration from the below readme files:
-- [ASP.NET Core](https://github.com/aspnet/Home)
-- [Visual Studio Code](https://github.com/Microsoft/vscode)
-- [Chakra Core](https://github.com/Microsoft/ChakraCore)
+# Setup service bus on Azure
+
+1. Go to [Azure portal](https://portal.azure.com/#home)
+2. Create a [new service bus](https://portal.azure.com/#create/Microsoft.ServiceBus)
+    - choose a service name and click on create
+    - choose standard on pricing tier
+3. Edit your new service bus and click on **Shared access strategies** and **RootManageSharedAccessKey** and copy the primary connection string
+4. In Plac functions project settings, paste your connection string as **AzureWebJobsServiceBus** setting
+5. Create a new service bus topic
+6. Create a subscription on your new topic
+7. Set `TIER_CLASSIFICATION_TOPIC` in project settings
+8. Make sure that topicName and subscriptionName are correct in TierClassificationFunction/function.json
+
+Now you can test the service bus by running a post request on **http://localhost:7071/admin/functions/DataImportFunction**

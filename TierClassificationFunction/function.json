@@ -6,7 +6,7 @@
       "direction": "in",
       "topicName": "dev-topic",
       "subscriptionName": "dev-subscription",
-      "connection": ""
+      "connection": "AzureWebJobsServiceBus"
     }
   ],
   "scriptFile": "../dist/TierClassificationFunction/index.js"

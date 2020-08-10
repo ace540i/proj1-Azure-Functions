@@ -1,0 +1,12 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "AzureWebJobsStorage": "",
+    "AzureWebJobsServiceBus": "",
+    "RR_DB_CONNECT_STRING": "10.16.199.143:1521/kdwdev",
+    "RR_DB_USER": "",
+    "RR_DB_PASSWORD": "",
+    "TIER_CLASSIFICATION_TOPIC": ""
+  }
+}
