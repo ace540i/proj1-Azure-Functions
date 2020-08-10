@@ -7,6 +7,7 @@ node_modules/
 
 .eslintrc.js
 .prettierrc.js
+jest.config.js
 
 # Tests
 src/**/*.spec.js
