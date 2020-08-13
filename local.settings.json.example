@@ -7,6 +7,8 @@
     "RR_DB_CONNECT_STRING": "10.16.199.143:1521/kdwdev",
     "RR_DB_USER": "",
     "RR_DB_PASSWORD": "",
-    "TIER_CLASSIFICATION_TOPIC": ""
+    "TIER_CLASSIFICATION_TOPIC": "sbt-eligible-test",
+    "CANCELED_TEST_TOPIC": "sbt-canceled-test",
+    "NON_ELIGIBLE_TEST_TOPIC": "sbt-noneligible-test"
   }
 }

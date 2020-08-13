@@ -1,0 +1,13 @@
+{
+  "bindings": [
+    {
+      "name": "mySbMsg",
+      "type": "serviceBusTrigger",
+      "direction": "in",
+      "topicName": "sbt-canceled-test",
+      "subscriptionName": "sbs-canceled-test",
+      "connection": "AzureWebJobsServiceBus"
+    }
+  ],
+  "scriptFile": "../dist/HandleCanceledTestFunction/index.js"
+}

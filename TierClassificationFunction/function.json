@@ -4,8 +4,8 @@
       "name": "mySbMsg",
       "type": "serviceBusTrigger",
       "direction": "in",
-      "topicName": "dev-topic",
-      "subscriptionName": "dev-subscription",
+      "topicName": "sbt-eligible-test",
+      "subscriptionName": "sbs-classify-test",
       "connection": "AzureWebJobsServiceBus"
     }
   ],
