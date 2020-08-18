@@ -2,7 +2,7 @@
   "name": "plac.functions",
   "version": "",
   "scripts": {
-    "build": "",
+    "build": "tsc",
     "build:production": "npm run prestart && npm prune --production",
     "watch": "tsc --w",
     "prestart": "npm run build && func extensions install",
