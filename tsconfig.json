@@ -13,6 +13,5 @@
       "node_modules/@types"
     ]
   },
-  "exclude": ["node_modules", "dist"],
-  "include": [ "file.ts" ]
+  "exclude": ["node_modules", "dist"]
 }
