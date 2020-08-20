@@ -53,3 +53,5 @@ export interface ResultDataDTO {
   specimenSource: string;
   eastWestFlag: string;
 }
+
+export type GroupedResultData = Array<ResultDataDTO[]>;

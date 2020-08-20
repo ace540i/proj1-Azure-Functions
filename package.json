@@ -20,6 +20,7 @@
   "devDependencies": {
     "@azure/functions": "^1.0.1-beta1",
     "@types/jest": "^26.0.7",
+    "@types/json-rules-engine": "^4.1.0",
     "@types/lodash": "^4.14.159",
     "@types/moment": "^2.13.0",
     "@types/moment-timezone": "^0.5.13",
@@ -49,10 +50,11 @@
     ]
   },
   "dependencies": {
+    "@azure/service-bus": "^1.1.8",
+    "json-rules-engine": "^5.0.3",
     "lodash": "^4.17.19",
     "moment": "^2.27.0",
     "moment-timezone": "^0.5.31",
-    "oracledb": "^5.0.0",
-    "@azure/service-bus": "^1.1.8"
+    "oracledb": "^5.0.0"
   }
 }

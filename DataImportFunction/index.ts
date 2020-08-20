@@ -1,8 +1,12 @@
 import { AzureFunction, Context } from '@azure/functions';
 import { getClient, mapResults } from './services/oracle';
 import { getLastRunTimeUTC } from './utils';
-import { IACTestResult, ResultDataDTO } from '../types';
+import { GroupedResultData, ResultDataDTO } from '../types';
 import { sendToServiceBusTopic } from '../utils/serviceBus';
+import { parseResults } from './utils/parse-results';
+import loadingRules from './rules/loading-rules.json';
+import { ILoadingRule } from './types';
+import { groupResults } from './utils/group-results';
 
 const fetchNewItemsFromResultRepository = async (fromTime: string): Promise<ResultDataDTO[]> => {
   const oracleClient = await getClient();
@@ -21,28 +25,40 @@ const dataImporter: AzureFunction = async function (context: Context, myTimer: a
   const lastRunTimeInUTC = getLastRunTimeUTC(lastRunTime);
 
   // First step: get last updated items from RR oracle DB
+
   context.log('Fetching items updated after: ', lastRunTimeInUTC);
   const results = await fetchNewItemsFromResultRepository(lastRunTimeInUTC);
 
-  context.log('Results Fetched from RR:', results);
+  // Step 2 : apply rules to get lists of cancelled, eligible and non eligible tests
 
-  // TODO: step 2 : group micro tests together
+  const { canceledTests, eligibleTests, nonEligibleTests } = await parseResults(
+    results,
+    loadingRules as ILoadingRule[],
+  );
 
-  // TODO: step 3 : apply rules to ignore or load tests
+  // Step 3 : group micro test results together
 
-  // TODO: step 4 : send all tests that passed filters to Azure Service Bus
+  const groupedCanceledTests = groupResults(canceledTests);
+  const groupedEligibleTests = groupResults(eligibleTests);
+  const groupedNonEligibleTests = groupResults(nonEligibleTests);
 
-  // For now, we are just sending fake data in order to test the Service Bus
+  // Step 4 : send all tests to Azure Service Bus, starting with eligible tests
 
-  const item: IACTestResult = {
-    accessionNumber: '123Q34TTY',
-    parentId: '',
-    compoundTestCode: 'AAA',
-    requisitionId: 12,
-    setId: 1,
-  };
+  await Promise.all([
+    sendBatchToServiceBus(groupedEligibleTests, process.env.TIER_CLASSIFICATION_TOPIC),
+    sendBatchToServiceBus(groupedNonEligibleTests, process.env.NON_ELIGIBLE_TEST_TOPIC),
+    sendBatchToServiceBus(groupedCanceledTests, process.env.CANCELED_TEST_TOPIC),
+  ]);
+};
 
-  sendToServiceBusTopic(process.env.TIER_CLASSIFICATION_TOPIC, item);
+const sendBatchToServiceBus = async (groupedResults: GroupedResultData, topic: string): Promise<void[]> => {
+  const promises = [];
+
+  for (const group of groupedResults) {
+    promises.push(sendToServiceBusTopic(topic, group));
+  }
+
+  return Promise.all(promises);
 };
 
 export default dataImporter;
