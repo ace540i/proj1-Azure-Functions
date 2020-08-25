@@ -51,10 +51,12 @@
   },
   "dependencies": {
     "@azure/service-bus": "^1.1.8",
+    "@types/mssql": "^6.0.4",
     "json-rules-engine": "^5.0.3",
     "lodash": "^4.17.19",
     "moment": "^2.27.0",
     "moment-timezone": "^0.5.31",
+    "mssql": "^6.2.1",
     "oracledb": "^5.0.0"
   }
 }
