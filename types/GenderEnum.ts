@@ -1,4 +1,1 @@
-export enum GenderEnum {
-  MALE = 'M',
-  FEMALE = 'F',
-}
+export const GenderValues = ['U', 'M', 'F'];

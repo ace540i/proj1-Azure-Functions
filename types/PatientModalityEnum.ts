@@ -1,8 +1,1 @@
-export enum PatientModalityEnum {
-  TP = 'TPD',
-  IP = 'IPD',
-  HE = 'Hemo Dialysis',
-  QC = 'Quality Control Sample',
-  HH = 'Home Homeo',
-  NA = 'NA',
-}
+export const PatientModalityValues = ['HE', 'HH', 'CA', 'CC', 'TP', 'IP', 'NC', 'OT', 'AL', 'NO'];

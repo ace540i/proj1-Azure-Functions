@@ -1,4 +1,1 @@
-export enum ResultTypeEnum {
-  NM = 'Numerical',
-  TX = 'Textual',
-}
+export const ResultTypeValues = ['NM', 'TX', 'DT', 'TM', 'ST', 'TS'];

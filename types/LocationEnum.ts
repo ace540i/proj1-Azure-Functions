@@ -1,4 +1,1 @@
-export enum LocationEnum {
-  EAST = 'EAST',
-  WEST = 'WEST',
-}
+export const LocationValues = ['SE', 'SW'];

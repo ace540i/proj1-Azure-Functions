@@ -1,13 +1,1 @@
-export enum PatientTypeEnum {
-  ES = 'ESRD',
-  EN = '',
-  AC = 'Acute',
-  NE = 'non-ESRD',
-  PO = '',
-  CK = '',
-  O = '',
-  CO = '',
-  EM = '',
-  SF = '',
-  ST = 'Staff',
-}
+export const PatientTypeValues = ['UNDEFINED', 'AC', 'AL', 'EN', 'EM', 'ES', 'CO', 'CK', 'NE', 'ST', 'PO'];
