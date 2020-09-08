@@ -8,7 +8,7 @@ export interface IACAlert {
   orderTestName?: string;
   orderMethod?: string;
   testResults?: Array<IACTestResult>;
-  accessionStatus?: string;
+  accessionStatus?: number;
   hlabFacilityNumber?: string;
   hlabFacilityAccountNumber?: string;
   patientInformation?: IPatientInformation;
@@ -18,4 +18,10 @@ export interface IACAlert {
   physicianNPI?: string;
   physicianName?: string;
   specimenSource?: string;
+  requisitionStatus?: number;
+  tier?: number;
+  callBackByTime?: string;
+  queueStatus?: number;
+  printStatus?: number;
+  resultStatus?: number;
 }

@@ -1,3 +1,4 @@
+import moment from 'moment';
 import { MapperObject } from '.';
 import { enumValueToIndex } from '../enumArray';
 import { ResultTypeValues, AbnormalFlagValues, StatusValues } from '../../types';
@@ -13,11 +14,12 @@ export const mappingACTestResults: MapperObject = {
   units: 'units',
   referenceRange: 'referenceRange',
   abnormalFlag: (data: Record<string, any>): number => enumValueToIndex(AbnormalFlagValues, data.abnormalFlag),
-  reportNotes: 'reportNotes',
+  reportNotes: (data: Record<string, any>): string => (data.reportNotes ? data.reportNotes : ''),
   specimenReceivedDateTime: 'specimenReceiveDateTime',
   collectionDateTime: (data: Record<string, any>): number => parseInt(data.collectionDateTime, 10),
-  releaseDateTime: (data: Record<string, any>): number => parseInt(data.releaseDateTime, 10),
-  lastUpdatedDateTime: 'lastUpdateTime',
+  releaseDateTime: (data: Record<string, any>): string =>
+    moment.unix(data.releaseDateTime).format('YYYY-MM-DD HH:mm:ss'),
+  lastUpdateTime: 'lastUpdateTime',
   messageReceivedDateTime: 'messageDateTime',
   timeCreated: 'creationTime',
 };

@@ -11,14 +11,14 @@ describe('Method: mapToObject()', () => {
     const source: unknown = {
       setid: 1,
       test: 'My test',
-      location: 3
-    }
+      location: 3,
+    };
 
     const destination: unknown = {
       setId: 1,
       test: 'My test',
-      location: 3
-    }
+      location: 3,
+    };
 
     expect(mapToObject<unknown>(mapping, source)).toMatchObject(destination);
   });
@@ -32,13 +32,13 @@ describe('Method: mapToObject()', () => {
     const source: unknown = {
       setid: 1,
       test: 'My test',
-      location: 3
-    }
+      location: 3,
+    };
 
     const destination: unknown = {
       setId: 1,
       test: 'My test',
-    }
+    };
 
     expect(mapToObject<unknown>(mapping, source)).toMatchObject(destination);
   });
@@ -60,8 +60,8 @@ describe('Method: mapToObject()', () => {
     const source: unknown = {
       setid: 1,
       test: 'My test',
-      location: 3
-    }
+      location: 3,
+    };
 
     expect(mapToObject<unknown>({}, source)).toMatchObject({});
   });

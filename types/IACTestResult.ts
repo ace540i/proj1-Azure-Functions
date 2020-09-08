@@ -12,8 +12,7 @@ export interface IACTestResult {
   reportNotes: string;
   specimenReceivedDateTime: number;
   collectionDateTime: number;
-  releaseDateTime: number;
-  lastUpdatedDateTime: string;
+  releaseDateTime: string;
   messageReceivedDateTime: string;
-  timeCreated: string;
+  lastUpdateTime: string;
 }
