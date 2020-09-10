@@ -4,6 +4,8 @@
     "FUNCTIONS_WORKER_RUNTIME": "node",
     "AzureWebJobsStorage": "",
     "AzureWebJobsServiceBus": "",
+    "API_BASE_URL": "http://localhost:5000",
+    "API_KEY": "WdUY2FoEsJ5lA2bVAHtdPPNX9EV8Q87Otqj7VdB4aa1LkxO8akJYCYt5cAT8FbUT",
     "PLAC_DB_CONNECTION_STRING": "Server=tcp:placsql01p.database.windows.net,1433;Initial Catalog=plac;Persist Security Info=False;User ID={USERNAME};Password={PASSWORD};MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;",
     "RR_DB_CONNECT_STRING": "10.16.199.143:1521/kdwdev",
     "RR_DB_USER": "",

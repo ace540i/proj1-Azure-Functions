@@ -1,0 +1,71 @@
+import * as testRules from './testing-data/testing-classification-rules';
+import { getSubtestClassification } from './classification';
+import { ResultDataDTO } from '../../types';
+
+describe('Classification Methods', () => {
+  describe('Method: getSubtestClassification()', () => {
+    it('should return Tier 2 if result < 3', async () => {
+      // given
+
+      const resultData = {
+        textualNumericResult: '2.8',
+      };
+
+      const rules = testRules.potassiumRules;
+
+      // when
+      const output = await getSubtestClassification(resultData as ResultDataDTO, rules);
+
+      // then
+      expect(output).toBe(2);
+    });
+
+    it('should return Tier 2 if result > 7', async () => {
+      // given
+
+      const resultData = {
+        textualNumericResult: '7.1',
+      };
+
+      const rules = testRules.potassiumRules;
+
+      // when
+      const output = await getSubtestClassification(resultData as ResultDataDTO, rules);
+
+      // then
+      expect(output).toBe(2);
+    });
+
+    it('should return Tier 3 if result < 3.2', async () => {
+      // given
+
+      const resultData = {
+        textualNumericResult: '3.05',
+      };
+
+      const rules = testRules.potassiumRules;
+
+      // when
+      const output = await getSubtestClassification(resultData as ResultDataDTO, rules);
+
+      // then
+      expect(output).toBe(3);
+    });
+
+    it('should return Tier 3 if result > 6.3', async () => {
+      // given
+
+      const resultData = {
+        textualNumericResult: '6.4',
+      };
+
+      const rules = testRules.potassiumRules;
+
+      // when
+      const output = await getSubtestClassification(resultData as ResultDataDTO, rules);
+
+      // then
+      expect(output).toBe(3);
+    });
+  });
+});

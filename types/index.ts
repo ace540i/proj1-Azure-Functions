@@ -6,6 +6,6 @@ export * from './PatientTypeEnum';
 export * from './ResultTypeEnum';
 export * from './StatusEnum';
 export * from './IACAlert';
-export * from './IPatientInformation';
 export * from './IACTestResult';
 export * from './ResultDataDTO';
+export * from './INonEligibleMessage';

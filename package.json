@@ -52,6 +52,7 @@
   "dependencies": {
     "@azure/service-bus": "^1.1.8",
     "@types/mssql": "^6.0.4",
+    "axios": "^0.20.0",
     "json-rules-engine": "^5.0.3",
     "lodash": "^4.17.19",
     "moment": "^2.27.0",

@@ -1,0 +1,40 @@
+import { ResultDataDTO } from '../../types';
+import { IEngineRule, TClassificationEventType } from '../types';
+import { getRulesEngine } from '../../utils/rules-engine';
+
+export const getSubtestClassification = async (subResult: ResultDataDTO, rules: IEngineRule[]): Promise<number> => {
+  const eventType = await parseClassificationRules(rules, subResult);
+  return eventType ? getTierFromEventType(eventType) : 0;
+};
+
+export const parseClassificationRules = async (
+  rules: IEngineRule[],
+  item: ResultDataDTO,
+): Promise<TClassificationEventType | null> => {
+  if (rules && rules.length > 0) {
+    for (const rule of rules) {
+      const engine = getRulesEngine();
+
+      engine.addRule(rule);
+
+      const { events } = await engine.run(item);
+
+      if (events && events.length > 0) {
+        return events[0].type as TClassificationEventType;
+      }
+    }
+  }
+
+  return null;
+};
+
+export const getTierFromEventType = (event: TClassificationEventType): number => {
+  const events = {
+    classify_tier1: 1,
+    classify_tier2: 2,
+    classify_tier3: 3,
+    classify_tier4: 4,
+  };
+
+  return events[event] || 0;
+};

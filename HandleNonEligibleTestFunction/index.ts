@@ -1,6 +1,6 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { ResultDataDTO } from '../types';
 import { saveNonEligibleTest } from './utils/save-non-eligible-test';
+import { INonEligibleMessage } from '../types/INonEligibleMessage';
 
 /**
  * This azure function is triggered when the service bus topic, sbt-noneligible-test receives a message.
@@ -14,16 +14,16 @@ import { saveNonEligibleTest } from './utils/save-non-eligible-test';
  */
 const handleNonEligibleTest: AzureFunction = async function (
   context: Context,
-  groupedNonEligibleTest: ResultDataDTO[],
+  nonEligibleMessage: INonEligibleMessage,
 ): Promise<void> {
-  context.log('ServiceBus topic NonEligibleTest trigger function processing message', groupedNonEligibleTest);
+  context.log('ServiceBus topic NonEligibleTest trigger function processing message', nonEligibleMessage);
   try {
-    const result = await saveNonEligibleTest(groupedNonEligibleTest[0]);
+    const result = await saveNonEligibleTest(nonEligibleMessage);
 
     context.log(`result of saving NonEligibleTest: ${result}`);
   } catch (e) {
     console.log(`Error in processing NonEligibleTest record: ${e.message}`);
-    //upon error, Azure function is setup to retry processing a set number of times and move the message to DEAD-LETTER queue
+    // upon error, Azure function is setup to retry processing a set number of times and move the message to DEAD-LETTER queue
     throw e;
   }
 };

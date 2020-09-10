@@ -1,5 +1,5 @@
-import { IPatientInformation, IACTestResult, IACAlert, ResultDataDTO } from '../../types';
-import { mapToObject, mappingACAlert, mappingACTestResults, mappingIPatientInformation } from '../../utils/mapper';
+import { IACTestResult, IACAlert, ResultDataDTO } from '../../types';
+import { mapToObject, mappingACAlert, mappingACTestResults } from '../../utils/mapper';
 
 const mapToACAlert = (itemDTO: ResultDataDTO): IACAlert => mapToObject<IACAlert>(mappingACAlert, itemDTO);
 
@@ -12,9 +12,6 @@ const mapToACTestResult = (itemsDTO: ResultDataDTO[]): IACTestResult[] => {
   return testResults;
 };
 
-const mapToIPatientInformation = (itemDTO: ResultDataDTO): IPatientInformation =>
-  mapToObject<IPatientInformation>(mappingIPatientInformation, itemDTO);
-
 export const createAlertObjectFromResultItem = (resultItems: ResultDataDTO[]): IACAlert => {
   if (!(Array.isArray(resultItems) && resultItems.length > 0)) throw new Error('Result items is empty');
 
@@ -22,7 +19,6 @@ export const createAlertObjectFromResultItem = (resultItems: ResultDataDTO[]): I
 
   const alert: IACAlert = mapToACAlert(data);
   alert.testResults = mapToACTestResult(resultItems);
-  alert.patientInformation = mapToIPatientInformation(data);
 
   return alert;
 };

@@ -1,5 +1,6 @@
 import * as placDB from './save-non-eligible-test';
 import { ResultDataDTO } from '../../types';
+import { INonEligibleMessage } from '../../types/INonEligibleMessage';
 
 /**
  * Mock test cases to test saving non-eligible-test records to DB.
@@ -9,17 +10,7 @@ import { ResultDataDTO } from '../../types';
 const alertRecordBad = {
   patientId: '8000396695',
   accessionNo: '650A26HJT',
-  hlabFacilityNum: 'B121737',
-  compoundTestCode: '747',
-  testName: 'Culture, MRSA Screen',
-};
-
-//all good data and used this for positive test
-const alertRecordGood = {
-  requisitionId: '0A26HJT',
-  patientId: '8000396695',
-  accessionNo: '650A26HJT',
-  hlabFacilityNum: 'B121737',
+  receivingFacility1: 'B121737',
   compoundTestCode: '747',
   testName: 'Culture, MRSA Screen',
 };
@@ -37,9 +28,14 @@ describe('Method: saveNonEligibleTest()', () => {
   it('should return null if mssql client got an error, is not connected or the non eligible test alert record is not persisted', async () => {
     const spy = jest.spyOn(placDB, 'saveNonEligibleTest').mockResolvedValue(null);
 
-    const result = await placDB.saveNonEligibleTest(alertRecordBad as ResultDataDTO);
+    const nonEligibleMessage: INonEligibleMessage = {
+      reason: 'No classification rule found.',
+      resultData: [alertRecordBad as ResultDataDTO],
+    };
 
-    expect(spy).toBeCalledWith(alertRecordBad as ResultDataDTO);
+    const result = await placDB.saveNonEligibleTest(nonEligibleMessage);
+
+    expect(spy).toBeCalledWith(nonEligibleMessage);
     expect(result).toBe(null);
   });
 
@@ -47,9 +43,14 @@ describe('Method: saveNonEligibleTest()', () => {
   it('should return rowsAffected as [1] if the non-eligible-test record is persisted successfully', async () => {
     const spy = jest.spyOn(placDB, 'saveNonEligibleTest').mockResolvedValue(svedResult);
 
-    const result = await placDB.saveNonEligibleTest(alertRecordGood as ResultDataDTO);
+    const nonEligibleMessage: INonEligibleMessage = {
+      reason: 'No classification rule found.',
+      resultData: [alertRecordBad as ResultDataDTO],
+    };
 
-    expect(spy).toBeCalledWith(alertRecordGood as ResultDataDTO);
+    const result = await placDB.saveNonEligibleTest(nonEligibleMessage);
+
+    expect(spy).toBeCalledWith(nonEligibleMessage);
     expect(result.rowsAffected.length).toBe(1);
     expect(result.rowsAffected[0]).toBe(1);
   });

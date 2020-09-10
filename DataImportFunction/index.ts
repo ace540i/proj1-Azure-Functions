@@ -7,6 +7,7 @@ import { parseResults } from './utils/parse-results';
 import loadingRules from './rules/loading-rules.json';
 import { ILoadingRule } from './types';
 import { groupResults } from './utils/group-results';
+import { INonEligibleMessage } from '../types/INonEligibleMessage';
 
 const fetchNewItemsFromResultRepository = async (fromTime: string): Promise<ResultDataDTO[]> => {
   const oracleClient = await getClient();
@@ -55,7 +56,12 @@ const sendBatchToServiceBus = async (groupedResults: GroupedResultData, topic: s
   const promises = [];
 
   for (const group of groupedResults) {
-    promises.push(sendToServiceBusTopic(topic, group));
+    if (topic === process.env.NON_ELIGIBLE_TEST_TOPIC) {
+      const nonEligibleMessage: INonEligibleMessage = { reason: 'No loading rule for this test', resultData: group };
+      promises.push(sendToServiceBusTopic(topic, nonEligibleMessage));
+    } else {
+      promises.push(sendToServiceBusTopic(topic, group));
+    }
   }
 
   return Promise.all(promises);

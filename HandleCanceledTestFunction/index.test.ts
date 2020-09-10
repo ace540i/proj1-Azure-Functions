@@ -17,6 +17,23 @@ const testItems = [
   },
 ];
 
+const nonEligibleMessage = {
+  reason: 'Cancelled test',
+  resultData: [
+    {
+      requisitionId: '00001FS',
+      patientId: '8000044444',
+      accessionNo: '700111ZZZ',
+      compoundTestCode: '762',
+      testCode: '762D',
+      testName: 'Culture, Stool',
+      resultName: 'LEVOFLOXACIN',
+      textualNumericResult: '<=1',
+      orderMethod: 'HEMO',
+    },
+  ],
+};
+
 describe('Method: serviceBusTopicTrigger()', () => {
   it('should call sendToServiceBusTopic if no alert exists', async () => {
     const spyAlert = jest.spyOn(findExistingAlert, 'findExistingAlertForTestResult').mockResolvedValue(null);
@@ -32,6 +49,6 @@ describe('Method: serviceBusTopicTrigger()', () => {
     await serviceBusTopicTrigger((context as unknown) as Context, testItems);
 
     expect(spyAlert).toBeCalled();
-    expect(spyForward).toBeCalledWith('topic-name', testItems);
+    expect(spyForward).toBeCalledWith('topic-name', nonEligibleMessage);
   });
 });

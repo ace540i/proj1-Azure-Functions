@@ -15,4 +15,5 @@ export interface IACTestResult {
   releaseDateTime: string;
   messageReceivedDateTime: string;
   lastUpdateTime: string;
+  timeCreated: string;
 }
