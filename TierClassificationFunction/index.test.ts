@@ -1,0 +1,284 @@
+import { Context } from '@azure/functions';
+import tierClassificationFunction from './index';
+import * as apiClient from '../services/api-client';
+import * as enumMappers from './utils/enum-mappers';
+import * as serviceBus from '../utils/serviceBus';
+import { IClassificationRule, IEngineRule } from './types';
+import * as rulesHelpers from './utils/rules';
+import * as classification from './utils/classification';
+import * as alertMapper from './utils/mapper-ac-alert';
+import { IACAlert } from '../types';
+
+describe('Function: Tier Classifiation', () => {
+  const context: Context = ({
+    log: jest.fn(),
+  } as unknown) as Context;
+
+  const spyApi = {
+    fetchFacilityDetails: jest.spyOn(apiClient, 'fetchFacilityDetails'),
+    fetchClassificationRules: jest.spyOn(apiClient, 'fetchClassificationRules'),
+    createAlert: jest.spyOn(apiClient, 'createAlert').mockResolvedValue({}),
+  };
+
+  const spyBus = {
+    sendToServiceBusTopic: jest.spyOn(serviceBus, 'sendToServiceBusTopic').mockResolvedValue(null),
+  };
+
+  describe('If payload is not a valid array', () => {
+    it('should log a message if payload is not a array', () => {
+      // given
+      const payload = 'not a valid array';
+
+      // when
+      tierClassificationFunction(context, payload);
+
+      // then
+      expect(context.log).toHaveBeenCalledWith('Given result data is not a valid array.');
+    });
+
+    it('should log a message if array is empty', () => {
+      // given
+      const payload = [];
+
+      // when
+      tierClassificationFunction(context, payload);
+
+      // then
+      expect(context.log).toHaveBeenCalledWith('Given result data is not a valid array.');
+    });
+  });
+
+  describe('Facility details fetch', () => {
+    it('should fetch facility using the right ID', async () => {
+      // given
+      const payload = [
+        {
+          receivingFacility1: 123,
+        },
+      ];
+
+      // when
+      await tierClassificationFunction(context, payload);
+
+      // then
+      expect(spyApi.fetchFacilityDetails).toHaveBeenCalledTimes(1);
+      expect(spyApi.fetchFacilityDetails).toHaveBeenCalledWith(123);
+    });
+  });
+
+  describe('Map Patient Type and Facility Type', () => {
+    it('should call getFacilityTypeValue and getPatientTypeValue with the right arguments', async () => {
+      // given
+
+      const payload = [
+        {
+          receivingFacility1: 123,
+          patientType: 'Type2',
+        },
+      ];
+
+      spyApi.fetchFacilityDetails.mockResolvedValue({
+        intExtStudy: 'A',
+      });
+
+      const spyFacilityType = jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(1);
+      const spyPatientType = jest.spyOn(enumMappers, 'getPatientTypeValue');
+
+      // when
+      await tierClassificationFunction(context, payload);
+
+      // then
+      expect(spyFacilityType).toHaveBeenCalledWith('A');
+      expect(spyPatientType).toHaveBeenCalledWith('Type2');
+    });
+  });
+
+  describe('Fetch rules from DB', () => {
+    let payload;
+
+    beforeEach(() => {
+      spyApi.fetchFacilityDetails.mockResolvedValue({
+        intExtStudy: 'I',
+      });
+
+      jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(2);
+      jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(3);
+      jest.spyOn(classification, 'getSubtestClassification').mockResolvedValue(0);
+
+      payload = [
+        {
+          receivingFacility1: 123,
+          testCode: '200C',
+        },
+        {
+          receivingFacility1: 123,
+          testCode: '200D',
+        },
+        {
+          receivingFacility1: 123,
+          testCode: '200E',
+        },
+      ];
+    });
+
+    it('should fetch rules for each subtest', async () => {
+      // given
+      spyApi.fetchClassificationRules.mockResolvedValue([]);
+
+      // when
+      await tierClassificationFunction(context, payload);
+
+      // then
+      expect(spyApi.fetchClassificationRules).toHaveBeenCalledTimes(3);
+    });
+
+    it('should map DB rules to json engine rules', async () => {
+      // given
+
+      spyApi.fetchClassificationRules.mockResolvedValue([
+        {
+          tier: 1,
+          ruleJson: 'Stringified json here',
+        },
+        {
+          tier: 2,
+          ruleJson: 'Other stringified json here',
+        },
+      ] as IClassificationRule[]);
+
+      const formatFunction = jest
+        .spyOn(rulesHelpers, 'formatClassificationRuleForEngine')
+        .mockReturnValue({} as IEngineRule);
+
+      // when
+      await tierClassificationFunction(context, payload);
+
+      // then
+      expect(formatFunction).toHaveBeenCalledWith({
+        tier: 1,
+        ruleJson: 'Stringified json here',
+      });
+
+      expect(formatFunction).toHaveBeenCalledWith({
+        tier: 2,
+        ruleJson: 'Other stringified json here',
+      });
+    });
+
+    it('should get classification for each subtest', async () => {
+      // given
+
+      spyApi.fetchClassificationRules.mockResolvedValue([
+        {
+          tier: 1,
+          ruleJson: 'Stringified json here',
+        },
+        {
+          tier: 2,
+          ruleJson: 'Other stringified json here',
+        },
+      ] as IClassificationRule[]);
+
+      jest.spyOn(rulesHelpers, 'formatClassificationRuleForEngine').mockReturnValue({} as IEngineRule);
+
+      const classificationSpy = jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(0);
+
+      // when
+      await tierClassificationFunction(context, payload);
+
+      // then
+      expect(classificationSpy).toHaveBeenCalledTimes(3);
+    });
+  });
+
+  describe('If test HAS NOT been classified', () => {
+    it('should send it to non eligible service bus', async () => {
+      // given
+
+      process.env.NON_ELIGIBLE_TEST_TOPIC = 'sbt-non-eligible';
+
+      spyApi.fetchFacilityDetails.mockResolvedValue({
+        intExtStudy: 'I',
+      });
+
+      jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(2);
+      jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(3);
+      jest.spyOn(classification, 'getSubtestClassification').mockResolvedValue(0);
+      spyApi.fetchClassificationRules.mockReset().mockResolvedValue([]);
+      spyBus.sendToServiceBusTopic.mockReset();
+
+      const payload = [
+        {
+          receivingFacility1: 123,
+          testCode: '200C',
+        },
+      ];
+
+      // when
+      await tierClassificationFunction(context, payload);
+
+      // then
+      expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledWith('sbt-non-eligible', {
+        reason: 'No classification rule found.',
+        resultData: [...payload],
+      });
+    });
+  });
+
+  describe('If test HAS been classified', () => {
+    it('should create alert with highest tier', async () => {
+      // given
+
+      spyApi.fetchFacilityDetails.mockResolvedValue({
+        intExtStudy: 'I',
+      });
+
+      jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(2);
+      jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(3);
+      jest.spyOn(classification, 'getSubtestClassification').mockResolvedValue(0);
+      spyApi.fetchClassificationRules.mockReset().mockResolvedValue([{}, {}, {}] as IClassificationRule[]);
+      jest.spyOn(rulesHelpers, 'formatClassificationRuleForEngine').mockReturnValue({} as IEngineRule);
+      jest
+        .spyOn(classification, 'getSubtestClassification')
+        .mockReset()
+        .mockResolvedValueOnce(1)
+        .mockResolvedValueOnce(3)
+        .mockResolvedValueOnce(2);
+
+      const alertSpy = spyApi.createAlert.mockReset();
+
+      jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
+        requisitionId: '1',
+        accessionNumber: '2',
+        orderTestCode: '3',
+      } as IACAlert);
+
+      const payload = [
+        {
+          receivingFacility1: 123,
+          testCode: '200C',
+        },
+        {
+          receivingFacility1: 123,
+          testCode: '200D',
+        },
+        {
+          receivingFacility1: 123,
+          testCode: '200E',
+        },
+      ];
+
+      // when
+      await tierClassificationFunction(context, payload);
+
+      // then
+      expect(alertSpy).toHaveBeenCalledTimes(1);
+      expect(alertSpy).toHaveBeenCalledWith({
+        tier: 3,
+        requisitionId: '1',
+        accessionNumber: '2',
+        orderTestCode: '3',
+      });
+    });
+  });
+});

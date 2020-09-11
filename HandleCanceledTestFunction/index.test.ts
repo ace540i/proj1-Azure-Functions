@@ -34,7 +34,7 @@ const nonEligibleMessage = {
   ],
 };
 
-describe('Method: serviceBusTopicTrigger()', () => {
+describe('Function: HandleCanceledTest', () => {
   it('should call sendToServiceBusTopic if no alert exists', async () => {
     const spyAlert = jest.spyOn(findExistingAlert, 'findExistingAlertForTestResult').mockResolvedValue(null);
     const spyForward = jest.spyOn(serviceBus, 'sendToServiceBusTopic').mockReturnThis();

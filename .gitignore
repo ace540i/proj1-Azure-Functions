@@ -47,3 +47,5 @@ __pycache__/
 .idea/
 .vscode/
 yarn-error.log
+
+coverage/
