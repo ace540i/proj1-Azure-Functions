@@ -1,4 +1,4 @@
-import { getLastRunTimeUTC } from './index';
+import { getCurrentTimeUTC, getLastRunTimeUTC } from './index';
 
 jest.mock('moment-timezone', () => {
   return (input) => {
@@ -19,7 +19,7 @@ describe('Utils', () => {
         const result = getLastRunTimeUTC(lastExecTime);
 
         // then
-        expect(result).toBe('2020-08-05 18:45:00');
+        expect(result).toBe('8/5/2020 06:45:00PM');
       });
     });
 
@@ -32,8 +32,18 @@ describe('Utils', () => {
         const result = getLastRunTimeUTC(null, frequency);
 
         // then
-        expect(result).toBe('2020-08-05 18:57:00');
+        expect(result).toBe('8/5/2020 06:57:00PM');
       });
+    });
+  });
+
+  describe('Method: getCurrentTimeUTC()', () => {
+    it('should return formatted and UTC converted date', () => {
+      // when
+      const result = getCurrentTimeUTC();
+
+      // then
+      expect(result).toBe('8/5/2020 07:02:00PM');
     });
   });
 });

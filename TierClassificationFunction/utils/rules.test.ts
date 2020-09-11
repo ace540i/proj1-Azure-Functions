@@ -19,7 +19,7 @@ describe('Tier Classification Utils - Rules', () => {
       // given
       const dbRule = {
         id: 123,
-        ruleJson: {},
+        ruleJson: JSON.stringify({}),
       } as IClassificationRule;
 
       // when, then

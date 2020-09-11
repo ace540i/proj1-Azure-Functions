@@ -148,7 +148,7 @@
           "value": ["745M"]
         },
         {
-          "resultName": "testCode",
+          "fact": "testCode",
           "operator": "notIn",
           "value": ["Culture Result"]
         }
@@ -169,7 +169,7 @@
           "value": ["770"]
         },
         {
-          "resultName": "testCode",
+          "fact": "testCode",
           "operator": "notIn",
           "value": ["Occult Blood Result"]
         }

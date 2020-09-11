@@ -23,3 +23,27 @@ https://dev.azure.com/SpectraLabs/PLAC/_wiki/wikis/PLAC.wiki/43/Oracle-Node-setu
 8. Make sure that topicName and subscriptionName are correct in TierClassificationFunction/function.json
 
 Now you can test the service bus by running a post request on **http://localhost:7071/admin/functions/DataImportFunction**
+
+# How to manually trigger Data Import Functions
+
+Using Postman, you need to send a POST request to the following endpoint:
+
+- Local: POST http://localhost:7071/admin/functions/DataImportFunction
+- Dev: POST https://plac-functions-dev.azurewebsites.net/admin/functions/DataImportFunction
+
+Request Headers:
+- Content-Type: application/json
+
+Request Body (select 'raw' in postman):
+
+- Even if you doesn't need any parameter, you have to send an empty objet. 
+- By default, the function will compute last run time based on a 5 minutes frequency.
+- For test/QA purpose, you can set a custom start date, for example:
+
+```
+{
+  "input": "2020-09-10"
+}
+```
+
+This example will fetch all RR items modified after 2020-09-10 00:00.

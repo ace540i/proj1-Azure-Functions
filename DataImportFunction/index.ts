@@ -1,6 +1,7 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { getClient, mapResults } from './services/oracle';
-import { getLastRunTimeUTC } from './utils';
+import axios from 'axios';
+import { map, mapKeys, camelCase } from 'lodash';
+import { getCurrentTimeUTC, getLastRunTimeUTC } from './utils';
 import { GroupedResultData, ResultDataDTO } from '../types';
 import { sendToServiceBusTopic } from '../utils/serviceBus';
 import { parseResults } from './utils/parse-results';
@@ -10,20 +11,30 @@ import { groupResults } from './utils/group-results';
 import { INonEligibleMessage } from '../types/INonEligibleMessage';
 
 const fetchNewItemsFromResultRepository = async (fromTime: string): Promise<ResultDataDTO[]> => {
-  const oracleClient = await getClient();
-  const queryResult = await oracleClient.execute(
-    `SELECT * FROM RESULT_REPUSER.NSRC_ALERT_CALL WHERE LAST_UPDATE_TIME >= TO_DATE('${fromTime}', 'YYYY-MM-DD HH24:MI:SS') AND ETL IS NULL ORDER BY LAST_UPDATE_TIME ASC`,
-  );
+  const { data } = await axios.get(process.env.RR_HTTP_PROXY_URL, {
+    params: {
+      startDate: fromTime,
+      endDate: getCurrentTimeUTC(),
+    },
+    headers: {
+      AUTH_API_KEY: process.env.RR_HTTP_PROXY_AUTH_KEY,
+    },
+  });
 
-  return mapResults<ResultDataDTO>(queryResult);
+  const results = map(data, (item) => {
+    return mapKeys(item, (value, key) => camelCase(key.toLowerCase()));
+  });
+
+  return results as ResultDataDTO[];
 };
 
 const dataImporter: AzureFunction = async function (context: Context, myTimer: any): Promise<void> {
   const timeStamp = new Date().toISOString();
   context.log('Executing function DataImport at:', timeStamp);
 
+  const userDefinedStartTime = context.bindingData && context.bindingData.myTimer ? context.bindingData.myTimer : null;
   const lastRunTime = myTimer && myTimer.scheduleStatus ? myTimer.scheduleStatus.last : null;
-  const lastRunTimeInUTC = getLastRunTimeUTC(lastRunTime);
+  const lastRunTimeInUTC = getLastRunTimeUTC(userDefinedStartTime || lastRunTime);
 
   // First step: get last updated items from RR oracle DB
 
