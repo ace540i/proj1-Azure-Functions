@@ -189,6 +189,39 @@ describe('Function: Tier Classifiation', () => {
       // then
       expect(classificationSpy).toHaveBeenCalledTimes(3);
     });
+
+    it('should use compoundTestCode for micro-tests', async () => {
+      // given
+
+      payload = [
+        {
+          receivingFacility1: 123,
+          compoundTestCode: '750',
+          testCode: '750R',
+          orderMethod: 'MICRO',
+        },
+        {
+          receivingFacility1: 123,
+          compoundTestCode: '750',
+          testCode: '750C',
+          orderMethod: 'MICRO',
+        },
+        {
+          receivingFacility1: 123,
+          compoundTestCode: '750',
+          testCode: '750E',
+          orderMethod: 'MICRO',
+        },
+      ];
+
+      spyApi.fetchClassificationRules.mockReset();
+
+      // when
+      await tierClassificationFunction(context, payload);
+
+      // then
+      expect(spyApi.fetchClassificationRules).toHaveBeenCalledWith(2, 3, '750');
+    });
   });
 
   describe('If test HAS NOT been classified', () => {

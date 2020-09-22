@@ -42,12 +42,18 @@ const tierClassificationFunction: AzureFunction = async function (
 
   // Step 2 : fetch and evaluate applicable rules for each subtest, sorted by priority, from highest to lowest
 
+  const testCode =
+    groupedResults[0].orderMethod && groupedResults[0].orderMethod.toLowerCase() === 'micro'
+      ? groupedResults[0].compoundTestCode
+      : groupedResults[0].testCode;
+
   for (const subResult of groupedResults) {
     const dbRules: IClassificationRule[] = await apiClient.fetchClassificationRules(
       facilityType,
       patientType,
-      groupedResults[0].testCode,
+      testCode,
     );
+
     const engineRules: IEngineRule[] = [];
 
     if (Array.isArray(dbRules) && dbRules.length > 0) {
