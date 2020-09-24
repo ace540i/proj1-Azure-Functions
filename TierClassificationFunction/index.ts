@@ -7,6 +7,7 @@ import { createAlertObjectFromResultItem } from './utils/mapper-ac-alert';
 import * as apiClient from '../services/api-client';
 import { getFacilityTypeValue, getPatientTypeValue } from './utils/enum-mappers';
 import { sendToServiceBusTopic } from '../utils/serviceBus';
+import { computeTags } from './utils/tags';
 
 const tierClassificationFunction: AzureFunction = async function (
   context: Context,
@@ -26,14 +27,17 @@ const tierClassificationFunction: AzureFunction = async function (
   // If no facility found, skip this test
 
   const facilityId = groupedResults[0].receivingFacility1;
+
   let facility;
   let facilityType: number;
   let patientType: number;
+  let tags: string[] = [];
 
   try {
     facility = await apiClient.fetchFacilityDetails(facilityId);
     facilityType = getFacilityTypeValue(facility.intExtStudy as string);
     patientType = getPatientTypeValue(groupedResults[0].patientType);
+    tags = computeTags(facility, groupedResults);
   } catch (e) {
     context.log('Error while fetching facility type, skipping.');
     context.log(e.message);
@@ -90,6 +94,7 @@ const tierClassificationFunction: AzureFunction = async function (
   const alert = {
     ...createAlertObjectFromResultItem(groupedResults),
     tier: highestTier,
+    tags,
   };
 
   context.log('Sending alert with tier: ', highestTier);

@@ -28,4 +28,5 @@ export interface IACAlert {
   patientSSN: string;
   patientMRN: string;
   patientModality: number;
+  tags?: string[];
 }

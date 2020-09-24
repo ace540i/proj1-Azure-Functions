@@ -2,12 +2,14 @@ import { Context } from '@azure/functions';
 import tierClassificationFunction from './index';
 import * as apiClient from '../services/api-client';
 import * as enumMappers from './utils/enum-mappers';
+import * as tags from './utils/tags';
 import * as serviceBus from '../utils/serviceBus';
 import { IClassificationRule, IEngineRule } from './types';
 import * as rulesHelpers from './utils/rules';
 import * as classification from './utils/classification';
 import * as alertMapper from './utils/mapper-ac-alert';
 import { IACAlert } from '../types';
+import { IFacilityDetails } from '../types/IFacilityDetails';
 
 describe('Function: Tier Classifiation', () => {
   const context: Context = ({
@@ -78,8 +80,8 @@ describe('Function: Tier Classifiation', () => {
       ];
 
       spyApi.fetchFacilityDetails.mockResolvedValue({
-        intExtStudy: 'A',
-      });
+        intExtStudy: 'E',
+      } as IFacilityDetails);
 
       const spyFacilityType = jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(1);
       const spyPatientType = jest.spyOn(enumMappers, 'getPatientTypeValue');
@@ -88,7 +90,7 @@ describe('Function: Tier Classifiation', () => {
       await tierClassificationFunction(context, payload);
 
       // then
-      expect(spyFacilityType).toHaveBeenCalledWith('A');
+      expect(spyFacilityType).toHaveBeenCalledWith('E');
       expect(spyPatientType).toHaveBeenCalledWith('Type2');
     });
   });
@@ -99,7 +101,7 @@ describe('Function: Tier Classifiation', () => {
     beforeEach(() => {
       spyApi.fetchFacilityDetails.mockResolvedValue({
         intExtStudy: 'I',
-      });
+      } as IFacilityDetails);
 
       jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(2);
       jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(3);
@@ -232,7 +234,7 @@ describe('Function: Tier Classifiation', () => {
 
       spyApi.fetchFacilityDetails.mockResolvedValue({
         intExtStudy: 'I',
-      });
+      } as IFacilityDetails);
 
       jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(2);
       jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(3);
@@ -264,10 +266,11 @@ describe('Function: Tier Classifiation', () => {
 
       spyApi.fetchFacilityDetails.mockResolvedValue({
         intExtStudy: 'I',
-      });
+      } as IFacilityDetails);
 
       jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(2);
       jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(3);
+      jest.spyOn(tags, 'computeTags').mockReturnValue(['External', 'Custom']);
       jest.spyOn(classification, 'getSubtestClassification').mockResolvedValue(0);
       spyApi.fetchClassificationRules.mockReset().mockResolvedValue([{}, {}, {}] as IClassificationRule[]);
       jest.spyOn(rulesHelpers, 'formatClassificationRuleForEngine').mockReturnValue({} as IEngineRule);
@@ -311,6 +314,7 @@ describe('Function: Tier Classifiation', () => {
         requisitionId: '1',
         accessionNumber: '2',
         orderTestCode: '3',
+        tags: ['External', 'Custom'],
       });
     });
   });
