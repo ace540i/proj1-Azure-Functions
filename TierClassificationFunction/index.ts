@@ -8,6 +8,7 @@ import * as apiClient from '../services/api-client';
 import { getFacilityTypeValue, getPatientTypeValue } from './utils/enum-mappers';
 import { sendToServiceBusTopic } from '../utils/serviceBus';
 import { computeTags } from './utils/tags';
+import { locationMapper } from '../utils/mapper/location';
 
 const tierClassificationFunction: AzureFunction = async function (
   context: Context,
@@ -27,6 +28,7 @@ const tierClassificationFunction: AzureFunction = async function (
   // If no facility found, skip this test
 
   const facilityId = groupedResults[0].receivingFacility1;
+  const eastWestFlag = groupedResults[0].eastWestFlag;
 
   let facility;
   let facilityType: number;
@@ -34,7 +36,7 @@ const tierClassificationFunction: AzureFunction = async function (
   let tags: string[] = [];
 
   try {
-    facility = await apiClient.fetchFacilityDetails(facilityId);
+    facility = await apiClient.fetchFacilityDetailByLocation(facilityId, locationMapper[eastWestFlag] as string);
     facilityType = getFacilityTypeValue(facility.intExtStudy as string);
     patientType = getPatientTypeValue(groupedResults[0].patientType);
     tags = computeTags(facility, groupedResults);
