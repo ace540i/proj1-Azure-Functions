@@ -27,7 +27,9 @@ export const fetchFacilityDetailByLocation = async (
   location: string,
 ): Promise<IFacilityDetails> => {
   try {
-    const { data } = await httpClient.get<IFacilityDetails>(`/api/v1/facilities/${location}/${facilityNumber}`);
+    const { data } = await httpClient.get<IFacilityDetails>(
+      `/api/v1/facilities/locations/${location}/${facilityNumber}`,
+    );
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
