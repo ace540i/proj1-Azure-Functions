@@ -5,8 +5,8 @@ export interface ILoadingRule {
   priority?: number;
   conditions: TopLevelCondition;
   event: {
-    type: 'cancel' | 'ignore' | 'load';
+    type: 'cancel' | 'ignore' | 'load' | 'load-specimen-condition';
   };
 }
 
-export type TLoadingRulesResult = 'cancel' | 'load' | 'ignore';
+export type TLoadingRulesResult = 'cancel' | 'load' | 'load-specimen-condition' | 'ignore';
