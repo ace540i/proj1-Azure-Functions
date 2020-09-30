@@ -22,6 +22,20 @@ export const fetchFacilityDetails = async (facilityNumber: string): Promise<IFac
   }
 };
 
+export const fetchFacilityDetailByLocation = async (
+  facilityNumber: string,
+  location: string,
+): Promise<IFacilityDetails> => {
+  try {
+    const { data } = await httpClient.get<IFacilityDetails>(
+      `/api/v1/facilities/${facilityNumber}/location/${location}`,
+    );
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
 export const fetchClassificationRules = async (
   facilityType: number,
   patientType: number,
