@@ -1,0 +1,29 @@
+import { AzureFunction, Context } from '@azure/functions';
+import { ResultDataDTO } from '../types';
+import * as apiClient from '../services/api-client';
+import { ISpecimenCondition } from '../types/ISpecimenCondition';
+
+const handleSpecimenCondition: AzureFunction = async function (
+  context: Context,
+  resultData: ResultDataDTO,
+): Promise<void> {
+  context.log('ServiceBus topic trigger function processed message', resultData);
+
+  const payload: Partial<ISpecimenCondition> = {
+    requisitionId: resultData.requisitionId,
+    accessionNumber: resultData.accessionNo,
+    patientId: resultData.patientId,
+    orderTestCode: resultData.compoundTestCode,
+    resultTestCode: resultData.testCode,
+    specimenName: resultData.testName,
+    comment: resultData.textualNumericResult,
+  };
+
+  try {
+    await apiClient.createSpecimenCondition(payload);
+  } catch (e) {
+    context.log('[ERROR] Unable to create specimen condition.', e.message);
+  }
+};
+
+export default handleSpecimenCondition;

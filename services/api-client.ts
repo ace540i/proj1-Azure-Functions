@@ -3,6 +3,7 @@ import { trimEnd } from 'lodash';
 import { IACAlert } from '../types';
 import { IClassificationRule } from '../TierClassificationFunction/types';
 import { IFacilityDetails } from '../types/IFacilityDetails';
+import { ISpecimenCondition } from '../types/ISpecimenCondition';
 
 const baseUrl = trimEnd(process.env.API_BASE_URL, '/');
 
@@ -58,6 +59,15 @@ export const fetchClassificationRules = async (
 export const createAlert = async (alert: IACAlert): Promise<Record<string, unknown>> => {
   try {
     const { data } = await httpClient.post('/api/v1/alerts', alert);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const createSpecimenCondition = async (payload: Partial<ISpecimenCondition>): Promise<ISpecimenCondition> => {
+  try {
+    const { data } = await httpClient.post('/api/v1/specimen-conditions', payload);
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
