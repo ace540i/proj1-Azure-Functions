@@ -235,36 +235,116 @@ describe('Function: Tier Classifiation', () => {
   });
 
   describe('If test HAS NOT been classified', () => {
-    it('should send it to non eligible service bus', async () => {
-      // given
+    describe('Case 1: not classified because no classification rule matches', () => {
+      it('should send it to non eligible service bus', async () => {
+        // given
 
-      process.env.NON_ELIGIBLE_TEST_TOPIC = 'sbt-non-eligible';
+        process.env.NON_ELIGIBLE_TEST_TOPIC = 'sbt-non-eligible';
 
-      spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
-        intExtStudy: 'I',
-      } as IFacilityDetails);
+        spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
+          intExtStudy: 'I',
+        } as IFacilityDetails);
 
-      jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(2);
-      jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(3);
-      jest.spyOn(classification, 'getSubtestClassification').mockResolvedValue(0);
-      spyApi.fetchClassificationRules.mockReset().mockResolvedValue([]);
-      spyBus.sendToServiceBusTopic.mockReset();
+        jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(2);
+        jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(3);
+        jest.spyOn(classification, 'getSubtestClassification').mockResolvedValue(0);
+        spyApi.fetchClassificationRules.mockReset().mockResolvedValue([]);
+        spyBus.sendToServiceBusTopic.mockReset();
 
-      const payload = [
-        {
-          receivingFacility1: 123,
-          eastWestFlag: 'SE',
-          testCode: '200C',
-        },
-      ];
+        const payload = [
+          {
+            receivingFacility1: 123,
+            eastWestFlag: 'SE',
+            testCode: '200C',
+          },
+        ];
 
-      // when
-      await tierClassificationFunction(context, payload);
+        // when
+        await tierClassificationFunction(context, payload);
 
-      // then
-      expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledWith('sbt-non-eligible', {
-        reason: 'No classification rule found.',
-        resultData: [...payload],
+        // then
+        expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledWith('sbt-non-eligible', {
+          reason: 'No classification rule found.',
+          resultData: [...payload],
+        });
+      });
+    });
+
+    describe('Case 2: rules exist for this test code, but no condition applies', () => {
+      let payload;
+
+      beforeEach(() => {
+        spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
+          intExtStudy: 'I',
+        } as IFacilityDetails);
+
+        jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(1);
+        jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(2);
+
+        spyApi.fetchClassificationRules.mockReset().mockResolvedValue([
+          {
+            id: 1,
+            facilityType: 1,
+            patientType: 1,
+            resultTestCode: '200',
+            testStatus: 1,
+            tier: 1,
+            priority: 1,
+            ruleJson: JSON.stringify({ conditions: { any: [] } }),
+            notes: '',
+          },
+          {
+            id: 2,
+            facilityType: 1,
+            patientType: 1,
+            resultTestCode: '200',
+            testStatus: 1,
+            tier: 3,
+            priority: 3,
+            ruleJson: JSON.stringify({ conditions: { any: [] } }),
+            notes: '',
+          },
+        ] as IClassificationRule[]);
+
+        spyApi.createAlert.mockReset();
+        spyBus.sendToServiceBusTopic.mockReset();
+
+        payload = [
+          {
+            receivingFacility1: 123,
+            eastWestFlag: 'SE',
+            testCode: '200C',
+          },
+          {
+            receivingFacility1: 123,
+            eastWestFlag: 'SE',
+            testCode: '200D',
+          },
+          {
+            receivingFacility1: 123,
+            eastWestFlag: 'SE',
+            testCode: '200E',
+          },
+        ];
+      });
+
+      it('should forward data to non-eligible service bus', async () => {
+        // given
+
+        process.env.NON_ELIGIBLE_TEST_TOPIC = 'sbt-non-eligible';
+        jest.spyOn(classification, 'getSubtestClassification').mockResolvedValue(0);
+
+        // when
+        await tierClassificationFunction(context, payload);
+
+        // then
+
+        expect(spyApi.createAlert).not.toHaveBeenCalled();
+
+        expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledWith('sbt-non-eligible', {
+          reason: 'No tier condition applies.',
+          resultData: [...payload],
+        });
       });
     });
   });

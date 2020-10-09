@@ -79,19 +79,21 @@ const tierClassificationFunction: AzureFunction = async function (
 
   // Step 3A: If no Tier found, ignore the test - send it to 'non-eligible' service bus topic
 
-  if (!tiers.length) {
+  const highestTier = Math.max(...tiers);
+
+  if (!tiers.length || !highestTier) {
     context.log('Sending to non-eligible topic');
 
+    const reason = tiers.length > 0 ? 'No tier condition applies.' : 'No classification rule found.';
+
     sendToServiceBusTopic(process.env.NON_ELIGIBLE_TEST_TOPIC, {
-      reason: 'No classification rule found.',
+      reason,
       resultData: groupedResults,
     });
     return;
   }
 
   // Step 3B : if a tier matches, create the alert, using PLAC API client
-
-  const highestTier = Math.max(...tiers);
 
   const alert = {
     ...createAlertObjectFromResultItem(groupedResults),
