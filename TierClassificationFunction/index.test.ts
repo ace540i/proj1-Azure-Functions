@@ -17,7 +17,7 @@ describe('Function: Tier Classifiation', () => {
   } as unknown) as Context;
 
   const spyApi = {
-    fetchFacilityDetails: jest.spyOn(apiClient, 'fetchFacilityDetails'),
+    fetchFacilityDetailByLocation: jest.spyOn(apiClient, 'fetchFacilityDetailByLocation'),
     fetchClassificationRules: jest.spyOn(apiClient, 'fetchClassificationRules'),
     createAlert: jest.spyOn(apiClient, 'createAlert').mockResolvedValue({}),
   };
@@ -56,6 +56,7 @@ describe('Function: Tier Classifiation', () => {
       const payload = [
         {
           receivingFacility1: 123,
+          eastWestFlag: 'SE',
         },
       ];
 
@@ -63,8 +64,8 @@ describe('Function: Tier Classifiation', () => {
       await tierClassificationFunction(context, payload);
 
       // then
-      expect(spyApi.fetchFacilityDetails).toHaveBeenCalledTimes(1);
-      expect(spyApi.fetchFacilityDetails).toHaveBeenCalledWith(123);
+      expect(spyApi.fetchFacilityDetailByLocation).toHaveBeenCalledTimes(1);
+      expect(spyApi.fetchFacilityDetailByLocation).toHaveBeenCalledWith(123, 'east');
     });
   });
 
@@ -75,11 +76,12 @@ describe('Function: Tier Classifiation', () => {
       const payload = [
         {
           receivingFacility1: 123,
+          eastWestFlag: 'SE',
           patientType: 'Type2',
         },
       ];
 
-      spyApi.fetchFacilityDetails.mockResolvedValue({
+      spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
         intExtStudy: 'E',
       } as IFacilityDetails);
 
@@ -99,7 +101,7 @@ describe('Function: Tier Classifiation', () => {
     let payload;
 
     beforeEach(() => {
-      spyApi.fetchFacilityDetails.mockResolvedValue({
+      spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
         intExtStudy: 'I',
       } as IFacilityDetails);
 
@@ -110,14 +112,17 @@ describe('Function: Tier Classifiation', () => {
       payload = [
         {
           receivingFacility1: 123,
+          eastWestFlag: 'SE',
           testCode: '200C',
         },
         {
           receivingFacility1: 123,
+          eastWestFlag: 'SE',
           testCode: '200D',
         },
         {
           receivingFacility1: 123,
+          eastWestFlag: 'SE',
           testCode: '200E',
         },
       ];
@@ -198,18 +203,21 @@ describe('Function: Tier Classifiation', () => {
       payload = [
         {
           receivingFacility1: 123,
+          eastWestFlag: 'SE',
           compoundTestCode: '750',
           testCode: '750R',
           orderMethod: 'MICRO',
         },
         {
           receivingFacility1: 123,
+          eastWestFlag: 'SE',
           compoundTestCode: '750',
           testCode: '750C',
           orderMethod: 'MICRO',
         },
         {
           receivingFacility1: 123,
+          eastWestFlag: 'SE',
           compoundTestCode: '750',
           testCode: '750E',
           orderMethod: 'MICRO',
@@ -232,7 +240,7 @@ describe('Function: Tier Classifiation', () => {
 
       process.env.NON_ELIGIBLE_TEST_TOPIC = 'sbt-non-eligible';
 
-      spyApi.fetchFacilityDetails.mockResolvedValue({
+      spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
         intExtStudy: 'I',
       } as IFacilityDetails);
 
@@ -245,6 +253,7 @@ describe('Function: Tier Classifiation', () => {
       const payload = [
         {
           receivingFacility1: 123,
+          eastWestFlag: 'SE',
           testCode: '200C',
         },
       ];
@@ -264,7 +273,7 @@ describe('Function: Tier Classifiation', () => {
     it('should create alert with highest tier', async () => {
       // given
 
-      spyApi.fetchFacilityDetails.mockResolvedValue({
+      spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
         intExtStudy: 'I',
       } as IFacilityDetails);
 
@@ -292,14 +301,17 @@ describe('Function: Tier Classifiation', () => {
       const payload = [
         {
           receivingFacility1: 123,
+          eastWestFlag: 'SE',
           testCode: '200C',
         },
         {
           receivingFacility1: 123,
+          eastWestFlag: 'SE',
           testCode: '200D',
         },
         {
           receivingFacility1: 123,
+          eastWestFlag: 'SE',
           testCode: '200E',
         },
       ];

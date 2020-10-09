@@ -52,16 +52,15 @@ describe('TierClassification Utils - Enum Mappers', () => {
   describe('Method: getPatientTypeValue()', () => {
     const mapping = {
       AC: 1,
-      AL: 2,
-      ES: 3,
-      EM: 4,
-      EN: 5,
-      CO: 6,
-      CK: 7,
-      SF: 8,
-      NE: 9,
+      ES: 2,
+      EN: 3,
+      NE: 4,
+      PO: 5,
+      CK: 6,
+      CO: 7,
+      EM: 8,
+      SF: 9,
       ST: 10,
-      PO: 11,
     };
 
     for (const key in mapping) {
