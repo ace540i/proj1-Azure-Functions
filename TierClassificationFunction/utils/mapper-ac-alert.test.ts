@@ -4,15 +4,15 @@ import dataDTO from '../utils/testing-data/testing-resultset.json';
 
 const resultDataDTO = (dataDTO as unknown) as ResultDataDTO[];
 
-const alert: IACAlert = {
-  setId: 1,
+const alert: Partial<IACAlert> = {
   requisitionId: 'REQ1234',
   accessionNumber: 'ACC00987',
+  facilityId: 'A103770',
   orderTestCode: '250',
   orderTestName: 'Potassium',
   orderMethod: 'CHEM',
   accessionStatus: 2,
-  requisitionStatus: 2,
+  requisitionStatus: 4,
   hlabFacilityNumber: 'A103770',
   hlabFacilityAccountNumber: '12870W',
   labLocation: 1,
@@ -21,23 +21,24 @@ const alert: IACAlert = {
   physicianNPI: '1801864020',
   physicianName: 'DHINDSA, HARPREET, S',
   specimenSource: 'Serum',
-  resultStatus: 3,
+  alertType: 0,
   patientId: 'PAT4567',
   patientName: 'WTEST211387, CAPRI',
   patientType: 1,
   patientGender: 2,
+  patientPhone: '',
   patientDOB: '194812130000',
   patientSSN: '000211387',
   patientMRN: '6300143997',
-  patientModality: 2,
+  patientModality: 7,
   testResults: [
     {
       performingLabId: null,
       resultTestCode: '250C',
       resultTestName: 'Potassium',
-      resultStatus: 3,
+      resultStatus: 4,
       result: '3.1',
-      resultType: 4,
+      resultType: 5,
       resultComments: null,
       units: null,
       referenceRange: null,
@@ -45,7 +46,7 @@ const alert: IACAlert = {
       reportNotes: '',
       specimenReceivedDateTime: 202009010000,
       collectionDateTime: 202009010000,
-      releaseDateTime: '8371-05-31 10:51:41',
+      releaseDateTime: '2020-09-04 23:01:00',
       lastUpdateTime: '2020-09-05 02:06:46.012574',
       messageReceivedDateTime: '202009042301',
       timeCreated: '2020-09-05 02:01:15.732474',
@@ -54,9 +55,9 @@ const alert: IACAlert = {
       performingLabId: null,
       resultTestCode: '250C',
       resultTestName: 'Potassium',
-      resultStatus: 3,
+      resultStatus: 4,
       result: '3.1',
-      resultType: 4,
+      resultType: 5,
       resultComments: null,
       units: null,
       referenceRange: null,
@@ -64,7 +65,7 @@ const alert: IACAlert = {
       reportNotes: '',
       specimenReceivedDateTime: 202009010000,
       collectionDateTime: 202009010000,
-      releaseDateTime: '8371-05-31 10:51:41',
+      releaseDateTime: '2020-09-04 23:01:00',
       lastUpdateTime: '2020-09-05 02:06:46.012574',
       messageReceivedDateTime: '202009042301',
       timeCreated: '2020-09-05 02:01:15.732474',
@@ -88,7 +89,7 @@ describe('Method: createAlertObjectFromResultItem()', () => {
 
   it('should return ACAlert with 1 test result', async () => {
     const copyDTP: ResultDataDTO[] = resultDataDTO;
-    const copyAlert: IACAlert = alert;
+    const copyAlert: Partial<IACAlert> = { ...alert };
     copyDTP.splice(0, 1);
     copyAlert.testResults = copyAlert.testResults.splice(0, 1);
     const result = createAlertObjectFromResultItem(copyDTP);

@@ -1,1 +1,1 @@
-export const ResultTypeValues = ['NM', 'TX', 'DT', 'TM', 'ST', 'TS'];
+export const ResultTypeValues = [null, 'NM', 'TX', 'DT', 'TM', 'ST', 'TS'];

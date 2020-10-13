@@ -17,7 +17,7 @@ describe('Function: Tier Classifiation', () => {
   } as unknown) as Context;
 
   const spyApi = {
-    fetchFacilityDetails: jest.spyOn(apiClient, 'fetchFacilityDetails'),
+    fetchFacilityDetailByLocation: jest.spyOn(apiClient, 'fetchFacilityDetailByLocation'),
     fetchClassificationRules: jest.spyOn(apiClient, 'fetchClassificationRules'),
     createAlert: jest.spyOn(apiClient, 'createAlert').mockResolvedValue({}),
   };
@@ -56,6 +56,7 @@ describe('Function: Tier Classifiation', () => {
       const payload = [
         {
           receivingFacility1: 123,
+          eastWestFlag: 'SE',
         },
       ];
 
@@ -63,8 +64,8 @@ describe('Function: Tier Classifiation', () => {
       await tierClassificationFunction(context, payload);
 
       // then
-      expect(spyApi.fetchFacilityDetails).toHaveBeenCalledTimes(1);
-      expect(spyApi.fetchFacilityDetails).toHaveBeenCalledWith(123);
+      expect(spyApi.fetchFacilityDetailByLocation).toHaveBeenCalledTimes(1);
+      expect(spyApi.fetchFacilityDetailByLocation).toHaveBeenCalledWith(123, 'east');
     });
   });
 
@@ -75,11 +76,12 @@ describe('Function: Tier Classifiation', () => {
       const payload = [
         {
           receivingFacility1: 123,
+          eastWestFlag: 'SE',
           patientType: 'Type2',
         },
       ];
 
-      spyApi.fetchFacilityDetails.mockResolvedValue({
+      spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
         intExtStudy: 'E',
       } as IFacilityDetails);
 
@@ -99,7 +101,7 @@ describe('Function: Tier Classifiation', () => {
     let payload;
 
     beforeEach(() => {
-      spyApi.fetchFacilityDetails.mockResolvedValue({
+      spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
         intExtStudy: 'I',
       } as IFacilityDetails);
 
@@ -110,14 +112,17 @@ describe('Function: Tier Classifiation', () => {
       payload = [
         {
           receivingFacility1: 123,
+          eastWestFlag: 'SE',
           testCode: '200C',
         },
         {
           receivingFacility1: 123,
+          eastWestFlag: 'SE',
           testCode: '200D',
         },
         {
           receivingFacility1: 123,
+          eastWestFlag: 'SE',
           testCode: '200E',
         },
       ];
@@ -198,18 +203,21 @@ describe('Function: Tier Classifiation', () => {
       payload = [
         {
           receivingFacility1: 123,
+          eastWestFlag: 'SE',
           compoundTestCode: '750',
           testCode: '750R',
           orderMethod: 'MICRO',
         },
         {
           receivingFacility1: 123,
+          eastWestFlag: 'SE',
           compoundTestCode: '750',
           testCode: '750C',
           orderMethod: 'MICRO',
         },
         {
           receivingFacility1: 123,
+          eastWestFlag: 'SE',
           compoundTestCode: '750',
           testCode: '750E',
           orderMethod: 'MICRO',
@@ -227,35 +235,116 @@ describe('Function: Tier Classifiation', () => {
   });
 
   describe('If test HAS NOT been classified', () => {
-    it('should send it to non eligible service bus', async () => {
-      // given
+    describe('Case 1: not classified because no classification rule matches', () => {
+      it('should send it to non eligible service bus', async () => {
+        // given
 
-      process.env.NON_ELIGIBLE_TEST_TOPIC = 'sbt-non-eligible';
+        process.env.NON_ELIGIBLE_TEST_TOPIC = 'sbt-non-eligible';
 
-      spyApi.fetchFacilityDetails.mockResolvedValue({
-        intExtStudy: 'I',
-      } as IFacilityDetails);
+        spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
+          intExtStudy: 'I',
+        } as IFacilityDetails);
 
-      jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(2);
-      jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(3);
-      jest.spyOn(classification, 'getSubtestClassification').mockResolvedValue(0);
-      spyApi.fetchClassificationRules.mockReset().mockResolvedValue([]);
-      spyBus.sendToServiceBusTopic.mockReset();
+        jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(2);
+        jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(3);
+        jest.spyOn(classification, 'getSubtestClassification').mockResolvedValue(0);
+        spyApi.fetchClassificationRules.mockReset().mockResolvedValue([]);
+        spyBus.sendToServiceBusTopic.mockReset();
 
-      const payload = [
-        {
-          receivingFacility1: 123,
-          testCode: '200C',
-        },
-      ];
+        const payload = [
+          {
+            receivingFacility1: 123,
+            eastWestFlag: 'SE',
+            testCode: '200C',
+          },
+        ];
 
-      // when
-      await tierClassificationFunction(context, payload);
+        // when
+        await tierClassificationFunction(context, payload);
 
-      // then
-      expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledWith('sbt-non-eligible', {
-        reason: 'No classification rule found.',
-        resultData: [...payload],
+        // then
+        expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledWith('sbt-non-eligible', {
+          reason: 'No classification rule found.',
+          resultData: [...payload],
+        });
+      });
+    });
+
+    describe('Case 2: rules exist for this test code, but no condition applies', () => {
+      let payload;
+
+      beforeEach(() => {
+        spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
+          intExtStudy: 'I',
+        } as IFacilityDetails);
+
+        jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(1);
+        jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(2);
+
+        spyApi.fetchClassificationRules.mockReset().mockResolvedValue([
+          {
+            id: 1,
+            facilityType: 1,
+            patientType: 1,
+            resultTestCode: '200',
+            testStatus: 1,
+            tier: 1,
+            priority: 1,
+            ruleJson: JSON.stringify({ conditions: { any: [] } }),
+            notes: '',
+          },
+          {
+            id: 2,
+            facilityType: 1,
+            patientType: 1,
+            resultTestCode: '200',
+            testStatus: 1,
+            tier: 3,
+            priority: 3,
+            ruleJson: JSON.stringify({ conditions: { any: [] } }),
+            notes: '',
+          },
+        ] as IClassificationRule[]);
+
+        spyApi.createAlert.mockReset();
+        spyBus.sendToServiceBusTopic.mockReset();
+
+        payload = [
+          {
+            receivingFacility1: 123,
+            eastWestFlag: 'SE',
+            testCode: '200C',
+          },
+          {
+            receivingFacility1: 123,
+            eastWestFlag: 'SE',
+            testCode: '200D',
+          },
+          {
+            receivingFacility1: 123,
+            eastWestFlag: 'SE',
+            testCode: '200E',
+          },
+        ];
+      });
+
+      it('should forward data to non-eligible service bus', async () => {
+        // given
+
+        process.env.NON_ELIGIBLE_TEST_TOPIC = 'sbt-non-eligible';
+        jest.spyOn(classification, 'getSubtestClassification').mockResolvedValue(0);
+
+        // when
+        await tierClassificationFunction(context, payload);
+
+        // then
+
+        expect(spyApi.createAlert).not.toHaveBeenCalled();
+
+        expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledWith('sbt-non-eligible', {
+          reason: 'No tier condition applies.',
+          resultData: [...payload],
+        });
       });
     });
   });
@@ -264,7 +353,7 @@ describe('Function: Tier Classifiation', () => {
     it('should create alert with highest tier', async () => {
       // given
 
-      spyApi.fetchFacilityDetails.mockResolvedValue({
+      spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
         intExtStudy: 'I',
       } as IFacilityDetails);
 
@@ -292,14 +381,17 @@ describe('Function: Tier Classifiation', () => {
       const payload = [
         {
           receivingFacility1: 123,
+          eastWestFlag: 'SE',
           testCode: '200C',
         },
         {
           receivingFacility1: 123,
+          eastWestFlag: 'SE',
           testCode: '200D',
         },
         {
           receivingFacility1: 123,
+          eastWestFlag: 'SE',
           testCode: '200E',
         },
       ];
