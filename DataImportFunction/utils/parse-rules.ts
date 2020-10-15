@@ -17,5 +17,5 @@ export const parseRules = async (rules: ILoadingRule[], item: Partial<ResultData
     }
   }
 
-  return 'load';
+  return 'ignore';
 };

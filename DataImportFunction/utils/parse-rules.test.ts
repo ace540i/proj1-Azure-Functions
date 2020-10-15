@@ -156,7 +156,7 @@ describe('Method: parseRules()', () => {
       expect(action).toBe('ignore');
     });
 
-    it('should return `load` if no rule were previously applied', async () => {
+    it('should return `ignore` if no rule were previously applied', async () => {
       // Given
       const rrResultItem = {
         orderMethod: 'MICRO',
@@ -170,7 +170,7 @@ describe('Method: parseRules()', () => {
       const action = await parseRules(jsonRules as ILoadingRule[], rrResultItem);
 
       // Then
-      expect(action).toBe('load');
+      expect(action).toBe('ignore');
     });
   });
 });
