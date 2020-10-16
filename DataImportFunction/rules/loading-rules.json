@@ -161,7 +161,7 @@
       "all": [
         {
           "fact": "resultName",
-          "operator": "contains",
+          "operator": "includesOneOf",
           "value": ["Gram Stain", "Isolate", "Comment"]
         }
       ]
@@ -171,45 +171,45 @@
     }
   },
   {
-    "name": "test-micro-test-code-with-result",
+    "name": "test-micro-test-754",
     "priority": 90,
     "conditions": {
       "all": [
         {
-          "fact": "testCode",
+          "fact": "compoundTestCode",
           "operator": "in",
-          "value": ["745M"]
+          "value": ["754"]
         },
         {
-          "fact": "testCode",
-          "operator": "notIn",
+          "fact": "resultName",
+          "operator": "includesOneOf",
           "value": ["Culture Result"]
         }
       ]
     },
     "event": {
-      "type": "ignore"
+      "type": "load"
     }
   },
   {
-    "name": "test-micro-test-code-with-result",
+    "name": "test-micro-test-770",
     "priority": 100,
     "conditions": {
       "all": [
         {
-          "fact": "testCode",
+          "fact": "compoundTestCode",
           "operator": "in",
           "value": ["770"]
         },
         {
-          "fact": "testCode",
-          "operator": "notIn",
+          "fact": "resultName",
+          "operator": "includesOneOf",
           "value": ["Occult Blood Result"]
         }
       ]
     },
     "event": {
-      "type": "ignore"
+      "type": "load"
     }
   }
 ]
