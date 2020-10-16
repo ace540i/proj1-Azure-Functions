@@ -1,5 +1,5 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { ResultDataDTO } from '../types';
+import { ICreateAlertDTO, ResultDataDTO } from '../types';
 import { getSubtestClassification } from './utils/classification';
 import { IClassificationRule, IEngineRule } from './types';
 import { formatClassificationRuleForEngine } from './utils/rules';
@@ -20,6 +20,9 @@ const tierClassificationFunction: AzureFunction = async function (
     context.log('Given result data is not a valid array.');
     return;
   }
+
+  // Used to compute classificationReason
+  const reasoningSteps = [];
 
   // Array to store tier for each subresult, we will then return the highest one
   const tiers = [];
@@ -48,12 +51,14 @@ const tierClassificationFunction: AzureFunction = async function (
 
   // Step 2 : fetch and evaluate applicable rules for each subtest, sorted by priority, from highest to lowest
 
-  const testCode =
-    groupedResults[0].orderMethod && groupedResults[0].orderMethod.toLowerCase() === 'micro'
-      ? groupedResults[0].compoundTestCode
-      : groupedResults[0].testCode;
-
   for (const subResult of groupedResults) {
+    let subtestTier = 0;
+
+    const testCode =
+      groupedResults[0].orderMethod && groupedResults[0].orderMethod.toLowerCase() === 'micro'
+        ? subResult.compoundTestCode
+        : subResult.testCode;
+
     const dbRules: IClassificationRule[] = await apiClient.fetchClassificationRules(
       facilityType,
       patientType,
@@ -63,6 +68,12 @@ const tierClassificationFunction: AzureFunction = async function (
     const engineRules: IEngineRule[] = [];
 
     if (Array.isArray(dbRules) && dbRules.length > 0) {
+      reasoningSteps.push(
+        `Evaluating subtest ${subResult.testCode} with rules: ${dbRules
+          .map((rule) => `${rule.id} (tier ${rule.tier})`)
+          .join(', ')}.`,
+      );
+
       for (const dbRule of dbRules) {
         try {
           engineRules.push(formatClassificationRuleForEngine(dbRule));
@@ -73,13 +84,21 @@ const tierClassificationFunction: AzureFunction = async function (
     }
 
     if (engineRules && engineRules.length > 0) {
-      tiers.push(await getSubtestClassification(subResult, engineRules));
+      subtestTier = await getSubtestClassification(subResult, engineRules);
+      tiers.push(subtestTier);
+    }
+
+    if (subtestTier > 0) {
+      reasoningSteps.push(`Subtest ${subResult.testCode} classified Tier ${subtestTier}.`);
+    } else {
+      reasoningSteps.push(`Subtest ${subResult.testCode} not classified.`);
     }
   }
 
   // Step 3A: If no Tier found, ignore the test - send it to 'non-eligible' service bus topic
 
   const highestTier = Math.max(...tiers);
+  reasoningSteps.push(`Highest Tier is ${highestTier}.`);
 
   if (!tiers.length || !highestTier) {
     context.log('Sending to non-eligible topic');
@@ -95,10 +114,13 @@ const tierClassificationFunction: AzureFunction = async function (
 
   // Step 3B : if a tier matches, create the alert, using PLAC API client
 
-  const alert = {
+  reasoningSteps.push(`Alert classified as Tier ${highestTier}.`);
+
+  const alert: ICreateAlertDTO = {
     ...createAlertObjectFromResultItem(groupedResults),
     tier: highestTier,
     tags,
+    classificationReason: reasoningSteps.join(' '),
   };
 
   context.log('Sending alert with tier: ', highestTier);

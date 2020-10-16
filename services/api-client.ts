@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { trimEnd } from 'lodash';
-import { IACAlert } from '../types';
+import { IAlertDTO, ICreateAlertDTO } from '../types';
 import { IClassificationRule } from '../TierClassificationFunction/types';
 import { IFacilityDetails } from '../types/IFacilityDetails';
 import { ISpecimenCondition } from '../types/ISpecimenCondition';
@@ -56,7 +56,7 @@ export const fetchClassificationRules = async (
   }
 };
 
-export const createAlert = async (alert: IACAlert): Promise<Record<string, unknown>> => {
+export const createAlert = async (alert: ICreateAlertDTO): Promise<IAlertDTO> => {
   try {
     const { data } = await httpClient.post('/api/v1/alerts', alert);
     return data;
