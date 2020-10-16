@@ -1,10 +1,10 @@
 import { createAlertObjectFromResultItem } from './mapper-ac-alert';
-import { ResultDataDTO, IACAlert } from '../../types';
+import { ResultDataDTO, ICreateAlertDTO } from '../../types';
 import dataDTO from '../utils/testing-data/testing-resultset.json';
 
 const resultDataDTO = (dataDTO as unknown) as ResultDataDTO[];
 
-const alert: Partial<IACAlert> = {
+const alert: Partial<ICreateAlertDTO> = {
   requisitionId: 'REQ1234',
   accessionNumber: 'ACC00987',
   facilityId: 'A103770',
@@ -89,7 +89,7 @@ describe('Method: createAlertObjectFromResultItem()', () => {
 
   it('should return ACAlert with 1 test result', async () => {
     const copyDTP: ResultDataDTO[] = resultDataDTO;
-    const copyAlert: Partial<IACAlert> = { ...alert };
+    const copyAlert: Partial<ICreateAlertDTO> = { ...alert };
     copyDTP.splice(0, 1);
     copyAlert.testResults = copyAlert.testResults.splice(0, 1);
     const result = createAlertObjectFromResultItem(copyDTP);

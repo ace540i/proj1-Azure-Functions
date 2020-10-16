@@ -1,3 +1,4 @@
+export * from './alerts';
 export * from './AbnormalFlagEnum';
 export * from './GenderEnum';
 export * from './LocationEnum';
@@ -5,7 +6,6 @@ export * from './PatientModalityEnum';
 export * from './PatientTypeEnum';
 export * from './ResultTypeEnum';
 export * from './ResultStatusEnum';
-export * from './IACAlert';
 export * from './IACTestResult';
 export * from './ResultDataDTO';
 export * from './INonEligibleMessage';

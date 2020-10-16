@@ -1,6 +1,6 @@
 import { IACTestResult } from '.';
 
-export interface IACAlert {
+export interface ICreateAlertDTO {
   requisitionId: string;
   accessionNumber: string;
   facilityId: string;
@@ -31,4 +31,12 @@ export interface IACAlert {
   tags: string[];
   alertType: number;
   testResults: Array<IACTestResult>;
+  classificationReason: string;
+}
+
+export interface IAlertDTO extends ICreateAlertDTO {
+  id: string;
+  printStatus: number;
+  queueStatus: number;
+  timeCreated: string;
 }
