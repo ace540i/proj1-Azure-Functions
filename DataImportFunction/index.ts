@@ -40,6 +40,8 @@ const dataImporter: AzureFunction = async function (context: Context, myTimer: a
   context.log('Fetching items updated after: ', lastRunTimeInUTC);
   const results = await fetchNewItemsFromResultRepository(lastRunTimeInUTC);
 
+  context.log('Found following number of test results: ', results.length);
+
   // Step 2 : apply rules to get lists of cancelled, eligible,non-eligible tests and specimen conditions
 
   const { canceledTests, eligibleTests, nonEligibleTests, specimenConditions } = await parseResults(
@@ -52,6 +54,10 @@ const dataImporter: AzureFunction = async function (context: Context, myTimer: a
   const groupedCanceledTests = groupResults(canceledTests);
   const groupedEligibleTests = groupResults(eligibleTests);
   const groupedNonEligibleTests = groupResults(nonEligibleTests);
+
+  context.log('Found following number of canceled results: ', groupedCanceledTests.length);
+  context.log('Found following number of eligible results: ', groupedEligibleTests.length);
+  context.log('Found following number of non-eligible results: ', groupedNonEligibleTests.length);
 
   // Step 4 : send all tests to Azure Service Bus, starting with eligible tests
 
