@@ -20,7 +20,7 @@ const handleNonEligibleTest: AzureFunction = async function (
   try {
     const result = await saveNonEligibleTest(nonEligibleMessage);
 
-    context.log(`result of saving NonEligibleTest: ${result}`);
+    context.log(`result of saving NonEligibleTest: ${JSON.stringify(result)}`);
   } catch (e) {
     console.log(`Error in processing NonEligibleTest record: ${e.message}`);
     // upon error, Azure function is setup to retry processing a set number of times and move the message to DEAD-LETTER queue

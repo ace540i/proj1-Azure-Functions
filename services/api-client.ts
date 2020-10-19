@@ -4,6 +4,7 @@ import { IAlertDTO, ICreateAlertDTO } from '../types';
 import { IClassificationRule } from '../TierClassificationFunction/types';
 import { IFacilityDetails } from '../types/IFacilityDetails';
 import { ISpecimenCondition } from '../types/ISpecimenCondition';
+import { INonEligibleTest } from '../types/INonEligibleTest';
 
 const baseUrl = trimEnd(process.env.API_BASE_URL, '/');
 
@@ -68,6 +69,42 @@ export const createAlert = async (alert: ICreateAlertDTO): Promise<IAlertDTO> =>
 export const createSpecimenCondition = async (payload: Partial<ISpecimenCondition>): Promise<ISpecimenCondition> => {
   try {
     const { data } = await httpClient.post('/api/v1/specimen-conditions', payload);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const createNonEligibleTest = async (nonEligibleTest: INonEligibleTest): Promise<Record<string, unknown>> => {
+  try {
+    const { data } = await httpClient.post('/api/v1/non-eligible-tests', nonEligibleTest);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const searchNonEligibleTest = async (nonEligibleTest: INonEligibleTest): Promise<Record<string, unknown>> => {
+  try {
+    const { data } = await httpClient.get(
+      `/api/v1/non-eligible-tests/requisition/${nonEligibleTest.requisitionId}/accession/${nonEligibleTest.accessionNo}/patient/${nonEligibleTest.patientId}/facility/${nonEligibleTest.receivingFacility1}/order-test-code/${nonEligibleTest.compoundTestCode}`,
+    );
+    return data;
+  } catch (e) {
+    if (e.response.status === 404) {
+      return null;
+    }
+
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const updateNonEligibleTest = async (
+  nonEligibleTest: INonEligibleTest,
+  id: string,
+): Promise<Record<string, unknown>> => {
+  try {
+    const { data } = await httpClient.put(`/api/v1/non-eligible-tests/${id}`, nonEligibleTest);
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);

@@ -1,57 +1,81 @@
 import * as placDB from './save-non-eligible-test';
-import { ResultDataDTO } from '../../types';
 import { INonEligibleMessage } from '../../types/INonEligibleMessage';
+import { ResultDataDTO } from '../../types';
+import * as apiClient from '../../services/api-client';
 
-/**
- * Mock test cases to test saving non-eligible-test records to DB.
- */
-
-//missing requistionId and used this for negative test
-const alertRecordBad = {
-  patientId: '8000396695',
-  accessionNo: '650A26HJT',
-  receivingFacility1: 'B121737',
-  compoundTestCode: '747',
-  testName: 'Culture, MRSA Screen',
+const nonEligibleTest: Record<string, string> = {
+  requisitionId: 'REQ1234',
+  accessionNo: 'ACC00987',
+  receivingFacility1: 'A103770',
+  patientId: '213',
+  compoundTestCode: '123',
 };
 
-//expected result for good case. just use number of records saved for now
-const svedResult = {
-  recordsets: [],
-  recordset: null,
-  rowsAffected: [1],
-  output: { ['key1']: 'any' },
+const nonEligibleTestApi: Record<string, string | number> = {
+  id: 12,
+  requisitionId: 'REQ1234',
+  accessionNumber: 'ACC00987',
+  facilityId: 'A103770',
+  patientId: '213',
+  orderTestCode: '123',
+  rrEntityJson: JSON.stringify(nonEligibleTest),
+  rejectionReason: 'No classification rule found.',
+  timeCreated: '2020-10-04 12:34:12',
 };
 
 describe('Method: saveNonEligibleTest()', () => {
-  //negative test case
-  it('should return null if mssql client got an error, is not connected or the non eligible test alert record is not persisted', async () => {
-    const spy = jest.spyOn(placDB, 'saveNonEligibleTest').mockResolvedValue(null);
-
+  it('should throw error if resultdata is empty', async () => {
     const nonEligibleMessage: INonEligibleMessage = {
       reason: 'No classification rule found.',
-      resultData: [alertRecordBad as ResultDataDTO],
+      resultData: [],
     };
 
-    const result = await placDB.saveNonEligibleTest(nonEligibleMessage);
-
-    expect(spy).toBeCalledWith(nonEligibleMessage);
-    expect(result).toBe(null);
+    expect(async () => await placDB.saveNonEligibleTest(nonEligibleMessage)).rejects.toThrowError(
+      'ResultData is empty',
+    );
   });
 
-  //positive test case
-  it('should return rowsAffected as [1] if the non-eligible-test record is persisted successfully', async () => {
-    const spy = jest.spyOn(placDB, 'saveNonEligibleTest').mockResolvedValue(svedResult);
+  it('should create new non eligible test if is not found on api', async () => {
+    const spySearch = jest.spyOn(apiClient, 'searchNonEligibleTest').mockResolvedValue(null);
+    const spy = jest.spyOn(apiClient, 'createNonEligibleTest').mockResolvedValue(nonEligibleTestApi);
 
     const nonEligibleMessage: INonEligibleMessage = {
       reason: 'No classification rule found.',
-      resultData: [alertRecordBad as ResultDataDTO],
+      resultData: [(nonEligibleTest as unknown) as ResultDataDTO],
     };
 
-    const result = await placDB.saveNonEligibleTest(nonEligibleMessage);
+    const data = await placDB.saveNonEligibleTest(nonEligibleMessage);
 
-    expect(spy).toBeCalledWith(nonEligibleMessage);
-    expect(result.rowsAffected.length).toBe(1);
-    expect(result.rowsAffected[0]).toBe(1);
+    expect(spySearch).toBeCalled();
+    expect(spy).toBeCalled();
+    expect(data).toMatchObject(nonEligibleTestApi);
+  });
+
+  it('should update non eligible test if is found on api', async () => {
+    const spySearch = jest.spyOn(apiClient, 'searchNonEligibleTest').mockResolvedValue(nonEligibleTestApi);
+    const spy = jest.spyOn(apiClient, 'updateNonEligibleTest').mockResolvedValue(nonEligibleTestApi);
+
+    const nonEligibleMessage: INonEligibleMessage = {
+      reason: 'No classification rule found.',
+      resultData: [(nonEligibleTest as unknown) as ResultDataDTO],
+    };
+
+    const data = await placDB.saveNonEligibleTest(nonEligibleMessage);
+
+    expect(spySearch).toBeCalled();
+    expect(spy).toBeCalled();
+    expect(data).toMatchObject(nonEligibleTestApi);
+  });
+
+  it('should throw Error if we get an error on the api', async () => {
+    const spy = jest.spyOn(apiClient, 'searchNonEligibleTest').mockRejectedValue(new Error('Error API'));
+
+    const nonEligibleMessage: INonEligibleMessage = {
+      reason: 'No classification rule found.',
+      resultData: [(nonEligibleTest as unknown) as ResultDataDTO],
+    };
+
+    expect(spy).toBeCalled();
+    expect(async () => await placDB.saveNonEligibleTest(nonEligibleMessage)).rejects.toThrow('Error API');
   });
 });
