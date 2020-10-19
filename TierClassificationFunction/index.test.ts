@@ -20,6 +20,8 @@ describe('Function: Tier Classifiation', () => {
     fetchFacilityDetailByLocation: jest.spyOn(apiClient, 'fetchFacilityDetailByLocation'),
     fetchClassificationRules: jest.spyOn(apiClient, 'fetchClassificationRules'),
     createAlert: jest.spyOn(apiClient, 'createAlert').mockResolvedValue({} as IAlertDTO),
+    updateAlert: jest.spyOn(apiClient, 'updateAlert').mockResolvedValue({} as IAlertDTO),
+    getExistingAlert: jest.spyOn(apiClient, 'getExistingAlert').mockResolvedValue(null),
   };
 
   const spyBus = {
@@ -350,7 +352,7 @@ describe('Function: Tier Classifiation', () => {
   });
 
   describe('If test HAS been classified', () => {
-    it('should create alert with highest tier', async () => {
+    it("should create alert with highest tier if alert doesn't exist on API", async () => {
       // given
 
       spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
@@ -370,7 +372,9 @@ describe('Function: Tier Classifiation', () => {
         .mockResolvedValueOnce(3)
         .mockResolvedValueOnce(2);
 
-      const alertSpy = spyApi.createAlert.mockReset();
+      const alertExistSpy = spyApi.getExistingAlert.mockReset().mockResolvedValue(null);
+
+      const alertCreateSpy = spyApi.createAlert.mockReset();
 
       jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
         requisitionId: '1',
@@ -400,8 +404,73 @@ describe('Function: Tier Classifiation', () => {
       await tierClassificationFunction(context, payload);
 
       // then
-      expect(alertSpy).toHaveBeenCalledTimes(1);
-      expect(alertSpy).toHaveBeenCalledWith({
+      expect(alertExistSpy).toHaveBeenCalledTimes(1);
+      expect(alertCreateSpy).toHaveBeenCalledTimes(1);
+      expect(alertCreateSpy).toHaveBeenCalledWith({
+        tier: 3,
+        requisitionId: '1',
+        accessionNumber: '2',
+        orderTestCode: '3',
+        tags: ['External', 'Custom'],
+        classificationReason: expect.any(String),
+      });
+    });
+
+    it('should update alert with highest tier if alert exist on API', async () => {
+      // given
+
+      spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
+        intExtStudy: 'I',
+      } as IFacilityDetails);
+
+      jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(2);
+      jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(3);
+      jest.spyOn(tags, 'computeTags').mockReturnValue(['External', 'Custom']);
+      jest.spyOn(classification, 'getSubtestClassification').mockResolvedValue(0);
+      spyApi.fetchClassificationRules.mockReset().mockResolvedValue([{}, {}, {}] as IClassificationRule[]);
+      jest.spyOn(rulesHelpers, 'formatClassificationRuleForEngine').mockReturnValue({} as IEngineRule);
+      jest
+        .spyOn(classification, 'getSubtestClassification')
+        .mockReset()
+        .mockResolvedValueOnce(1)
+        .mockResolvedValueOnce(3)
+        .mockResolvedValueOnce(2);
+
+      const alertExistSpy = spyApi.getExistingAlert.mockReset().mockResolvedValue({ id: '123' } as IAlertDTO);
+
+      const alertUpdateSpy = spyApi.updateAlert.mockResolvedValue({} as IAlertDTO);
+
+      jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
+        requisitionId: '1',
+        accessionNumber: '2',
+        orderTestCode: '3',
+      } as ICreateAlertDTO);
+
+      const payload = [
+        {
+          receivingFacility1: 123,
+          eastWestFlag: 'SE',
+          testCode: '200C',
+        },
+        {
+          receivingFacility1: 123,
+          eastWestFlag: 'SE',
+          testCode: '200D',
+        },
+        {
+          receivingFacility1: 123,
+          eastWestFlag: 'SE',
+          testCode: '200E',
+        },
+      ];
+
+      // when
+      await tierClassificationFunction(context, payload);
+
+      // then
+      expect(alertExistSpy).toHaveBeenCalledTimes(1);
+      expect(alertUpdateSpy).toHaveBeenCalledTimes(1);
+      expect(alertUpdateSpy).toHaveBeenCalledWith('123', {
         tier: 3,
         requisitionId: '1',
         accessionNumber: '2',
@@ -483,6 +552,8 @@ describe('Function: Tier Classifiation', () => {
           testCode: '200H',
         },
       ];
+
+      spyApi.getExistingAlert.mockReset().mockResolvedValue(null);
 
       // when
       await tierClassificationFunction(context, resultItems);

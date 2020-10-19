@@ -1,5 +1,5 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { ICreateAlertDTO, ResultDataDTO } from '../types';
+import { IAlertDTO, ICreateAlertDTO, ResultDataDTO } from '../types';
 import { getSubtestClassification } from './utils/classification';
 import { IClassificationRule, IEngineRule } from './types';
 import { formatClassificationRuleForEngine } from './utils/rules';
@@ -126,7 +126,13 @@ const tierClassificationFunction: AzureFunction = async function (
   context.log('Sending alert with tier: ', highestTier);
 
   try {
-    await apiClient.createAlert(alert);
+    const doesAlertExist: IAlertDTO = await apiClient.getExistingAlert(alert);
+
+    if (doesAlertExist) {
+      await apiClient.updateAlert(doesAlertExist.id, alert);
+    } else {
+      await apiClient.createAlert(alert);
+    }
   } catch (e) {
     context.log('[ERROR] Unable to create alert for given test.', e.message);
     // TODO: we'll need to handle this exception in a next story - to be defined

@@ -66,6 +66,30 @@ export const createAlert = async (alert: ICreateAlertDTO): Promise<IAlertDTO> =>
   }
 };
 
+export const getExistingAlert = async (alert: ICreateAlertDTO): Promise<IAlertDTO> => {
+  try {
+    const { data } = await httpClient.get(
+      `/api/v1/alerts/requisition/${alert.requisitionId}/accession/${alert.accessionNumber}/patient/${alert.patientId}/facility/${alert.facilityId}/order-test-code/${alert.orderTestCode}`,
+    );
+    return data;
+  } catch (e) {
+    if (e.response.status === 404) {
+      return null;
+    }
+
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const updateAlert = async (id: string, alert: ICreateAlertDTO): Promise<IAlertDTO> => {
+  try {
+    const { data } = await httpClient.put(`/api/v1/alerts/${id}`, alert);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
 export const createSpecimenCondition = async (payload: Partial<ISpecimenCondition>): Promise<ISpecimenCondition> => {
   try {
     const { data } = await httpClient.post('/api/v1/specimen-conditions', payload);
