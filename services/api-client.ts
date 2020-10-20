@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { trimEnd } from 'lodash';
-import { IAlertDTO, ICreateAlertDTO } from '../types';
+import { IACTestResult, IAlertDTO, ICreateAlertDTO, ISavedTestResult } from '../types';
 import { IClassificationRule } from '../TierClassificationFunction/types';
 import { IFacilityDetails } from '../types/IFacilityDetails';
 import { ISpecimenCondition } from '../types/ISpecimenCondition';
@@ -73,7 +73,7 @@ export const getExistingAlert = async (alert: ICreateAlertDTO): Promise<IAlertDT
     );
     return data;
   } catch (e) {
-    if (e.response.status === 404) {
+    if (e.response && e.response.status === 404) {
       return null;
     }
 
@@ -81,9 +81,46 @@ export const getExistingAlert = async (alert: ICreateAlertDTO): Promise<IAlertDT
   }
 };
 
-export const updateAlert = async (id: string, alert: ICreateAlertDTO): Promise<IAlertDTO> => {
+export const updateAlert = async (id: number, alert: ICreateAlertDTO): Promise<IAlertDTO> => {
   try {
     const { data } = await httpClient.put(`/api/v1/alerts/${id}`, alert);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const getExistingTestResult = async (
+  alertId: number,
+  resultTestCode: string,
+): Promise<ISavedTestResult | null> => {
+  try {
+    const { data } = await httpClient.get(`/api/v1/test-results/alert/${alertId}/result-test-code/${resultTestCode}`);
+    return data;
+  } catch (e) {
+    if (e.response && e.response.status === 404) {
+      return null;
+    }
+
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const createTestResult = async (alertId: number, testResult: IACTestResult): Promise<ISavedTestResult> => {
+  try {
+    const { data } = await httpClient.post('/api/v1/test-results', {
+      alertId,
+      ...testResult,
+    });
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const updateTestResult = async (id: number, testResult: IACTestResult): Promise<ISavedTestResult> => {
+  try {
+    const { data } = await httpClient.put(`/api/v1/test-results/${id}`, testResult);
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
