@@ -19,7 +19,6 @@ describe('Tier Classification / Utils / Alerts', () => {
       fakeAlert = {
         requisitionId: 'REQ-111',
         accessionNumber: 'ACC-222',
-        facilityId: 'A100100',
         patientId: 'PAT-333',
         patientName: 'John Doe',
         patientType: 1,
