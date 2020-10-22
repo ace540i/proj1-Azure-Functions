@@ -3,15 +3,15 @@ import { IACTestResult, IAlertDTO, IAlertDataWithResults, ICreateAlertDTO, ISave
 import * as apiClient from '../../services/api-client';
 
 export const pushAlertToPlac = async (alert: IAlertDataWithResults): Promise<void> => {
-  const savedAlert = await createOrUpdateAlert(omit(alert, 'testResults'));
+  const savedAlert = await createOrUpdateAlert(omit(alert, 'testResults'), alert.testResults[0].resultTestCode);
 
   for (const testResult of alert.testResults) {
     await createOrUpdateTestResult(savedAlert.id, testResult);
   }
 };
 
-export const createOrUpdateAlert = async (alert: ICreateAlertDTO): Promise<IAlertDTO> => {
-  const existingAlert: IAlertDTO = await apiClient.getExistingAlert(alert);
+export const createOrUpdateAlert = async (alert: ICreateAlertDTO, resultTestCode: string): Promise<IAlertDTO> => {
+  const existingAlert: IAlertDTO = await apiClient.getExistingAlert(alert, resultTestCode);
 
   let savedAlert;
 

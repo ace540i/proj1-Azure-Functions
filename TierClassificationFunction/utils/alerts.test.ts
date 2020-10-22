@@ -14,6 +14,7 @@ describe('Tier Classification / Utils / Alerts', () => {
 
   describe('Method: createOrUpdateAlert()', () => {
     let fakeAlert: ICreateAlertDTO = {} as ICreateAlertDTO;
+    const resultTestCode = '200D';
 
     beforeEach(() => {
       fakeAlert = {
@@ -35,7 +36,7 @@ describe('Tier Classification / Utils / Alerts', () => {
       spyApi.getExistingAlert.mockReset().mockResolvedValue(null);
 
       // when
-      await createOrUpdateAlert(fakeAlert);
+      await createOrUpdateAlert(fakeAlert, resultTestCode);
 
       // then
       expect(spyApi.createAlert).toHaveBeenCalledTimes(1);
@@ -50,7 +51,7 @@ describe('Tier Classification / Utils / Alerts', () => {
       spyApi.getExistingAlert.mockReset().mockResolvedValue({ id: 123 } as IAlertDTO);
 
       // when
-      await createOrUpdateAlert(fakeAlert);
+      await createOrUpdateAlert(fakeAlert, resultTestCode);
 
       // then
       expect(spyApi.updateAlert).toHaveBeenCalledTimes(1);
