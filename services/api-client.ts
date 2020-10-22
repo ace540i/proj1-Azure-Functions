@@ -69,7 +69,7 @@ export const createAlert = async (alert: ICreateAlertDTO): Promise<IAlertDTO> =>
 export const getExistingAlert = async (alert: ICreateAlertDTO): Promise<IAlertDTO> => {
   try {
     const { data } = await httpClient.get(
-      `/api/v1/alerts/requisition/${alert.requisitionId}/accession/${alert.accessionNumber}/patient/${alert.patientId}/facility/${alert.facilityId}/order-test-code/${alert.orderTestCode}`,
+      `/api/v1/alerts/requisition/${alert.requisitionId}/accession/${alert.accessionNumber}/patient/${alert.patientId}/facility/${alert.hlabFacilityNumber}/order-test-code/${alert.orderTestCode}`,
     );
     return data;
   } catch (e) {

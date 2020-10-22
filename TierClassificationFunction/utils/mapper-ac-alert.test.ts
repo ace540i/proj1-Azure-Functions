@@ -7,7 +7,6 @@ const resultDataDTO = (dataDTO as unknown) as ResultDataDTO[];
 const alert: Partial<IAlertDataWithResults> = {
   requisitionId: 'REQ1234',
   accessionNumber: 'ACC00987',
-  facilityId: 'A103770',
   orderTestCode: '250',
   orderTestName: 'Potassium',
   orderMethod: 'CHEM',

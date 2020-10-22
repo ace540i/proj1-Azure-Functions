@@ -1,7 +1,6 @@
 export interface ICreateAlertDTO {
   requisitionId: string;
   accessionNumber: string;
-  facilityId: string;
   patientId: string;
   patientName: string;
   patientType: number;
