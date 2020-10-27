@@ -56,7 +56,6 @@ export interface IACTestResult {
   specimenReceivedDateTime: number;
   collectionDateTime: number;
   releaseDateTime: string;
-  messageReceivedDateTime: string;
   lastUpdateTime: string;
   timeCreated: string;
 }

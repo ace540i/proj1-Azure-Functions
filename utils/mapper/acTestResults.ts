@@ -30,6 +30,5 @@ export const mappingACTestResults: MapperObject = {
     return moment(`${date}T${time}`).format('YYYY-MM-DD HH:mm:ss');
   },
   lastUpdateTime: 'lastUpdateTime',
-  messageReceivedDateTime: 'messageDateTime',
   timeCreated: 'creationTime',
 };

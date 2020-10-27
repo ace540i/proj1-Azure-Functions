@@ -47,7 +47,6 @@ const alert: Partial<IAlertDataWithResults> = {
       collectionDateTime: 202009010000,
       releaseDateTime: '2020-09-04 23:01:00',
       lastUpdateTime: '2020-09-05 02:06:46.012574',
-      messageReceivedDateTime: '202009042301',
       timeCreated: '2020-09-05 02:01:15.732474',
     },
     {
@@ -66,7 +65,6 @@ const alert: Partial<IAlertDataWithResults> = {
       collectionDateTime: 202009010000,
       releaseDateTime: '2020-09-04 23:01:00',
       lastUpdateTime: '2020-09-05 02:06:46.012574',
-      messageReceivedDateTime: '202009042301',
       timeCreated: '2020-09-05 02:01:15.732474',
     },
   ],
