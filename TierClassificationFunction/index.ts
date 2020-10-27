@@ -1,6 +1,6 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { IAlertDataWithResults, ResultDataDTO } from '../types';
-import { getSubtestClassification } from './utils/classification';
+import { AlertTypesEnum, IAlertDataWithResults, ResultDataDTO } from '../types';
+import { getCustomTier, getSubtestClassification } from './utils/classification';
 import { IClassificationRule, IEngineRule } from './types';
 import { formatClassificationRuleForEngine } from './utils/rules';
 import { createAlertObjectFromResultItem } from './utils/mapper-ac-alert';
@@ -65,12 +65,17 @@ const classifySubGroup = async (
   // Array to store tier for each subresult, we will then return the highest one
   const tiers = [];
 
+  // Custom tiers are defined if Custom Alert or Custom Exception flags are set in RR record
+  const customTiers = [];
+
   const tags: string[] = computeTags(facility, groupedResults);
+  let alertType = AlertTypesEnum.NORMAL;
 
   // Step 2 : fetch and evaluate applicable rules for each subtest, sorted by priority, from highest to lowest
 
   for (const subResult of groupedResults) {
     let subtestTier = 0;
+    let subtestCustomTier = 0;
 
     const testCode =
       groupedResults[0].orderMethod && groupedResults[0].orderMethod.toLowerCase() === 'micro'
@@ -111,13 +116,36 @@ const classifySubGroup = async (
     } else {
       reasoningSteps.push(`Subtest ${subResult.testCode} not classified.`);
     }
+
+    subtestCustomTier = getCustomTier(subResult);
+
+    if (subtestCustomTier) {
+      customTiers.push(subtestCustomTier);
+      reasoningSteps.push(`Subtest ${subResult.testCode} has a Custom tier of ${subtestCustomTier}.`);
+    }
   }
 
-  // Step 3A: If no Tier found, ignore the test - send it to 'non-eligible' service bus topic
+  // Step 3: define highest computed tier
 
-  const filteredTiers = tiers.filter((tier) => tier > 0);
-  const highestTier = Math.min(...filteredTiers) || 0;
-  reasoningSteps.push(`Highest Tier is ${highestTier}.`);
+  const filteredComputedTiers = tiers.filter((tier) => tier > 0);
+  const highestComputedTier = Math.min(...filteredComputedTiers) || 0;
+  reasoningSteps.push(`Highest Computed Tier is ${highestComputedTier}.`);
+
+  // Step 4: compare computed with custom tiers, and define highest value
+
+  let highestTier: number = highestComputedTier;
+  const highestCustomTier = customTiers.length ? Math.min(...customTiers) : 0;
+
+  if (highestCustomTier) {
+    reasoningSteps.push(`Highest Custom Tier is ${highestCustomTier}.`);
+    alertType = AlertTypesEnum.CUSTOM;
+
+    if (highestCustomTier < highestComputedTier) {
+      highestTier = highestCustomTier;
+    }
+  }
+
+  // Step 5A: If no Tier found, ignore the test - send it to 'non-eligible' service bus topic
 
   if (!tiers.length || !(highestTier >= 1 && highestTier <= 4)) {
     context.log('Sending to non-eligible topic');
@@ -131,7 +159,7 @@ const classifySubGroup = async (
     return;
   }
 
-  // Step 3B : if a tier matches, create the alert, using PLAC API client
+  // Step 5B : if a tier matches, create the alert, using PLAC API client
 
   reasoningSteps.push(`Alert classified as Tier ${highestTier}.`);
 
@@ -139,6 +167,7 @@ const classifySubGroup = async (
     ...createAlertObjectFromResultItem(groupedResults),
     tier: highestTier,
     tags,
+    alertType,
     classificationReason: reasoningSteps.join(' '),
   };
 

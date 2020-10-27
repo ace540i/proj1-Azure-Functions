@@ -64,3 +64,9 @@ export interface IACTestResult {
 export interface ISavedTestResult extends IACTestResult {
   id: number;
 }
+
+export enum AlertTypesEnum {
+  NORMAL,
+  CORRECTED,
+  CUSTOM,
+}

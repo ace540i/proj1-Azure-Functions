@@ -38,3 +38,17 @@ export const getTierFromEventType = (event: TClassificationEventType): number =>
 
   return events[event] || 0;
 };
+
+export const getCustomTier = (resultItem: ResultDataDTO): number => {
+  const resultComments = resultItem.resultComments ? resultItem.resultComments.toLowerCase() : null;
+
+  if (resultComments && resultComments.indexOf('custom alert') > -1) {
+    return 2;
+  }
+
+  if (resultComments && resultComments.indexOf('custom exception') > -1) {
+    return 3;
+  }
+
+  return 0;
+};
