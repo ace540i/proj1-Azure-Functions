@@ -1,6 +1,6 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { ICreateAlertDTO, ResultDataDTO } from '../types';
-import { getSubtestClassification } from './utils/classification';
+import { AlertTypesEnum, IAlertDataWithResults, ResultDataDTO } from '../types';
+import { getCustomTier, getSubtestClassification } from './utils/classification';
 import { IClassificationRule, IEngineRule } from './types';
 import { formatClassificationRuleForEngine } from './utils/rules';
 import { createAlertObjectFromResultItem } from './utils/mapper-ac-alert';
@@ -9,6 +9,8 @@ import { getFacilityTypeValue, getPatientTypeValue } from './utils/enum-mappers'
 import { sendToServiceBusTopic } from '../utils/serviceBus';
 import { computeTags } from './utils/tags';
 import { locationMapper } from '../utils/mapper/location';
+import { pushAlertToPlac } from './utils/alerts';
+import { IFacilityDetails } from '../types/IFacilityDetails';
 
 const tierClassificationFunction: AzureFunction = async function (
   context: Context,
@@ -21,12 +23,6 @@ const tierClassificationFunction: AzureFunction = async function (
     return;
   }
 
-  // Used to compute classificationReason
-  const reasoningSteps = [];
-
-  // Array to store tier for each subresult, we will then return the highest one
-  const tiers = [];
-
   // Step 1: fetch FacilityInfo from PLAC API
   // If no facility found, skip this test
 
@@ -36,23 +32,50 @@ const tierClassificationFunction: AzureFunction = async function (
   let facility;
   let facilityType: number;
   let patientType: number;
-  let tags: string[] = [];
 
   try {
     facility = await apiClient.fetchFacilityDetailByLocation(facilityId, locationMapper[eastWestFlag] as string);
     facilityType = getFacilityTypeValue(facility.intExtStudy as string);
     patientType = getPatientTypeValue(groupedResults[0].patientType);
-    tags = computeTags(facility, groupedResults);
   } catch (e) {
     context.log('Error while fetching facility type, skipping.');
     context.log(e.message);
     return;
   }
 
+  if (groupedResults[0].orderMethod && groupedResults[0].orderMethod.toLowerCase() === 'micro') {
+    await classifySubGroup(context, groupedResults, facility, facilityType, patientType);
+  } else {
+    for (const subResult of groupedResults) {
+      await classifySubGroup(context, [subResult], facility, facilityType, patientType);
+    }
+  }
+};
+
+const classifySubGroup = async (
+  context: Context,
+  groupedResults: ResultDataDTO[],
+  facility: IFacilityDetails,
+  facilityType: number,
+  patientType: number,
+) => {
+  // Used to compute classificationReason
+  const reasoningSteps = [];
+
+  // Array to store tier for each subresult, we will then return the highest one
+  const tiers = [];
+
+  // Custom tiers are defined if Custom Alert or Custom Exception flags are set in RR record
+  const customTiers = [];
+
+  const tags: string[] = computeTags(facility, groupedResults);
+  let alertType = AlertTypesEnum.NORMAL;
+
   // Step 2 : fetch and evaluate applicable rules for each subtest, sorted by priority, from highest to lowest
 
   for (const subResult of groupedResults) {
     let subtestTier = 0;
+    let subtestCustomTier = 0;
 
     const testCode =
       groupedResults[0].orderMethod && groupedResults[0].orderMethod.toLowerCase() === 'micro'
@@ -93,14 +116,38 @@ const tierClassificationFunction: AzureFunction = async function (
     } else {
       reasoningSteps.push(`Subtest ${subResult.testCode} not classified.`);
     }
+
+    subtestCustomTier = getCustomTier(subResult);
+
+    if (subtestCustomTier) {
+      customTiers.push(subtestCustomTier);
+      reasoningSteps.push(`Subtest ${subResult.testCode} has a Custom tier of ${subtestCustomTier}.`);
+    }
   }
 
-  // Step 3A: If no Tier found, ignore the test - send it to 'non-eligible' service bus topic
+  // Step 3: define highest computed tier
 
-  const highestTier = Math.max(...tiers);
-  reasoningSteps.push(`Highest Tier is ${highestTier}.`);
+  const filteredComputedTiers = tiers.filter((tier) => tier > 0);
+  const highestComputedTier = Math.min(...filteredComputedTiers) || 0;
+  reasoningSteps.push(`Highest Computed Tier is ${highestComputedTier}.`);
 
-  if (!tiers.length || !highestTier) {
+  // Step 4: compare computed with custom tiers, and define highest value
+
+  let highestTier: number = highestComputedTier;
+  const highestCustomTier = customTiers.length ? Math.min(...customTiers) : 0;
+
+  if (highestCustomTier) {
+    reasoningSteps.push(`Highest Custom Tier is ${highestCustomTier}.`);
+    alertType = AlertTypesEnum.CUSTOM;
+
+    if (highestCustomTier < highestComputedTier) {
+      highestTier = highestCustomTier;
+    }
+  }
+
+  // Step 5A: If no Tier found, ignore the test - send it to 'non-eligible' service bus topic
+
+  if (!tiers.length || !(highestTier >= 1 && highestTier <= 4)) {
     context.log('Sending to non-eligible topic');
 
     const reason = tiers.length > 0 ? 'No tier condition applies.' : 'No classification rule found.';
@@ -112,21 +159,22 @@ const tierClassificationFunction: AzureFunction = async function (
     return;
   }
 
-  // Step 3B : if a tier matches, create the alert, using PLAC API client
+  // Step 5B : if a tier matches, create the alert, using PLAC API client
 
   reasoningSteps.push(`Alert classified as Tier ${highestTier}.`);
 
-  const alert: ICreateAlertDTO = {
+  const alert: IAlertDataWithResults = {
     ...createAlertObjectFromResultItem(groupedResults),
     tier: highestTier,
     tags,
+    alertType,
     classificationReason: reasoningSteps.join(' '),
   };
 
   context.log('Sending alert with tier: ', highestTier);
 
   try {
-    await apiClient.createAlert(alert);
+    await pushAlertToPlac(alert);
   } catch (e) {
     context.log('[ERROR] Unable to create alert for given test.', e.message);
     // TODO: we'll need to handle this exception in a next story - to be defined

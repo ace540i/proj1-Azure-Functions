@@ -4,22 +4,22 @@ export type IRuleEngineOperator = (factValue: string, jsonValue: string | string
 
 const customOperators: Record<string, IRuleEngineOperator> = {
   startsWith: (factValue, jsonValue: string) => {
-    if (!factValue.length) return false;
+    if (!factValue || !factValue.length) return false;
     return factValue.toLowerCase().indexOf(jsonValue.toLowerCase()) === 0;
   },
 
   includes: (factValue, jsonValue: string) => {
-    if (!factValue.length) return false;
+    if (!factValue || !factValue.length) return false;
     return factValue.toLowerCase().indexOf(jsonValue.toLowerCase()) > -1;
   },
 
   includesOneOf: (factValue, jsonValue: string[]) => {
-    if (!factValue.length || !Array.isArray(jsonValue)) return false;
+    if (!factValue || !factValue.length || !Array.isArray(jsonValue)) return false;
     return jsonValue.some((keyword) => factValue.toLowerCase().indexOf(keyword.toLowerCase()) > -1);
   },
 
   doesNotIncludeOneOf: (factValue, jsonValue: string[]) => {
-    if (!factValue.length || !Array.isArray(jsonValue)) return true;
+    if (!factValue || !factValue.length || !Array.isArray(jsonValue)) return true;
     return !jsonValue.some((keyword) => factValue.toLowerCase().indexOf(keyword.toLowerCase()) > -1);
   },
 

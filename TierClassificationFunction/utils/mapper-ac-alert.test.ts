@@ -1,13 +1,12 @@
 import { createAlertObjectFromResultItem } from './mapper-ac-alert';
-import { ResultDataDTO, ICreateAlertDTO } from '../../types';
+import { ResultDataDTO, IAlertDataWithResults } from '../../types';
 import dataDTO from '../utils/testing-data/testing-resultset.json';
 
 const resultDataDTO = (dataDTO as unknown) as ResultDataDTO[];
 
-const alert: Partial<ICreateAlertDTO> = {
+const alert: Partial<IAlertDataWithResults> = {
   requisitionId: 'REQ1234',
   accessionNumber: 'ACC00987',
-  facilityId: 'A103770',
   orderTestCode: '250',
   orderTestName: 'Potassium',
   orderMethod: 'CHEM',
@@ -48,7 +47,6 @@ const alert: Partial<ICreateAlertDTO> = {
       collectionDateTime: 202009010000,
       releaseDateTime: '2020-09-04 23:01:00',
       lastUpdateTime: '2020-09-05 02:06:46.012574',
-      messageReceivedDateTime: '202009042301',
       timeCreated: '2020-09-05 02:01:15.732474',
     },
     {
@@ -67,7 +65,6 @@ const alert: Partial<ICreateAlertDTO> = {
       collectionDateTime: 202009010000,
       releaseDateTime: '2020-09-04 23:01:00',
       lastUpdateTime: '2020-09-05 02:06:46.012574',
-      messageReceivedDateTime: '202009042301',
       timeCreated: '2020-09-05 02:01:15.732474',
     },
   ],
@@ -89,7 +86,7 @@ describe('Method: createAlertObjectFromResultItem()', () => {
 
   it('should return ACAlert with 1 test result', async () => {
     const copyDTP: ResultDataDTO[] = resultDataDTO;
-    const copyAlert: Partial<ICreateAlertDTO> = { ...alert };
+    const copyAlert: Partial<IAlertDataWithResults> = { ...alert };
     copyDTP.splice(0, 1);
     copyAlert.testResults = copyAlert.testResults.splice(0, 1);
     const result = createAlertObjectFromResultItem(copyDTP);

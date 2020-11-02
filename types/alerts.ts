@@ -1,9 +1,6 @@
-import { IACTestResult } from '.';
-
 export interface ICreateAlertDTO {
   requisitionId: string;
   accessionNumber: string;
-  facilityId: string;
   patientId: string;
   patientName: string;
   patientType: number;
@@ -30,13 +27,45 @@ export interface ICreateAlertDTO {
   tier: number;
   tags: string[];
   alertType: number;
-  testResults: Array<IACTestResult>;
   classificationReason: string;
 }
 
+export interface IAlertDataWithResults extends ICreateAlertDTO {
+  testResults: Array<IACTestResult>;
+}
+
 export interface IAlertDTO extends ICreateAlertDTO {
-  id: string;
+  id: number;
   printStatus: number;
   queueStatus: number;
   timeCreated: string;
+}
+
+export interface IACTestResult {
+  performingLabId: string;
+  resultTestCode: string;
+  resultTestName: string;
+  resultStatus: number;
+  result: string;
+  resultType: number;
+  resultComments: string;
+  units: string;
+  referenceRange: string;
+  abnormalFlag: number;
+  reportNotes: string;
+  specimenReceivedDateTime: number;
+  collectionDateTime: number;
+  releaseDateTime: string;
+  lastUpdateTime: string;
+  timeCreated: string;
+}
+
+export interface ISavedTestResult extends IACTestResult {
+  id: number;
+}
+
+export enum AlertTypesEnum {
+  NORMAL,
+  CORRECTED,
+  CUSTOM,
 }

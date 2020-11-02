@@ -11,7 +11,6 @@ import {
 export const mappingACAlert: MapperObject = {
   requisitionId: 'requisitionId',
   accessionNumber: 'accessionNo',
-  facilityId: 'receivingFacility1',
   patientId: 'patientId',
   patientName: 'patientName',
   patientType: (data: Record<string, any>): number => enumValueToIndex(PatientTypeValues, data.patientType),

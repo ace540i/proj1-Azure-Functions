@@ -8,10 +8,11 @@ import { IClassificationRule, IEngineRule } from './types';
 import * as rulesHelpers from './utils/rules';
 import * as classification from './utils/classification';
 import * as alertMapper from './utils/mapper-ac-alert';
-import { IAlertDTO, ICreateAlertDTO } from '../types';
+import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO } from '../types';
 import { IFacilityDetails } from '../types/IFacilityDetails';
+import * as alertUtils from './utils/alerts';
 
-describe('Function: Tier Classifiation', () => {
+describe('Function: Tier Classification', () => {
   const context: Context = ({
     log: jest.fn(),
   } as unknown) as Context;
@@ -25,6 +26,8 @@ describe('Function: Tier Classifiation', () => {
   const spyBus = {
     sendToServiceBusTopic: jest.spyOn(serviceBus, 'sendToServiceBusTopic').mockResolvedValue(null),
   };
+
+  const createOrUpdateSpy = jest.spyOn(alertUtils, 'pushAlertToPlac');
 
   describe('If payload is not a valid array', () => {
     it('should log a message if payload is not a array', () => {
@@ -314,16 +317,19 @@ describe('Function: Tier Classifiation', () => {
             receivingFacility1: 123,
             eastWestFlag: 'SE',
             testCode: '200C',
+            orderMethod: 'MICRO',
           },
           {
             receivingFacility1: 123,
             eastWestFlag: 'SE',
             testCode: '200D',
+            orderMethod: 'MICRO',
           },
           {
             receivingFacility1: 123,
             eastWestFlag: 'SE',
             testCode: '200E',
+            orderMethod: 'MICRO',
           },
         ];
       });
@@ -339,7 +345,7 @@ describe('Function: Tier Classifiation', () => {
 
         // then
 
-        expect(spyApi.createAlert).not.toHaveBeenCalled();
+        expect(createOrUpdateSpy).not.toHaveBeenCalled();
 
         expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledWith('sbt-non-eligible', {
           reason: 'No tier condition applies.',
@@ -370,29 +376,32 @@ describe('Function: Tier Classifiation', () => {
         .mockResolvedValueOnce(3)
         .mockResolvedValueOnce(2);
 
-      const alertSpy = spyApi.createAlert.mockReset();
+      const alertSpy = createOrUpdateSpy.mockReset();
 
       jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
         requisitionId: '1',
         accessionNumber: '2',
         orderTestCode: '3',
-      } as ICreateAlertDTO);
+      } as IAlertDataWithResults);
 
       const payload = [
         {
           receivingFacility1: 123,
           eastWestFlag: 'SE',
           testCode: '200C',
+          orderMethod: 'MICRO',
         },
         {
           receivingFacility1: 123,
           eastWestFlag: 'SE',
           testCode: '200D',
+          orderMethod: 'MICRO',
         },
         {
           receivingFacility1: 123,
           eastWestFlag: 'SE',
           testCode: '200E',
+          orderMethod: 'MICRO',
         },
       ];
 
@@ -402,12 +411,13 @@ describe('Function: Tier Classifiation', () => {
       // then
       expect(alertSpy).toHaveBeenCalledTimes(1);
       expect(alertSpy).toHaveBeenCalledWith({
-        tier: 3,
+        tier: 1,
         requisitionId: '1',
         accessionNumber: '2',
         orderTestCode: '3',
         tags: ['External', 'Custom'],
         classificationReason: expect.any(String),
+        alertType: AlertTypesEnum.NORMAL,
       });
     });
   });
@@ -463,24 +473,26 @@ describe('Function: Tier Classifiation', () => {
         .mockResolvedValueOnce(2)
         .mockResolvedValueOnce(0);
 
-      const createAlertSpy = spyApi.createAlert.mockReset();
+      const createAlertSpy = createOrUpdateSpy.mockReset();
 
       jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
         requisitionId: '1',
         accessionNumber: '2',
         orderTestCode: '3',
-      } as ICreateAlertDTO);
+      } as IAlertDataWithResults);
 
       const resultItems = [
         {
           receivingFacility1: 123,
           eastWestFlag: 'SE',
           testCode: '200C',
+          orderMethod: 'MICRO',
         },
         {
           receivingFacility1: 123,
           eastWestFlag: 'SE',
           testCode: '200H',
+          orderMethod: 'MICRO',
         },
       ];
 
@@ -494,7 +506,7 @@ describe('Function: Tier Classifiation', () => {
         'Subtest 200C classified Tier 2.',
         'Evaluating subtest 200H with rules: 113 (tier 2), 114 (tier 3).',
         'Subtest 200H not classified.',
-        'Highest Tier is 2.',
+        'Highest Computed Tier is 2.',
         'Alert classified as Tier 2.',
       ];
 
@@ -506,6 +518,302 @@ describe('Function: Tier Classifiation', () => {
         orderTestCode: '3',
         tags: [],
         classificationReason: expectedReasoningSteps.join(' '),
+        alertType: AlertTypesEnum.NORMAL,
+      });
+    });
+  });
+
+  describe('Result groups handling', () => {
+    describe('Microbiology tests MUST be grouped', () => {
+      it('should call createAlert only once', async () => {
+        // given
+
+        spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
+          intExtStudy: 'E',
+        } as IFacilityDetails);
+
+        jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(0);
+        jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(2);
+        jest.spyOn(tags, 'computeTags').mockReturnValue([]);
+
+        spyApi.fetchClassificationRules.mockReset().mockResolvedValue([{}] as IClassificationRule[]);
+
+        jest.spyOn(rulesHelpers, 'formatClassificationRuleForEngine').mockReturnValue({} as IEngineRule);
+
+        jest
+          .spyOn(classification, 'getSubtestClassification')
+          .mockReset()
+          .mockResolvedValueOnce(2)
+          .mockResolvedValueOnce(3);
+
+        const createAlertSpy = createOrUpdateSpy.mockReset();
+
+        jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
+          requisitionId: '1',
+          accessionNumber: '2',
+          orderTestCode: '3',
+        } as IAlertDataWithResults);
+
+        const resultItems = [
+          {
+            receivingFacility1: 123,
+            eastWestFlag: 'SE',
+            compoundTestCode: '750',
+            testCode: '750R',
+            orderMethod: 'MICRO',
+          },
+          {
+            receivingFacility1: 123,
+            eastWestFlag: 'SE',
+            compoundTestCode: '750',
+            testCode: '750D',
+            orderMethod: 'MICRO',
+          },
+        ];
+
+        // when
+        await tierClassificationFunction(context, resultItems);
+
+        // then
+
+        expect(createAlertSpy).toHaveBeenCalledTimes(1);
+        expect(createAlertSpy).toHaveBeenCalledWith({
+          tier: 2,
+          requisitionId: '1',
+          accessionNumber: '2',
+          orderTestCode: '3',
+          tags: [],
+          classificationReason: expect.any(String),
+          alertType: AlertTypesEnum.NORMAL,
+        });
+      });
+    });
+
+    describe('Other tests MUST NOT be grouped', () => {
+      it('should call createAlert for each subtest', async () => {
+        // given
+
+        spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
+          intExtStudy: 'E',
+        } as IFacilityDetails);
+
+        jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(0);
+        jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(2);
+        jest.spyOn(tags, 'computeTags').mockReturnValue([]);
+
+        spyApi.fetchClassificationRules.mockReset().mockResolvedValue([{}] as IClassificationRule[]);
+
+        jest.spyOn(rulesHelpers, 'formatClassificationRuleForEngine').mockReturnValue({} as IEngineRule);
+
+        jest
+          .spyOn(classification, 'getSubtestClassification')
+          .mockReset()
+          .mockResolvedValueOnce(2)
+          .mockResolvedValueOnce(3);
+
+        const createAlertSpy = createOrUpdateSpy.mockReset();
+
+        jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
+          requisitionId: 'REQ1',
+          accessionNumber: 'ACC2',
+          orderTestCode: '200',
+        } as IAlertDataWithResults);
+
+        const resultItems = [
+          {
+            receivingFacility1: 123,
+            eastWestFlag: 'SE',
+            testCode: '200C',
+            orderMethod: 'HEMA',
+          },
+          {
+            receivingFacility1: 123,
+            eastWestFlag: 'SE',
+            testCode: '200H',
+            orderMethod: 'HEMA',
+          },
+        ];
+
+        // when
+        await tierClassificationFunction(context, resultItems);
+
+        // then
+
+        expect(createAlertSpy).toHaveBeenCalledTimes(2);
+
+        expect(createAlertSpy).toHaveBeenCalledWith({
+          tier: 2,
+          requisitionId: 'REQ1',
+          accessionNumber: 'ACC2',
+          orderTestCode: '200',
+          tags: [],
+          classificationReason: expect.any(String),
+          alertType: AlertTypesEnum.NORMAL,
+        });
+
+        expect(createAlertSpy).toHaveBeenCalledWith({
+          tier: 3,
+          requisitionId: 'REQ1',
+          accessionNumber: 'ACC2',
+          orderTestCode: '200',
+          tags: [],
+          classificationReason: expect.any(String),
+          alertType: AlertTypesEnum.NORMAL,
+        });
+      });
+    });
+  });
+
+  describe('Custom Tier Handling', () => {
+    let resultItems = [];
+
+    beforeEach(() => {
+      spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
+        intExtStudy: 'E',
+      } as IFacilityDetails);
+
+      jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(2);
+      jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(3);
+      jest.spyOn(tags, 'computeTags').mockReturnValue(['External', 'Custom']);
+      spyApi.fetchClassificationRules.mockReset().mockResolvedValue([{}, {}, {}] as IClassificationRule[]);
+      jest.spyOn(rulesHelpers, 'formatClassificationRuleForEngine').mockReturnValue({} as IEngineRule);
+
+      createOrUpdateSpy.mockReset();
+
+      jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
+        requisitionId: '1',
+        accessionNumber: '2',
+        orderTestCode: '3',
+      } as IAlertDataWithResults);
+    });
+
+    describe('Custom Alert', () => {
+      it('should classify as Tier 2 if computed tier is lower', async () => {
+        // given
+
+        const expectedTier = 2;
+        const computedTier = 3;
+
+        resultItems = [
+          {
+            receivingFacility1: 123,
+            eastWestFlag: 'SE',
+            testCode: '200C',
+            orderMethod: 'HEMA',
+            resultComments: 'Test performed at Spectra Laboratories\n\nCustom Alert',
+          },
+        ];
+
+        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
+
+        // when
+        await tierClassificationFunction(context, resultItems);
+
+        // then
+
+        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
+        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+          expect.objectContaining({
+            tier: expectedTier,
+            alertType: AlertTypesEnum.CUSTOM,
+          }),
+        );
+      });
+
+      it('should classify as Tier 1 if computed Tier is higher', async () => {
+        // given
+
+        const computedTier = 1;
+
+        resultItems = [
+          {
+            receivingFacility1: 123,
+            eastWestFlag: 'SE',
+            testCode: '200C',
+            orderMethod: 'HEMA',
+            resultComments: 'Test performed at Spectra Laboratories\n\nCustom Alert',
+          },
+        ];
+
+        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
+
+        // when
+        await tierClassificationFunction(context, resultItems);
+
+        // then
+
+        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
+        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+          expect.objectContaining({
+            tier: computedTier,
+            alertType: AlertTypesEnum.CUSTOM,
+          }),
+        );
+      });
+    });
+
+    describe('Custom Exception', () => {
+      it('should classify as Tier 3 if computed tier is lower', async () => {
+        // given
+
+        const expectedTier = 3;
+        const computedTier = 4;
+
+        resultItems = [
+          {
+            receivingFacility1: 123,
+            eastWestFlag: 'SE',
+            testCode: '200C',
+            orderMethod: 'HEMA',
+            resultComments: 'Test performed at Spectra Laboratories\n\nCustom Exception',
+          },
+        ];
+
+        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
+
+        // when
+        await tierClassificationFunction(context, resultItems);
+
+        // then
+
+        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
+        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+          expect.objectContaining({
+            tier: expectedTier,
+            alertType: AlertTypesEnum.CUSTOM,
+          }),
+        );
+      });
+
+      it('should classify as highest Tier otherwise', async () => {
+        // given
+
+        const computedTier = 2;
+
+        resultItems = [
+          {
+            receivingFacility1: 123,
+            eastWestFlag: 'SE',
+            testCode: '200C',
+            orderMethod: 'HEMA',
+            resultComments: 'Test performed at Spectra Laboratories\n\nCustom Exception',
+          },
+        ];
+
+        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
+
+        // when
+        await tierClassificationFunction(context, resultItems);
+
+        // then
+
+        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
+        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+          expect.objectContaining({
+            tier: computedTier,
+            alertType: AlertTypesEnum.CUSTOM,
+          }),
+        );
       });
     });
   });
