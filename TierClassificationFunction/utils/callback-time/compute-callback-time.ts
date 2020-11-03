@@ -1,0 +1,99 @@
+import moment from 'moment';
+import { IFacilityDetails } from '../../../types/IFacilityDetails';
+import { getTier } from './get-tier';
+import {
+  timeCloseProvided,
+  isBeforeCloseTime,
+  getCloseTime,
+  isBeforeOpenTime,
+  getNextOpenTime,
+} from './open-close-time';
+import { getCurrentTime } from './utils';
+
+export const computeCallbackTime = (tier: number, patientType: number, facility: IFacilityDetails): string => {
+  let callBackByTime = '';
+
+  switch (getTier(tier, patientType)) {
+    case '1':
+      if (timeCloseProvided(facility)) {
+        if (isBeforeCloseTime(getCurrentTime(), moment(getCloseTime(facility)).format('YYYY-MM-DD HH:mm:ss'))) {
+          if (
+            isBeforeCloseTime(
+              moment(getCurrentTime()).add(1, 'hours').format('YYYY-MM-DD HH:mm:ss'),
+              moment(getCloseTime(facility)).format('YYYY-MM-DD HH:mm:ss'),
+            )
+          ) {
+            callBackByTime = moment(getCurrentTime()).add(1, 'hours').format('YYYY-MM-DD HH:mm:ss').toString();
+          } else {
+            callBackByTime = moment(getCloseTime(facility)).format('YYYY-MM-DD HH:mm:ss');
+          }
+        } else {
+          callBackByTime = moment(getNextOpenTime(facility))
+            .add(1, 'days')
+            .add(1, 'hours')
+            .format('YYYY-MM-DD HH:mm:ss')
+            .toString();
+        }
+      } else {
+        if (isBeforeOpenTime(getCurrentTime())) {
+          if (isBeforeOpenTime(moment(getCurrentTime()).add(1, 'hours').format('YYYY-MM-DD HH:mm:ss'))) {
+            callBackByTime = `${moment(getCurrentTime()).format('YYYY-MM-DD')} 10:30:00`;
+          } else {
+            callBackByTime = moment(getCurrentTime()).add(1, 'hours').format('YYYY-MM-DD HH:mm:ss').toString();
+          }
+        } else {
+          callBackByTime = moment(getNextOpenTime(facility))
+            .add(1, 'days')
+            .add(1, 'hours')
+            .format('YYYY-MM-DD HH:mm:ss')
+            .toString();
+        }
+      }
+      return callBackByTime;
+    case '2':
+      if (timeCloseProvided(facility)) {
+        if (isBeforeCloseTime(getCurrentTime(), moment(getCloseTime(facility)).format('YYYY-MM-DD HH:mm:ss'))) {
+          callBackByTime = `${moment(getCurrentTime()).format('YYYY-MM-DD')} 10:30:00`;
+        } else {
+          callBackByTime = moment(getCloseTime(facility)).format('YYYY-MM-DD HH:mm:ss');
+        }
+      } else {
+        if (isBeforeOpenTime(moment(getCurrentTime()).format('YYYY-MM-DD HH:mm:ss'))) {
+          callBackByTime = `${moment(getCurrentTime()).format('YYYY-MM-DD')} 10:30:00`;
+        } else {
+          callBackByTime = `${moment(getCurrentTime()).add(1, 'days').format('YYYY-MM-DD')} 10:30:00`;
+        }
+      }
+      return callBackByTime;
+    case 'aki':
+      if (timeCloseProvided(facility)) {
+        if (isBeforeCloseTime(getCurrentTime(), moment(getCloseTime(facility)).format('YYYY-MM-DD HH:mm:ss'))) {
+          if (
+            isBeforeCloseTime(
+              moment(getCurrentTime()).add(4, 'hours').format('YYYY-MM-DD HH:mm:ss'),
+              moment(getCloseTime(facility)).format('YYYY-MM-DD HH:mm:ss'),
+            )
+          ) {
+            callBackByTime = moment(getCurrentTime()).add(4, 'hours').format('YYYY-MM-DD HH:mm:ss');
+          } else {
+            callBackByTime = moment(getCloseTime(facility)).format('YYYY-MM-DD HH:mm:ss');
+          }
+        } else {
+          callBackByTime = `${moment(getCurrentTime()).add(1, 'days').format('YYYY-MM-DD')} 10:30:00`;
+        }
+      } else {
+        if (isBeforeOpenTime(moment(getCurrentTime()).format('YYYY-MM-DD HH:mm:ss'))) {
+          callBackByTime = `${moment(getCurrentTime()).format('YYYY-MM-DD')} 10:30:00`;
+        } else {
+          callBackByTime = moment(getNextOpenTime(facility))
+            .add(1, 'days')
+            .add(4, 'hours')
+            .format('YYYY-MM-DD HH:mm:ss')
+            .toString();
+        }
+      }
+      return callBackByTime;
+    default:
+      return callBackByTime;
+  }
+};

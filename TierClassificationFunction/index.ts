@@ -11,6 +11,7 @@ import { computeTags } from './utils/tags';
 import { locationMapper } from '../utils/mapper/location';
 import { pushAlertToPlac } from './utils/alerts';
 import { IFacilityDetails } from '../types/IFacilityDetails';
+import { computeCallbackTime } from './utils/callback-time/compute-callback-time';
 
 const tierClassificationFunction: AzureFunction = async function (
   context: Context,
@@ -169,6 +170,7 @@ const classifySubGroup = async (
     tags,
     alertType,
     classificationReason: reasoningSteps.join(' '),
+    callBackByTime: computeCallbackTime(highestTier, patientType, facility),
   };
 
   context.log('Sending alert with tier: ', highestTier);
