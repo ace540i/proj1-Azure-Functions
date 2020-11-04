@@ -1,5 +1,4 @@
 import { Context } from '@azure/functions';
-import moment from 'moment';
 import tierClassificationFunction from './index';
 import * as apiClient from '../services/api-client';
 import * as enumMappers from './utils/enum-mappers';
@@ -12,6 +11,7 @@ import * as alertMapper from './utils/mapper-ac-alert';
 import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO } from '../types';
 import { IFacilityDetails } from '../types/IFacilityDetails';
 import * as alertUtils from './utils/alerts';
+import * as callBackTime from './utils/callback-time/compute-callback-time';
 
 describe('Function: Tier Classification', () => {
   const context: Context = ({
@@ -29,6 +29,8 @@ describe('Function: Tier Classification', () => {
   };
 
   const createOrUpdateSpy = jest.spyOn(alertUtils, 'pushAlertToPlac');
+
+  jest.spyOn(callBackTime, 'computeCallbackTime').mockReturnValue('2020-04-01 10:30:00');
 
   describe('If payload is not a valid array', () => {
     it('should log a message if payload is not a array', () => {
@@ -417,7 +419,7 @@ describe('Function: Tier Classification', () => {
         accessionNumber: '2',
         orderTestCode: '3',
         tags: ['External', 'Custom'],
-        callBackByTime: 'Invalid date',
+        callBackByTime: '2020-04-01 10:30:00',
         classificationReason: expect.any(String),
         alertType: AlertTypesEnum.NORMAL,
       });
@@ -518,7 +520,7 @@ describe('Function: Tier Classification', () => {
         requisitionId: '1',
         accessionNumber: '2',
         orderTestCode: '3',
-        callBackByTime: `${moment().add(1, 'day').format('YYYY-MM-DD')} 10:30:00`,
+        callBackByTime: '2020-04-01 10:30:00',
         tags: [],
         classificationReason: expectedReasoningSteps.join(' '),
         alertType: AlertTypesEnum.NORMAL,
@@ -585,7 +587,7 @@ describe('Function: Tier Classification', () => {
           requisitionId: '1',
           accessionNumber: '2',
           orderTestCode: '3',
-          callBackByTime: `${moment().add(1, 'day').format('YYYY-MM-DD')} 10:30:00`,
+          callBackByTime: `2020-04-01 10:30:00`,
           tags: [],
           classificationReason: expect.any(String),
           alertType: AlertTypesEnum.NORMAL,
@@ -652,7 +654,7 @@ describe('Function: Tier Classification', () => {
           orderTestCode: '200',
           tags: [],
           classificationReason: expect.any(String),
-          callBackByTime: `${moment().add(1, 'day').format('YYYY-MM-DD')} 10:30:00`,
+          callBackByTime: '2020-04-01 10:30:00',
           alertType: AlertTypesEnum.NORMAL,
         });
 
@@ -663,7 +665,7 @@ describe('Function: Tier Classification', () => {
           orderTestCode: '200',
           tags: [],
           classificationReason: expect.any(String),
-          callBackByTime: '',
+          callBackByTime: '2020-04-01 10:30:00',
           alertType: AlertTypesEnum.NORMAL,
         });
       });
