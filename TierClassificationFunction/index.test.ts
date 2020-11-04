@@ -1,4 +1,5 @@
 import { Context } from '@azure/functions';
+import moment from 'moment';
 import tierClassificationFunction from './index';
 import * as apiClient from '../services/api-client';
 import * as enumMappers from './utils/enum-mappers';
@@ -416,6 +417,7 @@ describe('Function: Tier Classification', () => {
         accessionNumber: '2',
         orderTestCode: '3',
         tags: ['External', 'Custom'],
+        callBackByTime: 'Invalid date',
         classificationReason: expect.any(String),
         alertType: AlertTypesEnum.NORMAL,
       });
@@ -516,6 +518,7 @@ describe('Function: Tier Classification', () => {
         requisitionId: '1',
         accessionNumber: '2',
         orderTestCode: '3',
+        callBackByTime: `${moment().add(1, 'day').format('YYYY-MM-DD')} 10:30:00`,
         tags: [],
         classificationReason: expectedReasoningSteps.join(' '),
         alertType: AlertTypesEnum.NORMAL,
@@ -582,6 +585,7 @@ describe('Function: Tier Classification', () => {
           requisitionId: '1',
           accessionNumber: '2',
           orderTestCode: '3',
+          callBackByTime: `${moment().add(1, 'day').format('YYYY-MM-DD')} 10:30:00`,
           tags: [],
           classificationReason: expect.any(String),
           alertType: AlertTypesEnum.NORMAL,
@@ -648,6 +652,7 @@ describe('Function: Tier Classification', () => {
           orderTestCode: '200',
           tags: [],
           classificationReason: expect.any(String),
+          callBackByTime: `${moment().add(1, 'day').format('YYYY-MM-DD')} 10:30:00`,
           alertType: AlertTypesEnum.NORMAL,
         });
 
@@ -658,6 +663,7 @@ describe('Function: Tier Classification', () => {
           orderTestCode: '200',
           tags: [],
           classificationReason: expect.any(String),
+          callBackByTime: '',
           alertType: AlertTypesEnum.NORMAL,
         });
       });
