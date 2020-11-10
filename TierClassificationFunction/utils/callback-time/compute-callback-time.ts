@@ -1,5 +1,6 @@
 import moment from 'moment';
 import { IFacilityDetails } from '../../../types/IFacilityDetails';
+import { setDefaultTimeZoneIfEmpty } from './default-timezone';
 import { getTier } from './get-tier';
 import {
   timeCloseProvided,
@@ -12,6 +13,8 @@ import { getCurrentTime } from './utils';
 
 export const computeCallbackTime = (tier: number, patientType: number, facility: IFacilityDetails): string => {
   let callBackByTime = '';
+
+  facility.timeZone = setDefaultTimeZoneIfEmpty(facility);
 
   switch (getTier(tier, patientType)) {
     case '1':
