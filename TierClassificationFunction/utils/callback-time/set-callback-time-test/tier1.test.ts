@@ -25,7 +25,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 1)', () =>
 
         expect(spy).toBeCalled();
         expect(spyGetDay).toBeCalled();
-        expect(output).toBe('2020-10-05 12:38:47');
+        expect(output).toBe('2020-10-05 16:38:47');
       });
     });
 
@@ -35,7 +35,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 1)', () =>
 
       it('should return close time', () => {
         const spy = jest.spyOn(utils, 'getCurrentTime').mockImplementation(() => {
-          return '2020-10-06 02:30:00';
+          return '2020-10-06 03:30:00';
         });
 
         const output = computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, facility);
@@ -43,8 +43,12 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 1)', () =>
         expect(spy).toBeCalled();
         expect(spyGetDay).toBeCalled();
         expect(output).toBe(
-          moment
-            .tz(facility.closeTimeMWF.toString(), 'YYYY-MM-DD HH:mm:ss', facility.timeZone)
+          moment(
+            moment
+              .tz(facility.closeTimeMWF.toString(), 'YYYY-MM-DD HH:mm:ss', facility.timeZone)
+              .utc()
+              .format('YYYY-MM-DD HH:mm:ss'),
+          )
             .utc()
             .format('YYYY-MM-DD HH:mm:ss'),
         );
@@ -64,7 +68,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 1)', () =>
 
         expect(spy).toBeCalled();
         expect(spyGetDay).toBeCalled();
-        expect(output).toBe('2020-10-05 17:30:00');
+        expect(output).toBe('2020-10-05 21:30:00');
       });
     });
 
@@ -83,7 +87,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 1)', () =>
 
         expect(spy).toBeCalled();
         expect(spyGetDay).toBeCalled();
-        expect(output).toBe('2020-10-05 10:30:00');
+        expect(output).toBe('2020-10-05 14:30:00');
       });
     });
 
@@ -102,7 +106,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 1)', () =>
 
         expect(spy).toBeCalled();
         expect(spyGetDay).toBeCalled();
-        expect(output).toBe('2020-10-05 11:20:00');
+        expect(output).toBe('2020-10-05 15:20:00');
       });
     });
 
@@ -121,7 +125,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 1)', () =>
 
         expect(spy).toBeCalled();
         expect(spyGetDay).toBeCalled();
-        expect(output).toBe('2020-10-06 21:00:00');
+        expect(output).toBe('2020-10-07 01:00:00');
       });
     });
   });

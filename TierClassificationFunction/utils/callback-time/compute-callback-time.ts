@@ -26,12 +26,13 @@ export const computeCallbackTime = (tier: number, patientType: number, facility:
               moment(getCloseTime(facility)).format('YYYY-MM-DD HH:mm:ss'),
             )
           ) {
-            callBackByTime = moment(getCurrentTime()).add(1, 'hours').format('YYYY-MM-DD HH:mm:ss').toString();
+            callBackByTime = moment(getCurrentTime()).utc().add(1, 'hours').format('YYYY-MM-DD HH:mm:ss').toString();
           } else {
-            callBackByTime = moment(getCloseTime(facility)).format('YYYY-MM-DD HH:mm:ss');
+            callBackByTime = moment(getCloseTime(facility)).utc().format('YYYY-MM-DD HH:mm:ss');
           }
         } else {
           callBackByTime = moment(getNextOpenTime(facility))
+            .utc()
             .add(1, 'days')
             .add(1, 'hours')
             .format('YYYY-MM-DD HH:mm:ss')
@@ -40,12 +41,15 @@ export const computeCallbackTime = (tier: number, patientType: number, facility:
       } else {
         if (isBeforeOpenTime(getCurrentTime())) {
           if (isBeforeOpenTime(moment(getCurrentTime()).add(1, 'hours').format('YYYY-MM-DD HH:mm:ss'))) {
-            callBackByTime = `${moment(getCurrentTime()).format('YYYY-MM-DD')} 10:30:00`;
+            callBackByTime = moment(`${moment(getCurrentTime()).utc().format('YYYY-MM-DD')} 10:30:00`)
+              .utc()
+              .format('YYYY-MM-DD HH:mm:ss');
           } else {
-            callBackByTime = moment(getCurrentTime()).add(1, 'hours').format('YYYY-MM-DD HH:mm:ss').toString();
+            callBackByTime = moment(getCurrentTime()).utc().add(1, 'hours').format('YYYY-MM-DD HH:mm:ss').toString();
           }
         } else {
           callBackByTime = moment(getNextOpenTime(facility))
+            .utc()
             .add(1, 'days')
             .add(1, 'hours')
             .format('YYYY-MM-DD HH:mm:ss')
@@ -56,15 +60,21 @@ export const computeCallbackTime = (tier: number, patientType: number, facility:
     case '2':
       if (timeCloseProvided(facility)) {
         if (isBeforeCloseTime(getCurrentTime(), moment(getCloseTime(facility)).format('YYYY-MM-DD HH:mm:ss'))) {
-          callBackByTime = `${moment(getCurrentTime()).format('YYYY-MM-DD')} 10:30:00`;
+          callBackByTime = moment(`${moment(getCurrentTime()).utc().format('YYYY-MM-DD')} 10:30:00`)
+            .utc()
+            .format('YYYY-MM-DD HH:mm:ss');
         } else {
-          callBackByTime = moment(getCloseTime(facility)).format('YYYY-MM-DD HH:mm:ss');
+          callBackByTime = moment(getCloseTime(facility)).utc().format('YYYY-MM-DD HH:mm:ss');
         }
       } else {
-        if (isBeforeOpenTime(moment(getCurrentTime()).format('YYYY-MM-DD HH:mm:ss'))) {
-          callBackByTime = `${moment(getCurrentTime()).format('YYYY-MM-DD')} 10:30:00`;
+        if (isBeforeOpenTime(moment(getCurrentTime()).utc().format('YYYY-MM-DD HH:mm:ss'))) {
+          callBackByTime = moment(`${moment(getCurrentTime()).utc().format('YYYY-MM-DD')} 10:30:00`)
+            .utc()
+            .format('YYYY-MM-DD HH:mm:ss');
         } else {
-          callBackByTime = `${moment(getCurrentTime()).add(1, 'days').format('YYYY-MM-DD')} 10:30:00`;
+          callBackByTime = moment(`${moment(getCurrentTime()).utc().add(1, 'days').format('YYYY-MM-DD')} 10:30:00`)
+            .utc()
+            .format('YYYY-MM-DD HH:mm:ss');
         }
       }
       return callBackByTime;
@@ -77,18 +87,23 @@ export const computeCallbackTime = (tier: number, patientType: number, facility:
               moment(getCloseTime(facility)).format('YYYY-MM-DD HH:mm:ss'),
             )
           ) {
-            callBackByTime = moment(getCurrentTime()).add(4, 'hours').format('YYYY-MM-DD HH:mm:ss');
+            callBackByTime = moment(getCurrentTime()).utc().add(4, 'hours').format('YYYY-MM-DD HH:mm:ss');
           } else {
-            callBackByTime = moment(getCloseTime(facility)).format('YYYY-MM-DD HH:mm:ss');
+            callBackByTime = moment(getCloseTime(facility)).utc().format('YYYY-MM-DD HH:mm:ss');
           }
         } else {
-          callBackByTime = `${moment(getCurrentTime()).add(1, 'days').format('YYYY-MM-DD')} 10:30:00`;
+          callBackByTime = moment(`${moment(getCurrentTime()).utc().add(1, 'days').format('YYYY-MM-DD')} 10:30:00`)
+            .utc()
+            .format('YYYY-MM-DD HH:mm:ss');
         }
       } else {
         if (isBeforeOpenTime(moment(getCurrentTime()).format('YYYY-MM-DD HH:mm:ss'))) {
-          callBackByTime = `${moment(getCurrentTime()).format('YYYY-MM-DD')} 10:30:00`;
+          callBackByTime = moment(`${moment(getCurrentTime()).utc().format('YYYY-MM-DD')} 10:30:00`)
+            .utc()
+            .format('YYYY-MM-DD HH:mm:ss');
         } else {
           callBackByTime = moment(getNextOpenTime(facility))
+            .utc()
             .add(1, 'days')
             .add(4, 'hours')
             .format('YYYY-MM-DD HH:mm:ss')

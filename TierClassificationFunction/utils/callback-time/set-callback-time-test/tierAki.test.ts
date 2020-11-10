@@ -26,7 +26,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier Aki)', () 
 
         expect(spy).toBeCalled();
         expect(spyGetDay).toBeCalled();
-        expect(output).toBe('2020-10-05 10:38:00');
+        expect(output).toBe('2020-10-05 14:38:00');
       });
     });
 
@@ -46,8 +46,12 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier Aki)', () 
         expect(spy).toBeCalled();
         expect(spyGetDay).toBeCalled();
         expect(output).toBe(
-          moment
-            .tz(facility.closeTimeMWF.toString(), 'YYYY-MM-DD HH:mm:ss', facility.timeZone)
+          moment(
+            moment
+              .tz(facility.closeTimeMWF.toString(), 'YYYY-MM-DD HH:mm:ss', facility.timeZone)
+              .utc()
+              .format('YYYY-MM-DD HH:mm:ss'),
+          )
             .utc()
             .format('YYYY-MM-DD HH:mm:ss'),
         );
@@ -62,14 +66,14 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier Aki)', () 
 
       it('should return 10:30 AM next day', () => {
         const spy = jest.spyOn(utils, 'getCurrentTime').mockImplementation(() => {
-          return '2020-10-05 20:38:00';
+          return '2020-10-05 20:30:00';
         });
 
         const output = computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
 
         expect(spy).toBeCalled();
         expect(spyGetDay).toBeCalled();
-        expect(output).toBe('2020-10-06 00:38:00');
+        expect(output).toBe('2020-10-06 04:30:00');
       });
     });
 
@@ -90,11 +94,15 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier Aki)', () 
         expect(spy).toBeCalled();
         expect(spyGetDay).toBeCalled();
         expect(output).toBe(
-          moment
-            .tz(facility.openTimeMWF.toString(), 'YYYY-MM-DD HH:mm:ss', facility.timeZone)
+          moment(
+            moment
+              .tz(facility.openTimeMWF.toString(), 'YYYY-MM-DD HH:mm:ss', facility.timeZone)
+              .utc()
+              .add(1, 'days')
+              .add(4, 'hours')
+              .format('YYYY-MM-DD HH:mm:ss'),
+          )
             .utc()
-            .add(1, 'days')
-            .add(4, 'hours')
             .format('YYYY-MM-DD HH:mm:ss'),
         );
       });
@@ -116,7 +124,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier Aki)', () 
 
         expect(spy).toBeCalled();
         expect(spyGetDay).toBeCalled();
-        expect(output).toBe('2020-10-05 10:30:00');
+        expect(output).toBe('2020-10-05 14:30:00');
       });
     });
   });
