@@ -20,11 +20,75 @@ describe('Classification Methods', () => {
       expect(output).toBe(2);
     });
 
+    it('should return Tier 2 if result < 3 (with operator <)', async () => {
+      // given
+
+      const resultData = {
+        textualNumericResult: '<3.0009',
+      };
+
+      const rules = testRules.potassiumRules;
+
+      // when
+      const output = await getSubtestClassification(resultData as ResultDataDTO, rules);
+
+      // then
+      expect(output).toBe(2);
+    });
+
+    it('should return Tier 2 if result < 3 (with operator >)', async () => {
+      // given
+
+      const resultData = {
+        textualNumericResult: '>2.1',
+      };
+
+      const rules = testRules.potassiumRules;
+
+      // when
+      const output = await getSubtestClassification(resultData as ResultDataDTO, rules);
+
+      // then
+      expect(output).toBe(2);
+    });
+
     it('should return Tier 2 if result > 7', async () => {
       // given
 
       const resultData = {
         textualNumericResult: '7.1',
+      };
+
+      const rules = testRules.potassiumRules;
+
+      // when
+      const output = await getSubtestClassification(resultData as ResultDataDTO, rules);
+
+      // then
+      expect(output).toBe(2);
+    });
+
+    it('should return Tier 2 if result > 7 (with operator <)', async () => {
+      // given
+
+      const resultData = {
+        textualNumericResult: '< 7.1',
+      };
+
+      const rules = testRules.potassiumRules;
+
+      // when
+      const output = await getSubtestClassification(resultData as ResultDataDTO, rules);
+
+      // then
+      expect(output).toBe(2);
+    });
+
+    it('should return Tier 2 if result > 7 (with operator >)', async () => {
+      // given
+
+      const resultData = {
+        textualNumericResult: '>6.9999',
       };
 
       const rules = testRules.potassiumRules;
@@ -52,11 +116,75 @@ describe('Classification Methods', () => {
       expect(output).toBe(3);
     });
 
+    it('should return Tier 3 if result < 3.2 (with operator <)', async () => {
+      // given
+
+      const resultData = {
+        textualNumericResult: '<3.2',
+      };
+
+      const rules = testRules.potassiumRules;
+
+      // when
+      const output = await getSubtestClassification(resultData as ResultDataDTO, rules);
+
+      // then
+      expect(output).toBe(3);
+    });
+
+    it('should return Tier 3 if result < 3.2 (with operator >)', async () => {
+      // given
+
+      const resultData = {
+        textualNumericResult: '>3',
+      };
+
+      const rules = testRules.potassiumRules;
+
+      // when
+      const output = await getSubtestClassification(resultData as ResultDataDTO, rules);
+
+      // then
+      expect(output).toBe(3);
+    });
+
     it('should return Tier 3 if result > 6.3', async () => {
       // given
 
       const resultData = {
         textualNumericResult: '6.4',
+      };
+
+      const rules = testRules.potassiumRules;
+
+      // when
+      const output = await getSubtestClassification(resultData as ResultDataDTO, rules);
+
+      // then
+      expect(output).toBe(3);
+    });
+
+    it('should return Tier 3 if result > 6.3 (with operator <)', async () => {
+      // given
+
+      const resultData = {
+        textualNumericResult: '<6.4',
+      };
+
+      const rules = testRules.potassiumRules;
+
+      // when
+      const output = await getSubtestClassification(resultData as ResultDataDTO, rules);
+
+      // then
+      expect(output).toBe(3);
+    });
+
+    it('should return Tier 3 if result > 6.3 (with operator >)', async () => {
+      // given
+
+      const resultData = {
+        textualNumericResult: '> 6.299',
       };
 
       const rules = testRules.potassiumRules;
