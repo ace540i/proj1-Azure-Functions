@@ -2,8 +2,23 @@ import { ResultDataDTO } from '../../types';
 import { IEngineRule, TClassificationEventType } from '../types';
 import { getRulesEngine } from '../../utils/rules-engine';
 
+export const handleResultsWithOperator = (subResult: ResultDataDTO): ResultDataDTO => {
+  if (subResult.textualNumericResult.indexOf('>') > -1) {
+    subResult.textualNumericResult = (
+      Number(subResult.textualNumericResult.replace('>', '').replace(/\s/g, '')) + 0.001
+    ).toString();
+  }
+
+  if (subResult.textualNumericResult.indexOf('<') > -1) {
+    subResult.textualNumericResult = (
+      Number(subResult.textualNumericResult.replace('<', '').replace(/\s/g, '')) - 0.001
+    ).toString();
+  }
+  return subResult;
+};
+
 export const getSubtestClassification = async (subResult: ResultDataDTO, rules: IEngineRule[]): Promise<number> => {
-  const eventType = await parseClassificationRules(rules, subResult);
+  const eventType = await parseClassificationRules(rules, handleResultsWithOperator(subResult));
   return eventType ? getTierFromEventType(eventType) : 0;
 };
 
