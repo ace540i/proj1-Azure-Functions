@@ -1,0 +1,13 @@
+{
+  "bindings": [
+    {
+      "name": "mySbMsg",
+      "type": "serviceBusTrigger",
+      "direction": "in",
+      "topicName": "sbt-eligible-problem",
+      "subscriptionName": "sbs-eligible-problem",
+      "connection": "AzureWebJobsServiceBus"
+    }
+  ],
+  "scriptFile": "../dist/HandleEligibleProblem/index.js"
+}

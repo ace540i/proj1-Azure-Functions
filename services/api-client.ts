@@ -5,6 +5,7 @@ import { IClassificationRule } from '../TierClassificationFunction/types';
 import { IFacilityDetails } from '../types/IFacilityDetails';
 import { ISpecimenCondition } from '../types/ISpecimenCondition';
 import { INonEligibleTest } from '../types/INonEligibleTest';
+import { ICreateProblemLogDTO, IProblemLogDTO } from '../types/problem';
 
 const baseUrl = trimEnd(process.env.API_BASE_URL, '/');
 
@@ -166,6 +167,40 @@ export const updateNonEligibleTest = async (
 ): Promise<Record<string, unknown>> => {
   try {
     const { data } = await httpClient.put(`/api/v1/non-eligible-tests/${id}`, nonEligibleTest);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+// TODO finish implementing the following problem log endpoints
+
+export const createProblem = async (problem: ICreateProblemLogDTO): Promise<IProblemLogDTO> => {
+  try {
+    const { data } = await httpClient.post('/api/v1/problems', problem);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const getExistingProblem = async (problem: ICreateProblemLogDTO): Promise<IProblemLogDTO> => {
+  try {
+    // TODO add unique params to fetch unique problem
+    const { data } = await httpClient.get(`/api/v1/alerts/problems/`);
+    return data;
+  } catch (e) {
+    if (e.response && e.response.status === 404) {
+      return null;
+    }
+
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const updateProblem = async (id: number, problem: ICreateProblemLogDTO): Promise<IProblemLogDTO> => {
+  try {
+    const { data } = await httpClient.put(`/api/v1/problems/${id}`, problem);
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
