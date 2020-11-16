@@ -1,20 +1,23 @@
+import { trim } from 'lodash';
 import { ResultDataDTO } from '../../types';
 import { IEngineRule, TClassificationEventType } from '../types';
 import { getRulesEngine } from '../../utils/rules-engine';
 
 export const handleResultsWithOperator = (subResult: ResultDataDTO): ResultDataDTO => {
+  let textualNumericResult: string = subResult.textualNumericResult;
+
   if (subResult.textualNumericResult.indexOf('>') > -1) {
-    subResult.textualNumericResult = (
-      Number(subResult.textualNumericResult.replace('>', '').replace(/\s/g, '')) + 0.001
-    ).toString();
+    textualNumericResult = String(Number(trim(textualNumericResult, '>< ')) + 0.001);
   }
 
   if (subResult.textualNumericResult.indexOf('<') > -1) {
-    subResult.textualNumericResult = (
-      Number(subResult.textualNumericResult.replace('<', '').replace(/\s/g, '')) - 0.001
-    ).toString();
+    textualNumericResult = String(Number(trim(textualNumericResult, '>< ')) - 0.001);
   }
-  return subResult;
+
+  return {
+    ...subResult,
+    textualNumericResult,
+  };
 };
 
 export const getSubtestClassification = async (subResult: ResultDataDTO, rules: IEngineRule[]): Promise<number> => {
