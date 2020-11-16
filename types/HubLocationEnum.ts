@@ -1,1 +1,1 @@
-export const LabLocationValues = ['e', 'w', 's'];
+export const HubLocationValues = ['e', 'w', 's'];

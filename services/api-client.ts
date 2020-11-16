@@ -6,6 +6,7 @@ import { IFacilityDetails } from '../types/IFacilityDetails';
 import { ISpecimenCondition } from '../types/ISpecimenCondition';
 import { INonEligibleTest } from '../types/INonEligibleTest';
 import { ICreateProblemLogDTO, IProblemLogDTO } from '../types/problem';
+import { IProblemTypeLookup } from '../types/IProblemTypeLookup';
 
 const baseUrl = trimEnd(process.env.API_BASE_URL, '/');
 
@@ -201,6 +202,15 @@ export const getExistingProblem = async (problem: ICreateProblemLogDTO): Promise
 export const updateProblem = async (id: number, problem: ICreateProblemLogDTO): Promise<IProblemLogDTO> => {
   try {
     const { data } = await httpClient.put(`/api/v1/problems/${id}`, problem);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const fetchAllLookupItems = async (): Promise<IProblemTypeLookup[]> => {
+  try {
+    const { data } = await httpClient.get(`/api/v1/problems/lookups`);
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);

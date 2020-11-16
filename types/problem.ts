@@ -26,7 +26,6 @@ export interface ICreateProblemLogDTO {
   checkedOutBy: string;
   hubLastUpdateTime: string;
   placLastUpdateTime: string;
-  timeCreated: string;
 }
 
 export interface IProblemLogDTO extends ICreateProblemLogDTO {

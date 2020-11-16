@@ -1,8 +1,11 @@
 import axios from 'axios';
-import { camelCase, map, mapKeys } from 'lodash';
+import { camelCase, find, map, mapKeys } from 'lodash';
 import { AzureFunction, Context } from '@azure/functions';
 import { getCurrentTimeUTC, getLastRunTimeUTC } from '../DataImportFunction/utils';
 import { IProblemHubDataDTO } from '../types/ProblemDataDTO';
+import { sendToServiceBusTopic } from '../utils/serviceBus';
+import { IProblemTypeLookup, IProblemTypeLookupInfo } from '../types/IProblemTypeLookup';
+import { fetchAllLookupItems } from '../services/api-client';
 
 const fetchNewItemsFromPLRepository = async (fromTime: string): Promise<IProblemHubDataDTO[]> => {
   const { data } = await axios.get(`${process.env.PLAC_PROXY_BASEURL}/problems`, {
@@ -39,11 +42,23 @@ const problemLogDataImporter: AzureFunction = async function (context: Context, 
 
   // Step 2 : fetch all problem types lookup from plac.api
 
-  // Step 3 : classify problems by eligible or non-eligible (loop)
+  const lookupItems: IProblemTypeLookup[] = await fetchAllLookupItems();
 
-  // Step 4 : send to service bus topic
-  // sendToServiceBus(eligibleProblem, process.env.ELIGIBLE_PROBLEM_TOPIC),
-  // sendToServiceBus(nonEligibleProblem, process.env.NON_ELIGIBLE_PROBLEM_TOPIC),
+  // Step 3 : classify problems by eligible or non-eligible and send to proper service bus
+  for (const problem of problems) {
+    const lookupInfos: IProblemTypeLookupInfo[] = lookupItems.map((item) => ({
+      workflowType: item.workflowType,
+      initialDepartment: item.initialDepartment,
+      initialStatus: item.initialStatus,
+    }));
+    const lookupInfo = find(lookupInfos, { problemType: problem.problemTypeCode });
+
+    if (lookupInfo) {
+      await sendToServiceBusTopic(process.env.ELIGIBLE_PROBLEM_TOPIC, { problemItem: problem, lookupItem: lookupInfo });
+    } else {
+      await sendToServiceBusTopic(process.env.NON_ELIGIBLE_PROBLEM_TOPIC, problem);
+    }
+  }
 };
 
 export default problemLogDataImporter;

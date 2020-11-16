@@ -4,3 +4,8 @@ export const locationMapper: MapperObject = {
   SE: 'east',
   SW: 'west',
 };
+
+export const hubLocationMapper: MapperObject = {
+  e: 'east',
+  w: 'west',
+};
