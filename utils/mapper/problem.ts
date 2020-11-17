@@ -13,8 +13,9 @@ export const mappingProblem = {
   orderTestCode: 'orderTestCode',
   orderTestName: 'orderTestName',
   testComment: 'testComment',
-  hLabfacilityNumber: 'hlabFacilityNum',
-  labLocation: (data: Record<string, any>): number => enumValueToIndex(HubLocationValues, data.labLocation),
+  hlabFacilityNumber: 'hlabFacilityNum',
+  labLocation: (data: Record<string, any>): number =>
+    enumValueToIndex(HubLocationValues, data.labLocation.toLowerCase()),
   userComment: 'problemTypeComment',
   callBackTime: null,
   collectionDateTime: 'collectionDate',
