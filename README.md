@@ -4,11 +4,6 @@ This project contains Azure Functions for PLAC.
 - Data Import function, timer triggered
 - Tier Classification function, triggered by Service Bus Topic 
 
-# Setup Oracle client
-
-Please follow this link to setup Oracle Instant Client:
-https://dev.azure.com/SpectraLabs/PLAC/_wiki/wikis/PLAC.wiki/43/Oracle-Node-setup
-
 # Setup service bus on Azure
 
 1. Go to [Azure portal](https://portal.azure.com/#home)
@@ -36,7 +31,7 @@ Request Headers:
 
 Request Body (select 'raw' in postman):
 
-- Even if you doesn't need any parameter, you have to send an empty objet. 
+- Even if it doesn't need any parameter, you have to send an empty objet. 
 - By default, the function will compute last run time based on a 5 minutes frequency.
 - For test/QA purpose, you can set a custom start date, for example:
 

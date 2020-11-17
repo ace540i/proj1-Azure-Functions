@@ -1,15 +1,14 @@
-import { INonEligibleMessage } from '../../types/INonEligibleMessage';
+import { INonEligibleMessage } from '../../types';
 import * as apiClient from '../../services/api-client';
 import { INonEligibleTest } from '../../types/INonEligibleTest';
 
 /**
  * Persist all non eligible test records into NonEligibleTests table with valid rejection reason.
- * @param testResult - one alert record message that didn't qualify for alert call application
+ * @param nonEligibleMessage - one alert record message that didn't qualify for alert call application
  */
 export const saveNonEligibleTest = async (
   nonEligibleMessage: INonEligibleMessage,
 ): Promise<Record<string, unknown>> => {
-  // eslint-disable-next-line no-useless-catch
   try {
     if (nonEligibleMessage.resultData.length === 0) throw new Error('ResultData is empty');
 
@@ -33,6 +32,6 @@ export const saveNonEligibleTest = async (
 
     return result;
   } catch (e) {
-    throw e;
+    throw new Error(`Error while saving non-eligible test ${e.message}`);
   }
 };

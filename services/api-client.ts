@@ -5,6 +5,7 @@ import { IClassificationRule } from '../TierClassificationFunction/types';
 import { IFacilityDetails } from '../types/IFacilityDetails';
 import { ISpecimenCondition } from '../types/ISpecimenCondition';
 import { INonEligibleTest } from '../types/INonEligibleTest';
+import { ICreateProblemLogDTO, IProblemLogDTO, IProblemTypeLookup, INonEligibleProblem } from '../types';
 
 const baseUrl = trimEnd(process.env.API_BASE_URL, '/');
 
@@ -166,6 +167,90 @@ export const updateNonEligibleTest = async (
 ): Promise<Record<string, unknown>> => {
   try {
     const { data } = await httpClient.put(`/api/v1/non-eligible-tests/${id}`, nonEligibleTest);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const createProblem = async (problem: ICreateProblemLogDTO): Promise<IProblemLogDTO> => {
+  try {
+    const { data } = await httpClient.post('/api/v1/problems', problem);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const getExistingProblem = async (problem: ICreateProblemLogDTO): Promise<IProblemLogDTO> => {
+  try {
+    const { orderTestCode, accessionNumber, patientId, requisitionId } = problem;
+    const { data } = await httpClient.get(
+      `/api/v1/alerts/problems/requisition/${requisitionId}/accession/${accessionNumber}/patient/${patientId}/order-test-code/${orderTestCode}`,
+    );
+    return data;
+  } catch (e) {
+    if (e.response && e.response.status === 404) {
+      return null;
+    }
+
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const updateProblem = async (id: number, problem: ICreateProblemLogDTO): Promise<IProblemLogDTO> => {
+  try {
+    const { data } = await httpClient.put(`/api/v1/problems/${id}`, problem);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const fetchAllLookupItems = async (): Promise<IProblemTypeLookup[]> => {
+  try {
+    const { data } = await httpClient.get(`/api/v1/problems/lookups`);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const createNonEligibleProblem = async (
+  nonEligibleProblem: INonEligibleProblem,
+): Promise<INonEligibleProblem> => {
+  try {
+    const { data } = await httpClient.post('/api/v1/non-eligible-problems', nonEligibleProblem);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const searchNonEligibleProblem = async (
+  nonEligibleProblem: INonEligibleProblem,
+): Promise<INonEligibleProblem | null> => {
+  try {
+    const { orderTestCode, accessionNumber, patientId, requisitionId } = nonEligibleProblem;
+    const { data } = await httpClient.get(
+      `/api/v1/non-eligible-problems/requisition/${requisitionId}/accession/${accessionNumber}/patient/${patientId}/facility/${orderTestCode}/order-test-code/${orderTestCode}`,
+    );
+    return data;
+  } catch (e) {
+    if (e.response.status === 404) {
+      return null;
+    }
+
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const updateNonEligibleProblem = async (
+  nonEligibleProblem: INonEligibleProblem,
+  id: string,
+): Promise<INonEligibleProblem> => {
+  try {
+    const { data } = await httpClient.put(`/api/v1/non-eligible-problems/${id}`, nonEligibleProblem);
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);

@@ -10,13 +10,13 @@ import { ILoadingRule } from './types';
 import { groupResults } from './utils/group-results';
 
 const fetchNewItemsFromResultRepository = async (fromTime: string): Promise<ResultDataDTO[]> => {
-  const { data } = await axios.get(process.env.RR_HTTP_PROXY_URL, {
+  const { data } = await axios.get(`${process.env.PLAC_PROXY_BASEURL}/test-results`, {
     params: {
       startDate: fromTime,
       endDate: getCurrentTimeUTC(),
     },
     headers: {
-      AUTH_API_KEY: process.env.RR_HTTP_PROXY_AUTH_KEY,
+      AUTH_API_KEY: process.env.PLAC_PROXY_AUTH_KEY,
     },
   });
 
