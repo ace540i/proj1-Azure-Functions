@@ -10,6 +10,7 @@ describe('TierClassification - CallBackTime - get-tier', () => {
     });
     it('should return 2 if tier is 2 and patienType is not 1', () => {
       alert.tier = 2;
+      alert.patientType = 2;
       const output = getTier(alert.tier, alert.patientType);
       expect(output).toBe('2');
     });

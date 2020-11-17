@@ -1,4 +1,3 @@
-import moment from 'moment';
 import { IAlertDataWithResults } from '../../../../types';
 import { IFacilityDetails } from '../../../../types/IFacilityDetails';
 import { computeCallbackTime } from '../compute-callback-time';
@@ -10,121 +9,152 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier Aki)', () 
     return 2;
   });
 
+  const spyServerTz = jest.spyOn(utils, 'getServerTimeZone').mockImplementation(() => {
+    return 'America/Toronto';
+  });
+
   describe('Method: computeCallbackTime()', () => {
-    describe('Conditions = Is close time provided: TRUE / Is it before close time: TRUE / Add 4 hours is it before close time: TRUE', () => {
+    describe('Conditions = Is close time provided: FALSE / Is it before 22:30: FALSE', () => {
       const cloneAlert: IAlertDataWithResults = Object.assign({ testResults: [] }, alert);
       const cloneFacility: IFacilityDetails = Object.assign({}, facility);
       cloneAlert.tier = 2;
       cloneAlert.patientType = 1;
+      cloneFacility.closeSun = null;
+      cloneFacility.closeTimeMWF = null;
+      cloneFacility.closeTimeSat = null;
+      cloneFacility.closeTimeTTHS = null;
 
       it('should add 4 hours', () => {
-        const spy = jest.spyOn(utils, 'getCurrentTime').mockImplementation(() => {
-          return '2020-10-05 06:38:00';
+        const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
+          return '2020-10-05 23:00:00';
         });
 
         const output = computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
 
         expect(spy).toBeCalled();
         expect(spyGetDay).toBeCalled();
-        expect(output).toBe('2020-10-05 14:38:00');
+        expect(spyServerTz).toBeCalled();
+        expect(output).toBe('2020-10-06 17:00:00');
       });
     });
 
-    describe('Conditions = Is close time provided: TRUE / Is it before close time: TRUE / Add 4 hours if is before close time: FALSE', () => {
+    describe('Conditions = Is close time provided: FALSE / Is it before 22:30: TRUE', () => {
       const cloneAlert: IAlertDataWithResults = Object.assign({ testResults: [] }, alert);
       const cloneFacility: IFacilityDetails = Object.assign({}, facility);
       cloneAlert.tier = 2;
       cloneAlert.patientType = 1;
+      cloneFacility.closeSun = null;
+      cloneFacility.closeTimeMWF = null;
+      cloneFacility.closeTimeSat = null;
+      cloneFacility.closeTimeTTHS = null;
+
+      it('should return 22:30 current day', () => {
+        const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
+          return '2020-10-05 21:00:00';
+        });
+
+        const output = computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
+
+        expect(spy).toBeCalled();
+        expect(spyGetDay).toBeCalled();
+        expect(spyServerTz).toBeCalled();
+        expect(output).toBe('2020-10-06 02:30:00');
+      });
+    });
+
+    describe('Conditions = Is close time provided: TRUE / Is it before close time: FALSE / Is it before 22:30: FALSE', () => {
+      const cloneAlert: IAlertDataWithResults = Object.assign({ testResults: [] }, alert);
+      const cloneFacility: IFacilityDetails = Object.assign({}, facility);
+      cloneAlert.tier = 2;
+      cloneAlert.patientType = 1;
+      cloneFacility.closeSun = '1899-12-30 17:00:00';
+      cloneFacility.closeTimeMWF = '1899-12-30 17:00:00';
+      cloneFacility.closeTimeSat = '1899-12-30 17:00:00';
+      cloneFacility.closeTimeTTHS = '1899-12-30 17:00:00';
+
+      it('should add 4 hours after next open day', () => {
+        const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
+          return '2020-10-05 23:00:00';
+        });
+
+        const output = computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
+
+        expect(spy).toBeCalled();
+        expect(spyGetDay).toBeCalled();
+        expect(spyServerTz).toBeCalled();
+        expect(output).toBe('2020-10-06 17:00:00');
+      });
+    });
+
+    describe('Conditions = Is close time provided: TRUE / Is it before close time: FALSE / Is it before 22:30: TRUE', () => {
+      const cloneAlert: IAlertDataWithResults = Object.assign({ testResults: [] }, alert);
+      const cloneFacility: IFacilityDetails = Object.assign({}, facility);
+      cloneAlert.tier = 2;
+      cloneAlert.patientType = 1;
+      cloneFacility.closeSun = '1899-12-30 17:00:00';
+      cloneFacility.closeTimeMWF = '1899-12-30 17:00:00';
+      cloneFacility.closeTimeSat = '1899-12-30 17:00:00';
+      cloneFacility.closeTimeTTHS = '1899-12-30 17:00:00';
+
+      it('should retuen 22:30 current day', () => {
+        const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
+          return '2020-10-05 21:00:00';
+        });
+
+        const output = computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
+
+        expect(spy).toBeCalled();
+        expect(spyGetDay).toBeCalled();
+        expect(spyServerTz).toBeCalled();
+        expect(output).toBe('2020-10-06 02:30:00');
+      });
+    });
+
+    describe('Conditions = Is close time provided: TRUE / Is it before close time: TRUE / add 4 hours is before close time: FALSE', () => {
+      const cloneAlert: IAlertDataWithResults = Object.assign({ testResults: [] }, alert);
+      const cloneFacility: IFacilityDetails = Object.assign({}, facility);
+      cloneAlert.tier = 2;
+      cloneAlert.patientType = 1;
+      cloneFacility.closeSun = '1899-12-30 17:00:00';
+      cloneFacility.closeTimeMWF = '1899-12-30 17:00:00';
+      cloneFacility.closeTimeSat = '1899-12-30 17:00:00';
+      cloneFacility.closeTimeTTHS = '1899-12-30 17:00:00';
 
       it('should return close time', () => {
-        const spy = jest.spyOn(utils, 'getCurrentTime').mockImplementation(() => {
-          return '2020-10-05 23:30:00';
+        const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
+          return '1899-12-30 14:00:00';
         });
 
         const output = computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
 
         expect(spy).toBeCalled();
         expect(spyGetDay).toBeCalled();
-        expect(output).toBe(
-          moment(
-            moment
-              .tz(facility.closeTimeMWF.toString(), 'YYYY-MM-DD HH:mm:ss', facility.timeZone)
-              .utc()
-              .format('YYYY-MM-DD HH:mm:ss'),
-          )
-            .utc()
-            .format('YYYY-MM-DD HH:mm:ss'),
-        );
+        expect(spyServerTz).toBeCalled();
+        expect(output).toBe('1899-12-30 22:00:00');
       });
     });
 
-    describe('Conditions = Is close time provided: TRUE / Is it before close time: FALSE', () => {
+    describe('Conditions = Is close time provided: TRUE / Is it before close time: TRUE / add 4 hours is before close time: TRUE', () => {
       const cloneAlert: IAlertDataWithResults = Object.assign({ testResults: [] }, alert);
       const cloneFacility: IFacilityDetails = Object.assign({}, facility);
       cloneAlert.tier = 2;
       cloneAlert.patientType = 1;
+      cloneFacility.closeSun = '1899-12-30 17:00:00';
+      cloneFacility.closeTimeMWF = '1899-12-30 17:00:00';
+      cloneFacility.closeTimeSat = '1899-12-30 17:00:00';
+      cloneFacility.closeTimeTTHS = '1899-12-30 17:00:00';
 
-      it('should return 10:30 AM next day', () => {
-        const spy = jest.spyOn(utils, 'getCurrentTime').mockImplementation(() => {
-          return '2020-10-05 20:30:00';
+      it('should return close time', () => {
+        const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
+          return '1899-12-30 10:00:00';
         });
 
         const output = computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
 
         expect(spy).toBeCalled();
         expect(spyGetDay).toBeCalled();
-        expect(output).toBe('2020-10-06 04:30:00');
-      });
-    });
-
-    describe('Conditions = Is close time provided: FALSE / Is before 10:30 AM: FALSE', () => {
-      const cloneAlert: IAlertDataWithResults = Object.assign({ testResults: [] }, alert);
-      const cloneFacility: IFacilityDetails = Object.assign({}, facility);
-      cloneFacility.closeTimeTTHS = null;
-      cloneAlert.tier = 2;
-      cloneAlert.patientType = 1;
-
-      it('should return 4 hours later next open time day', () => {
-        const spy = jest.spyOn(utils, 'getCurrentTime').mockImplementation(() => {
-          return '2020-10-05 20:38:00';
-        });
-
-        const output = computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
-
-        expect(spy).toBeCalled();
-        expect(spyGetDay).toBeCalled();
-        expect(output).toBe(
-          moment(
-            moment
-              .tz(facility.openTimeMWF.toString(), 'YYYY-MM-DD HH:mm:ss', facility.timeZone)
-              .utc()
-              .add(1, 'days')
-              .add(4, 'hours')
-              .format('YYYY-MM-DD HH:mm:ss'),
-          )
-            .utc()
-            .format('YYYY-MM-DD HH:mm:ss'),
-        );
-      });
-    });
-
-    describe('Conditions = Is close time provided: FALSE / Is before 10:30 AM: TRUE', () => {
-      const cloneAlert: IAlertDataWithResults = Object.assign({ testResults: [] }, alert);
-      const cloneFacility: IFacilityDetails = Object.assign({}, facility);
-      cloneFacility.closeTimeTTHS = null;
-      cloneAlert.tier = 2;
-      cloneAlert.patientType = 1;
-
-      it('should return 10:30 AM current day', () => {
-        const spy = jest.spyOn(utils, 'getCurrentTime').mockImplementation(() => {
-          return '2020-10-05 06:38:00';
-        });
-
-        const output = computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
-
-        expect(spy).toBeCalled();
-        expect(spyGetDay).toBeCalled();
-        expect(output).toBe('2020-10-05 14:30:00');
+        expect(spyServerTz).toBeCalled();
+        expect(output).toBe('1899-12-30 19:00:00');
       });
     });
   });

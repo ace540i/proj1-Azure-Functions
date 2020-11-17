@@ -9,7 +9,7 @@ describe('TierClassification - CallBackTime - set-callback-time', () => {
         const cloneAlert: IAlertDataWithResults = Object.assign({ testResults: [] }, alert);
         cloneAlert.tier = 4;
         const output = computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, facility);
-        expect(output).toBe('');
+        expect(output).toBe(null);
       });
     });
   });

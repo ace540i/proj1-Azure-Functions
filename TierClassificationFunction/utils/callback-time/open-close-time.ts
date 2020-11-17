@@ -1,40 +1,23 @@
 import moment from 'moment-timezone';
 import { IFacilityDetails } from '../../../types/IFacilityDetails';
-import { getCurrentTime, getDay } from './utils';
+import { formatMoment, getDay } from './utils';
+
+export const formatToCurrentDateTime = (date: string, time: string): string =>
+  formatMoment(moment(`${moment(date).format('YYYY-MM-DD')} ${moment(time).format('HH:mm:ss')}`));
 
 export const getCloseTime = (facility: IFacilityDetails): string => {
   switch (getDay()) {
     case 'Monday':
     case 'Wednesday':
     case 'Friday':
-      return facility.closeTimeMWF
-        ? moment
-            .tz(facility.closeTimeMWF.toString(), 'YYYY-MM-DD HH:mm:ss', facility.timeZone)
-            .utc()
-            .format('YYYY-MM-DD HH:mm:ss')
-        : null;
+      return facility.closeTimeMWF ? formatMoment(moment(facility.closeTimeMWF.toString())) : null;
     case 'Tuesday':
     case 'Thursday':
-      return facility.closeTimeTTHS
-        ? moment
-            .tz(facility.closeTimeTTHS.toString(), 'YYYY-MM-DD HH:mm:ss', facility.timeZone)
-            .utc()
-            .format('YYYY-MM-DD HH:mm:ss')
-        : null;
+      return facility.closeTimeTTHS ? formatMoment(moment(facility.closeTimeTTHS.toString())) : null;
     case 'Saturday':
-      return facility.closeTimeSat
-        ? moment
-            .tz(facility.closeTimeSat.toString(), 'YYYY-MM-DD HH:mm:ss', facility.timeZone)
-            .utc()
-            .format('YYYY-MM-DD HH:mm:ss')
-        : null;
+      return facility.closeTimeSat ? formatMoment(moment(facility.closeTimeSat.toString())) : null;
     case 'Sunday':
-      return facility.closeSun
-        ? moment
-            .tz(facility.closeSun.toString(), 'YYYY-MM-DD HH:mm:ss', facility.timeZone)
-            .utc()
-            .format('YYYY-MM-DD HH:mm:ss')
-        : null;
+      return facility.closeSun ? formatMoment(moment(facility.closeSun.toString())) : null;
     default:
       return null;
   }
@@ -45,34 +28,14 @@ export const getOpenTime = (facility: IFacilityDetails): string => {
     case 'Monday':
     case 'Wednesday':
     case 'Friday':
-      return facility.openTimeMWF
-        ? moment
-            .tz(facility.openTimeMWF.toString(), 'YYYY-MM-DD HH:mm:ss', facility.timeZone)
-            .utc()
-            .format('YYYY-MM-DD HH:mm:ss')
-        : null;
+      return facility.openTimeMWF ? formatMoment(moment(facility.openTimeMWF.toString())) : null;
     case 'Tuesday':
     case 'Thursday':
-      return facility.openTimeTTHS
-        ? moment
-            .tz(facility.openTimeTTHS.toString(), 'YYYY-MM-DD HH:mm:ss', facility.timeZone)
-            .utc()
-            .format('YYYY-MM-DD HH:mm:ss')
-        : null;
+      return facility.openTimeTTHS ? formatMoment(moment(facility.openTimeTTHS.toString())) : null;
     case 'Saturday':
-      return facility.openTimeSat
-        ? moment
-            .tz(facility.openTimeSat.toString(), 'YYYY-MM-DD HH:mm:ss', facility.timeZone)
-            .utc()
-            .format('YYYY-MM-DD HH:mm:ss')
-        : null;
+      return facility.openTimeSat ? formatMoment(moment(facility.openTimeSat.toString())) : null;
     case 'Sunday':
-      return facility.openSun
-        ? moment
-            .tz(facility.openSun.toString(), 'YYYY-MM-DD HH:mm:ss', facility.timeZone)
-            .utc()
-            .format('YYYY-MM-DD HH:mm:ss')
-        : null;
+      return facility.openSun ? formatMoment(moment(facility.openSun.toString())) : null;
     default:
       return null;
   }
@@ -81,54 +44,19 @@ export const getOpenTime = (facility: IFacilityDetails): string => {
 export const getNextOpenTime = (facility: IFacilityDetails): string => {
   switch (getDay()) {
     case 'Monday':
-      return facility.openTimeTTHS
-        ? moment
-            .tz(facility.openTimeTTHS.toString(), 'YYYY-MM-DD HH:mm:ss', facility.timeZone)
-            .utc()
-            .format('YYYY-MM-DD HH:mm:ss')
-        : null;
+      return facility.openTimeTTHS ? facility.openTimeTTHS.toString() : null;
     case 'Wednesday':
-      return facility.openTimeTTHS
-        ? moment
-            .tz(facility.openTimeTTHS.toString(), 'YYYY-MM-DD HH:mm:ss', facility.timeZone)
-            .utc()
-            .format('YYYY-MM-DD HH:mm:ss')
-        : null;
+      return facility.openTimeTTHS ? facility.openTimeTTHS.toString() : null;
     case 'Friday':
-      return facility.openTimeSat
-        ? moment
-            .tz(facility.openTimeSat.toString(), 'YYYY-MM-DD HH:mm:ss', facility.timeZone)
-            .utc()
-            .format('YYYY-MM-DD HH:mm:ss')
-        : null;
+      return facility.openTimeSat ? facility.openTimeSat.toString() : null;
     case 'Tuesday':
-      return facility.openTimeMWF
-        ? moment
-            .tz(facility.openTimeMWF.toString(), 'YYYY-MM-DD HH:mm:ss', facility.timeZone)
-            .utc()
-            .format('YYYY-MM-DD HH:mm:ss')
-        : null;
+      return facility.openTimeMWF ? facility.openTimeMWF.toString() : null;
     case 'Thursday':
-      return facility.openTimeMWF
-        ? moment
-            .tz(facility.openTimeMWF.toString(), 'YYYY-MM-DD HH:mm:ss', facility.timeZone)
-            .utc()
-            .format('YYYY-MM-DD HH:mm:ss')
-        : null;
+      return facility.openTimeMWF ? facility.openTimeMWF.toString() : null;
     case 'Saturday':
-      return facility.openSun
-        ? moment
-            .tz(facility.openSun.toString(), 'YYYY-MM-DD HH:mm:ss', facility.timeZone)
-            .utc()
-            .format('YYYY-MM-DD HH:mm:ss')
-        : null;
+      return facility.openSun ? facility.openSun.toString() : null;
     case 'Sunday':
-      return facility.openTimeMWF
-        ? moment
-            .tz(facility.openTimeMWF.toString(), 'YYYY-MM-DD HH:mm:ss', facility.timeZone)
-            .utc()
-            .format('YYYY-MM-DD HH:mm:ss')
-        : null;
+      return facility.openTimeMWF ? facility.openTimeMWF.toString() : null;
     default:
       return null;
   }
@@ -172,8 +100,4 @@ export const timeOpenProvided = (facility: IFacilityDetails): boolean => {
 
 export const isBeforeCloseTime = (currentDateTime: string, closeDateTime: string): boolean => {
   return moment(currentDateTime) <= moment(closeDateTime);
-};
-
-export const isBeforeOpenTime = (currentTime: string): boolean => {
-  return moment(currentTime) <= moment(`${moment(getCurrentTime()).format('YYYY-MM-DD')} 10:30:00`);
 };
