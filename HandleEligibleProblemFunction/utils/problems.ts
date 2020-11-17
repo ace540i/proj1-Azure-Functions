@@ -1,5 +1,5 @@
 import * as apiClient from '../../services/api-client';
-import { ICreateProblemLogDTO, IProblemLogDTO } from '../../types/problem';
+import { ICreateProblemLogDTO, IProblemLogDTO } from '../../types';
 
 export const createOrUpdateProblem = async (problem: ICreateProblemLogDTO): Promise<IProblemLogDTO> => {
   const existingProblem: IProblemLogDTO = await apiClient.getExistingProblem(problem);

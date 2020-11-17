@@ -1,9 +1,7 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { IProblemHubDataDTO } from '../types/ProblemDataDTO';
-import { ICreateProblemLogDTO } from '../types/problem';
+import { IProblemHubDataDTO, IProblemTypeLookupInfo, ICreateProblemLogDTO } from '../types';
 import { createOrUpdateProblem } from './utils/problems';
 import { createPlacProblemEntity } from './utils/create-plac-problem-entity';
-import { IProblemTypeLookupInfo } from '../types/IProblemTypeLookup';
 import * as apiClient from '../services/api-client';
 import { hubLocationMapper } from '../utils/mapper/location';
 

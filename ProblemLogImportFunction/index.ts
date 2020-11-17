@@ -2,9 +2,8 @@ import axios from 'axios';
 import { camelCase, find, map, mapKeys } from 'lodash';
 import { AzureFunction, Context } from '@azure/functions';
 import { getCurrentTimeUTC, getLastRunTimeUTC } from '../DataImportFunction/utils';
-import { IProblemHubDataDTO } from '../types/ProblemDataDTO';
+import { IProblemTypeLookup, IProblemHubDataDTO, IProblemTypeLookupInfo } from '../types';
 import { sendToServiceBusTopic } from '../utils/serviceBus';
-import { IProblemTypeLookup, IProblemTypeLookupInfo } from '../types/IProblemTypeLookup';
 import { fetchAllLookupItems } from '../services/api-client';
 
 const fetchNewItemsFromPLRepository = async (fromTime: string): Promise<IProblemHubDataDTO[]> => {
@@ -33,7 +32,7 @@ const problemLogDataImporter: AzureFunction = async function (context: Context, 
   const lastRunTime = myTimer && myTimer.scheduleStatus ? myTimer.scheduleStatus.last : null;
   const lastRunTimeInUTC = getLastRunTimeUTC(userDefinedStartTime || lastRunTime);
 
-  // First step: get last updated items from RR oracle DB
+  // Step 1 : get last updated items from RR oracle DB
 
   context.log('Fetching items updated after: ', lastRunTimeInUTC);
   const problems = await fetchNewItemsFromPLRepository(lastRunTimeInUTC);

@@ -1,7 +1,5 @@
 import { enumValueToIndex } from '../enumArray';
-import { PatientModalityValues, PatientTypeValues } from '../../types';
-import { ProblemTypesValues } from '../../types/ProblemTypesEnum';
-import { HubLocationValues } from '../../types/HubLocationEnum';
+import { PatientModalityValues, PatientTypeValues, ProblemTypesValues, HubLocationValues } from '../../types';
 
 export const mappingProblem = {
   requisitionId: 'requisitionId',
