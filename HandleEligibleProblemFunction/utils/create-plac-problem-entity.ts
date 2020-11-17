@@ -3,7 +3,10 @@ import { ICreateProblemLogDTO, IProblemTypeLookupInfo, IProblemHubDataDTO } from
 import { mapToObject } from '../../utils/mapper';
 import { mappingProblem } from '../../utils/mapper/problem';
 
-type ProblemWithHubDataType = Omit<ICreateProblemLogDTO, 'hlabFacilityAccountNumber' | 'fmcNumber' | 'orderSystem'>;
+type ProblemWithHubDataType = Omit<
+  ICreateProblemLogDTO,
+  'hlabFacilityAccountNumber' | 'fmcNumber' | 'orderSystem' | 'problemStatus' | 'workflowType' | 'department'
+>;
 
 export const createPlacProblemEntity = (
   problemItem: IProblemHubDataDTO,
