@@ -289,7 +289,7 @@ describe('Function: Abnormal Tier Classification', () => {
         );
       });
 
-      it('2.3 - should classify as NORMAL Tier 1 if computed tier from rules engine is 1', async () => {
+      it('2.3 - should classify as ABNORMAL Tier 1 if computed tier from rules engine is 1', async () => {
         // given
 
         const expectedTier = 2;
@@ -322,7 +322,7 @@ describe('Function: Abnormal Tier Classification', () => {
         );
       });
 
-      it('2.4 - should classify as NORMAL Tier 2 if computed tier from rules engine is same as ABNORMAL', async () => {
+      it('2.4 - should classify as ABNORMAL Tier 2 if computed tier from rules engine is same as ABNORMAL', async () => {
         // given
 
         const expectedTier = 2;
@@ -355,7 +355,7 @@ describe('Function: Abnormal Tier Classification', () => {
         );
       });
 
-      it('2.5 - should classify as CUSTOM Tier 2 if computed tier from Custom Alert is same and ABNORMAL', async () => {
+      it('2.5 - should classify as ABNORMAL Tier 2 if computed tier from Custom Alert is same and ABNORMAL', async () => {
         // given
 
         const expectedTier = 2;
@@ -456,7 +456,7 @@ describe('Function: Abnormal Tier Classification', () => {
         );
       });
 
-      it('3.3 - should classify as NORMAL Tier 1 if computed tier from rules engine is 1', async () => {
+      it('3.3 - should classify as ABNORMAL Tier 1 if computed tier from rules engine is 1', async () => {
         // given
 
         const expectedTier = 2;
@@ -489,7 +489,7 @@ describe('Function: Abnormal Tier Classification', () => {
         );
       });
 
-      it('3.4 - should classify as NORMAL Tier 2 if computed tier from rules engine is same as ABNORMAL', async () => {
+      it('3.4 - should classify as ABNORMAL Tier 2 if computed tier from rules engine is same as ABNORMAL', async () => {
         // given
 
         const expectedTier = 2;
@@ -522,7 +522,7 @@ describe('Function: Abnormal Tier Classification', () => {
         );
       });
 
-      it('3.5 - should classify as CUSTOM Tier 2 if computed tier from Custom Alert is same and ABNORMAL', async () => {
+      it('3.5 - should classify as ABNORMAL Tier 2 if computed tier from Custom Alert is same and ABNORMAL', async () => {
         // given
 
         const expectedTier = 2;
@@ -590,7 +590,7 @@ describe('Function: Abnormal Tier Classification', () => {
         );
       });
 
-      it('4.2 should classify as NORMAL Tier if computed tier from rules engine is higher than ABNORMAL', async () => {
+      it('4.2 should classify as ABNORMAL Tier if computed tier from rules engine is higher than ABNORMAL', async () => {
         // given
 
         const abnormalTier = 3;
@@ -623,7 +623,7 @@ describe('Function: Abnormal Tier Classification', () => {
         );
       });
 
-      it('4.3 should classify as NORMAL Tier 3 if computed tier from rules engine is same as ABNORMAL', async () => {
+      it('4.3 should classify as ABNORMAL Tier 3 if computed tier from rules engine is same as ABNORMAL', async () => {
         // given
 
         const abnormalTier = 3;
@@ -656,7 +656,7 @@ describe('Function: Abnormal Tier Classification', () => {
         );
       });
 
-      it('4.4 should classify as CUSTOM Tier 2 if computed tier from Custom Alert is higher than ABNORMAL', async () => {
+      it('4.4 should classify as ABNORMAL Tier 2 if computed tier from Custom Alert is higher than ABNORMAL', async () => {
         // given
 
         const expectedTier = 2;
@@ -689,7 +689,7 @@ describe('Function: Abnormal Tier Classification', () => {
         );
       });
 
-      it('4.5 should classify as CUSTOM Tier 3 if computed tier from Custom Exception is same and ABNORMAL', async () => {
+      it('4.5 should classify as ABNORMAL Tier 3 if computed tier from Custom Exception is same and ABNORMAL', async () => {
         // given
 
         const expectedTier = 3;
@@ -757,7 +757,7 @@ describe('Function: Abnormal Tier Classification', () => {
         );
       });
 
-      it('5.2 should classify as NORMAL Tier if computed tier from rules engine is higher than ABNORMAL', async () => {
+      it('5.2 should classify as ABNORMAL Tier if computed tier from rules engine is higher than ABNORMAL', async () => {
         // given
 
         const abnormalTier = 3;
@@ -790,7 +790,7 @@ describe('Function: Abnormal Tier Classification', () => {
         );
       });
 
-      it('5.3 should classify as NORMAL Tier 3 if computed tier from rules engine is same as ABNORMAL', async () => {
+      it('5.3 should classify as ABNORMAL Tier 3 if computed tier from rules engine is same as ABNORMAL', async () => {
         // given
 
         const abnormalTier = 3;
@@ -823,7 +823,7 @@ describe('Function: Abnormal Tier Classification', () => {
         );
       });
 
-      it('5.4 should classify as CUSTOM Tier 2 if computed tier from Custom Alert is higher than ABNORMAL', async () => {
+      it('5.4 should classify as ABNORMAL Tier 2 if computed tier from Custom Alert is higher than ABNORMAL', async () => {
         // given
 
         const expectedTier = 2;
@@ -856,7 +856,7 @@ describe('Function: Abnormal Tier Classification', () => {
         );
       });
 
-      it('5.5 should classify as CUSTOM Tier 3 if computed tier from Custom Exception is same and ABNORMAL', async () => {
+      it('5.5 should classify as ABNORMAL Tier 3 if computed tier from Custom Exception is same and ABNORMAL', async () => {
         // given
 
         const expectedTier = 3;
