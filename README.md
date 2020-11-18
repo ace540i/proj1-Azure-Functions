@@ -21,6 +21,14 @@ Now you can test the service bus by running a post request on **http://localhost
 
 # How to manually trigger Data Import Functions
 
+Make sure you have installed (globally) the latest [the Azure Functions Core Tools](https://github.com/Azure/azure-functions-core-tools). For instance: 
+```
+npm i -g azure-functions-core-tools@3 --unsafe-perm true
+```
+Run the program: 
+```
+npm run start
+```
 Using Postman, you need to send a POST request to the following endpoint:
 
 - Local: POST http://localhost:7071/admin/functions/DataImportFunction
