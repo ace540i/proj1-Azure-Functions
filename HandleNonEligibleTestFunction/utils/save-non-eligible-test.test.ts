@@ -1,6 +1,5 @@
 import * as placDB from './save-non-eligible-test';
-import { INonEligibleMessage } from '../../types/INonEligibleMessage';
-import { ResultDataDTO } from '../../types';
+import { INonEligibleMessage, ResultDataDTO } from '../../types';
 import * as apiClient from '../../services/api-client';
 
 const nonEligibleTest: Record<string, string> = {
@@ -76,6 +75,6 @@ describe('Method: saveNonEligibleTest()', () => {
     };
 
     expect(spy).toBeCalled();
-    expect(async () => await placDB.saveNonEligibleTest(nonEligibleMessage)).rejects.toThrow('Error API');
+    await expect(async () => await placDB.saveNonEligibleTest(nonEligibleMessage)).rejects.toThrow('Error API');
   });
 });

@@ -1,11 +1,11 @@
 import axios from 'axios';
 import { trimEnd } from 'lodash';
-import { IACTestResult, IAlertDTO, ICreateAlertDTO, ISavedTestResult } from '../types';
+import { IACTestResult, IAlertDTO, ICreateAlertDTO, INonEligibleProblem, ISavedTestResult } from '../types';
 import { IClassificationRule } from '../TierClassificationFunction/types';
 import { IFacilityDetails } from '../types/IFacilityDetails';
 import { ISpecimenCondition } from '../types/ISpecimenCondition';
 import { INonEligibleTest } from '../types/INonEligibleTest';
-import { ICreateProblemLogDTO, IProblemLogDTO, IProblemTypeLookup, INonEligibleProblem } from '../types';
+import { ICreateProblemLogDTO, IProblemLogDTO, IProblemTypeLookup, ICreateNonEligibleProblem } from '../types';
 
 const baseUrl = trimEnd(process.env.API_BASE_URL, '/');
 
@@ -182,7 +182,7 @@ export const createProblem = async (problem: ICreateProblemLogDTO): Promise<IPro
   }
 };
 
-export const getExistingProblem = async (problem: ICreateProblemLogDTO): Promise<IProblemLogDTO> => {
+export const getExistingProblem = async (problem: ICreateProblemLogDTO): Promise<IProblemLogDTO | null> => {
   try {
     const { orderTestCode, accessionNumber, patientId, requisitionId } = problem;
     const { data } = await httpClient.get(
@@ -209,7 +209,7 @@ export const updateProblem = async (id: number, problem: ICreateProblemLogDTO): 
 
 export const fetchAllLookupItems = async (): Promise<IProblemTypeLookup[]> => {
   try {
-    const { data } = await httpClient.get(`/api/v1/problems/lookups`);
+    const { data } = await httpClient.get(`/api/v1/problem-type-lookups`);
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
@@ -217,8 +217,8 @@ export const fetchAllLookupItems = async (): Promise<IProblemTypeLookup[]> => {
 };
 
 export const createNonEligibleProblem = async (
-  nonEligibleProblem: INonEligibleProblem,
-): Promise<INonEligibleProblem> => {
+  nonEligibleProblem: ICreateNonEligibleProblem,
+): Promise<ICreateNonEligibleProblem> => {
   try {
     const { data } = await httpClient.post('/api/v1/non-eligible-problems', nonEligibleProblem);
     return data;
@@ -228,7 +228,7 @@ export const createNonEligibleProblem = async (
 };
 
 export const searchNonEligibleProblem = async (
-  nonEligibleProblem: INonEligibleProblem,
+  nonEligibleProblem: ICreateNonEligibleProblem,
 ): Promise<INonEligibleProblem | null> => {
   try {
     const { orderTestCode, accessionNumber, patientId, requisitionId } = nonEligibleProblem;
@@ -246,9 +246,9 @@ export const searchNonEligibleProblem = async (
 };
 
 export const updateNonEligibleProblem = async (
-  nonEligibleProblem: INonEligibleProblem,
-  id: string,
-): Promise<INonEligibleProblem> => {
+  nonEligibleProblem: ICreateNonEligibleProblem,
+  id: number,
+): Promise<ICreateNonEligibleProblem> => {
   try {
     const { data } = await httpClient.put(`/api/v1/non-eligible-problems/${id}`, nonEligibleProblem);
     return data;

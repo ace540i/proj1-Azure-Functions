@@ -10,7 +10,7 @@ export interface ICreateProblemLogDTO {
   orderTestCode: string;
   orderTestName: string;
   testComment: string;
-  hLabfacilityNumber: string;
+  hlabFacilityNumber: string;
   hlabFacilityAccountNumber: string;
   fmcNumber: string;
   labLocation: number;
