@@ -247,7 +247,7 @@ export const searchNonEligibleProblem = async (
 
 export const updateNonEligibleProblem = async (
   nonEligibleProblem: INonEligibleProblem,
-  id: string,
+  id: number,
 ): Promise<INonEligibleProblem> => {
   try {
     const { data } = await httpClient.put(`/api/v1/non-eligible-problems/${id}`, nonEligibleProblem);

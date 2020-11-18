@@ -6,7 +6,6 @@ export const saveNonEligibleProblem = async (nonEligibleMessage: IProblemHubData
     const nonEligibleProblem: INonEligibleProblem = {
       requisitionId: nonEligibleMessage.requisitionId,
       accessionNumber: nonEligibleMessage.accessionNumber,
-      problemTypeCode: nonEligibleMessage.problemTypeCode,
       patientId: nonEligibleMessage.hlabPatientId,
       orderTestCode: nonEligibleMessage.orderTestCode,
       hubEntityJson: JSON.stringify(nonEligibleMessage),

@@ -7,7 +7,7 @@ export interface IProblemHubDataDTO {
   accessionNumber: string;
   hlabFacilityNum: string;
   collectionDate: string;
-  hlabPatientId: null;
+  hlabPatientId: string;
   patientDob: string;
   patientName: string;
   patientType: string;
