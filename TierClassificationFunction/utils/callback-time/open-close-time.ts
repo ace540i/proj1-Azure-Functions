@@ -6,7 +6,7 @@ export const formatToCurrentDateTime = (date: string, time: string): string =>
   formatMoment(moment(`${moment(date).format('YYYY-MM-DD')} ${moment(time).format('HH:mm:ss')}`));
 
 export const getCloseTime = (facility: IFacilityDetails): string => {
-  switch (getDay()) {
+  switch (getDay(facility.timeZone)) {
     case 'Monday':
     case 'Wednesday':
     case 'Friday':
@@ -24,7 +24,7 @@ export const getCloseTime = (facility: IFacilityDetails): string => {
 };
 
 export const getOpenTime = (facility: IFacilityDetails): string => {
-  switch (getDay()) {
+  switch (getDay(facility.timeZone)) {
     case 'Monday':
     case 'Wednesday':
     case 'Friday':
@@ -42,7 +42,7 @@ export const getOpenTime = (facility: IFacilityDetails): string => {
 };
 
 export const getNextOpenTime = (facility: IFacilityDetails): string => {
-  switch (getDay()) {
+  switch (getDay(facility.timeZone)) {
     case 'Monday':
       return facility.openTimeTTHS ? facility.openTimeTTHS.toString() : null;
     case 'Wednesday':
@@ -63,7 +63,7 @@ export const getNextOpenTime = (facility: IFacilityDetails): string => {
 };
 
 export const timeCloseProvided = (facility: IFacilityDetails): boolean => {
-  switch (getDay()) {
+  switch (getDay(facility.timeZone)) {
     case 'Monday':
     case 'Wednesday':
     case 'Friday':
@@ -81,7 +81,7 @@ export const timeCloseProvided = (facility: IFacilityDetails): boolean => {
 };
 
 export const timeOpenProvided = (facility: IFacilityDetails): boolean => {
-  switch (getDay()) {
+  switch (getDay(facility.timeZone)) {
     case 'Monday':
     case 'Wednesday':
     case 'Friday':

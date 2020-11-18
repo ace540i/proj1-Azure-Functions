@@ -4,10 +4,8 @@ import * as utils from './utils';
 describe('TierClassification - CallBackTime - utils', () => {
   describe('Method: getDay()', () => {
     it('should return the current day', () => {
-      const today = new Date().getDay();
-      const daylist = ['Sunday', 'Monday', 'Tuesday', 'Wednesday ', 'Thursday', 'Friday', 'Saturday'];
-      const output = utils.getDay();
-      expect(output).toBe(daylist[today]);
+      const output = utils.getDay('America/New_York');
+      expect(output).toBe(moment().tz('America/New_York').format('dddd'));
     });
   });
 
@@ -15,13 +13,6 @@ describe('TierClassification - CallBackTime - utils', () => {
     it('should return the server timezone', () => {
       const output = utils.getServerTimeZone();
       expect(output).toBe(moment.tz.guess());
-    });
-  });
-
-  describe('Method: getToday()', () => {
-    it('should return the number for the day (0 to 6)', () => {
-      const output = utils.getToday();
-      expect(output).toBe(new Date().getDay());
     });
   });
 

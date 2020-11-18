@@ -5,8 +5,8 @@ import * as utils from '../utils';
 import { alert, facility } from './alert-facility-test';
 
 describe('TierClassification - CallBackTime - set-callback-time (Tier 1)', () => {
-  const spyGetDay = jest.spyOn(utils, 'getToday').mockImplementation(() => {
-    return 2;
+  const spyGetDay = jest.spyOn(utils, 'getDay').mockImplementation(() => {
+    return 'Tuesday';
   });
 
   const spyServerTz = jest.spyOn(utils, 'getServerTimeZone').mockImplementation(() => {
