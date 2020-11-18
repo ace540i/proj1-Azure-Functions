@@ -164,7 +164,7 @@ const classifySubGroup = async (
 
   // Step 4A: compare computed with abnormal tiers, and define highest value
   if (abnormalFlagTiers.length) {
-    const computedTier = await getHighestTier(
+    const computedTier = getHighestTier(
       AlertTypesEnum.ABNORMAL,
       alertType,
       highestTier,

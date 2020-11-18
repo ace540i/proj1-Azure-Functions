@@ -72,19 +72,19 @@ export const getCustomTier = (resultItem: ResultDataDTO): number => {
 };
 
 //get tier classification by abnormal flag
-export const getClassificationByAbnormalFlag = async (subResult: ResultDataDTO): Promise<number> => {
+export const getClassificationByAbnormalFlag = (subResult: ResultDataDTO): number => {
   const eventType = AbnormalTiersEnum[subResult.abnormalFlag];
   return eventType ? Number(eventType) : 0;
 };
 
 //compute highest tier between current cumputed highest tier and other (custom, abnormal, etc) tier
-export const getHighestTier = async (
+export const getHighestTier = (
   otherAlertType: number,
   alertType: number,
   highestComputedTier: number,
-  otherTiers: any[],
-  reasoningSteps: any[],
-): Promise<ITierAlertType> => {
+  otherTiers: number[],
+  reasoningSteps: string[],
+): ITierAlertType => {
   const highestOtherTier = otherTiers.length ? Math.min(...otherTiers) : 0;
   const tierAlertType: ITierAlertType = { tier: highestComputedTier, alertType: alertType };
   if (highestOtherTier > 0 && highestOtherTier < 5) {
