@@ -1,6 +1,6 @@
 import { trim } from 'lodash';
-import { ResultDataDTO } from '../../types';
-import { IEngineRule, TClassificationEventType } from '../types';
+import { ResultDataDTO, AlertTypesEnum, AbnormalTiersEnum } from '../../types';
+import { IEngineRule, TClassificationEventType, ITierAlertType } from '../types';
 import { getRulesEngine } from '../../utils/rules-engine';
 
 export const handleResultsWithOperator = (subResult: ResultDataDTO): ResultDataDTO => {
@@ -69,4 +69,37 @@ export const getCustomTier = (resultItem: ResultDataDTO): number => {
   }
 
   return 0;
+};
+
+//get tier classification by abnormal flag
+export const getClassificationByAbnormalFlag = async (subResult: ResultDataDTO): Promise<number> => {
+  const eventType = AbnormalTiersEnum[subResult.abnormalFlag];
+  return eventType ? Number(eventType) : 0;
+};
+
+//compute highest tier between current cumputed highest tier and other (custom, abnormal, etc) tier
+export const getHighestTier = async (
+  otherAlertType: number,
+  alertType: number,
+  highestComputedTier: number,
+  otherTiers: any[],
+  reasoningSteps: any[],
+): Promise<ITierAlertType> => {
+  const highestOtherTier = otherTiers.length ? Math.min(...otherTiers) : 0;
+  if (highestOtherTier > 0 && highestOtherTier < 5) {
+    reasoningSteps.push(
+      `Highest ${
+        otherAlertType === AlertTypesEnum.CUSTOM
+          ? 'Custom'
+          : otherAlertType === AlertTypesEnum.ABNORMAL
+          ? 'Abnormal'
+          : 'Unknown'
+      } Tier is ${highestOtherTier}.`,
+    );
+
+    if (highestOtherTier < highestComputedTier) {
+      return { tier: highestOtherTier, alertType: otherAlertType };
+    }
+  }
+  return { tier: highestComputedTier, alertType: alertType };
 };
