@@ -1,9 +1,11 @@
 import * as apiClient from '../../services/api-client';
-import { IProblemHubDataDTO, INonEligibleProblem } from '../../types';
+import { IProblemHubDataDTO, ICreateNonEligibleProblem } from '../../types';
 
-export const saveNonEligibleProblem = async (nonEligibleMessage: IProblemHubDataDTO): Promise<INonEligibleProblem> => {
+export const saveNonEligibleProblem = async (
+  nonEligibleMessage: IProblemHubDataDTO,
+): Promise<ICreateNonEligibleProblem> => {
   try {
-    const nonEligibleProblem: INonEligibleProblem = {
+    const nonEligibleProblem: ICreateNonEligibleProblem = {
       requisitionId: nonEligibleMessage.requisitionId,
       accessionNumber: nonEligibleMessage.accessionNumber,
       patientId: nonEligibleMessage.hlabPatientId,
