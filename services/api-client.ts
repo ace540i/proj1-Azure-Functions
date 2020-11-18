@@ -209,7 +209,7 @@ export const updateProblem = async (id: number, problem: ICreateProblemLogDTO): 
 
 export const fetchAllLookupItems = async (): Promise<IProblemTypeLookup[]> => {
   try {
-    const { data } = await httpClient.get(`/api/v1/problems/lookups`);
+    const { data } = await httpClient.get(`/api/v1/problem-type-lookups`);
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
