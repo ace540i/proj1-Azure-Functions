@@ -9,5 +9,5 @@
       "connection": "AzureWebJobsServiceBus"
     }
   ],
-  "scriptFile": "../dist/HandleEligibleProblem/index.js"
+  "scriptFile": "../dist/HandleEligibleProblemFunction/index.js"
 }

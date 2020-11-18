@@ -5,7 +5,7 @@ import { createPlacProblemEntity } from './utils/mapper-plac-problem';
 import * as apiClient from '../services/api-client';
 import { hubLocationMapper } from '../utils/mapper/location';
 
-const handleEligibleProblemsFunction: AzureFunction = async function (
+const handleEligibleProblems: AzureFunction = async function (
   context: Context,
   { problemItem, lookupItem }: { problemItem: IProblemHubDataDTO; lookupItem: IProblemTypeLookupInfo },
 ): Promise<void> {
@@ -33,4 +33,4 @@ const handleEligibleProblemsFunction: AzureFunction = async function (
   }
 };
 
-export default handleEligibleProblemsFunction;
+export default handleEligibleProblems;
