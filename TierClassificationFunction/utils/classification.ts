@@ -86,6 +86,7 @@ export const getHighestTier = async (
   reasoningSteps: any[],
 ): Promise<ITierAlertType> => {
   const highestOtherTier = otherTiers.length ? Math.min(...otherTiers) : 0;
+  const tierAlertType: ITierAlertType = { tier: highestComputedTier, alertType: alertType };
   if (highestOtherTier > 0 && highestOtherTier < 5) {
     reasoningSteps.push(
       `Highest ${
@@ -98,8 +99,12 @@ export const getHighestTier = async (
     );
 
     if (highestOtherTier < highestComputedTier) {
-      return { tier: highestOtherTier, alertType: otherAlertType };
+      tierAlertType.tier = highestOtherTier;
     }
+    //always set the last AlertType regardless of how the Tier is classified
+    //SK-find the requirement and clarify
+    tierAlertType.alertType = otherAlertType;
   }
-  return { tier: highestComputedTier, alertType: alertType };
+
+  return tierAlertType;
 };
