@@ -21,7 +21,7 @@ const handleEligibleProblems: AzureFunction = async function (
 
     const facilityItem = await apiClient.fetchFacilityDetailByLocation(
       problemItem.hlabFacilityNum,
-      hubLocationMapper[problemItem.labLocation] as string,
+      hubLocationMapper[problemItem.labLocation.toLowerCase()] as string,
     );
 
     const payload: ICreateProblemLogDTO = createPlacProblemEntity(problemItem, facilityItem, lookupItem);
