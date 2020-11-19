@@ -9,6 +9,7 @@ export const saveNonEligibleProblem = async (
       requisitionId: nonEligibleMessage.requisitionId,
       accessionNumber: nonEligibleMessage.accessionNumber,
       patientId: nonEligibleMessage.hlabPatientId,
+      problemType: nonEligibleMessage.problemTypeCode,
       orderTestCode: nonEligibleMessage.orderTestCode,
       hubEntityJson: JSON.stringify(nonEligibleMessage),
       rejectionReason: 'No match with problem lookup',

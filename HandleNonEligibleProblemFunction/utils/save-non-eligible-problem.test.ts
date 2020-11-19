@@ -28,6 +28,7 @@ const nonEligibleProblem: INonEligibleProblem = {
   requisitionId: '03110XM',
   accessionNumber: 'ACC00987',
   patientId: '213',
+  problemType: 'NO',
   orderTestCode: '123',
   hubEntityJson: JSON.stringify(nonEligibleProblemHubData),
   rejectionReason: 'No classification rule found.',
