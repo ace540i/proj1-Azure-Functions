@@ -1,13 +1,13 @@
 import axios from 'axios';
-import { camelCase, find, map, mapKeys } from 'lodash';
+import { camelCase, find, omit, map, mapKeys } from 'lodash';
 import { AzureFunction, Context } from '@azure/functions';
 import { getCurrentTimeUTC, getLastRunTimeUTC } from '../DataImportFunction/utils';
-import { IProblemTypeLookup, IProblemHubDataDTO, IProblemTypeLookupInfo, ProblemTypesValues } from '../types';
+import { IProblemTypeLookup, IProblemHubDataDTO, ProblemTypesValues } from '../types';
 import { sendToServiceBusTopic } from '../utils/serviceBus';
 import { fetchAllLookupItems } from '../services/api-client';
 import { enumValueToIndex } from '../utils/enumArray';
 
-const fetchNewItemsFromPLRepository = async (fromTime: string): Promise<IProblemHubDataDTO[]> => {
+export const fetchNewItemsFromPLRepository = async (fromTime: string): Promise<IProblemHubDataDTO[]> => {
   const { data } = await axios.get(`${process.env.PLAC_PROXY_BASEURL}/problems`, {
     params: {
       startDate: fromTime,
@@ -46,18 +46,15 @@ const problemLogDataImporter: AzureFunction = async function (context: Context, 
 
   // Step 3 : classify problems by eligible or non-eligible and send to proper service bus
   for (const problem of problems) {
-    const lookupInfos: IProblemTypeLookupInfo[] = lookupItems.map((item) => ({
-      workflowType: item.workflowType,
-      initialDepartment: item.initialDepartment,
-      initialStatus: item.initialStatus,
-    }));
-
-    const lookupInfo = find(lookupInfos, {
+    const lookupItem = find(lookupItems, {
       problemType: enumValueToIndex(ProblemTypesValues, problem.problemTypeCode),
     });
 
-    if (lookupInfo) {
-      await sendToServiceBusTopic(process.env.ELIGIBLE_PROBLEM_TOPIC, { problemItem: problem, lookupItem: lookupInfo });
+    if (lookupItem) {
+      await sendToServiceBusTopic(process.env.ELIGIBLE_PROBLEM_TOPIC, {
+        problemItem: problem,
+        lookupItem: omit(lookupItem, 'id', 'problemType', 'problemTypeName'),
+      });
     } else {
       await sendToServiceBusTopic(process.env.NON_ELIGIBLE_PROBLEM_TOPIC, problem);
     }
