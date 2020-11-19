@@ -2,9 +2,10 @@ import axios from 'axios';
 import { camelCase, find, map, mapKeys } from 'lodash';
 import { AzureFunction, Context } from '@azure/functions';
 import { getCurrentTimeUTC, getLastRunTimeUTC } from '../DataImportFunction/utils';
-import { IProblemTypeLookup, IProblemHubDataDTO, IProblemTypeLookupInfo } from '../types';
+import { IProblemTypeLookup, IProblemHubDataDTO, IProblemTypeLookupInfo, ProblemTypesValues } from '../types';
 import { sendToServiceBusTopic } from '../utils/serviceBus';
 import { fetchAllLookupItems } from '../services/api-client';
+import { enumValueToIndex } from '../utils/enumArray';
 
 const fetchNewItemsFromPLRepository = async (fromTime: string): Promise<IProblemHubDataDTO[]> => {
   const { data } = await axios.get(`${process.env.PLAC_PROXY_BASEURL}/problems`, {
@@ -50,7 +51,10 @@ const problemLogDataImporter: AzureFunction = async function (context: Context, 
       initialDepartment: item.initialDepartment,
       initialStatus: item.initialStatus,
     }));
-    const lookupInfo = find(lookupInfos, { problemType: problem.problemTypeCode });
+
+    const lookupInfo = find(lookupInfos, {
+      problemType: enumValueToIndex(ProblemTypesValues, problem.problemTypeCode),
+    });
 
     if (lookupInfo) {
       await sendToServiceBusTopic(process.env.ELIGIBLE_PROBLEM_TOPIC, { problemItem: problem, lookupItem: lookupInfo });

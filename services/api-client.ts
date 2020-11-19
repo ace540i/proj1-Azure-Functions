@@ -233,7 +233,7 @@ export const searchNonEligibleProblem = async (
   try {
     const { orderTestCode, accessionNumber, patientId, requisitionId } = nonEligibleProblem;
     const { data } = await httpClient.get(
-      `/api/v1/non-eligible-problems/requisition/${requisitionId}/accession/${accessionNumber}/patient/${patientId}/facility/${orderTestCode}/order-test-code/${orderTestCode}`,
+      `/api/v1/non-eligible-problems/requisition/${requisitionId}/accession/${accessionNumber}/patient/${patientId}/order-test-code/${orderTestCode}`,
     );
     return data;
   } catch (e) {
