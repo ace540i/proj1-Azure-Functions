@@ -7,7 +7,7 @@ export const getServerTimeZone = (): string => moment.tz.guess();
 export const getCurrentTimeUTC = (): string => formatMoment(moment.utc(moment().tz(getServerTimeZone()).utc()));
 
 export const convertUTCToLocalTime = (utcTime: string, timeZone: string): string =>
-  formatMoment(moment(utcTime).tz(timeZone));
+  formatMoment(moment.utc(utcTime).tz(timeZone));
 
 export const convertLocalTimeToUTC = (localTime: string, timeZone: string): string =>
   formatMoment(moment.utc(moment.tz(localTime, dateFormat, timeZone)));

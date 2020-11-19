@@ -25,9 +25,9 @@ describe('TierClassification - CallBackTime - utils', () => {
 
   describe('Method: convertUTCToLocalTime()', () => {
     it('should convert UTC time to local time', () => {
-      const currentDateUTC = moment().utc().format('YYYY-MM-DD HH:mm:ss');
+      const currentDateUTC = moment.utc(moment().tz('America/New_York')).format('YYYY-MM-DD HH:mm:ss');
       const output = utils.convertUTCToLocalTime(currentDateUTC, 'America/New_York');
-      expect(output).toBe(moment(currentDateUTC).tz('America/New_York').format('YYYY-MM-DD HH:mm:ss'));
+      expect(output).toBe(moment.utc(currentDateUTC).tz('America/New_York').format('YYYY-MM-DD HH:mm:ss'));
     });
   });
 
