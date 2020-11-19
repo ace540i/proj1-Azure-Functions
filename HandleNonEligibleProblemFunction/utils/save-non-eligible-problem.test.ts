@@ -5,7 +5,7 @@ import * as placDB from './save-non-eligible-problem';
 const nonEligibleProblemHubData: IProblemHubDataDTO = {
   requisitionId: '03110XM',
   accessionNumber: '600300999',
-  hlabPatientId: '8000011111',
+  patientId: '8000011111',
   patientName: 'John Doe',
   modalityCode: 'HE',
   patientType: 'ES',
