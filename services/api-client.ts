@@ -184,9 +184,9 @@ export const createProblem = async (problem: ICreateProblemLogDTO): Promise<IPro
 
 export const getExistingProblem = async (problem: ICreateProblemLogDTO): Promise<IProblemLogDTO | null> => {
   try {
-    const { orderTestCode, accessionNumber, patientId, requisitionId } = problem;
+    const { orderTestCode, accessionNumber, problemType, requisitionId } = problem;
     const { data } = await httpClient.get(
-      `/api/v1/alerts/problems/requisition/${requisitionId}/accession/${accessionNumber}/patient/${patientId}/order-test-code/${orderTestCode}`,
+      `/api/v1/alerts/problems/requisition/${requisitionId}/accession/${accessionNumber}/problemType/${problemType}/order-test-code/${orderTestCode}`,
     );
     return data;
   } catch (e) {
@@ -231,9 +231,9 @@ export const searchNonEligibleProblem = async (
   nonEligibleProblem: ICreateNonEligibleProblem,
 ): Promise<INonEligibleProblem | null> => {
   try {
-    const { orderTestCode, accessionNumber, patientId, requisitionId } = nonEligibleProblem;
+    const { orderTestCode, accessionNumber, problemType, requisitionId } = nonEligibleProblem;
     const { data } = await httpClient.get(
-      `/api/v1/non-eligible-problems/requisition/${requisitionId}/accession/${accessionNumber}/patient/${patientId}/order-test-code/${orderTestCode}`,
+      `/api/v1/non-eligible-problems/requisition/${requisitionId}/accession/${accessionNumber}/problemType/${problemType}/order-test-code/${orderTestCode}`,
     );
     return data;
   } catch (e) {
