@@ -1,31 +1,12 @@
 import { AzureFunction, Context } from '@azure/functions';
-import axios from 'axios';
-import { map, mapKeys, camelCase } from 'lodash';
-import { getCurrentTimeUTC, getLastRunTimeUTC } from './utils';
+import { getLastRunTimeUTC } from './utils';
 import { GroupedResultData, ResultDataDTO } from '../types';
 import { sendToServiceBusTopic } from '../utils/serviceBus';
 import { parseResults } from './utils/parse-results';
 import loadingRules from './rules/loading-rules.json';
 import { ILoadingRule } from './types';
 import { groupResults } from './utils/group-results';
-
-const fetchNewItemsFromResultRepository = async (fromTime: string): Promise<ResultDataDTO[]> => {
-  const { data } = await axios.get(`${process.env.PLAC_PROXY_BASEURL}/testresults`, {
-    params: {
-      startDate: fromTime,
-      endDate: getCurrentTimeUTC(),
-    },
-    headers: {
-      AUTH_API_KEY: process.env.PLAC_PROXY_AUTH_KEY,
-    },
-  });
-
-  const results = map(data, (item) => {
-    return mapKeys(item, (value, key) => camelCase(key.toLowerCase()));
-  });
-
-  return results as ResultDataDTO[];
-};
+import { fetchNewItemsFromRepository } from '../services/api-proxy';
 
 const dataImporter: AzureFunction = async function (context: Context, myTimer: any): Promise<void> {
   const timeStamp = new Date().toISOString();
@@ -38,7 +19,7 @@ const dataImporter: AzureFunction = async function (context: Context, myTimer: a
   // First step: get last updated items from RR oracle DB
 
   context.log('Fetching items updated after: ', lastRunTimeInUTC);
-  const results = await fetchNewItemsFromResultRepository(lastRunTimeInUTC);
+  const results = await fetchNewItemsFromRepository<ResultDataDTO>('testresults', lastRunTimeInUTC);
 
   context.log('Found following number of test results: ', results.length);
 
