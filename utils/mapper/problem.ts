@@ -4,7 +4,7 @@ import { PatientModalityValues, PatientTypeValues, ProblemTypesValues, HubLocati
 export const mappingProblem = {
   requisitionId: 'requisitionId',
   accessionNumber: 'accessionNumber',
-  patientId: 'hlabPatientId',
+  patientId: 'patientId',
   patientName: 'patientName',
   patientModality: (data: Record<string, any>): number => enumValueToIndex(PatientModalityValues, data.modalityCode),
   patientType: (data: Record<string, any>): number => enumValueToIndex(PatientTypeValues, data.patientType),

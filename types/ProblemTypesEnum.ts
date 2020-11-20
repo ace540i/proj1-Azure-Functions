@@ -11,7 +11,6 @@ export const ProblemTypesValues = [
   'ENFNR',
   'ENO',
   'ENVNC',
-  'ENV',
   'EOI',
   'ETNT',
   'ETWOA',
