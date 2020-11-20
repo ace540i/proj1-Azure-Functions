@@ -1,3 +1,4 @@
+import moment from 'moment-timezone';
 import { enumValueToIndex } from '../enumArray';
 import { PatientModalityValues, PatientTypeValues, ProblemTypesValues, HubLocationValues } from '../../types';
 
@@ -18,10 +19,14 @@ export const mappingProblem = {
     enumValueToIndex(HubLocationValues, data.labLocation.toLowerCase()),
   userComment: 'problemTypeComment',
   callBackTime: null,
-  collectionDateTime: 'collectionDate',
-  problemStartDateTime: 'problemStartDate',
+  collectionDateTime: (data: Record<string, any>): string =>
+    moment.utc(data.collectionDate).format('YYYY-MM-DD HH:mm:ss Z'),
+  problemStartDateTime: (data: Record<string, any>): string =>
+    moment.utc(data.problemStartDate).format('YYYY-MM-DD HH:mm:ss Z'),
   createdBy: 'enteredBy',
   checkedOutBy: null,
-  hubLastUpdateTime: 'lastUpdatedDate',
-  placLastUpdateTime: 'lastUpdatedDate',
+  hubLastUpdateTime: (data: Record<string, any>): string =>
+    moment.utc(data.lastUpdatedDate).format('YYYY-MM-DD HH:mm:ss Z'),
+  placLastUpdateTime: (data: Record<string, any>): string =>
+    moment.utc(data.lastUpdatedDate).format('YYYY-MM-DD HH:mm:ss Z'),
 };
