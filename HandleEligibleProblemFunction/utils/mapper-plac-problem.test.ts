@@ -50,11 +50,11 @@ const problemPlacData: ICreateProblemLogDTO = {
   hlabFacilityNumber: 'B121737',
   labLocation: 0,
   userComment: 'Lavender',
-  collectionDateTime: '2018-09-11T00:00:00',
-  problemStartDateTime: '2018-09-11T14:12:27',
+  collectionDateTime: '2018-09-11 00:00:00 +00:00',
+  problemStartDateTime: '2018-09-11 14:12:27 +00:00',
   createdBy: 'Johanne Doe',
-  hubLastUpdateTime: '2020-11-13T14:52:26.865427',
-  placLastUpdateTime: '2020-11-13T14:52:26.865427',
+  hubLastUpdateTime: '2020-11-13 14:52:26 +00:00',
+  placLastUpdateTime: '2020-11-13 14:52:26 +00:00',
 } as ICreateProblemLogDTO;
 
 describe('Method: createPlacProblemEntity()', () => {

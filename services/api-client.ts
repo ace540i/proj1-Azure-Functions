@@ -186,7 +186,7 @@ export const getExistingProblem = async (problem: ICreateProblemLogDTO): Promise
   try {
     const { orderTestCode, accessionNumber, problemType, requisitionId } = problem;
     const { data } = await httpClient.get(
-      `/api/v1/alerts/problems/requisition/${requisitionId}/accession/${accessionNumber}/problemType/${problemType}/order-test-code/${orderTestCode}`,
+      `/api/v1/problems/requisition/${requisitionId}/accession/${accessionNumber}/problemType/${problemType}/order-test-code/${orderTestCode}`,
     );
     return data;
   } catch (e) {

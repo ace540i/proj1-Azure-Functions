@@ -1,8 +1,8 @@
 import { Context } from '@azure/functions';
 import { omit } from 'lodash';
 import * as apiClient from '../services/api-client';
+import * as apiProxy from '../services/api-proxy';
 import * as serviceBus from '../utils/serviceBus';
-import * as plImporter from './index';
 import problemLogDataImporter from './index';
 import { IProblemHubDataDTO, IProblemTypeLookup, IProblemTypeLookupInfo } from '../types';
 
@@ -44,7 +44,7 @@ describe('Function: Problem Log Import', () => {
   jest.mock('process');
 
   const spyApi = {
-    fetchNewItemsFromPLRepository: jest.spyOn(plImporter, 'fetchNewItemsFromPLRepository'),
+    fetchNewItemsFromRepository: jest.spyOn(apiProxy, 'fetchNewItemsFromRepository'),
     fetchAllLookupItems: jest.spyOn(apiClient, 'fetchAllLookupItems'),
   };
 
@@ -53,7 +53,7 @@ describe('Function: Problem Log Import', () => {
   };
 
   beforeEach(() => {
-    spyApi.fetchNewItemsFromPLRepository.mockReset();
+    spyApi.fetchNewItemsFromRepository.mockReset();
     spyApi.fetchAllLookupItems.mockReset();
     spyBus.sendToServiceBusTopic.mockReset();
   });
@@ -62,7 +62,7 @@ describe('Function: Problem Log Import', () => {
     it('should send it to eligible service bus', async () => {
       // given
       process.env.ELIGIBLE_PROBLEM_TOPIC = 'sbt-eligible-problem';
-      spyApi.fetchNewItemsFromPLRepository.mockResolvedValue([problemItem]);
+      spyApi.fetchNewItemsFromRepository.mockResolvedValue([problemItem]);
       spyApi.fetchAllLookupItems.mockResolvedValue([lookup]);
       const lookupItem: IProblemTypeLookupInfo = omit(lookup, 'id', 'problemType', 'problemTypeName');
 
@@ -85,7 +85,7 @@ describe('Function: Problem Log Import', () => {
       it('should send it to non eligible service bus', async () => {
         // given
         process.env.NON_ELIGIBLE_PROBLEM_TOPIC = 'sbt-noneligible-problem';
-        spyApi.fetchNewItemsFromPLRepository.mockResolvedValue([{ ...problemItem, problemTypeCode: 'BAD_CODE' }]);
+        spyApi.fetchNewItemsFromRepository.mockResolvedValue([{ ...problemItem, problemTypeCode: 'BAD_CODE' }]);
         spyApi.fetchAllLookupItems.mockResolvedValue([lookup]);
 
         const payload = {
