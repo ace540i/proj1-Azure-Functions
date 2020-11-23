@@ -1,6 +1,11 @@
 import { AzureFunction, Context } from '@azure/functions';
 import { AlertTypesEnum, IAlertDataWithResults, ResultDataDTO } from '../types';
-import { getCustomTier, getSubtestClassification } from './utils/classification';
+import {
+  getCustomTier,
+  getSubtestClassification,
+  getClassificationByAbnormalFlag,
+  getHighestTier,
+} from './utils/classification';
 import { IClassificationRule, IEngineRule } from './types';
 import { formatClassificationRuleForEngine } from './utils/rules';
 import { createAlertObjectFromResultItem } from './utils/mapper-ac-alert';
@@ -69,6 +74,9 @@ const classifySubGroup = async (
   // Custom tiers are defined if Custom Alert or Custom Exception flags are set in RR record
   const customTiers = [];
 
+  // Abnormal Flag tiers are defined if Abnormal Flag for the result record is one of AA, AL, AH, EL, EH.
+  const abnormalFlagTiers = [];
+
   const tags: string[] = computeTags(facility, groupedResults);
   let alertType = AlertTypesEnum.NORMAL;
 
@@ -77,6 +85,7 @@ const classifySubGroup = async (
   for (const subResult of groupedResults) {
     let subtestTier = 0;
     let subtestCustomTier = 0;
+    let subtestAbnormalFlagTier = 0;
 
     const testCode =
       groupedResults[0].orderMethod && groupedResults[0].orderMethod.toLowerCase() === 'micro'
@@ -124,6 +133,13 @@ const classifySubGroup = async (
       customTiers.push(subtestCustomTier);
       reasoningSteps.push(`Subtest ${subResult.testCode} has a Custom tier of ${subtestCustomTier}.`);
     }
+
+    //Check if any abnormal flags would classify for tiers
+    //some times the abnormal flag can be blank or numm
+    if (subResult.abnormalFlag && subResult.abnormalFlag.length === 2) {
+      subtestAbnormalFlagTier = await getClassificationByAbnormalFlag(subResult);
+      abnormalFlagTiers.push(subtestAbnormalFlagTier);
+    }
   }
 
   // Step 3: define highest computed tier
@@ -131,19 +147,32 @@ const classifySubGroup = async (
   const filteredComputedTiers = tiers.filter((tier) => tier > 0);
   const highestComputedTier = Math.min(...filteredComputedTiers) || 0;
   reasoningSteps.push(`Highest Computed Tier is ${highestComputedTier}.`);
-
   // Step 4: compare computed with custom tiers, and define highest value
 
   let highestTier: number = highestComputedTier;
-  const highestCustomTier = customTiers.length ? Math.min(...customTiers) : 0;
+  if (customTiers.length) {
+    const computedTier = await getHighestTier(
+      AlertTypesEnum.CUSTOM,
+      alertType,
+      highestTier,
+      customTiers,
+      reasoningSteps,
+    );
+    highestTier = computedTier.tier;
+    alertType = computedTier.alertType;
+  }
 
-  if (highestCustomTier) {
-    reasoningSteps.push(`Highest Custom Tier is ${highestCustomTier}.`);
-    alertType = AlertTypesEnum.CUSTOM;
-
-    if (highestCustomTier < highestComputedTier) {
-      highestTier = highestCustomTier;
-    }
+  // Step 4A: compare computed with abnormal tiers, and define highest value
+  if (abnormalFlagTiers.length) {
+    const computedTier = getHighestTier(
+      AlertTypesEnum.ABNORMAL,
+      alertType,
+      highestTier,
+      abnormalFlagTiers,
+      reasoningSteps,
+    );
+    highestTier = computedTier.tier;
+    alertType = computedTier.alertType;
   }
 
   // Step 5A: If no Tier found, ignore the test - send it to 'non-eligible' service bus topic

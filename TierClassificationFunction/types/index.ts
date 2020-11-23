@@ -24,6 +24,10 @@ export interface IEngineRule {
   };
 }
 
+export interface ITierAlertType {
+  tier: number;
+  alertType: number;
+}
 export type TClassificationEventType = 'classify_tier1' | 'classify_tier2' | 'classify_tier3' | 'classify_tier4';
 
 export enum FacilityTypeEnum {
