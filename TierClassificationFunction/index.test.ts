@@ -29,6 +29,7 @@ describe('Function: Tier Classification', () => {
   };
 
   const createOrUpdateSpy = jest.spyOn(alertUtils, 'pushAlertToPlac');
+  const createAlertHistorySpy = jest.spyOn(alertUtils, 'createAlertHistoryItem');
 
   jest.spyOn(callBackTime, 'computeCallbackTime').mockReturnValue('2020-04-01 10:30:00');
 
@@ -379,7 +380,8 @@ describe('Function: Tier Classification', () => {
         .mockResolvedValueOnce(3)
         .mockResolvedValueOnce(2);
 
-      const alertSpy = createOrUpdateSpy.mockReset();
+      const alertSpy = createOrUpdateSpy.mockReset().mockResolvedValue({ id: 999 } as IAlertDTO);
+      const alertHistorySpy = createAlertHistorySpy.mockReset();
 
       jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
         requisitionId: '1',
@@ -423,6 +425,9 @@ describe('Function: Tier Classification', () => {
         classificationReason: expect.any(String),
         alertType: AlertTypesEnum.NORMAL,
       });
+
+      expect(alertHistorySpy).toHaveBeenCalledTimes(1);
+      expect(alertHistorySpy).toHaveBeenCalledWith(999);
     });
   });
 

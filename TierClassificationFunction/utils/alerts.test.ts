@@ -1,6 +1,6 @@
-import { IACTestResult, IAlertDTO, ICreateAlertDTO, ISavedTestResult } from '../../types';
+import { IACTestResult, IAlertDTO, IAlertHistoryItemDTO, ICreateAlertDTO, ISavedTestResult } from '../../types';
 import * as apiClient from '../../services/api-client';
-import { createOrUpdateAlert, createOrUpdateTestResult } from './alerts';
+import { createAlertHistoryItem, createOrUpdateAlert, createOrUpdateTestResult } from './alerts';
 
 describe('Tier Classification / Utils / Alerts', () => {
   const spyApi = {
@@ -10,6 +10,9 @@ describe('Tier Classification / Utils / Alerts', () => {
     createTestResult: jest.spyOn(apiClient, 'createTestResult').mockResolvedValue({} as ISavedTestResult),
     getExistingTestResult: jest.spyOn(apiClient, 'getExistingTestResult').mockResolvedValue(null),
     updateTestResult: jest.spyOn(apiClient, 'updateTestResult'),
+    createAlertHistoryItem: jest
+      .spyOn(apiClient, 'createAlertHistoryItem')
+      .mockResolvedValue({} as IAlertHistoryItemDTO),
   };
 
   describe('Method: createOrUpdateAlert()', () => {
@@ -102,6 +105,28 @@ describe('Tier Classification / Utils / Alerts', () => {
       expect(spyApi.updateTestResult).toHaveBeenCalledTimes(1);
       expect(spyApi.updateTestResult).toHaveBeenCalledWith(321, expect.objectContaining({ ...fakeTestResult }));
       expect(spyApi.createTestResult).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Method: createAlertHistoryItem()', () => {
+    it('should sent proper data to API', async () => {
+      // given
+      const alertId = 118;
+
+      // when
+      await createAlertHistoryItem(alertId);
+
+      // then
+      expect(spyApi.createAlertHistoryItem).toHaveBeenCalledTimes(1);
+      expect(spyApi.createAlertHistoryItem).toHaveBeenCalledWith({
+        alertId,
+        user: 'System',
+        contactName: null,
+        userNotes: null,
+        callBackByTime: null,
+        queueStatus: 3,
+        queueStatusReason: 9,
+      });
     });
   });
 });

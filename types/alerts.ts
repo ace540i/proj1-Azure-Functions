@@ -60,6 +60,20 @@ export interface IACTestResult {
   timeCreated: string;
 }
 
+export interface IAlertHistoryItemDTO {
+  id: number;
+  alertId: number;
+  user: string;
+  timeCreated: string;
+  contactName: string | null;
+  userNotes: string | null;
+  callBackByTime: string | null;
+  queueStatusReason: number;
+  queueStatus: number;
+}
+
+export type ICreateAlertHistoryItemDTO = Omit<IAlertHistoryItemDTO, 'id' | 'timeCreated'>;
+
 export interface ISavedTestResult extends IACTestResult {
   id: number;
 }

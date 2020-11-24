@@ -1,6 +1,14 @@
 import axios from 'axios';
 import { trimEnd } from 'lodash';
-import { IACTestResult, IAlertDTO, ICreateAlertDTO, INonEligibleProblem, ISavedTestResult } from '../types';
+import {
+  IACTestResult,
+  IAlertDTO,
+  IAlertHistoryItemDTO,
+  ICreateAlertDTO,
+  ICreateAlertHistoryItemDTO,
+  INonEligibleProblem,
+  ISavedTestResult,
+} from '../types';
 import { IClassificationRule } from '../TierClassificationFunction/types';
 import { IFacilityDetails } from '../types/IFacilityDetails';
 import { ISpecimenCondition } from '../types/ISpecimenCondition';
@@ -85,6 +93,18 @@ export const getExistingAlert = async (alert: ICreateAlertDTO, resultTestCode: s
 export const updateAlert = async (id: number, alert: ICreateAlertDTO): Promise<IAlertDTO> => {
   try {
     const { data } = await httpClient.put(`/api/v1/alerts/${id}`, alert);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const createAlertHistoryItem = async ({
+  alertId,
+  ...payload
+}: ICreateAlertHistoryItemDTO): Promise<IAlertHistoryItemDTO> => {
+  try {
+    const { data } = await httpClient.post(`/api/v1/alerts/${alertId}/history`, payload);
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);

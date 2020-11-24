@@ -1,13 +1,16 @@
 import { omit } from 'lodash';
 import { IACTestResult, IAlertDTO, IAlertDataWithResults, ICreateAlertDTO, ISavedTestResult } from '../../types';
 import * as apiClient from '../../services/api-client';
+import { QueueStatusEnum, QueueStatusReasonEnum } from '../../types/AlertHistoryEnums';
 
-export const pushAlertToPlac = async (alert: IAlertDataWithResults): Promise<void> => {
+export const pushAlertToPlac = async (alert: IAlertDataWithResults): Promise<IAlertDTO> => {
   const savedAlert = await createOrUpdateAlert(omit(alert, 'testResults'), alert.testResults[0].resultTestCode);
 
   for (const testResult of alert.testResults) {
     await createOrUpdateTestResult(savedAlert.id, testResult);
   }
+
+  return savedAlert;
 };
 
 export const createOrUpdateAlert = async (alert: ICreateAlertDTO, resultTestCode: string): Promise<IAlertDTO> => {
@@ -39,4 +42,16 @@ export const createOrUpdateTestResult = async (
   }
 
   return savedItem;
+};
+
+export const createAlertHistoryItem = async (alertId: number): Promise<void> => {
+  await apiClient.createAlertHistoryItem({
+    alertId,
+    user: 'System',
+    contactName: null,
+    userNotes: null,
+    callBackByTime: null,
+    queueStatus: QueueStatusEnum.RECEIVED,
+    queueStatusReason: QueueStatusReasonEnum.RECEIVED,
+  });
 };
