@@ -381,7 +381,6 @@ describe('Function: Tier Classification', () => {
         .mockResolvedValueOnce(2);
 
       const alertSpy = createOrUpdateSpy.mockReset().mockResolvedValue({ id: 999 } as IAlertDTO);
-      const alertHistorySpy = createAlertHistorySpy.mockReset();
 
       jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
         requisitionId: '1',
@@ -425,9 +424,6 @@ describe('Function: Tier Classification', () => {
         classificationReason: expect.any(String),
         alertType: AlertTypesEnum.NORMAL,
       });
-
-      expect(alertHistorySpy).toHaveBeenCalledTimes(1);
-      expect(alertHistorySpy).toHaveBeenCalledWith(999);
     });
   });
 
