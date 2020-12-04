@@ -512,6 +512,7 @@ describe('Function: Tier Classification', () => {
         'Evaluating subtest 200H with rules: 113 (tier 2), 114 (tier 3).',
         'Subtest 200H not classified.',
         'Highest Computed Tier is 2.',
+        'Highest Tier is 2.',
         'Alert classified as Tier 2.',
       ];
 
@@ -724,7 +725,7 @@ describe('Function: Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: expectedTier,
-            alertType: AlertTypesEnum.CUSTOM,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -755,7 +756,7 @@ describe('Function: Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: computedTier,
-            alertType: AlertTypesEnum.CUSTOM,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -789,7 +790,7 @@ describe('Function: Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: expectedTier,
-            alertType: AlertTypesEnum.CUSTOM,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -820,10 +821,64 @@ describe('Function: Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: computedTier,
-            alertType: AlertTypesEnum.CUSTOM,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
+    });
+  });
+
+  describe('Corrected Alert Type Handling', () => {
+    let resultItems = [];
+
+    beforeEach(() => {
+      spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
+        intExtStudy: 'E',
+      } as IFacilityDetails);
+
+      jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(2);
+      jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(3);
+      jest.spyOn(tags, 'computeTags').mockReturnValue(['External', 'Custom']);
+      spyApi.fetchClassificationRules.mockReset().mockResolvedValue([{}, {}, {}] as IClassificationRule[]);
+      jest.spyOn(rulesHelpers, 'formatClassificationRuleForEngine').mockReturnValue({} as IEngineRule);
+
+      createOrUpdateSpy.mockReset();
+
+      jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
+        requisitionId: '1',
+        accessionNumber: '2',
+        orderTestCode: '3',
+      } as IAlertDataWithResults);
+    });
+
+    it('should create alert with AlertType = corrected', async () => {
+      // given
+
+      const expectedAlertType = AlertTypesEnum.CORRECTED;
+
+      resultItems = [
+        {
+          receivingFacility1: 123,
+          eastWestFlag: 'SE',
+          testCode: '200C',
+          orderMethod: 'HEMA',
+          resultComments: 'The previously reported result of 11.9 was corrected to 3.0 on 09/17/20 09:25.',
+        },
+      ];
+
+      jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(2);
+
+      // when
+      await tierClassificationFunction(context, resultItems);
+
+      // then
+
+      expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
+      expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          alertType: AlertTypesEnum.CORRECTED,
+        }),
+      );
     });
   });
 });

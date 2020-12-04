@@ -71,40 +71,8 @@ export const getCustomTier = (resultItem: ResultDataDTO): number => {
   return 0;
 };
 
-//get tier classification by abnormal flag
+// Get tier classification by abnormal flag
 export const getClassificationByAbnormalFlag = (subResult: ResultDataDTO): number => {
   const eventType = AbnormalTiersEnum[subResult.abnormalFlag];
   return eventType ? Number(eventType) : 0;
-};
-
-//compute highest tier between current cumputed highest tier and other (custom, abnormal, etc) tier
-export const getHighestTier = (
-  otherAlertType: number,
-  alertType: number,
-  highestComputedTier: number,
-  otherTiers: number[],
-  reasoningSteps: string[],
-): ITierAlertType => {
-  const highestOtherTier = otherTiers.length ? Math.min(...otherTiers) : 0;
-  const tierAlertType: ITierAlertType = { tier: highestComputedTier, alertType: alertType };
-  if (highestOtherTier > 0 && highestOtherTier < 5) {
-    reasoningSteps.push(
-      `Highest ${
-        otherAlertType === AlertTypesEnum.CUSTOM
-          ? 'Custom'
-          : otherAlertType === AlertTypesEnum.ABNORMAL
-          ? 'Abnormal'
-          : 'Unknown'
-      } Tier is ${highestOtherTier}.`,
-    );
-
-    if (highestOtherTier < highestComputedTier) {
-      tierAlertType.tier = highestOtherTier;
-    }
-    //always set the last AlertType regardless of how the Tier is classified
-    //SK-find the requirement and clarify
-    tierAlertType.alertType = otherAlertType;
-  }
-
-  return tierAlertType;
 };

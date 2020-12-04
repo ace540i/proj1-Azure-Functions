@@ -2,7 +2,6 @@ import { Context } from '@azure/functions';
 import tierClassificationFunction from './index';
 import * as apiClient from '../services/api-client';
 import * as enumMappers from './utils/enum-mappers';
-import * as tags from './utils/tags';
 import * as serviceBus from '../utils/serviceBus';
 import { IClassificationRule, IEngineRule } from './types';
 import * as rulesHelpers from './utils/rules';
@@ -42,7 +41,6 @@ describe('Function: Abnormal Tier Classification', () => {
 
       jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(2);
       jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(3);
-      //jest.spyOn(tags, 'computeTags').mockReturnValue(['External', 'Custom']);
       spyApi.fetchClassificationRules.mockReset().mockResolvedValue([{}, {}, {}] as IClassificationRule[]);
       jest.spyOn(rulesHelpers, 'formatClassificationRuleForEngine').mockReturnValue({} as IEngineRule);
 
@@ -84,7 +82,7 @@ describe('Function: Abnormal Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: expectedTier,
-            alertType: AlertTypesEnum.ABNORMAL,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -117,7 +115,7 @@ describe('Function: Abnormal Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: expectedTier,
-            alertType: AlertTypesEnum.ABNORMAL,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -150,7 +148,7 @@ describe('Function: Abnormal Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: normalTier,
-            alertType: AlertTypesEnum.ABNORMAL,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -183,7 +181,7 @@ describe('Function: Abnormal Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: computedTier,
-            alertType: AlertTypesEnum.ABNORMAL,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -216,7 +214,7 @@ describe('Function: Abnormal Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: expectedTier,
-            alertType: AlertTypesEnum.ABNORMAL,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -251,7 +249,7 @@ describe('Function: Abnormal Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: expectedTier,
-            alertType: AlertTypesEnum.ABNORMAL,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -284,7 +282,7 @@ describe('Function: Abnormal Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: expectedTier,
-            alertType: AlertTypesEnum.ABNORMAL,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -317,7 +315,7 @@ describe('Function: Abnormal Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: computedTier,
-            alertType: AlertTypesEnum.ABNORMAL,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -350,7 +348,7 @@ describe('Function: Abnormal Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: computedTier,
-            alertType: AlertTypesEnum.ABNORMAL,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -383,7 +381,7 @@ describe('Function: Abnormal Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: expectedTier,
-            alertType: AlertTypesEnum.ABNORMAL,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -418,7 +416,7 @@ describe('Function: Abnormal Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: expectedTier,
-            alertType: AlertTypesEnum.ABNORMAL,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -451,7 +449,7 @@ describe('Function: Abnormal Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: expectedTier,
-            alertType: AlertTypesEnum.ABNORMAL,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -484,7 +482,7 @@ describe('Function: Abnormal Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: computedTier,
-            alertType: AlertTypesEnum.ABNORMAL,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -517,7 +515,7 @@ describe('Function: Abnormal Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: computedTier,
-            alertType: AlertTypesEnum.ABNORMAL,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -550,7 +548,7 @@ describe('Function: Abnormal Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: expectedTier,
-            alertType: AlertTypesEnum.ABNORMAL,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -585,7 +583,7 @@ describe('Function: Abnormal Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: expectedTier,
-            alertType: AlertTypesEnum.ABNORMAL,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -618,7 +616,7 @@ describe('Function: Abnormal Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: normalTier,
-            alertType: AlertTypesEnum.ABNORMAL,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -651,7 +649,7 @@ describe('Function: Abnormal Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: computedTier,
-            alertType: AlertTypesEnum.ABNORMAL,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -684,7 +682,7 @@ describe('Function: Abnormal Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: expectedTier,
-            alertType: AlertTypesEnum.ABNORMAL,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -717,7 +715,7 @@ describe('Function: Abnormal Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: expectedTier,
-            alertType: AlertTypesEnum.ABNORMAL,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -752,7 +750,7 @@ describe('Function: Abnormal Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: expectedTier,
-            alertType: AlertTypesEnum.ABNORMAL,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -785,7 +783,7 @@ describe('Function: Abnormal Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: normalTier,
-            alertType: AlertTypesEnum.ABNORMAL,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -818,7 +816,7 @@ describe('Function: Abnormal Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: computedTier,
-            alertType: AlertTypesEnum.ABNORMAL,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -851,7 +849,7 @@ describe('Function: Abnormal Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: expectedTier,
-            alertType: AlertTypesEnum.ABNORMAL,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });
@@ -884,7 +882,7 @@ describe('Function: Abnormal Tier Classification', () => {
         expect(createOrUpdateSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             tier: expectedTier,
-            alertType: AlertTypesEnum.ABNORMAL,
+            alertType: AlertTypesEnum.NORMAL,
           }),
         );
       });

@@ -85,7 +85,7 @@ export enum AlertTypesEnum {
   ABNORMAL,
 }
 
-//Abnormal flags that can classify for tiers
+// Abnormal flags that can classify for tiers
 export enum AbnormalTiersEnum {
   AA = 2,
   AL = 2,

@@ -1,11 +1,6 @@
 import { AzureFunction, Context } from '@azure/functions';
 import { AlertTypesEnum, IAlertDataWithResults, ResultDataDTO } from '../types';
-import {
-  getCustomTier,
-  getSubtestClassification,
-  getClassificationByAbnormalFlag,
-  getHighestTier,
-} from './utils/classification';
+import { getClassificationByAbnormalFlag, getCustomTier, getSubtestClassification } from './utils/classification';
 import { IClassificationRule, IEngineRule } from './types';
 import { formatClassificationRuleForEngine } from './utils/rules';
 import { createAlertObjectFromResultItem } from './utils/mapper-ac-alert';
@@ -14,7 +9,7 @@ import { getFacilityTypeValue, getPatientTypeValue } from './utils/enum-mappers'
 import { sendToServiceBusTopic } from '../utils/serviceBus';
 import { computeTags } from './utils/tags';
 import { locationMapper } from '../utils/mapper/location';
-import { createAlertHistoryItem, pushAlertToPlac } from './utils/alerts';
+import { pushAlertToPlac } from './utils/alerts';
 import { IFacilityDetails } from '../types/IFacilityDetails';
 import { computeCallbackTime } from './utils/callback-time/compute-callback-time';
 
@@ -134,46 +129,60 @@ const classifySubGroup = async (
       reasoningSteps.push(`Subtest ${subResult.testCode} has a Custom tier of ${subtestCustomTier}.`);
     }
 
-    //Check if any abnormal flags would classify for tiers
-    //some times the abnormal flag can be blank or numm
+    // Check if any abnormal flags would classify for tiers
+    // some times the abnormal flag can be blank or numm
     if (subResult.abnormalFlag && subResult.abnormalFlag.length === 2) {
       subtestAbnormalFlagTier = await getClassificationByAbnormalFlag(subResult);
       abnormalFlagTiers.push(subtestAbnormalFlagTier);
+    }
+
+    // Check if there is a Corrected flag
+
+    if (subResult.resultComments && subResult.resultComments.indexOf('The previously reported result of') > -1) {
+      alertType = AlertTypesEnum.CORRECTED;
     }
   }
 
   // Step 3: define highest computed tier
 
   const filteredComputedTiers = tiers.filter((tier) => tier > 0);
-  const highestComputedTier = Math.min(...filteredComputedTiers) || 0;
+  const highestComputedTier: number = filteredComputedTiers.length ? Math.min(...filteredComputedTiers) : 0;
+
   reasoningSteps.push(`Highest Computed Tier is ${highestComputedTier}.`);
-  // Step 4: compare computed with custom tiers, and define highest value
 
-  let highestTier: number = highestComputedTier;
-  if (customTiers.length) {
-    const computedTier = await getHighestTier(
-      AlertTypesEnum.CUSTOM,
-      alertType,
-      highestTier,
-      customTiers,
-      reasoningSteps,
-    );
-    highestTier = computedTier.tier;
-    alertType = computedTier.alertType;
+  // Step 3.1: define highest custom tier
+
+  const highestCustomTier: number = customTiers.length ? Math.min(...customTiers) : 0;
+
+  if (highestCustomTier > 0) {
+    reasoningSteps.push(`Highest Custom Tier is ${highestCustomTier}.`);
   }
 
-  // Step 4A: compare computed with abnormal tiers, and define highest value
-  if (abnormalFlagTiers.length) {
-    const computedTier = getHighestTier(
-      AlertTypesEnum.ABNORMAL,
-      alertType,
-      highestTier,
-      abnormalFlagTiers,
-      reasoningSteps,
-    );
-    highestTier = computedTier.tier;
-    alertType = computedTier.alertType;
+  // Step 3.2: define highest abnormal tier
+
+  const filteredAbnormalTiers = abnormalFlagTiers.filter((tier) => tier > 0);
+  const highestAbnormalTier: number = filteredAbnormalTiers.length ? Math.min(...filteredAbnormalTiers) : 0;
+
+  if (highestAbnormalTier > 0) {
+    reasoningSteps.push(`Highest Abnormal Tier is ${highestCustomTier}.`);
   }
+
+  // Step 4: compare all tiers and take the lower one
+
+  const eligibleTiers = [];
+
+  if (highestComputedTier > 0) {
+    eligibleTiers.push(highestComputedTier);
+  }
+  if (highestCustomTier > 0) {
+    eligibleTiers.push(highestCustomTier);
+  }
+  if (highestAbnormalTier > 0) {
+    eligibleTiers.push(highestAbnormalTier);
+  }
+
+  const highestTier = Math.min(...eligibleTiers);
+  reasoningSteps.push(`Highest Tier is ${highestTier}.`);
 
   // Step 5A: If no Tier found, ignore the test - send it to 'non-eligible' service bus topic
 
