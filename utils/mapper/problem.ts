@@ -20,7 +20,7 @@ export const mappingProblem = {
   userComment: 'problemTypeComment',
   callBackTime: null,
   collectionDateTime: (data: Record<string, any>): string =>
-    moment.utc(data.collectionDate).format('YYYY-MM-DD HH:mm:ss Z'),
+    data.collectionDate ? moment.utc(data.collectionDate).format('YYYY-MM-DD HH:mm:ss Z') : null,
   problemStartDateTime: (data: Record<string, any>): string =>
     moment.utc(data.problemStartDate).format('YYYY-MM-DD HH:mm:ss Z'),
   createdBy: 'enteredBy',
