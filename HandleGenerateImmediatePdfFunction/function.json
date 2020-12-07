@@ -1,0 +1,13 @@
+{
+  "bindings": [
+    {
+      "name": "mySbMsg",
+      "type": "serviceBusTrigger",
+      "direction": "in",
+      "topicName": "sbt-immediate-report",
+      "subscriptionName": "sbs-immediate-report",
+      "connection": "AzureWebJobsServiceBus"
+    }
+  ],
+  "scriptFile": "../dist/HandleGenerateImmediatePdfFunction/index.js"
+}

@@ -214,7 +214,10 @@ const classifySubGroup = async (
   context.log('Sending alert with tier: ', highestTier);
 
   try {
-    await pushAlertToPlac(alert);
+    const savedAlert = await pushAlertToPlac(alert);
+    sendToServiceBusTopic(process.env.IMMEDIATE_REPORT_TOPIC, { id: savedAlert.id });
+    // @TODO: uncomment when the summary PDF is created
+    // sendToServiceBusTopic(process.env.SUMMARY_REPORT_TOPIC, { id: savedAlert.id });
   } catch (e) {
     context.log('[ERROR] Unable to create alert for given test.', e.message);
     // TODO: we'll need to handle this exception in a next story - to be defined

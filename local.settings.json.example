@@ -14,6 +14,10 @@
     "TIER_CLASSIFICATION_TOPIC": "sbt-eligible-test",
     "CANCELED_TEST_TOPIC": "sbt-canceled-test",
     "NON_ELIGIBLE_TEST_TOPIC": "sbt-noneligible-test",
-    "SPECIMEN_CONDITION_TOPIC": "sbt-specimen-condition"
+    "SPECIMEN_CONDITION_TOPIC": "sbt-specimen-condition",
+    "AZURE_STORAGE_CONTAINER_IMMEDIATE": "immediate-reports",
+    "AZURE_STORAGE_CONTAINER_SUMMARY": "summary-reports",
+    "IMMEDIATE_REPORT_TOPIC": "sbt-immediate-report",
+    "SUMMARY_REPORT_TOPIC": "sbt-summary-report"
   }
 }

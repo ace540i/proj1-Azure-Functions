@@ -15,3 +15,4 @@ export * from './PatientTypeEnum';
 export * from './ResultTypeEnum';
 export * from './ResultStatusEnum';
 export * from './ResultDataDTO';
+export * from './Pdf';

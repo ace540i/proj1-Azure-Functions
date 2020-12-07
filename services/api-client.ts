@@ -6,6 +6,7 @@ import {
   IAlertHistoryItemDTO,
   ICreateAlertDTO,
   ICreateAlertHistoryItemDTO,
+  ICreatePdf,
   INonEligibleProblem,
   ISavedTestResult,
 } from '../types';
@@ -272,6 +273,15 @@ export const updateNonEligibleProblem = async (
   try {
     const { data } = await httpClient.put(`/api/v1/non-eligible-problems/${id}`, nonEligibleProblem);
     return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const generatePdf = async (pdf: ICreatePdf): Promise<boolean> => {
+  try {
+    const { data } = await httpClient.get(`/api/v1/alerts/${pdf.alertId}/pdf/${pdf.template}/${pdf.container}`);
+    return data.status === 'success';
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
   }
