@@ -1,5 +1,7 @@
-export interface ICreatePdf {
+export interface ICreateImmediatePdf {
   alertId: number;
-  template: string;
-  container: string;
+}
+
+export interface ICreateSummaryPdf {
+  alerts: number[];
 }

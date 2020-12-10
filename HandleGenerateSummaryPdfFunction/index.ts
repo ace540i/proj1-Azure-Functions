@@ -1,18 +1,16 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { ICreatePdf } from '../types';
+import { ICreateSummaryPdf } from '../types';
 import * as apiClient from '../services/api-client';
 
 const HandleGenerateSummaryPdfFunction: AzureFunction = async function (context: Context, message: any): Promise<void> {
-  context.log('ServiceBus topic trigger function for generate summary PDF for alert:', message.id);
+  context.log('ServiceBus topic trigger function for generate summary PDF for alerts:', message);
 
-  const pdf: ICreatePdf = {
-    alertId: message.id,
-    template: 'summary',
-    container: process.env.AZURE_STORAGE_CONTAINER_SUMMARY,
+  const pdf: ICreateSummaryPdf = {
+    alerts: message,
   };
 
   try {
-    await apiClient.generatePdf(pdf);
+    await apiClient.generateSummaryPdf(pdf);
     // @TODO: Send to Print topic
   } catch (e) {
     context.log('[ERROR] Unable to generate PDF.', e.message);

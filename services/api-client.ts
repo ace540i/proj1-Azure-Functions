@@ -6,7 +6,8 @@ import {
   IAlertHistoryItemDTO,
   ICreateAlertDTO,
   ICreateAlertHistoryItemDTO,
-  ICreatePdf,
+  ICreateImmediatePdf,
+  ICreateSummaryPdf,
   INonEligibleProblem,
   ISavedTestResult,
 } from '../types';
@@ -278,9 +279,18 @@ export const updateNonEligibleProblem = async (
   }
 };
 
-export const generatePdf = async (pdf: ICreatePdf): Promise<boolean> => {
+export const generateImmediatePdf = async (pdf: ICreateImmediatePdf): Promise<boolean> => {
   try {
-    const { data } = await httpClient.get(`/api/v1/alerts/${pdf.alertId}/pdf/${pdf.template}/${pdf.container}`);
+    const { data } = await httpClient.post(`/api/v1/alerts/pdf/immediate`, pdf);
+    return data.status === 'success';
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const generateSummaryPdf = async (pdf: ICreateSummaryPdf): Promise<boolean> => {
+  try {
+    const { data } = await httpClient.post(`/api/v1/alerts/pdf/summary`, pdf);
     return data.status === 'success';
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);

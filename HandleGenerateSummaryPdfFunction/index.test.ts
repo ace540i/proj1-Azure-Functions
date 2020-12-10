@@ -1,7 +1,7 @@
 import { Context } from '@azure/functions';
 import handleGenerateSummaryPdf from './index';
 import * as apiClient from '../services/api-client';
-import { ICreatePdf } from '../types';
+import { ICreateSummaryPdf } from '../types';
 
 describe('Function: Handle Generate Summary PDF', () => {
   const context: Context = ({
@@ -9,20 +9,16 @@ describe('Function: Handle Generate Summary PDF', () => {
   } as unknown) as Context;
 
   const spyApi = {
-    generatePdf: jest.spyOn(apiClient, 'generatePdf'),
+    generateSummaryPdf: jest.spyOn(apiClient, 'generateSummaryPdf'),
   };
 
   it('should call api method with alert ID, template and container name', () => {
-    process.env.AZURE_STORAGE_CONTAINER_SUMMARY = 'summary-reports';
-
-    const pdf: ICreatePdf = {
-      alertId: 123,
-      template: 'summary',
-      container: 'summary-reports',
+    const pdf: ICreateSummaryPdf = {
+      alerts: [123, 456],
     };
 
-    handleGenerateSummaryPdf(context, { id: 123 });
+    handleGenerateSummaryPdf(context, [123, 456]);
 
-    expect(spyApi.generatePdf).toHaveBeenCalledWith(pdf);
+    expect(spyApi.generateSummaryPdf).toHaveBeenCalledWith(pdf);
   });
 });
