@@ -22,6 +22,7 @@ describe('Function: Tier Classification', () => {
     fetchFacilityDetailByLocation: jest.spyOn(apiClient, 'fetchFacilityDetailByLocation'),
     fetchClassificationRules: jest.spyOn(apiClient, 'fetchClassificationRules'),
     createAlert: jest.spyOn(apiClient, 'createAlert').mockResolvedValue({} as IAlertDTO),
+    logException: jest.spyOn(apiClient, 'logException').mockResolvedValue(),
   };
 
   const spyBus = {

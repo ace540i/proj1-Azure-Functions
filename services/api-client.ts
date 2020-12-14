@@ -16,6 +16,7 @@ import { IFacilityDetails } from '../types/IFacilityDetails';
 import { ISpecimenCondition } from '../types/ISpecimenCondition';
 import { INonEligibleTest } from '../types/INonEligibleTest';
 import { ICreateProblemLogDTO, IProblemLogDTO, IProblemTypeLookup, ICreateNonEligibleProblem } from '../types';
+import { IApplicationException } from '../types/IApplicationException';
 
 const baseUrl = trimEnd(process.env.API_BASE_URL, '/');
 
@@ -292,6 +293,14 @@ export const generateSummaryPdf = async (pdf: ICreateSummaryPdf): Promise<boolea
   try {
     const { data } = await httpClient.post(`/api/v1/alerts/pdf/summary`, pdf);
     return data.status === 'success';
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const logException = async (data: IApplicationException): Promise<void> => {
+  try {
+    await httpClient.post(`/api/v1/exceptions`, data);
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
   }

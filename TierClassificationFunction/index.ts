@@ -220,7 +220,26 @@ const classifySubGroup = async (
     // sendToServiceBusTopic(process.env.SUMMARY_REPORT_TOPIC, { id: savedAlert.id });
   } catch (e) {
     context.log('[ERROR] Unable to create alert for given test.', e.message);
-    // TODO: we'll need to handle this exception in a next story - to be defined
+
+    await apiClient.logException({
+      process: 'TierClassification',
+      errorText: 'Exception occurred after call to pushAlertToPlac()',
+      errorData: {
+        message: e.message,
+        rawException: e,
+      },
+      processData: {
+        alertData: {
+          ...alert,
+        },
+        functionPayload: {
+          groupedResults,
+          facility,
+          facilityType,
+          patientType,
+        },
+      },
+    });
   }
 };
 
