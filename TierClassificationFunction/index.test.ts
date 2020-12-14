@@ -479,7 +479,7 @@ describe('Function: Tier Classification', () => {
         .mockResolvedValueOnce(2)
         .mockResolvedValueOnce(0);
 
-      const createAlertSpy = createOrUpdateSpy.mockReset();
+      const createAlertSpy = createOrUpdateSpy.mockReset().mockResolvedValue({ id: 123 } as IAlertDTO);
 
       jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
         requisitionId: '1',
@@ -554,7 +554,7 @@ describe('Function: Tier Classification', () => {
           .mockResolvedValueOnce(2)
           .mockResolvedValueOnce(3);
 
-        const createAlertSpy = createOrUpdateSpy.mockReset();
+        const createAlertSpy = createOrUpdateSpy.mockReset().mockResolvedValue({ id: 123 } as IAlertDTO);
 
         jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
           requisitionId: '1',
@@ -620,7 +620,7 @@ describe('Function: Tier Classification', () => {
           .mockResolvedValueOnce(2)
           .mockResolvedValueOnce(3);
 
-        const createAlertSpy = createOrUpdateSpy.mockReset();
+        const createAlertSpy = createOrUpdateSpy.mockReset().mockResolvedValue({ id: 123 } as IAlertDTO);
 
         jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
           requisitionId: 'REQ1',
@@ -689,7 +689,7 @@ describe('Function: Tier Classification', () => {
       spyApi.fetchClassificationRules.mockReset().mockResolvedValue([{}, {}, {}] as IClassificationRule[]);
       jest.spyOn(rulesHelpers, 'formatClassificationRuleForEngine').mockReturnValue({} as IEngineRule);
 
-      createOrUpdateSpy.mockReset();
+      createOrUpdateSpy.mockReset().mockResolvedValue({ id: 123 } as IAlertDTO);
 
       jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
         requisitionId: '1',
@@ -843,7 +843,7 @@ describe('Function: Tier Classification', () => {
       spyApi.fetchClassificationRules.mockReset().mockResolvedValue([{}, {}, {}] as IClassificationRule[]);
       jest.spyOn(rulesHelpers, 'formatClassificationRuleForEngine').mockReturnValue({} as IEngineRule);
 
-      createOrUpdateSpy.mockReset();
+      createOrUpdateSpy.mockReset().mockResolvedValue({ id: 123 } as IAlertDTO);
 
       jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
         requisitionId: '1',

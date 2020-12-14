@@ -45,7 +45,7 @@ describe('Function: Abnormal Tier Classification', () => {
       spyApi.fetchClassificationRules.mockReset().mockResolvedValue([{}, {}, {}] as IClassificationRule[]);
       jest.spyOn(rulesHelpers, 'formatClassificationRuleForEngine').mockReturnValue({} as IEngineRule);
 
-      createOrUpdateSpy.mockReset();
+      createOrUpdateSpy.mockReset().mockResolvedValue({ id: 123 } as IAlertDTO);
 
       jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
         requisitionId: '1',

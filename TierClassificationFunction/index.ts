@@ -221,25 +221,35 @@ const classifySubGroup = async (
   } catch (e) {
     context.log('[ERROR] Unable to create alert for given test.', e.message);
 
-    await apiClient.logException({
-      process: 'TierClassification',
-      errorText: 'Exception occurred after call to pushAlertToPlac()',
-      errorData: {
-        message: e.message,
-        rawException: e,
-      },
-      processData: {
-        alertData: {
-          ...alert,
+    try {
+      // TODO: in a next iteration, we will send a message to sbs-process-error service bus when it will be created in azure
+      // API Client Call to be moved in a dedicated service bus triggered function
+
+      await apiClient.logException({
+        process: 'TierClassification',
+        errorText: 'Exception occurred after call to pushAlertToPlac()',
+        errorData: {
+          message: e.message,
+          rawException: e,
         },
-        functionPayload: {
-          groupedResults,
-          facility,
-          facilityType,
-          patientType,
+        processData: {
+          alertData: {
+            ...alert,
+          },
+          functionPayload: {
+            groupedResults,
+            facility,
+            facilityType,
+            patientType,
+          },
         },
-      },
-    });
+      });
+    } catch {
+      context.log('[ERROR] Unable to log exception.');
+    }
+
+    // Make sure to rethrow the exception so that Azure can handle it
+    throw e;
   }
 };
 
