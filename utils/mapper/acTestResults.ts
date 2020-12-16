@@ -15,20 +15,7 @@ export const mappingACTestResults: MapperObject = {
   referenceRange: 'referenceRange',
   abnormalFlag: (data: Record<string, any>): number => enumValueToIndex(AbnormalFlagValues, data.abnormalFlag),
   reportNotes: (data: Record<string, any>): string => (data.reportNotes ? data.reportNotes : ''),
-  specimenReceivedDateTime: 'specimenReceiveDateTime',
-  collectionDateTime: (data: Record<string, any>): number => parseInt(data.collectionDateTime, 10),
-  releaseDateTime: (data: Record<string, any>): string => {
-    const datetime = String(data.releaseDateTime);
-
-    if (!(datetime && datetime.length >= 12)) {
-      return '';
-    }
-
-    const date = datetime.substr(0, 8);
-    const time = datetime.substr(8, 4);
-
-    return moment(`${date}T${time}`).format('YYYY-MM-DD HH:mm:ss');
-  },
-  lastUpdateTime: 'lastUpdateTime',
-  timeCreated: 'creationTime',
+  lastUpdateTime: (data: Record<string, any>): string =>
+    moment.utc(data.lastUpdateTime).format('YYYY-MM-DD HH:mm:ss Z'),
+  timeCreated: (data: Record<string, any>): string => moment.utc(data.creationTime).format('YYYY-MM-DD HH:mm:ss Z'),
 };

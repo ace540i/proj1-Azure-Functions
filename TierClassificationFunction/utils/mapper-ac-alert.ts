@@ -1,5 +1,7 @@
+import moment from 'moment';
 import { IACTestResult, IAlertDataWithResults, ResultDataDTO } from '../../types';
 import { mapToObject, mappingACAlert, mappingACTestResults } from '../../utils/mapper';
+import { getUTCDateByLocationTimezone } from '../../utils/location-date-tz';
 
 const mapToACAlert = (itemDTO: ResultDataDTO): IAlertDataWithResults =>
   mapToObject<IAlertDataWithResults>(mappingACAlert, itemDTO);
@@ -7,8 +9,31 @@ const mapToACAlert = (itemDTO: ResultDataDTO): IAlertDataWithResults =>
 const mapToACTestResult = (itemsDTO: ResultDataDTO[]): IACTestResult[] => {
   const testResults: IACTestResult[] = [];
 
-  for (const item of itemsDTO)
-    testResults.push(mapToObject<IACTestResult>(mappingACTestResults, (item as unknown) as IACTestResult));
+  for (const item of itemsDTO) {
+    testResults.push({
+      ...mapToObject<Omit<IACTestResult, 'specimenReceivedDateTime' | 'collectionDateTime' | 'releaseDateTime'>>(
+        mappingACTestResults,
+        item,
+      ),
+      // TODO update format to YYYY-MM-DD HH:mm:ss Z when table format will be updated
+      specimenReceivedDateTime: parseInt(
+        getUTCDateByLocationTimezone(item.specimenReceiveDateTime, item.eastWestFlag, 'YYYYMMDDHHmm')?.format(
+          'YYYYMMDDHHmm',
+        ),
+        10,
+      ),
+      // TODO update format to YYYY-MM-DD HH:mm:ss Z when table format will be updated
+      collectionDateTime: parseInt(
+        getUTCDateByLocationTimezone(item.collectionDateTime, item.eastWestFlag, 'YYYYMMDDHHmm')?.format(
+          'YYYYMMDDHHmm',
+        ),
+        10,
+      ),
+      releaseDateTime: getUTCDateByLocationTimezone(item.releaseDateTime, item.eastWestFlag, 'YYYYMMDDHHmm')?.format(
+        'YYYY-MM-DD HH:mm:ss Z',
+      ),
+    });
+  }
 
   return testResults;
 };

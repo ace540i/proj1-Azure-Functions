@@ -1,1 +1,1 @@
-export const LocationValues = ['SE', 'SW'];
+export const LocationValues = ['SE', 'SW', 'SS'];
