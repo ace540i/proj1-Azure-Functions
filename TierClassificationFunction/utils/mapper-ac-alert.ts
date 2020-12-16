@@ -1,7 +1,7 @@
 import moment from 'moment';
 import { IACTestResult, IAlertDataWithResults, ResultDataDTO } from '../../types';
 import { mapToObject, mappingACAlert, mappingACTestResults } from '../../utils/mapper';
-import { getUTCDateByLocationTimezone } from '../../utils/location-timezones';
+import { getUTCDateByLocationTimezone } from '../../utils/location-date-tz';
 
 const mapToACAlert = (itemDTO: ResultDataDTO): IAlertDataWithResults =>
   mapToObject<IAlertDataWithResults>(mappingACAlert, itemDTO);
@@ -29,7 +29,9 @@ const mapToACTestResult = (itemsDTO: ResultDataDTO[]): IACTestResult[] => {
         ),
         10,
       ),
-      releaseDateTime: getTestResultReleaseDateTime(item.releaseDateTime, item.eastWestFlag),
+      releaseDateTime: getUTCDateByLocationTimezone(item.releaseDateTime, item.eastWestFlag, 'YYYYMMDDHHmm')?.format(
+        'YYYY-MM-DD HH:mm:ss Z',
+      ),
     });
   }
 
@@ -45,17 +47,4 @@ export const createAlertObjectFromResultItem = (resultItems: ResultDataDTO[]): I
   alert.testResults = mapToACTestResult(resultItems);
 
   return alert;
-};
-
-const getTestResultReleaseDateTime = (releaseDateTime: number, location: 'SE' | 'SW' | 'SS'): string => {
-  const datetime = String(releaseDateTime);
-
-  if (!(datetime && datetime.length >= 12)) {
-    return '';
-  }
-
-  const date = datetime.substr(0, 8);
-  const time = datetime.substr(8, 4);
-
-  return getUTCDateByLocationTimezone(moment(`${date}T${time}`).format(), location)?.format('YYYY-MM-DD HH:mm:ss Z');
 };
