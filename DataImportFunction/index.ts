@@ -17,9 +17,15 @@ const dataImporter: AzureFunction = async function (context: Context, myTimer: a
   const lastRunTimeInUTC = getLastRunTimeUTC(userDefinedStartTime || lastRunTime);
 
   // First step: get last updated items from RR oracle DB
-
-  context.log('Fetching items updated after: ', lastRunTimeInUTC);
-  const results = await fetchNewItemsFromRepository<ResultDataDTO>('testresults', lastRunTimeInUTC);
+  let results: ResultDataDTO[] = [];
+  try {
+    context.log('Fetching items updated after: ', lastRunTimeInUTC);
+    results = await fetchNewItemsFromRepository<ResultDataDTO>('testresults', lastRunTimeInUTC);
+  } catch (e) {
+    context.log(`Error while fetching problem from the hub proxy server with lastRunTimeInUTC ${lastRunTimeInUTC}.`);
+    context.log(e.message);
+    return;
+  }
 
   context.log('Found following number of test results: ', results.length);
 
