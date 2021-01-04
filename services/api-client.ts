@@ -36,14 +36,18 @@ export const fetchFacilityDetails = async (facilityNumber: string): Promise<IFac
   }
 };
 
-export const fetchFacilityDetailByLocation = async (
-  facilityNumber: string,
-  location: string,
-): Promise<IFacilityDetails> => {
+export const fetchActiveFacilityByHlabNum = async (hlabNum: string): Promise<IFacilityDetails> => {
   try {
-    const { data } = await httpClient.get<IFacilityDetails>(
-      `/api/v1/facilities/locations/${location}/${facilityNumber}`,
-    );
+    const { data } = await httpClient.get<IFacilityDetails>(`/api/v1/facilities/${hlabNum}/active`);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const fetchFacilityDetailByLocation = async (hlabNum: string, location: string): Promise<IFacilityDetails> => {
+  try {
+    const { data } = await httpClient.get<IFacilityDetails>(`/api/v1/facilities/locations/${location}/${hlabNum}`);
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);

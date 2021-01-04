@@ -3,7 +3,6 @@ import { IProblemHubDataDTO, IProblemTypeLookupInfo, ICreateProblemLogDTO } from
 import { createOrUpdateProblem } from './utils/problems';
 import { createPlacProblemEntity } from './utils/mapper-plac-problem';
 import * as apiClient from '../services/api-client';
-import { hubLocationMapper } from '../utils/mapper/location';
 
 const handleEligibleProblems: AzureFunction = async function (
   context: Context,
@@ -18,11 +17,7 @@ const handleEligibleProblems: AzureFunction = async function (
 
   try {
     // Step 1: create problem log entity
-
-    const facilityItem = await apiClient.fetchFacilityDetailByLocation(
-      problemItem.hlabFacilityNum,
-      hubLocationMapper[problemItem.labLocation.toLowerCase()] as string,
-    );
+    const facilityItem = await apiClient.fetchActiveFacilityByHlabNum(problemItem.hlabFacilityNum);
 
     const payload: ICreateProblemLogDTO = createPlacProblemEntity(problemItem, facilityItem, lookupItem);
 
