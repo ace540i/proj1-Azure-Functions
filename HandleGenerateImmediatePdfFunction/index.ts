@@ -17,6 +17,24 @@ const HandleGenerateImmediatePdfFunction: AzureFunction = async function (
     // @TODO: Send to Print topic
   } catch (e) {
     context.log('[ERROR] Unable to generate PDF.', e.message);
+
+    try {
+      await apiClient.logException({
+        process: 'HandleGenerateImmediatePdfFunction',
+        errorText: 'An exception occurred while calling the API to create a pdf (generateImmediatePdf())',
+        errorData: {
+          message: e.message,
+          rawException: e,
+        },
+        processData: {
+          input: message,
+        },
+      });
+    } catch {
+      context.log('[ERROR] Unable to log exception.');
+    }
+
+    throw e;
   }
 };
 

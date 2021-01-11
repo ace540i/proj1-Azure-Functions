@@ -14,6 +14,24 @@ const HandleGenerateSummaryPdfFunction: AzureFunction = async function (context:
     // @TODO: Send to Print topic
   } catch (e) {
     context.log('[ERROR] Unable to generate PDF.', e.message);
+
+    try {
+      await apiClient.logException({
+        process: 'HandleGenerateSummaryPdfFunction',
+        errorText: 'An exception occurred while calling the API to create a pdf (generateSummaryPdf())',
+        errorData: {
+          message: e.message,
+          rawException: e,
+        },
+        processData: {
+          input: message,
+        },
+      });
+    } catch {
+      context.log('[ERROR] Unable to log exception.');
+    }
+
+    throw e;
   }
 };
 
