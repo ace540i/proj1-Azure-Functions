@@ -21,6 +21,10 @@ const dataImporter: AzureFunction = async function (context: Context, myTimer: a
   try {
     context.log('Fetching items updated after: ', lastRunTimeInUTC);
     results = await fetchNewItemsFromRepository<ResultDataDTO>('testresults', lastRunTimeInUTC);
+
+    results = results.filter((result) => {
+      return result.etl === null && (result.resultStatus === 'F' || result.resultStatus === 'C');
+    });
   } catch (e) {
     context.log(`Error while fetching problem from the hub proxy server with lastRunTimeInUTC ${lastRunTimeInUTC}.`);
     context.log(e.message);
