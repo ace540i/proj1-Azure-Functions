@@ -155,6 +155,15 @@ export const updateTestResult = async (id: number, testResult: IACTestResult): P
   }
 };
 
+export const getLastUpdatedTestResult = async (): Promise<ISavedTestResult> => {
+  try {
+    const { data } = await httpClient.get(`/api/v1/test-results/last-updated`);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
 export const createSpecimenCondition = async (payload: Partial<ISpecimenCondition>): Promise<ISpecimenCondition> => {
   try {
     const { data } = await httpClient.post('/api/v1/specimen-conditions', payload);

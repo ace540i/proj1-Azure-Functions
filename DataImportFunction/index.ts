@@ -1,5 +1,4 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { getLastRunTimeUTC } from './utils';
 import { GroupedResultData, ResultDataDTO } from '../types';
 import { sendToServiceBusTopic } from '../utils/serviceBus';
 import { parseResults } from './utils/parse-results';
@@ -7,26 +6,28 @@ import loadingRules from './rules/loading-rules.json';
 import { ILoadingRule } from './types';
 import { groupResults } from './utils/group-results';
 import { fetchNewItemsFromRepository } from '../services/api-proxy';
+import { getStartDateTime } from './utils';
 
 const dataImporter: AzureFunction = async function (context: Context, myTimer: any): Promise<void> {
   const timeStamp = new Date().toISOString();
   context.log('Executing function DataImport at:', timeStamp);
 
   const userDefinedStartTime = context.bindingData && context.bindingData.myTimer ? context.bindingData.myTimer : null;
-  const lastRunTime = myTimer && myTimer.scheduleStatus ? myTimer.scheduleStatus.last : null;
-  const lastRunTimeInUTC = getLastRunTimeUTC(userDefinedStartTime || lastRunTime);
+  const computedStartTime = await getStartDateTime();
 
-  // First step: get last updated items from RR oracle DB
+  const startDate = userDefinedStartTime || computedStartTime;
+
+  // First step: get last updated items from RR
   let results: ResultDataDTO[] = [];
   try {
-    context.log('Fetching items updated after: ', lastRunTimeInUTC);
-    results = await fetchNewItemsFromRepository<ResultDataDTO>('testresults', lastRunTimeInUTC);
+    context.log('Fetching items updated after: ', startDate);
+    results = await fetchNewItemsFromRepository<ResultDataDTO>('testresults', startDate);
 
     results = results.filter((result) => {
       return result.etl === null && (result.resultStatus === 'F' || result.resultStatus === 'C');
     });
   } catch (e) {
-    context.log(`Error while fetching problem from the hub proxy server with lastRunTimeInUTC ${lastRunTimeInUTC}.`);
+    context.log(`Error while fetching problem from RR proxy server with startDate ${startDate}.`);
     context.log(e.message);
     return;
   }

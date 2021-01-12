@@ -1,4 +1,6 @@
-import { getCurrentTimeUTC, getLastRunTimeUTC } from './index';
+import { getCurrentTimeUTC, getLastRunTimeUTC, getStartDateTime, getYesterday } from './index';
+import * as apiClient from '../../services/api-client';
+import { ISavedTestResult } from '../../types';
 
 jest.mock('moment-timezone', () => {
   return (input) => {
@@ -7,6 +9,10 @@ jest.mock('moment-timezone', () => {
     return jest.requireActual('moment-timezone')(param);
   };
 });
+
+const mockApi = {
+  getLastUpdatedTestResult: jest.spyOn(apiClient, 'getLastUpdatedTestResult').mockResolvedValue({} as ISavedTestResult),
+};
 
 describe('Utils', () => {
   describe('Method: getLastRunTimeUTC()', () => {
@@ -44,6 +50,44 @@ describe('Utils', () => {
 
       // then
       expect(result).toBe('8/5/2020 07:02:00PM');
+    });
+  });
+
+  describe('Method: getYesterday()', () => {
+    it("should return formatted yesterday's date", () => {
+      // when
+      const result = getYesterday();
+
+      // then
+      expect(result).toBe('8/4/2020 12:00:00AM');
+    });
+  });
+
+  describe('Method: getStartDateTime()', () => {
+    it('should return last update time from fetched test result', async () => {
+      // given
+
+      mockApi.getLastUpdatedTestResult.mockReset().mockResolvedValue({
+        id: 123,
+        lastUpdateTime: '2021-01-12T10:15:13.000Z',
+      } as ISavedTestResult);
+
+      // when
+      const output = await getStartDateTime();
+
+      // then
+      expect(output).toBe('1/12/2021 10:15:13AM');
+    });
+
+    it('should return yesterday otherwise', async () => {
+      // given
+      mockApi.getLastUpdatedTestResult.mockReset().mockRejectedValue(undefined);
+
+      // when
+      const output = await getStartDateTime();
+
+      // then
+      expect(output).toBe('8/4/2020 12:00:00AM');
     });
   });
 });
