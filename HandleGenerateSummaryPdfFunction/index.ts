@@ -1,16 +1,31 @@
 import { AzureFunction, Context } from '@azure/functions';
 import { ICreateSummaryPdf } from '../types';
 import * as apiClient from '../services/api-client';
+import { getQueueMessages } from '../utils/serviceBus';
 
-const HandleGenerateSummaryPdfFunction: AzureFunction = async function (context: Context, message: any): Promise<void> {
-  context.log('ServiceBus topic trigger function for generate summary PDF for alerts:', message);
+const HandleGenerateSummaryPdfFunction: AzureFunction = async function (context: Context): Promise<void> {
+  context.log('ServiceBus queue trigger function for generate summary PDF');
 
   const pdf: ICreateSummaryPdf = {
-    alerts: message,
+    alerts: [],
   };
 
   try {
-    await apiClient.generateSummaryPdf(pdf);
+    const queueMessages = await getQueueMessages(process.env.REPORT_SUMMARY_QUEUE);
+
+    for (const message of queueMessages) {
+      pdf.alerts.push(message.id);
+    }
+
+    if (pdf.alerts.length > 0) {
+      pdf.alerts.filter((item, index) => pdf.alerts.indexOf(item) === index);
+
+      context.log('Create summary PDF');
+      await apiClient.generateSummaryPdf(pdf);
+    } else {
+      context.log('No PDF to create');
+    }
+
     // @TODO: Send to Print topic
   } catch (e) {
     context.log('[ERROR] Unable to generate PDF.', e.message);
@@ -22,9 +37,6 @@ const HandleGenerateSummaryPdfFunction: AzureFunction = async function (context:
         errorData: {
           message: e.message,
           rawException: e,
-        },
-        processData: {
-          input: message,
         },
       });
     } catch {

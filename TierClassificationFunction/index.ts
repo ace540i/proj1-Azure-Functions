@@ -6,7 +6,7 @@ import { formatClassificationRuleForEngine } from './utils/rules';
 import { createAlertObjectFromResultItem } from './utils/mapper-ac-alert';
 import * as apiClient from '../services/api-client';
 import { getFacilityTypeValue, getPatientTypeValue } from './utils/enum-mappers';
-import { sendToServiceBusTopic } from '../utils/serviceBus';
+import { sendToServiceBusQueue, sendToServiceBusTopic } from '../utils/serviceBus';
 import { computeTags } from './utils/tags';
 import { locationMapper } from '../utils/mapper/location';
 import { pushAlertToPlac } from './utils/alerts';
@@ -216,8 +216,7 @@ const classifySubGroup = async (
   try {
     const savedAlert = await pushAlertToPlac(alert);
     sendToServiceBusTopic(process.env.IMMEDIATE_REPORT_TOPIC, { id: savedAlert.id });
-    // @TODO: uncomment when the summary PDF is created
-    // sendToServiceBusTopic(process.env.SUMMARY_REPORT_TOPIC, { id: savedAlert.id });
+    sendToServiceBusQueue(process.env.REPORT_SUMMARY_QUEUE, { id: savedAlert.id });
   } catch (e) {
     context.log('[ERROR] Unable to create alert for given test.', e.message);
 

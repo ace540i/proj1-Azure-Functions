@@ -1,4 +1,4 @@
-import { ServiceBusClient } from '@azure/service-bus';
+import { ReceiveMode, ServiceBusClient } from '@azure/service-bus';
 
 export const sendToServiceBusTopic = async (topic: string, body: Record<string, any>): Promise<void> => {
   const sbClient = ServiceBusClient.createFromConnectionString(process.env['AzureWebJobsServiceBus']);
@@ -14,4 +14,55 @@ export const sendToServiceBusTopic = async (topic: string, body: Record<string, 
   } finally {
     await sbClient.close();
   }
+};
+
+export const sendToServiceBusQueue = async (queue: string, body: Record<string, any>): Promise<void> => {
+  const sbClient = ServiceBusClient.createFromConnectionString(process.env['AzureWebJobsServiceBus']);
+  const queueClient = sbClient.createQueueClient(queue);
+  const sender = queueClient.createSender();
+
+  try {
+    await sender.send({ body });
+
+    await queueClient.close();
+  } catch (err) {
+    console.error('[SERVICE_BUS] Error occurred: ', err);
+  } finally {
+    await sbClient.close();
+  }
+};
+
+export const getQueueMessages = async (queue: string, maxMessage = 10): Promise<Array<any>> => {
+  const sbClient = ServiceBusClient.createFromConnectionString(process.env['AzureWebJobsServiceBus']);
+  const data = [];
+
+  try {
+    const queueClient = sbClient.createQueueClient(queue);
+    const receiver = queueClient.createReceiver(ReceiveMode.receiveAndDelete);
+
+    let isDone = false;
+
+    while (!isDone) {
+      const messages = await receiver.receiveMessages(maxMessage);
+
+      if (messages.length === 0) {
+        isDone = true;
+      } else {
+        for (const message of messages) {
+          if (message && message.body) {
+            data.push(message.body);
+          }
+        }
+      }
+    }
+
+    await receiver.close();
+    await queueClient.close();
+  } catch (err) {
+    console.error('[SERVICE_BUS] Error occurred: ', err);
+  } finally {
+    await sbClient.close();
+  }
+
+  return data;
 };

@@ -6,7 +6,9 @@
       "direction": "in",
       "topicName": "sbt-summary-report",
       "subscriptionName": "sbs-summary-report",
-      "connection": "AzureWebJobsServiceBus"
+      "connection": "AzureWebJobsServiceBus",
+      "queueName": "report-summary-queue",
+      "schedule": "0 0 */4 * * *"
     }
   ],
   "scriptFile": "../dist/HandleGenerateSummaryPdfFunction/index.js"

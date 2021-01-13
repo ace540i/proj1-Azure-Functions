@@ -18,6 +18,8 @@
     "AZURE_STORAGE_CONTAINER_IMMEDIATE": "immediate-reports",
     "AZURE_STORAGE_CONTAINER_SUMMARY": "summary-reports",
     "IMMEDIATE_REPORT_TOPIC": "sbt-immediate-report",
-    "SUMMARY_REPORT_TOPIC": "sbt-summary-report"
+    "SUMMARY_REPORT_TOPIC": "sbt-summary-report",
+    "SUMMARY_SUBSCIPTION_NAME": "sbs-summary-report",
+    "REPORT_SUMMARY_QUEUE": "report-summary-queue"
   }
 }
