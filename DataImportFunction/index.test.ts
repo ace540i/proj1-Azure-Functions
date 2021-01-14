@@ -3,19 +3,23 @@ import dataImporter from './index';
 import * as serviceBus from '../utils/serviceBus';
 import * as parseResults from './utils/parse-results';
 import * as apiProxy from '../services/api-proxy';
+import { ResultDataDTO } from '../types';
 
 describe('RR Data Import function', () => {
   const context: Context = ({
     log: jest.fn(),
   } as unknown) as Context;
 
-  jest.spyOn(serviceBus, 'sendToServiceBusTopic').mockResolvedValue(null);
+  const busSpy = jest.spyOn(serviceBus, 'sendToServiceBusTopic').mockResolvedValue(null);
 
   const parseResultSpy = jest.spyOn(parseResults, 'parseResults');
 
   const proxySpy = {
     fetchNewItemsFromRepository: jest.spyOn(apiProxy, 'fetchNewItemsFromRepository').mockResolvedValue([]),
   };
+
+  process.env.NON_ELIGIBLE_TEST_TOPIC = 'sbt-noneligible-test';
+  process.env.CORRECTED_RESULT_TOPIC = 'sbt-corrected-result';
 
   it('should load only items where ETL is null and Result_Status is F or C', async () => {
     // given
@@ -89,5 +93,66 @@ describe('RR Data Import function', () => {
     expect(parseResultSpy).toHaveBeenCalledTimes(1);
 
     expect(parseResultSpy).toHaveBeenCalledWith([req1, req3], expect.anything());
+  });
+
+  it('should send corrected results to appropriate topic', async () => {
+    // given
+
+    busSpy.mockReset();
+    jest.spyOn(parseResults, 'parseResults').mockResolvedValue({
+      canceledTests: [],
+      eligibleTests: [],
+      nonEligibleTests: [],
+      specimenConditions: [],
+      correctedResults: [
+        {
+          requisitionId: 'REQ-54321',
+          patientId: 'PAT-234',
+          accessionNo: 'ACC-123',
+          compoundTestCode: '124',
+          orderMethod: 'CHEM',
+          testCode: '124',
+          resultStatus: 'C',
+        } as ResultDataDTO,
+        {
+          requisitionId: 'REQ-54321',
+          patientId: 'PAT-2134',
+          accessionNo: 'ACC-456',
+          compoundTestCode: '125',
+          orderMethod: 'CHEM',
+          testCode: '125',
+          resultStatus: 'C',
+        } as ResultDataDTO,
+      ],
+    });
+
+    // when
+    await dataImporter(context);
+
+    // then
+
+    expect(busSpy).toHaveBeenCalledWith('sbt-corrected-result', [
+      {
+        requisitionId: 'REQ-54321',
+        patientId: 'PAT-234',
+        accessionNo: 'ACC-123',
+        compoundTestCode: '124',
+        orderMethod: 'CHEM',
+        testCode: '124',
+        resultStatus: 'C',
+      },
+    ]);
+
+    expect(busSpy).toHaveBeenCalledWith('sbt-corrected-result', [
+      {
+        requisitionId: 'REQ-54321',
+        patientId: 'PAT-2134',
+        accessionNo: 'ACC-456',
+        compoundTestCode: '125',
+        orderMethod: 'CHEM',
+        testCode: '125',
+        resultStatus: 'C',
+      },
+    ]);
   });
 });

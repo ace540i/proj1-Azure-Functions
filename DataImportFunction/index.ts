@@ -8,7 +8,7 @@ import { groupResults } from './utils/group-results';
 import { fetchNewItemsFromRepository } from '../services/api-proxy';
 import { getStartDateTime } from './utils';
 
-const dataImporter: AzureFunction = async function (context: Context, myTimer: any): Promise<void> {
+const dataImporter: AzureFunction = async function (context: Context): Promise<void> {
   const timeStamp = new Date().toISOString();
   context.log('Executing function DataImport at:', timeStamp);
 
@@ -36,7 +36,7 @@ const dataImporter: AzureFunction = async function (context: Context, myTimer: a
 
   // Step 2 : apply rules to get lists of cancelled, eligible,non-eligible tests and specimen conditions
 
-  const { canceledTests, eligibleTests, nonEligibleTests, specimenConditions } = await parseResults(
+  const { canceledTests, eligibleTests, nonEligibleTests, specimenConditions, correctedResults } = await parseResults(
     results,
     loadingRules as ILoadingRule[],
   );
@@ -46,10 +46,12 @@ const dataImporter: AzureFunction = async function (context: Context, myTimer: a
   const groupedCanceledTests = groupResults(canceledTests);
   const groupedEligibleTests = groupResults(eligibleTests);
   const groupedNonEligibleTests = groupResults(nonEligibleTests);
+  const groupedCorrectedResults = groupResults(correctedResults);
 
   context.log('Found following number of canceled results: ', groupedCanceledTests.length);
   context.log('Found following number of eligible results: ', groupedEligibleTests.length);
   context.log('Found following number of non-eligible results: ', groupedNonEligibleTests.length);
+  context.log('Found following number of corrected results: ', groupedCorrectedResults.length);
 
   // Step 4 : send all tests to Azure Service Bus, starting with eligible tests
 
@@ -58,6 +60,7 @@ const dataImporter: AzureFunction = async function (context: Context, myTimer: a
     sendBatchToServiceBus(groupedNonEligibleTests, process.env.NON_ELIGIBLE_TEST_TOPIC),
     sendBatchToServiceBus(groupedCanceledTests, process.env.CANCELED_TEST_TOPIC),
     sendBatchToServiceBus(specimenConditions, process.env.SPECIMEN_CONDITION_TOPIC),
+    sendBatchToServiceBus(groupedCorrectedResults, process.env.CORRECTED_RESULT_TOPIC),
   ]);
 };
 

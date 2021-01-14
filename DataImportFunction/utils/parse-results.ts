@@ -7,6 +7,7 @@ export interface ParseResultsOutput {
   eligibleTests: ResultDataDTO[];
   nonEligibleTests: ResultDataDTO[];
   specimenConditions: ResultDataDTO[];
+  correctedResults: ResultDataDTO[];
 }
 
 export const parseResults = async (results: ResultDataDTO[], rules: ILoadingRule[]): Promise<ParseResultsOutput> => {
@@ -14,6 +15,7 @@ export const parseResults = async (results: ResultDataDTO[], rules: ILoadingRule
   const eligibleTests = [];
   const nonEligibleTests = [];
   const specimenConditions = [];
+  const correctedResults = [];
 
   for (const resultItem of results) {
     const action = await parseRules(rules, { ...resultItem });
@@ -21,7 +23,13 @@ export const parseResults = async (results: ResultDataDTO[], rules: ILoadingRule
     if (action === 'cancel') {
       canceledTests.push(resultItem);
     } else if (action === 'load') {
-      eligibleTests.push(resultItem);
+      // Custom case for 'Corrected' results
+
+      if (resultItem.resultStatus === 'C') {
+        correctedResults.push(resultItem);
+      } else {
+        eligibleTests.push(resultItem);
+      }
     } else if (action === 'load-specimen-condition') {
       specimenConditions.push(resultItem);
     } else {
@@ -34,5 +42,6 @@ export const parseResults = async (results: ResultDataDTO[], rules: ILoadingRule
     eligibleTests,
     nonEligibleTests,
     specimenConditions,
+    correctedResults,
   };
 };

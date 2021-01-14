@@ -111,6 +111,24 @@ const testItems = [
     textualNumericResult: 'Specimen is slightly hemolyzed. Some test results may be affected.',
     orderMethod: 'CHEM',
   },
+  {
+    setid: 4,
+    patientId: '123',
+    compoundTestCode: '888',
+    testCode: '888R',
+    textualNumericResult: 'abc',
+    orderMethod: 'CHEM',
+    resultStatus: 'C',
+  },
+  {
+    setid: 4,
+    patientId: '123',
+    compoundTestCode: '889',
+    testCode: '889R',
+    textualNumericResult: 'abc',
+    orderMethod: 'CHEM',
+    resultStatus: 'C',
+  },
 ];
 
 describe('Method: parseResults()', () => {
@@ -122,11 +140,18 @@ describe('Method: parseResults()', () => {
 
     // then
     expect(typeof result).toBe('object');
-    expect(Object.keys(result)).toEqual(['canceledTests', 'eligibleTests', 'nonEligibleTests', 'specimenConditions']);
+    expect(Object.keys(result)).toEqual([
+      'canceledTests',
+      'eligibleTests',
+      'nonEligibleTests',
+      'specimenConditions',
+      'correctedResults',
+    ]);
     expect(result.canceledTests.length).toBe(2);
     expect(result.eligibleTests.length).toBe(2);
     expect(result.nonEligibleTests.length).toBe(1);
     expect(result.specimenConditions.length).toBe(1);
+    expect(result.correctedResults.length).toBe(2);
 
     expect(result.nonEligibleTests[0]).toEqual({
       setid: 2,
@@ -145,6 +170,27 @@ describe('Method: parseResults()', () => {
       textualNumericResult: 'Specimen is slightly hemolyzed. Some test results may be affected.',
       orderMethod: 'CHEM',
     });
+
+    expect(result.correctedResults).toEqual([
+      {
+        setid: 4,
+        patientId: '123',
+        compoundTestCode: '888',
+        testCode: '888R',
+        textualNumericResult: 'abc',
+        orderMethod: 'CHEM',
+        resultStatus: 'C',
+      },
+      {
+        setid: 4,
+        patientId: '123',
+        compoundTestCode: '889',
+        testCode: '889R',
+        textualNumericResult: 'abc',
+        orderMethod: 'CHEM',
+        resultStatus: 'C',
+      },
+    ]);
   });
 
   describe('Testing with actual rules file', () => {
