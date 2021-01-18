@@ -8,6 +8,7 @@ import {
   ICreateAlertHistoryItemDTO,
   ICreateImmediatePdf,
   ICreateSummaryPdf,
+  ILockedFacilityDTO,
   INonEligibleProblem,
   ISavedTestResult,
 } from '../types';
@@ -314,6 +315,24 @@ export const generateSummaryPdf = async (pdf: ICreateSummaryPdf): Promise<boolea
 export const logException = async (data: IApplicationException): Promise<void> => {
   try {
     await httpClient.post(`/api/v1/exceptions`, data);
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const fetchAllLockedFacilities = async (): Promise<ILockedFacilityDTO[]> => {
+  try {
+    const { data } = await httpClient.get('/api/v1/locked-facilities');
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const removeLockedFacilityById = async (id: number): Promise<{ status: 'deleted' }> => {
+  try {
+    const { data } = await httpClient.delete(`/api/v1/locked-facilities/${id}`);
+    return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
   }

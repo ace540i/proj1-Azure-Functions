@@ -7,6 +7,7 @@ export * from './INonEligibleMessage';
 export * from './INonEligibleProblem';
 export * from './IProblemTypeLookup';
 export * from './LocationEnum';
+export * from './LockedFacilities';
 export * from './ProblemDataDTO';
 export * from './problem';
 export * from './ProblemTypesEnum';
