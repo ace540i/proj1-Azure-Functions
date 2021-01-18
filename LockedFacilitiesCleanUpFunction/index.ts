@@ -31,9 +31,7 @@ const lockedFacilitiesCleanUp: AzureFunction = async function (context: Context,
       context.log('Deleted Locked Facility id:', lockedFacility.id);
     }
   } catch (e) {
-    context.log(
-      `Error while fetching locked facilities from the PLAC server with lastRunTimeInUTC ${lastRunTimeInUTC}.`,
-    );
+    context.log(`Error while executing LockedFacilitiesCleanUp cron job with lastRunTimeInUTC ${lastRunTimeInUTC}.`);
     context.log(e.message);
     return;
   }
