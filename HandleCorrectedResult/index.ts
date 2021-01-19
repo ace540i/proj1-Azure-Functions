@@ -2,6 +2,7 @@ import { AzureFunction, Context } from '@azure/functions';
 import { ResultDataDTO } from '../types';
 import { sendToServiceBusTopic } from '../utils/serviceBus';
 import { isTestCodeExcluded } from './utils/exclusions';
+import { parseReportableCorrections } from './utils/reportable';
 
 const handleCorrectedResult: AzureFunction = async function (
   context: Context,
@@ -24,10 +25,14 @@ const handleCorrectedResult: AzureFunction = async function (
     return;
   }
 
-  // TODO - data processing to be done in next subtasks
-  // For now, forward everything to classification topic
+  // Step 2 : Split reportable corrections and other corrections, then send reportable corrections to TierClassification
 
-  await sendToServiceBusTopic(process.env.TIER_CLASSIFICATION_TOPIC, groupedResults);
+  const { reportableCorrections } = parseReportableCorrections(groupedResults);
+  await sendToServiceBusTopic(process.env.TIER_CLASSIFICATION_TOPIC, reportableCorrections);
+
+  // Step 3 : process non-reportable corrections
+
+  // TODO - Next steps to be done in next subtasks
 };
 
 export default handleCorrectedResult;
