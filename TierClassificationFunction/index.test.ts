@@ -30,7 +30,6 @@ describe('Function: Tier Classification', () => {
   };
 
   const createOrUpdateSpy = jest.spyOn(alertUtils, 'pushAlertToPlac');
-  const createAlertHistorySpy = jest.spyOn(alertUtils, 'createAlertHistoryItem');
 
   jest.spyOn(callBackTime, 'computeCallbackTime').mockReturnValue('2020-04-01 10:30:00');
 
@@ -370,7 +369,7 @@ describe('Function: Tier Classification', () => {
 
       jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(2);
       jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(3);
-      jest.spyOn(tags, 'computeTags').mockReturnValue(['External', 'Custom']);
+      jest.spyOn(tags, 'computeTags').mockReturnValue(['Paged', 'Custom']);
       jest.spyOn(classification, 'getSubtestClassification').mockResolvedValue(0);
       spyApi.fetchClassificationRules.mockReset().mockResolvedValue([{}, {}, {}] as IClassificationRule[]);
       jest.spyOn(rulesHelpers, 'formatClassificationRuleForEngine').mockReturnValue({} as IEngineRule);
@@ -420,7 +419,7 @@ describe('Function: Tier Classification', () => {
         requisitionId: '1',
         accessionNumber: '2',
         orderTestCode: '3',
-        tags: ['External', 'Custom'],
+        tags: ['Paged', 'Custom'],
         callBackByTime: '2020-04-01 10:30:00',
         classificationReason: expect.any(String),
         alertType: AlertTypesEnum.NORMAL,
@@ -685,7 +684,7 @@ describe('Function: Tier Classification', () => {
 
       jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(2);
       jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(3);
-      jest.spyOn(tags, 'computeTags').mockReturnValue(['External', 'Custom']);
+      jest.spyOn(tags, 'computeTags').mockReturnValue(['Paged', 'Custom']);
       spyApi.fetchClassificationRules.mockReset().mockResolvedValue([{}, {}, {}] as IClassificationRule[]);
       jest.spyOn(rulesHelpers, 'formatClassificationRuleForEngine').mockReturnValue({} as IEngineRule);
 
@@ -839,7 +838,7 @@ describe('Function: Tier Classification', () => {
 
       jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(2);
       jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(3);
-      jest.spyOn(tags, 'computeTags').mockReturnValue(['External', 'Custom']);
+      jest.spyOn(tags, 'computeTags').mockReturnValue(['Paged', 'Custom']);
       spyApi.fetchClassificationRules.mockReset().mockResolvedValue([{}, {}, {}] as IClassificationRule[]);
       jest.spyOn(rulesHelpers, 'formatClassificationRuleForEngine').mockReturnValue({} as IEngineRule);
 
@@ -854,9 +853,6 @@ describe('Function: Tier Classification', () => {
 
     it('should create alert with AlertType = corrected', async () => {
       // given
-
-      const expectedAlertType = AlertTypesEnum.CORRECTED;
-
       resultItems = [
         {
           receivingFacility1: 123,

@@ -17,26 +17,10 @@ describe('Tier Classification / Utils / Tags', () => {
       expect(output).toEqual([]);
     });
 
-    it('should return array containing External if condition matches', () => {
-      // given
-
-      const facility = {
-        intExtStudy: 'E',
-      } as IFacilityDetails;
-      const groupedResult = [] as ResultDataDTO[];
-
-      // when
-      const output = computeTags(facility, groupedResult);
-
-      // then
-      expect(output).toEqual(['External']);
-    });
-
     it('should return array containing CustomPagingNotes if condition matches', () => {
       // given
 
       const facility = {
-        intExtStudy: 'E',
         customPagingNotes: true,
       } as IFacilityDetails;
       const groupedResult = [] as ResultDataDTO[];
@@ -45,7 +29,7 @@ describe('Tier Classification / Utils / Tags', () => {
       const output = computeTags(facility, groupedResult);
 
       // then
-      expect(output).toEqual(['External', 'CustomPagingNotes']);
+      expect(output).toEqual(['CustomPagingNotes']);
     });
 
     it('should return array containing Staff if condition matches', () => {
