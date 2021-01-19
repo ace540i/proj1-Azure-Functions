@@ -98,6 +98,26 @@ export const getExistingAlert = async (alert: ICreateAlertDTO, resultTestCode: s
   }
 };
 
+export const getAlertByIdentifiers = async (
+  identifiers: Pick<
+    IAlertDTO,
+    'requisitionId' | 'accessionNumber' | 'patientId' | 'hlabFacilityNumber' | 'orderTestCode'
+  >,
+): Promise<IAlertDTO | null> => {
+  try {
+    const { data } = await httpClient.get(
+      `/api/v1/alerts/requisition/${identifiers.requisitionId}/accession/${identifiers.accessionNumber}/patient/${identifiers.patientId}/facility/${identifiers.hlabFacilityNumber}/order-test-code/${identifiers.orderTestCode}`,
+    );
+    return data;
+  } catch (e) {
+    if (e.response && e.response.status === 404) {
+      return null;
+    }
+
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
 export const updateAlert = async (id: number, alert: ICreateAlertDTO): Promise<IAlertDTO> => {
   try {
     const { data } = await httpClient.put(`/api/v1/alerts/${id}`, alert);
