@@ -4,10 +4,6 @@ import { ResultDataDTO } from '../../types';
 export const computeTags = (facility: IFacilityDetails, groupedResults: ResultDataDTO[]): string[] => {
   const tags = [];
 
-  if (facility.intExtStudy === 'E') {
-    tags.push('External');
-  }
-
   if (facility.customPagingNotes) {
     tags.push('CustomPagingNotes');
   }
