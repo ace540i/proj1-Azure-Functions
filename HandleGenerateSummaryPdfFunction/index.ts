@@ -18,9 +18,9 @@ const HandleGenerateSummaryPdfFunction: AzureFunction = async function (context:
     }
 
     if (pdf.alerts.length > 0) {
-      pdf.alerts.filter((item, index) => pdf.alerts.indexOf(item) === index);
+      pdf.alerts = pdf.alerts.filter((item, index) => pdf.alerts.indexOf(item) === index);
 
-      context.log('Create summary PDF');
+      context.log('Create summary PDF:', pdf);
       await apiClient.generateSummaryPdf(pdf);
     } else {
       context.log('No PDF to create');

@@ -2,7 +2,7 @@
   "bindings": [
     {
       "name": "mySbMsg",
-      "type": "serviceBusTrigger",
+      "type": "timerTrigger",
       "direction": "in",
       "topicName": "sbt-summary-report",
       "subscriptionName": "sbs-summary-report",
