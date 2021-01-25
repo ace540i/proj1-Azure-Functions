@@ -1,0 +1,40 @@
+import { AzureFunction, Context } from '@azure/functions';
+import moment from 'moment-timezone';
+import { getLastRunTimeUTC } from '../DataImportFunction/utils';
+import { ILockedProblemsDTO } from '../types';
+import * as apiClient from '../services/api-client';
+
+const lockedProblemsCleanUp: AzureFunction = async function (context: Context, myTimer: any): Promise<void> {
+  const timeStamp = new Date().toISOString();
+  context.log('Executing function lockedProblemsCleanUp at:', timeStamp);
+
+  const userDefinedStartTime = context.bindingData && context.bindingData.myTimer ? context.bindingData.myTimer : null;
+  const lastRunTime = myTimer && myTimer.scheduleStatus ? myTimer.scheduleStatus.last : null;
+  const lastRunTimeInUTC = getLastRunTimeUTC(userDefinedStartTime || lastRunTime);
+
+  try {
+    context.log('Fetching items updated after: ', lastRunTimeInUTC);
+    // Step 1 : get all locked problems from PLAC DB
+    const lockedProblems: ILockedProblemsDTO[] = await apiClient.fetchAllLockedProblems();
+
+    for (const lockedProblem of lockedProblems) {
+      const now = moment.utc().toISOString();
+      const activeDateTime = moment(lockedProblem.lastActiveDateTime, 'YYYY-MM-DD HH:mm:ss Z');
+
+      // Step 2 : check if locked problem's latest activity date time was updated in the last 5 mins
+      if (Math.abs(activeDateTime.diff(now, 'minutes')) < 5) {
+        continue;
+      }
+
+      // Step 3 : delete expired locked problem
+      await apiClient.removeLockedProblemById(lockedProblem.id);
+      context.log('Deleted Locked Problem id:', lockedProblem.id);
+    }
+  } catch (e) {
+    context.log(`Error while executing lockedProblemsCleanUp cron job with lastRunTimeInUTC ${lastRunTimeInUTC}.`);
+    context.log(e.message);
+    return;
+  }
+};
+
+export default lockedProblemsCleanUp;
