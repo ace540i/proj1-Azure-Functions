@@ -23,7 +23,7 @@ const problemLogDataImporter: AzureFunction = async function (context: Context, 
   } catch (e) {
     context.log(`Error while fetching problem from the hub proxy server with lastRunTimeInUTC ${lastRunTimeInUTC}.`);
     context.log(e.message);
-    return;
+    throw e;
   }
 
   context.log('Found following number of problem logs: ', problems.length);

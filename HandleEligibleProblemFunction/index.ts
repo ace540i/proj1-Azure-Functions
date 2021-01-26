@@ -25,6 +25,7 @@ const handleEligibleProblems: AzureFunction = async function (
     await createOrUpdateProblem(payload);
   } catch (e) {
     context.log('[ERROR] Unable to create problem for given hub problem.', e.message);
+    throw e;
   }
 };
 

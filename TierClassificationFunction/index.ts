@@ -41,7 +41,7 @@ const tierClassificationFunction: AzureFunction = async function (
   } catch (e) {
     context.log('Error while fetching facility type, skipping.');
     context.log(e.message);
-    return;
+    throw e;
   }
 
   if (groupedResults[0].orderMethod && groupedResults[0].orderMethod.toLowerCase() === 'micro') {

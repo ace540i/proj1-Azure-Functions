@@ -23,6 +23,7 @@ const handleSpecimenCondition: AzureFunction = async function (
     await apiClient.createSpecimenCondition(payload);
   } catch (e) {
     context.log('[ERROR] Unable to create specimen condition.', e.message);
+    throw e;
   }
 };
 
