@@ -20,14 +20,19 @@ export const handleResultsWithOperator = (subResult: ResultDataDTO): ResultDataD
   };
 };
 
-export const getSubtestClassification = async (subResult: ResultDataDTO, rules: IEngineRule[]): Promise<number> => {
-  const eventType = await parseClassificationRules(rules, handleResultsWithOperator(subResult));
+export const getSubtestClassification = async (
+  subResult: ResultDataDTO,
+  rules: IEngineRule[],
+  resultGroup?: ResultDataDTO[],
+): Promise<number> => {
+  const eventType = await parseClassificationRules(rules, handleResultsWithOperator(subResult), resultGroup);
   return eventType ? getTierFromEventType(eventType) : 0;
 };
 
 export const parseClassificationRules = async (
   rules: IEngineRule[],
   item: ResultDataDTO,
+  resultGroup?: ResultDataDTO[],
 ): Promise<TClassificationEventType | null> => {
   if (rules && rules.length > 0) {
     for (const rule of rules) {
@@ -35,7 +40,10 @@ export const parseClassificationRules = async (
 
       engine.addRule(rule);
 
-      const { events } = await engine.run(item);
+      const { events } = await engine.run({
+        ...item,
+        resultGroup,
+      });
 
       if (events && events.length > 0) {
         return events[0].type as TClassificationEventType;

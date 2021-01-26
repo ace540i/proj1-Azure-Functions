@@ -195,5 +195,112 @@ describe('Classification Methods', () => {
       // then
       expect(output).toBe(3);
     });
+
+    describe('Result Group handling - Case for 731 test code', () => {
+      it('should return Tier 2 if 731T and 731A contain Positive', async () => {
+        // given
+
+        const resultData = {
+          textualNumericResult: '',
+        };
+
+        const resultGroup = [
+          {
+            testCode: '731T',
+            textualNumericResult: 'Positive',
+          },
+          {
+            testCode: '731C',
+            textualNumericResult: 'Lorem ipsum dolor sit amet',
+          },
+          {
+            testCode: '731A',
+            textualNumericResult: 'Positive',
+          },
+        ];
+
+        const rules = testRules.rulesFor731;
+
+        // when
+        const output = await getSubtestClassification(
+          resultData as ResultDataDTO,
+          rules,
+          resultGroup as ResultDataDTO[],
+        );
+
+        // then
+        expect(output).toBe(2);
+      });
+
+      it('should not classify if 731T does not contain positive', async () => {
+        // given
+
+        const resultData = {
+          textualNumericResult: '',
+        };
+
+        const resultGroup = [
+          {
+            testCode: '731T',
+            textualNumericResult: 'Negative',
+          },
+          {
+            testCode: '731C',
+            textualNumericResult: 'Lorem ipsum dolor sit amet',
+          },
+          {
+            testCode: '731A',
+            textualNumericResult: 'Positive',
+          },
+        ];
+
+        const rules = testRules.rulesFor731;
+
+        // when
+        const output = await getSubtestClassification(
+          resultData as ResultDataDTO,
+          rules,
+          resultGroup as ResultDataDTO[],
+        );
+
+        // then
+        expect(output).toBe(0);
+      });
+
+      it('should not classify if 731A does not contain positive', async () => {
+        // given
+
+        const resultData = {
+          textualNumericResult: '',
+        };
+
+        const resultGroup = [
+          {
+            testCode: '731T',
+            textualNumericResult: 'Positive',
+          },
+          {
+            testCode: '731C',
+            textualNumericResult: 'Lorem ipsum dolor sit amet',
+          },
+          {
+            testCode: '731A',
+            textualNumericResult: 'Negative',
+          },
+        ];
+
+        const rules = testRules.rulesFor731;
+
+        // when
+        const output = await getSubtestClassification(
+          resultData as ResultDataDTO,
+          rules,
+          resultGroup as ResultDataDTO[],
+        );
+
+        // then
+        expect(output).toBe(0);
+      });
+    });
   });
 });

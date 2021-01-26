@@ -112,7 +112,7 @@ const classifySubGroup = async (
     }
 
     if (engineRules && engineRules.length > 0) {
-      subtestTier = await getSubtestClassification(subResult, engineRules);
+      subtestTier = await getSubtestClassification(subResult, engineRules, groupedResults);
       tiers.push(subtestTier);
     }
 

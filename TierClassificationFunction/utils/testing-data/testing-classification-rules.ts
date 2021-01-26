@@ -40,3 +40,33 @@ export const potassiumRules: IEngineRule[] = [
     },
   },
 ];
+
+export const rulesFor731: IEngineRule[] = [
+  {
+    conditions: {
+      all: [
+        {
+          fact: 'resultGroupItem',
+          params: {
+            testCode: '731T',
+          },
+          path: 'textualNumericResult',
+          operator: 'includes',
+          value: 'Positive',
+        },
+        {
+          fact: 'resultGroupItem',
+          params: {
+            testCode: '731A',
+          },
+          path: 'textualNumericResult',
+          operator: 'includes',
+          value: 'Positive',
+        },
+      ],
+    },
+    event: {
+      type: 'classify_tier2',
+    },
+  },
+];

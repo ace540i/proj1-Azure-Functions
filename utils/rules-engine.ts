@@ -1,4 +1,6 @@
-import { Engine } from 'json-rules-engine';
+import { DynamicFactCallback, Engine } from 'json-rules-engine';
+import { find, get } from 'lodash';
+import { ResultDataDTO } from '../types';
 
 export type IRuleEngineOperator = (factValue: string, jsonValue: string | string[]) => boolean;
 
@@ -26,11 +28,27 @@ const customOperators: Record<string, IRuleEngineOperator> = {
   // You can add more operators here...
 };
 
+const customFacts: Record<string, DynamicFactCallback> = {
+  resultGroupItem: async (params, almanac) => {
+    const resultGroup = await almanac.factValue<ResultDataDTO[]>('resultGroup');
+
+    return params.testCode && resultGroup ? find(resultGroup, { testCode: params.testCode }) : {};
+  },
+};
+
+const pathResolver = (object: Record<string, any>, path: string): unknown => get(object, path);
+
 export const getRulesEngine = (): Engine => {
-  const engine = new Engine();
+  const engine = new Engine([], {
+    pathResolver,
+  });
 
   for (const operatorName in customOperators) {
     engine.addOperator(operatorName, customOperators[operatorName]);
+  }
+
+  for (const factName in customFacts) {
+    engine.addFact(factName, customFacts[factName]);
   }
 
   return engine;
