@@ -71,7 +71,7 @@ describe('Function: Tier Classification', () => {
       try {
         await tierClassificationFunction(context, payload);
       } catch (e) {
-        console.log('error', e);
+        // handled error
       }
 
       // then
@@ -103,7 +103,7 @@ describe('Function: Tier Classification', () => {
       try {
         await tierClassificationFunction(context, payload);
       } catch (e) {
-        console.log('error', e);
+        // handled error
       }
 
       // then
