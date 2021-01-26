@@ -21,6 +21,7 @@
     "IMMEDIATE_REPORT_TOPIC": "sbt-immediate-report",
     "SUMMARY_REPORT_TOPIC": "sbt-summary-report",
     "SUMMARY_SUBSCIPTION_NAME": "sbs-summary-report",
-    "REPORT_SUMMARY_QUEUE": "report-summary-queue"
+    "REPORT_SUMMARY_QUEUE": "report-summary-queue",
+    "RIGHT_FAX_JOB_REPORT_TOPIC": "sbt-rightfax-job"
   }
 }

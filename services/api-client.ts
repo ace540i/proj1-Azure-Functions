@@ -18,6 +18,7 @@ import { ISpecimenCondition } from '../types/ISpecimenCondition';
 import { INonEligibleTest } from '../types/INonEligibleTest';
 import { ICreateProblemLogDTO, IProblemLogDTO, IProblemTypeLookup, ICreateNonEligibleProblem } from '../types';
 import { IApplicationException } from '../types/IApplicationException';
+import { RightFax } from '../types/RightFax';
 
 const baseUrl = trimEnd(process.env.API_BASE_URL, '/');
 
@@ -314,10 +315,10 @@ export const updateNonEligibleProblem = async (
   }
 };
 
-export const generateImmediatePdf = async (pdf: ICreateImmediatePdf): Promise<boolean> => {
+export const generateImmediatePdf = async (pdf: ICreateImmediatePdf): Promise<RightFax> => {
   try {
     const { data } = await httpClient.post(`/api/v1/alerts/pdf/immediate`, pdf);
-    return data.status === 'success';
+    return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
   }
