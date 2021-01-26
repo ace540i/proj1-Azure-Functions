@@ -68,7 +68,11 @@ describe('Function: Tier Classification', () => {
       ];
 
       // when
-      await tierClassificationFunction(context, payload);
+      try {
+        await tierClassificationFunction(context, payload);
+      } catch (e) {
+        console.log('error', e);
+      }
 
       // then
       expect(spyApi.fetchFacilityDetailByLocation).toHaveBeenCalledTimes(1);
@@ -96,7 +100,11 @@ describe('Function: Tier Classification', () => {
       const spyPatientType = jest.spyOn(enumMappers, 'getPatientTypeValue');
 
       // when
-      await tierClassificationFunction(context, payload);
+      try {
+        await tierClassificationFunction(context, payload);
+      } catch (e) {
+        console.log('error', e);
+      }
 
       // then
       expect(spyFacilityType).toHaveBeenCalledWith('E');
