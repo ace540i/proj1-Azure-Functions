@@ -33,7 +33,7 @@ const lockedFacilitiesCleanUp: AzureFunction = async function (context: Context,
   } catch (e) {
     context.log(`Error while executing LockedFacilitiesCleanUp cron job with lastRunTimeInUTC ${lastRunTimeInUTC}.`);
     context.log(e.message);
-    return;
+    throw e;
   }
 };
 

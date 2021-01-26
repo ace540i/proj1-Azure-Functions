@@ -29,7 +29,7 @@ const dataImporter: AzureFunction = async function (context: Context): Promise<v
   } catch (e) {
     context.log(`Error while fetching problem from RR proxy server with startDate ${startDate}.`);
     context.log(e.message);
-    return;
+    throw e;
   }
 
   context.log('Found following number of test results: ', results.length);
