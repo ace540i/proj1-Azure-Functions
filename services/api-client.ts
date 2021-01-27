@@ -9,6 +9,7 @@ import {
   ICreateImmediatePdf,
   ICreateSummaryPdf,
   ILockedFacilityDTO,
+  ILockedProblemsDTO,
   INonEligibleProblem,
   ISavedTestResult,
 } from '../types';
@@ -353,6 +354,24 @@ export const fetchAllLockedFacilities = async (): Promise<ILockedFacilityDTO[]> 
 export const removeLockedFacilityById = async (id: number): Promise<{ status: 'deleted' }> => {
   try {
     const { data } = await httpClient.delete(`/api/v1/locked-facilities/${id}`);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const fetchAllLockedProblems = async (): Promise<ILockedProblemsDTO[]> => {
+  try {
+    const { data } = await httpClient.get('/api/v1/locked-problems');
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const batchRemoveLockedProblems = async (problemIds: number[]): Promise<{ status: 'deleted' }> => {
+  try {
+    const { data } = await httpClient.post(`/api/v1/locked-problems/batch-delete`, { problemIds });
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
