@@ -27,7 +27,7 @@ const lockedProblemsCleanUp: AzureFunction = async function (context: Context, m
         continue;
       }
 
-      expiredLockedProblemIds.push(lockedProblem.id);
+      expiredLockedProblemIds.push(lockedProblem.problemId);
     }
 
     // Step 3 : delete expired locked problems
