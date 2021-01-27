@@ -74,7 +74,7 @@ describe('Function: Problem Log Import', () => {
       // then
       expect(spyApi.fetchAllLockedProblems).toHaveBeenCalledTimes(1);
       expect(spyApi.batchRemoveLockedProblems).toHaveBeenCalledTimes(1);
-      expect(spyApi.batchRemoveLockedProblems).toHaveBeenCalledWith([0]);
+      expect(spyApi.batchRemoveLockedProblems).toHaveBeenCalledWith([1]);
     });
   });
 });
