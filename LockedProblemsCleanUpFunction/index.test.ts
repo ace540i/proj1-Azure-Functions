@@ -5,40 +5,22 @@ import { ILockedProblemsDTO } from '../types';
 import lockedProblemsCleanUp from './index';
 
 describe('Function: Problem Log Import', () => {
-  const expiredLockedFacility: ILockedProblemsDTO = {
+  const expiredLockedProblem: ILockedProblemsDTO = {
     id: 0,
-    problemId: 0,
+    problemId: 1,
     checkedOutBy: 'John Doe',
     checkedOutDateTime: '2021-01-18 09:59:55.4730000 -05:00',
     userId: '0',
     lastActiveDateTime: moment.utc().add(6, 'minutes').format('YYYY-MM-DD HH:mm:ss Z'),
   };
 
-  const expiredLockedFacility2: ILockedProblemsDTO = {
+  const activeLockedProblem: ILockedProblemsDTO = {
     id: 1,
     problemId: 1,
     checkedOutBy: 'John Doe',
     checkedOutDateTime: '2021-01-18 09:59:55.4730000 -05:00',
     userId: '0',
-    lastActiveDateTime: moment.utc().add(10, 'minutes').format('YYYY-MM-DD HH:mm:ss Z'),
-  };
-
-  const activeLockedFacility: ILockedProblemsDTO = {
-    id: 2,
-    problemId: 2,
-    checkedOutBy: 'John Doe',
-    checkedOutDateTime: '2021-01-18 09:59:55.4730000 -05:00',
-    userId: '0',
     lastActiveDateTime: moment.utc().add(2, 'minutes').format('YYYY-MM-DD HH:mm:ss Z'),
-  };
-
-  const activeLockedFacility2: ILockedProblemsDTO = {
-    id: 3,
-    problemId: 3,
-    checkedOutBy: 'John Doe',
-    checkedOutDateTime: '2021-01-18 09:59:55.4730000 -05:00',
-    userId: '0',
-    lastActiveDateTime: moment.utc().add(4, 'minutes').format('YYYY-MM-DD HH:mm:ss Z'),
   };
 
   const context: Context = ({
@@ -49,24 +31,19 @@ describe('Function: Problem Log Import', () => {
 
   const spyApi = {
     fetchAllLockedProblems: jest.spyOn(apiClient, 'fetchAllLockedProblems'),
-    removeLockedProblemById: jest.spyOn(apiClient, 'removeLockedProblemById'),
+    batchRemoveLockedProblems: jest.spyOn(apiClient, 'batchRemoveLockedProblems'),
   };
 
   beforeEach(() => {
     spyApi.fetchAllLockedProblems.mockReset();
-    spyApi.removeLockedProblemById.mockReset();
+    spyApi.batchRemoveLockedProblems.mockReset();
   });
 
-  describe('If locked problem is expired', () => {
-    it('should delete any expired locked problem', async () => {
+  describe('If locked problem is still active', () => {
+    it('should not delete any locked problems', async () => {
       // given
-      spyApi.fetchAllLockedProblems.mockResolvedValue([
-        expiredLockedFacility,
-        expiredLockedFacility2,
-        activeLockedFacility,
-        activeLockedFacility2,
-      ]);
-      spyApi.removeLockedProblemById.mockResolvedValue({ status: 'deleted' });
+      spyApi.fetchAllLockedProblems.mockResolvedValue([activeLockedProblem]);
+      spyApi.batchRemoveLockedProblems.mockResolvedValue({ status: 'deleted' });
 
       const payload = {
         input: '9/10/2020',
@@ -77,9 +54,27 @@ describe('Function: Problem Log Import', () => {
 
       // then
       expect(spyApi.fetchAllLockedProblems).toHaveBeenCalledTimes(1);
-      expect(spyApi.removeLockedProblemById).toHaveBeenCalledTimes(2);
-      expect(spyApi.removeLockedProblemById).toHaveBeenCalledWith(0);
-      expect(spyApi.removeLockedProblemById).toHaveBeenCalledWith(1);
+      expect(spyApi.batchRemoveLockedProblems).toHaveBeenCalledTimes(0);
+    });
+  });
+
+  describe('If locked problem is expired', () => {
+    it('should delete any expired locked problem', async () => {
+      // given
+      spyApi.fetchAllLockedProblems.mockResolvedValue([expiredLockedProblem, activeLockedProblem]);
+      spyApi.batchRemoveLockedProblems.mockResolvedValue({ status: 'deleted' });
+
+      const payload = {
+        input: '9/10/2020',
+      };
+
+      // when
+      await lockedProblemsCleanUp(context, payload);
+
+      // then
+      expect(spyApi.fetchAllLockedProblems).toHaveBeenCalledTimes(1);
+      expect(spyApi.batchRemoveLockedProblems).toHaveBeenCalledTimes(1);
+      expect(spyApi.batchRemoveLockedProblems).toHaveBeenCalledWith([0]);
     });
   });
 });

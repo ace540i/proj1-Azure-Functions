@@ -16,6 +16,7 @@ const lockedProblemsCleanUp: AzureFunction = async function (context: Context, m
     context.log('Fetching items updated after: ', lastRunTimeInUTC);
     // Step 1 : get all locked problems from PLAC DB
     const lockedProblems: ILockedProblemsDTO[] = await apiClient.fetchAllLockedProblems();
+    const expiredLockedProblemIds: number[] = [];
 
     for (const lockedProblem of lockedProblems) {
       const now = moment.utc().toISOString();
@@ -26,10 +27,15 @@ const lockedProblemsCleanUp: AzureFunction = async function (context: Context, m
         continue;
       }
 
-      // Step 3 : delete expired locked problem
-      await apiClient.removeLockedProblemById(lockedProblem.id);
-      context.log('Deleted Locked Problem id:', lockedProblem.id);
+      expiredLockedProblemIds.push(lockedProblem.id);
     }
+
+    // Step 3 : delete expired locked problems
+    if (expiredLockedProblemIds.length > 0) {
+      await apiClient.batchRemoveLockedProblems(expiredLockedProblemIds);
+    }
+
+    context.log('Deleted Locked Problems:', expiredLockedProblemIds.length);
   } catch (e) {
     context.log(`Error while executing lockedProblemsCleanUp cron job with lastRunTimeInUTC ${lastRunTimeInUTC}.`);
     context.log(e.message);

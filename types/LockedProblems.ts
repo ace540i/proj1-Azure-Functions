@@ -1,8 +1,8 @@
 export interface ILockedProblemsDTO {
   id: number;
   problemId: number;
-  checkedOutBy: string | null;
-  checkedOutDateTime: string;
   userId: string | null;
+  checkedOutBy: string | null;
   lastActiveDateTime: string;
+  checkedOutDateTime: string;
 }
