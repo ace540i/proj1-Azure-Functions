@@ -1,7 +1,7 @@
 import { trim } from 'lodash';
-import { ResultDataDTO, AlertTypesEnum, AbnormalTiersEnum } from '../../types';
-import { IEngineRule, TClassificationEventType, ITierAlertType } from '../types';
-import { getRulesEngine } from '../../utils/rules-engine';
+import { ResultDataDTO } from '../../../types';
+import { IEngineRule, TClassificationEventType } from '../../types';
+import { getRulesEngine } from '../../../utils/rules-engine';
 
 export const handleResultsWithOperator = (subResult: ResultDataDTO): ResultDataDTO => {
   let textualNumericResult: string = subResult.textualNumericResult;
@@ -63,24 +63,4 @@ export const getTierFromEventType = (event: TClassificationEventType): number =>
   };
 
   return events[event] || 0;
-};
-
-export const getCustomTier = (resultItem: ResultDataDTO): number => {
-  const resultComments = resultItem.resultComments ? resultItem.resultComments.toLowerCase() : null;
-
-  if (resultComments && resultComments.indexOf('custom alert') > -1) {
-    return 2;
-  }
-
-  if (resultComments && resultComments.indexOf('custom exception') > -1) {
-    return 3;
-  }
-
-  return 0;
-};
-
-// Get tier classification by abnormal flag
-export const getClassificationByAbnormalFlag = (subResult: ResultDataDTO): number => {
-  const eventType = AbnormalTiersEnum[subResult.abnormalFlag];
-  return eventType ? Number(eventType) : 0;
 };

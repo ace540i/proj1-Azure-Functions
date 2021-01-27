@@ -5,8 +5,8 @@ import * as enumMappers from './utils/enum-mappers';
 import * as tags from './utils/tags';
 import * as serviceBus from '../utils/serviceBus';
 import { IClassificationRule, IEngineRule } from './types';
-import * as rulesHelpers from './utils/rules';
-import * as classification from './utils/classification';
+import * as rulesHelpers from './utils/classification/rules';
+import * as rulesParser from './utils/classification/rules-parser';
 import * as alertMapper from './utils/mapper-ac-alert';
 import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO } from '../types';
 import { IFacilityDetails } from '../types/IFacilityDetails';
@@ -122,7 +122,7 @@ describe('Function: Tier Classification', () => {
 
       jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(2);
       jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(3);
-      jest.spyOn(classification, 'getSubtestClassification').mockResolvedValue(0);
+      jest.spyOn(rulesParser, 'getSubtestClassification').mockResolvedValue(0);
 
       payload = [
         {
@@ -203,7 +203,7 @@ describe('Function: Tier Classification', () => {
 
       jest.spyOn(rulesHelpers, 'formatClassificationRuleForEngine').mockReturnValue({} as IEngineRule);
 
-      const classificationSpy = jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(0);
+      const classificationSpy = jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(0);
 
       // when
       await tierClassificationFunction(context, payload);
@@ -262,7 +262,7 @@ describe('Function: Tier Classification', () => {
 
         jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(2);
         jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(3);
-        jest.spyOn(classification, 'getSubtestClassification').mockResolvedValue(0);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockResolvedValue(0);
         spyApi.fetchClassificationRules.mockReset().mockResolvedValue([]);
         spyBus.sendToServiceBusTopic.mockReset();
 
@@ -279,7 +279,7 @@ describe('Function: Tier Classification', () => {
 
         // then
         expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledWith('sbt-non-eligible', {
-          reason: 'No classification rule found.',
+          reason: 'Test results not classified.',
           resultData: [...payload],
         });
       });
@@ -350,7 +350,7 @@ describe('Function: Tier Classification', () => {
         // given
 
         process.env.NON_ELIGIBLE_TEST_TOPIC = 'sbt-non-eligible';
-        jest.spyOn(classification, 'getSubtestClassification').mockResolvedValue(0);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockResolvedValue(0);
 
         // when
         await tierClassificationFunction(context, payload);
@@ -360,7 +360,7 @@ describe('Function: Tier Classification', () => {
         expect(createOrUpdateSpy).not.toHaveBeenCalled();
 
         expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledWith('sbt-non-eligible', {
-          reason: 'No tier condition applies.',
+          reason: 'Test results not classified.',
           resultData: [...payload],
         });
       });
@@ -378,11 +378,11 @@ describe('Function: Tier Classification', () => {
       jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(2);
       jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(3);
       jest.spyOn(tags, 'computeTags').mockReturnValue(['Paged', 'Custom']);
-      jest.spyOn(classification, 'getSubtestClassification').mockResolvedValue(0);
+      jest.spyOn(rulesParser, 'getSubtestClassification').mockResolvedValue(0);
       spyApi.fetchClassificationRules.mockReset().mockResolvedValue([{}, {}, {}] as IClassificationRule[]);
       jest.spyOn(rulesHelpers, 'formatClassificationRuleForEngine').mockReturnValue({} as IEngineRule);
       jest
-        .spyOn(classification, 'getSubtestClassification')
+        .spyOn(rulesParser, 'getSubtestClassification')
         .mockReset()
         .mockResolvedValueOnce(1)
         .mockResolvedValueOnce(3)
@@ -480,11 +480,7 @@ describe('Function: Tier Classification', () => {
 
       jest.spyOn(rulesHelpers, 'formatClassificationRuleForEngine').mockReturnValue({} as IEngineRule);
 
-      jest
-        .spyOn(classification, 'getSubtestClassification')
-        .mockReset()
-        .mockResolvedValueOnce(2)
-        .mockResolvedValueOnce(0);
+      jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValueOnce(2).mockResolvedValueOnce(0);
 
       const createAlertSpy = createOrUpdateSpy.mockReset().mockResolvedValue({ id: 123 } as IAlertDTO);
 
@@ -516,10 +512,9 @@ describe('Function: Tier Classification', () => {
 
       const expectedReasoningSteps = [
         'Evaluating subtest 200C with rules: 111 (tier 2), 112 (tier 3).',
-        'Subtest 200C classified Tier 2.',
+        'Subtest 200C has Computed Tier 2.',
         'Evaluating subtest 200H with rules: 113 (tier 2), 114 (tier 3).',
-        'Subtest 200H not classified.',
-        'Highest Computed Tier is 2.',
+        'Subtest 200H does not have Computed Tier.',
         'Highest Tier is 2.',
         'Alert classified as Tier 2.',
       ];
@@ -556,7 +551,7 @@ describe('Function: Tier Classification', () => {
         jest.spyOn(rulesHelpers, 'formatClassificationRuleForEngine').mockReturnValue({} as IEngineRule);
 
         jest
-          .spyOn(classification, 'getSubtestClassification')
+          .spyOn(rulesParser, 'getSubtestClassification')
           .mockReset()
           .mockResolvedValueOnce(2)
           .mockResolvedValueOnce(3);
@@ -622,7 +617,7 @@ describe('Function: Tier Classification', () => {
         jest.spyOn(rulesHelpers, 'formatClassificationRuleForEngine').mockReturnValue({} as IEngineRule);
 
         jest
-          .spyOn(classification, 'getSubtestClassification')
+          .spyOn(rulesParser, 'getSubtestClassification')
           .mockReset()
           .mockResolvedValueOnce(2)
           .mockResolvedValueOnce(3);
@@ -722,7 +717,7 @@ describe('Function: Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -753,7 +748,7 @@ describe('Function: Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -787,7 +782,7 @@ describe('Function: Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -818,7 +813,7 @@ describe('Function: Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -871,7 +866,7 @@ describe('Function: Tier Classification', () => {
         },
       ];
 
-      jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(2);
+      jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(2);
 
       // when
       await tierClassificationFunction(context, resultItems);

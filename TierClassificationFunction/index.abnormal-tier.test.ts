@@ -4,8 +4,8 @@ import * as apiClient from '../services/api-client';
 import * as enumMappers from './utils/enum-mappers';
 import * as serviceBus from '../utils/serviceBus';
 import { IClassificationRule, IEngineRule } from './types';
-import * as rulesHelpers from './utils/rules';
-import * as classification from './utils/classification';
+import * as rulesHelpers from './utils/classification/rules';
+import * as rulesParser from './utils/classification/rules-parser';
 import * as alertMapper from './utils/mapper-ac-alert';
 import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO } from '../types';
 import { IFacilityDetails } from '../types/IFacilityDetails';
@@ -24,9 +24,7 @@ describe('Function: Abnormal Tier Classification', () => {
     logException: jest.spyOn(apiClient, 'logException').mockResolvedValue(),
   };
 
-  const spyBus = {
-    sendToServiceBusTopic: jest.spyOn(serviceBus, 'sendToServiceBusTopic').mockResolvedValue(null),
-  };
+  jest.spyOn(serviceBus, 'sendToServiceBusTopic').mockResolvedValue(null);
 
   const createOrUpdateSpy = jest.spyOn(alertUtils, 'pushAlertToPlac');
 
@@ -72,7 +70,7 @@ describe('Function: Abnormal Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -105,7 +103,7 @@ describe('Function: Abnormal Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -124,7 +122,6 @@ describe('Function: Abnormal Tier Classification', () => {
       it('1.3 - should classify as ABNORMAL Tier 1 if computed tier from rules engine is 1', async () => {
         // given
 
-        const expectedTier = 2;
         const normalTier = 1;
 
         resultItems = [
@@ -138,7 +135,7 @@ describe('Function: Abnormal Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -157,7 +154,6 @@ describe('Function: Abnormal Tier Classification', () => {
       it('1.4 - should classify as ABNORMAL Tier 2 if computed tier from rules engine is same as ABNORMAL', async () => {
         // given
 
-        const expectedTier = 2;
         const computedTier = 2;
 
         resultItems = [
@@ -171,7 +167,7 @@ describe('Function: Abnormal Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -204,7 +200,7 @@ describe('Function: Abnormal Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -239,7 +235,7 @@ describe('Function: Abnormal Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -272,7 +268,7 @@ describe('Function: Abnormal Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -291,7 +287,6 @@ describe('Function: Abnormal Tier Classification', () => {
       it('2.3 - should classify as ABNORMAL Tier 1 if computed tier from rules engine is 1', async () => {
         // given
 
-        const expectedTier = 2;
         const computedTier = 1;
 
         resultItems = [
@@ -305,7 +300,7 @@ describe('Function: Abnormal Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -324,7 +319,6 @@ describe('Function: Abnormal Tier Classification', () => {
       it('2.4 - should classify as ABNORMAL Tier 2 if computed tier from rules engine is same as ABNORMAL', async () => {
         // given
 
-        const expectedTier = 2;
         const computedTier = 2;
 
         resultItems = [
@@ -338,7 +332,7 @@ describe('Function: Abnormal Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -371,7 +365,7 @@ describe('Function: Abnormal Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -406,7 +400,7 @@ describe('Function: Abnormal Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -439,7 +433,7 @@ describe('Function: Abnormal Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -458,7 +452,6 @@ describe('Function: Abnormal Tier Classification', () => {
       it('3.3 - should classify as ABNORMAL Tier 1 if computed tier from rules engine is 1', async () => {
         // given
 
-        const expectedTier = 2;
         const computedTier = 1;
 
         resultItems = [
@@ -472,7 +465,7 @@ describe('Function: Abnormal Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -491,7 +484,6 @@ describe('Function: Abnormal Tier Classification', () => {
       it('3.4 - should classify as ABNORMAL Tier 2 if computed tier from rules engine is same as ABNORMAL', async () => {
         // given
 
-        const expectedTier = 2;
         const computedTier = 2;
 
         resultItems = [
@@ -505,7 +497,7 @@ describe('Function: Abnormal Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -538,7 +530,7 @@ describe('Function: Abnormal Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -573,7 +565,7 @@ describe('Function: Abnormal Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -592,7 +584,6 @@ describe('Function: Abnormal Tier Classification', () => {
       it('4.2 should classify as ABNORMAL Tier if computed tier from rules engine is higher than ABNORMAL', async () => {
         // given
 
-        const abnormalTier = 3;
         const normalTier = 2;
 
         resultItems = [
@@ -606,7 +597,7 @@ describe('Function: Abnormal Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -625,7 +616,6 @@ describe('Function: Abnormal Tier Classification', () => {
       it('4.3 should classify as ABNORMAL Tier 3 if computed tier from rules engine is same as ABNORMAL', async () => {
         // given
 
-        const abnormalTier = 3;
         const computedTier = 3;
 
         resultItems = [
@@ -639,7 +629,7 @@ describe('Function: Abnormal Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -672,7 +662,7 @@ describe('Function: Abnormal Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -705,7 +695,7 @@ describe('Function: Abnormal Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -740,7 +730,7 @@ describe('Function: Abnormal Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -759,7 +749,6 @@ describe('Function: Abnormal Tier Classification', () => {
       it('5.2 should classify as ABNORMAL Tier if computed tier from rules engine is higher than ABNORMAL', async () => {
         // given
 
-        const abnormalTier = 3;
         const normalTier = 2;
 
         resultItems = [
@@ -773,7 +762,7 @@ describe('Function: Abnormal Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -792,7 +781,6 @@ describe('Function: Abnormal Tier Classification', () => {
       it('5.3 should classify as ABNORMAL Tier 3 if computed tier from rules engine is same as ABNORMAL', async () => {
         // given
 
-        const abnormalTier = 3;
         const computedTier = 3;
 
         resultItems = [
@@ -806,7 +794,7 @@ describe('Function: Abnormal Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -839,7 +827,7 @@ describe('Function: Abnormal Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -872,7 +860,7 @@ describe('Function: Abnormal Tier Classification', () => {
           },
         ];
 
-        jest.spyOn(classification, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
+        jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
         // when
         await tierClassificationFunction(context, resultItems);

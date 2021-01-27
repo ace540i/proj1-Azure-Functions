@@ -1,5 +1,5 @@
 import { TopLevelCondition } from 'json-rules-engine';
-import { IClassificationRule, IEngineRule, TClassificationEventType } from '../types';
+import { IClassificationRule, IEngineRule, TClassificationEventType } from '../../types';
 
 export const formatClassificationRuleForEngine = (rule: IClassificationRule): IEngineRule => {
   const json: { conditions: TopLevelCondition } = rule.ruleJson ? JSON.parse(rule.ruleJson) : null;

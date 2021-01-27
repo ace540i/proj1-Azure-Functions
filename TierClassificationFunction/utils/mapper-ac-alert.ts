@@ -1,4 +1,3 @@
-import moment from 'moment';
 import { IACTestResult, IAlertDataWithResults, ResultDataDTO } from '../../types';
 import { mapToObject, mappingACAlert, mappingACTestResults } from '../../utils/mapper';
 import { getUTCDateByLocationTimezone } from '../../utils/location-date-tz';

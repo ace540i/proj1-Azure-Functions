@@ -1,6 +1,6 @@
-import * as testRules from './testing-data/testing-classification-rules';
-import { getSubtestClassification } from './classification';
-import { ResultDataDTO } from '../../types';
+import * as testRules from '../testing-data/testing-classification-rules';
+import { getSubtestClassification } from './rules-parser';
+import { ResultDataDTO } from '../../../types';
 
 describe('Classification Methods', () => {
   describe('Method: getSubtestClassification()', () => {

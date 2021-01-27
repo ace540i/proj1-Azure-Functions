@@ -1,4 +1,4 @@
-import { IClassificationRule } from '../types';
+import { IClassificationRule } from '../../types';
 import { formatClassificationRuleForEngine } from './rules';
 
 describe('Tier Classification Utils - Rules', () => {
