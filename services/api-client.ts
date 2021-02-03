@@ -371,7 +371,7 @@ export const fetchAllLockedProblems = async (): Promise<ILockedProblemsDTO[]> =>
 
 export const batchRemoveLockedProblems = async (problemIds: number[]): Promise<{ status: 'deleted' }> => {
   try {
-    const { data } = await httpClient.post(`/api/v1/locked-problems/batch-delete`, { problemIds });
+    const { data } = await httpClient.post(`/api/v1/locked-problems/batch-delete`, { ids: problemIds });
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
