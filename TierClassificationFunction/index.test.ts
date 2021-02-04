@@ -143,7 +143,7 @@ describe('Function: Tier Classification', () => {
       ];
     });
 
-    it('should fetch rules for each subtest', async () => {
+    it('should fetch rules for each subtest with the testCode', async () => {
       // given
       spyApi.fetchClassificationRules.mockResolvedValue([]);
 
@@ -151,7 +151,7 @@ describe('Function: Tier Classification', () => {
       await tierClassificationFunction(context, payload);
 
       // then
-      expect(spyApi.fetchClassificationRules).toHaveBeenCalledTimes(3);
+      expect(spyApi.fetchClassificationRules).toHaveBeenCalledTimes(6);
     });
 
     it('should map DB rules to json engine rules', async () => {
@@ -212,7 +212,7 @@ describe('Function: Tier Classification', () => {
       expect(classificationSpy).toHaveBeenCalledTimes(3);
     });
 
-    it('should use compoundTestCode for micro-tests', async () => {
+    it('should fetch rules for each subtest with the compoundTestCode', async () => {
       // given
 
       payload = [

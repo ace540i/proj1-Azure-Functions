@@ -138,16 +138,15 @@ export default class ResultClassifier {
     facilityType: number,
     patientType: number,
   ): Promise<IEngineRule[]> {
-    const testCode =
-      resultItem.orderMethod && resultItem.orderMethod.toLowerCase() === 'micro'
-        ? resultItem.compoundTestCode
-        : resultItem.testCode;
-
-    const dbRules: IClassificationRule[] = await apiClient.fetchClassificationRules(
+    let dbRules: IClassificationRule[] = await apiClient.fetchClassificationRules(
       facilityType,
       patientType,
-      testCode,
+      resultItem.compoundTestCode,
     );
+
+    if (!dbRules || (dbRules && dbRules.length === 0)) {
+      dbRules = await apiClient.fetchClassificationRules(facilityType, patientType, resultItem.testCode);
+    }
 
     const engineRules: IEngineRule[] = [];
 
