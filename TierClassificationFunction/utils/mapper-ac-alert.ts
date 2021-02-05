@@ -5,7 +5,7 @@ import { getUTCDateByLocationTimezone } from '../../utils/location-date-tz';
 const mapToACAlert = (itemDTO: ResultDataDTO): IAlertDataWithResults =>
   mapToObject<IAlertDataWithResults>(mappingACAlert, itemDTO);
 
-const mapToACTestResult = (itemsDTO: ResultDataDTO[]): IACTestResult[] => {
+export const mapToACTestResult = (itemsDTO: ResultDataDTO[]): IACTestResult[] => {
   const testResults: IACTestResult[] = [];
 
   for (const item of itemsDTO) {

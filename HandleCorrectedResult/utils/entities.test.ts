@@ -1,13 +1,13 @@
 import * as apiClient from '../../services/api-client';
 import { IAlertDTO, ResultDataDTO } from '../../types';
-import { hasExistingAlert } from './entities';
+import { getExistingAlert } from './entities';
 
 describe('HandleCorrectedResult / utils / entities', () => {
   const mockApi = {
     getAlertByIdentifiers: jest.spyOn(apiClient, 'getAlertByIdentifiers').mockResolvedValue({} as IAlertDTO),
   };
 
-  describe('Method: hasExistingAlert()', () => {
+  describe('Method: getExistingAlert()', () => {
     const rrItem = {
       requisitionId: 'REQ-111',
       accessionNo: 'ACC-111',
@@ -18,7 +18,7 @@ describe('HandleCorrectedResult / utils / entities', () => {
 
     it('should call the API with expected parameters', async () => {
       // when
-      await hasExistingAlert(rrItem);
+      await getExistingAlert(rrItem);
 
       // then
       expect(mockApi.getAlertByIdentifiers).toHaveBeenCalledTimes(1);
@@ -32,7 +32,7 @@ describe('HandleCorrectedResult / utils / entities', () => {
       });
     });
 
-    it('should return true if API returns an alert', async () => {
+    it('should return object if API returns an alert', async () => {
       // given
 
       mockApi.getAlertByIdentifiers.mockReset().mockResolvedValue({
@@ -40,22 +40,24 @@ describe('HandleCorrectedResult / utils / entities', () => {
       } as IAlertDTO);
 
       // when
-      const output = await hasExistingAlert(rrItem);
+      const output = await getExistingAlert(rrItem);
 
       // then
-      expect(output).toBeTruthy();
+      expect(output).toEqual({
+        id: 1,
+      });
     });
 
-    it('should return false if API returns null', async () => {
+    it('should return null if API returns null', async () => {
       // given
 
       mockApi.getAlertByIdentifiers.mockReset().mockResolvedValue(null);
 
       // when
-      const output = await hasExistingAlert(rrItem);
+      const output = await getExistingAlert(rrItem);
 
       // then
-      expect(output).toBeFalsy();
+      expect(output).toBeNull();
     });
   });
 });

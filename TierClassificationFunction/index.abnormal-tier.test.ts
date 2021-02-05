@@ -25,6 +25,7 @@ describe('Function: Abnormal Tier Classification', () => {
   };
 
   jest.spyOn(serviceBus, 'sendToServiceBusTopic').mockResolvedValue(null);
+  jest.spyOn(serviceBus, 'sendToServiceBusQueue').mockResolvedValue(null);
 
   const createOrUpdateSpy = jest.spyOn(alertUtils, 'pushAlertToPlac');
 

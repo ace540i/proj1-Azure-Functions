@@ -1,7 +1,7 @@
-import { ResultDataDTO } from '../../types';
+import { IAlertDTO, ResultDataDTO } from '../../types';
 import { getAlertByIdentifiers } from '../../services/api-client';
 
-export const hasExistingAlert = async (resultItem: ResultDataDTO): Promise<boolean> => {
+export const getExistingAlert = async (resultItem: ResultDataDTO): Promise<IAlertDTO> => {
   const alert = await getAlertByIdentifiers({
     requisitionId: resultItem.requisitionId,
     accessionNumber: resultItem.accessionNo,
@@ -10,5 +10,5 @@ export const hasExistingAlert = async (resultItem: ResultDataDTO): Promise<boole
     orderTestCode: resultItem.compoundTestCode,
   });
 
-  return !!alert;
+  return alert;
 };

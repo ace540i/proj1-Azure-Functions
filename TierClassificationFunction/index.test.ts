@@ -27,6 +27,7 @@ describe('Function: Tier Classification', () => {
 
   const spyBus = {
     sendToServiceBusTopic: jest.spyOn(serviceBus, 'sendToServiceBusTopic').mockResolvedValue(null),
+    sendToServiceBusQueue: jest.spyOn(serviceBus, 'sendToServiceBusQueue').mockResolvedValue(null),
   };
 
   const createOrUpdateSpy = jest.spyOn(alertUtils, 'pushAlertToPlac');
@@ -34,23 +35,23 @@ describe('Function: Tier Classification', () => {
   jest.spyOn(callBackTime, 'computeCallbackTime').mockReturnValue('2020-04-01 10:30:00');
 
   describe('If payload is not a valid array', () => {
-    it('should log a message if payload is not a array', () => {
+    it('should log a message if payload is not a array', async () => {
       // given
       const payload = 'not a valid array';
 
       // when
-      tierClassificationFunction(context, payload);
+      await tierClassificationFunction(context, payload);
 
       // then
       expect(context.log).toHaveBeenCalledWith('Given result data is not a valid array.');
     });
 
-    it('should log a message if array is empty', () => {
+    it('should log a message if array is empty', async () => {
       // given
       const payload = [];
 
       // when
-      tierClassificationFunction(context, payload);
+      await tierClassificationFunction(context, payload);
 
       // then
       expect(context.log).toHaveBeenCalledWith('Given result data is not a valid array.');

@@ -66,7 +66,7 @@ const testRules = [
   },
 ];
 
-const testItems = [
+const testItems: ResultDataDTO[] = [
   {
     setid: 1,
     textualNumericResult: 'CANCELLED',
@@ -119,6 +119,7 @@ const testItems = [
     textualNumericResult: 'abc',
     orderMethod: 'CHEM',
     resultStatus: 'C',
+    resultComments: 'The previously reported result of ...',
   },
   {
     setid: 4,
@@ -128,8 +129,9 @@ const testItems = [
     textualNumericResult: 'abc',
     orderMethod: 'CHEM',
     resultStatus: 'C',
+    resultComments: 'The previously reported result of ...',
   },
-];
+] as ResultDataDTO[];
 
 describe('Method: parseResults()', () => {
   it('should return classified results', async () => {
@@ -180,6 +182,7 @@ describe('Method: parseResults()', () => {
         textualNumericResult: 'abc',
         orderMethod: 'CHEM',
         resultStatus: 'C',
+        resultComments: 'The previously reported result of ...',
       },
       {
         setid: 4,
@@ -189,6 +192,7 @@ describe('Method: parseResults()', () => {
         textualNumericResult: 'abc',
         orderMethod: 'CHEM',
         resultStatus: 'C',
+        resultComments: 'The previously reported result of ...',
       },
     ]);
   });

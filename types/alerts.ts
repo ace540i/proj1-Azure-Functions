@@ -93,3 +93,9 @@ export enum AbnormalTiersEnum {
   EL = 3,
   EH = 3,
 }
+
+export enum QueueStatusEnum {
+  CALL = 0,
+  CALLBACK = 1,
+  DONE = 2,
+}

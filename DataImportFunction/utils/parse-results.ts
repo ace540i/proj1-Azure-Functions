@@ -25,7 +25,11 @@ export const parseResults = async (results: ResultDataDTO[], rules: ILoadingRule
     } else if (action === 'load') {
       // Custom case for 'Corrected' results
 
-      if (resultItem.resultStatus === 'C') {
+      if (
+        resultItem.resultStatus === 'C' &&
+        resultItem.resultComments &&
+        resultItem.resultComments.toLowerCase().includes('the previously reported result of')
+      ) {
         correctedResults.push(resultItem);
       } else {
         eligibleTests.push(resultItem);
