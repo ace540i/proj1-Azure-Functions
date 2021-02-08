@@ -1,0 +1,56 @@
+import { Context } from '@azure/functions';
+import { ResultDataDTO } from '../../types';
+import { fetchNewItemsFromRepository } from '../../services/api-proxy';
+import { parseResults } from './parse-results';
+import loadingRules from '../rules/loading-rules.json';
+import { ILoadingRule } from '../types';
+import { groupResults } from './group-results';
+import { sendBatchToServiceBus } from '../../utils/serviceBus';
+
+export const pullAndProcessDataFromRR = async (context: Context, proxyRoute: string, startDate: string) => {
+  // First step: get last updated items from RR
+  let results: ResultDataDTO[] = [];
+  try {
+    context.log('Fetching items updated after: ', startDate);
+    results = await fetchNewItemsFromRepository<ResultDataDTO>(proxyRoute, startDate);
+
+    results = results.filter((result) => {
+      return result.etl === null && (result.resultStatus === 'F' || result.resultStatus === 'C');
+    });
+  } catch (e) {
+    context.log(`Error while fetching problem from RR proxy server with startDate ${startDate}.`);
+    context.log(e.message);
+    throw e;
+  }
+
+  context.log('Found following number of test results: ', results.length);
+
+  // Step 2 : apply rules to get lists of cancelled, eligible,non-eligible tests and specimen conditions
+
+  const { canceledTests, eligibleTests, nonEligibleTests, specimenConditions, correctedResults } = await parseResults(
+    results,
+    loadingRules as ILoadingRule[],
+  );
+
+  // Step 3 : group micro test results together
+
+  const groupedCanceledTests = groupResults(canceledTests);
+  const groupedEligibleTests = groupResults(eligibleTests);
+  const groupedNonEligibleTests = groupResults(nonEligibleTests);
+  const groupedCorrectedResults = groupResults(correctedResults);
+
+  context.log('Found following number of canceled results: ', groupedCanceledTests.length);
+  context.log('Found following number of eligible results: ', groupedEligibleTests.length);
+  context.log('Found following number of non-eligible results: ', groupedNonEligibleTests.length);
+  context.log('Found following number of corrected results: ', groupedCorrectedResults.length);
+
+  // Step 4 : send all tests to Azure Service Bus, starting with eligible tests
+
+  await Promise.all([
+    sendBatchToServiceBus(groupedEligibleTests, process.env.TIER_CLASSIFICATION_TOPIC),
+    sendBatchToServiceBus(groupedNonEligibleTests, process.env.NON_ELIGIBLE_TEST_TOPIC),
+    sendBatchToServiceBus(groupedCanceledTests, process.env.CANCELED_TEST_TOPIC),
+    sendBatchToServiceBus(specimenConditions, process.env.SPECIMEN_CONDITION_TOPIC),
+    sendBatchToServiceBus(groupedCorrectedResults, process.env.CORRECTED_RESULT_TOPIC),
+  ]);
+};

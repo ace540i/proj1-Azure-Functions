@@ -1,4 +1,5 @@
 import { ReceiveMode, ServiceBusClient } from '@azure/service-bus';
+import { GroupedResultData, ResultDataDTO } from '../types';
 
 export const sendToServiceBusTopic = async (topic: string, body: Record<string, any>): Promise<void> => {
   const sbClient = ServiceBusClient.createFromConnectionString(process.env['AzureWebJobsServiceBus']);
@@ -65,4 +66,26 @@ export const getQueueMessages = async (queue: string, maxMessage = 10): Promise<
   }
 
   return data;
+};
+
+export const sendBatchToServiceBus = async (
+  groupedResults: GroupedResultData | ResultDataDTO[],
+  topic: string,
+): Promise<void[]> => {
+  const promises = [];
+
+  for (const group of groupedResults) {
+    if (topic === process.env.NON_ELIGIBLE_TEST_TOPIC) {
+      promises.push(
+        sendToServiceBusTopic(topic, {
+          reason: 'No loading rule for this test',
+          resultData: group,
+        }),
+      );
+    } else {
+      promises.push(sendToServiceBusTopic(topic, group));
+    }
+  }
+
+  return Promise.all(promises);
 };
