@@ -316,7 +316,7 @@ export const updateNonEligibleProblem = async (
   }
 };
 
-export const generateImmediatePdf = async (pdf: ICreateImmediatePdf): Promise<RightFax> => {
+export const generateImmediatePdf = async (pdf: ICreateImmediatePdf): Promise<RightFax[]> => {
   try {
     const { data } = await httpClient.post(`/api/v1/alerts/pdf/immediate`, pdf);
     return data;

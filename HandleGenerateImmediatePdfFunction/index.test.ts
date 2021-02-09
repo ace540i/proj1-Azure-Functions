@@ -14,7 +14,7 @@ describe('Function: Handle Generate Immediate PDF', () => {
     logException: jest.spyOn(apiClient, 'logException').mockResolvedValue(null),
   };
 
-  jest.spyOn(serviceBus, 'sendToServiceBusQueue').mockResolvedValue(null);
+  jest.spyOn(serviceBus, 'sendToServiceBusTopic').mockResolvedValue(null);
   jest.spyOn(serviceBus, 'sendToServiceBusQueue').mockResolvedValue(null);
 
   it('should call api method with alert ID, template and container name', async () => {

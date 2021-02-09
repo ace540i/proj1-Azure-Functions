@@ -2,7 +2,7 @@ import { AzureFunction, Context } from '@azure/functions';
 import { ICreateImmediatePdf } from '../types';
 import * as apiClient from '../services/api-client';
 import { RightFax } from '../types/RightFax';
-import { sendToServiceBusQueue } from '../utils/serviceBus';
+import { sendToServiceBusTopic } from '../utils/serviceBus';
 
 const HandleGenerateImmediatePdfFunction: AzureFunction = async function (
   context: Context,
@@ -15,9 +15,9 @@ const HandleGenerateImmediatePdfFunction: AzureFunction = async function (
   };
 
   try {
-    const rightFax: RightFax = await apiClient.generateImmediatePdf(pdf);
+    const rightFaxData: RightFax[] = await apiClient.generateImmediatePdf(pdf);
 
-    sendToServiceBusQueue(process.env.RIGHT_FAX_JOB_REPORT_TOPIC, rightFax);
+    await sendToServiceBusTopic(process.env.RIGHT_FAX_JOB_REPORT_TOPIC, rightFaxData);
   } catch (e) {
     context.log('[ERROR] Unable to generate PDF.', e.message);
 

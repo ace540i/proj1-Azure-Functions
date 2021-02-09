@@ -1,7 +1,10 @@
 import { ReceiveMode, ServiceBusClient } from '@azure/service-bus';
 import { GroupedResultData, ResultDataDTO } from '../types';
 
-export const sendToServiceBusTopic = async (topic: string, body: Record<string, any>): Promise<void> => {
+export const sendToServiceBusTopic = async (
+  topic: string,
+  body: Record<string, any> | Record<string, any>[],
+): Promise<void> => {
   const sbClient = ServiceBusClient.createFromConnectionString(process.env['AzureWebJobsServiceBus']);
   const topicClient = sbClient.createTopicClient(topic);
   const sender = topicClient.createSender();
