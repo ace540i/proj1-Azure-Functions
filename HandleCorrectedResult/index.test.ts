@@ -3,7 +3,14 @@ import * as serviceBus from '../utils/serviceBus';
 import * as exclusions from './utils/exclusions';
 import * as entities from './utils/entities';
 import * as facilityUtils from '../utils/facilities';
-import { IAlertDTO, IAlertHistoryItemDTO, ISavedTestResult, QueueStatusEnum, ResultDataDTO } from '../types';
+import {
+  AlertTypesEnum,
+  IAlertDTO,
+  IAlertHistoryItemDTO,
+  ISavedTestResult,
+  QueueStatusEnum,
+  ResultDataDTO,
+} from '../types';
 import handleCorrectedResult, * as functions from './index';
 import { IFacilityDetails } from '../types/IFacilityDetails';
 import * as apiClient from '../services/api-client';
@@ -353,6 +360,7 @@ describe('HandleCorrectedResult', () => {
           queueStatus: 0,
           tags: ['Custom', 'Corrected'],
           classificationReason: 'Loading rules. Result classified.',
+          alertType: AlertTypesEnum.CORRECTED,
         }),
       );
     });

@@ -1,5 +1,5 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { IAlertDTO, QueueStatusEnum, ResultDataDTO } from '../types';
+import { AlertTypesEnum, IAlertDTO, QueueStatusEnum, ResultDataDTO } from '../types';
 import { sendToServiceBusTopic } from '../utils/serviceBus';
 import { isTestCodeExcluded } from './utils/exclusions';
 import { getExistingAlert } from './utils/entities';
@@ -139,6 +139,7 @@ export const updateExistingAlert = async (
     callBackByTime: newCallbackTime,
     tags: [...existingAlert.tags, 'Corrected'],
     classificationReason: reasoningSteps.join(' '),
+    alertType: AlertTypesEnum.CORRECTED,
   };
 
   await apiClient.updateAlert(alert.id, alert);
