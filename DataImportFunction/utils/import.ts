@@ -15,7 +15,7 @@ export const pullAndProcessDataFromRR = async (context: Context, proxyRoute: str
     results = await fetchNewItemsFromRepository<ResultDataDTO>(proxyRoute, startDate);
 
     results = results.filter((result) => {
-      return result.etl === null && (result.resultStatus === 'F' || result.resultStatus === 'C');
+      return result.etl === null;
     });
   } catch (e) {
     context.log(`Error while fetching problem from RR proxy server with startDate ${startDate}.`);

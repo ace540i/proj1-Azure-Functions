@@ -21,7 +21,7 @@ describe('RR Data Import function', () => {
   process.env.NON_ELIGIBLE_TEST_TOPIC = 'sbt-noneligible-test';
   process.env.CORRECTED_RESULT_TOPIC = 'sbt-corrected-result';
 
-  it('should load only items where ETL is null and Result_Status is F or C', async () => {
+  it('should load only items where ETL is null', async () => {
     // given
 
     const req1 = {
@@ -92,7 +92,7 @@ describe('RR Data Import function', () => {
     // then
     expect(parseResultSpy).toHaveBeenCalledTimes(1);
 
-    expect(parseResultSpy).toHaveBeenCalledWith([req1, req3], expect.anything());
+    expect(parseResultSpy).toHaveBeenCalledWith([req1, req2, req3], expect.anything());
   });
 
   it('should send corrected results to appropriate topic', async () => {
