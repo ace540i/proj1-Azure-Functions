@@ -4,7 +4,7 @@ import { getExistingAlert } from './entities';
 
 describe('HandleCorrectedResult / utils / entities', () => {
   const mockApi = {
-    getAlertByIdentifiers: jest.spyOn(apiClient, 'getAlertByIdentifiers').mockResolvedValue({} as IAlertDTO),
+    getAlertByIdentifiers: jest.spyOn(apiClient, 'getExistingAlert').mockResolvedValue({} as IAlertDTO),
   };
 
   describe('Method: getExistingAlert()', () => {

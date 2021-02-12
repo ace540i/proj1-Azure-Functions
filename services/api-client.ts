@@ -85,7 +85,10 @@ export const createAlert = async (alert: ICreateAlertDTO): Promise<IAlertDTO> =>
   }
 };
 
-export const getExistingAlert = async (alert: ICreateAlertDTO, resultTestCode: string): Promise<IAlertDTO> => {
+export const getExistingAlertForResultCode = async (
+  alert: ICreateAlertDTO,
+  resultTestCode: string,
+): Promise<IAlertDTO | null> => {
   try {
     const { data } = await httpClient.get(
       `/api/v1/alerts/requisition/${alert.requisitionId}/accession/${alert.accessionNumber}/patient/${alert.patientId}/facility/${alert.hlabFacilityNumber}/order-test-code/${alert.orderTestCode}/result-test-code/${resultTestCode}`,
@@ -100,7 +103,7 @@ export const getExistingAlert = async (alert: ICreateAlertDTO, resultTestCode: s
   }
 };
 
-export const getAlertByIdentifiers = async (
+export const getExistingAlert = async (
   identifiers: Pick<
     IAlertDTO,
     'requisitionId' | 'accessionNumber' | 'patientId' | 'hlabFacilityNumber' | 'orderTestCode'
