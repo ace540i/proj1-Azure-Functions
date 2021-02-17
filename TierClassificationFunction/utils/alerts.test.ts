@@ -5,7 +5,8 @@ import { createAlertHistoryItem, createOrUpdateAlert, createOrUpdateTestResult }
 describe('Tier Classification / Utils / Alerts', () => {
   const spyApi = {
     createAlert: jest.spyOn(apiClient, 'createAlert').mockResolvedValue({} as IAlertDTO),
-    getExistingAlert: jest.spyOn(apiClient, 'getExistingAlertForResultCode').mockResolvedValue(null),
+    getExistingAlertForResultCode: jest.spyOn(apiClient, 'getExistingAlertForResultCode').mockResolvedValue(null),
+    getExistingAlert: jest.spyOn(apiClient, 'getExistingAlert').mockResolvedValue(null),
     updateAlert: jest.spyOn(apiClient, 'updateAlert'),
     createTestResult: jest.spyOn(apiClient, 'createTestResult').mockResolvedValue({} as ISavedTestResult),
     getExistingTestResult: jest.spyOn(apiClient, 'getExistingTestResult').mockResolvedValue(null),
