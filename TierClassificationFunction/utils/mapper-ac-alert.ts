@@ -14,6 +14,10 @@ const mapToACTestResult = (itemsDTO: ResultDataDTO[]): IACTestResult[] => {
         mappingACTestResults,
         item,
       ),
+      lastUpdateTime: getUTCDateByLocationTimezone(item.lastUpdateTime, item.eastWestFlag).format(
+        'YYYY-MM-DD HH:mm:ss Z',
+      ),
+      timeCreated: getUTCDateByLocationTimezone(item.creationTime, item.eastWestFlag).format('YYYY-MM-DD HH:mm:ss Z'),
       // TODO update format to YYYY-MM-DD HH:mm:ss Z when table format will be updated
       specimenReceivedDateTime: parseInt(
         getUTCDateByLocationTimezone(item.specimenReceiveDateTime, item.eastWestFlag, 'YYYYMMDDHHmm')?.format(
