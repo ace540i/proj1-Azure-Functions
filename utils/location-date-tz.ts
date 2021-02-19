@@ -3,7 +3,7 @@ import moment from 'moment-timezone';
 /**
  * Returns and converts to a utc date based on RR's lab location timezone
  *
- * When mapping RR entities, need to convert RELEASE_DATE_TIME, COLLECTION_DATE_TIME and SPECIMEN_RECEIVE_DATE_TIME
+ * When mapping RR entities, need to convert all date values
  * from their local time to UTC time where their respective timezones are defined as follows
  * - West lab (SW): PST - Pacific Standard Time (America/Los_Angeles)
  * - East lab (SE): EST - Eastern time (EST)
