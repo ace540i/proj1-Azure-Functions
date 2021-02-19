@@ -11,7 +11,8 @@ import {
   QueueStatusEnum,
   ResultDataDTO,
 } from '../types';
-import handleCorrectedResult, * as functions from './index';
+import handleCorrectedResult from './index';
+import * as functions from './utils/functions';
 import { IFacilityDetails } from '../types/IFacilityDetails';
 import * as apiClient from '../services/api-client';
 import { IClassificationRule } from '../TierClassificationFunction/types';
