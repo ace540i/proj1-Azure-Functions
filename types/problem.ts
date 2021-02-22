@@ -5,6 +5,7 @@ export interface ICreateProblemLogDTO {
   patientName: string;
   patientModality: number;
   patientType: number;
+  patientDateOfBirth: string;
   problemType: number;
   problemTypeName: string;
   orderTestCode: string;
