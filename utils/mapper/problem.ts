@@ -10,6 +10,7 @@ export const mappingProblem = {
   patientModality: (data: Record<string, any>): number => enumValueToIndex(PatientModalityValues, data.modalityCode),
   patientType: (data: Record<string, any>): number => enumValueToIndex(PatientTypeValues, data.patientType),
   problemType: (data: Record<string, any>): number => enumValueToIndex(ProblemTypesValues, data.problemTypeCode),
+  patientDateOfBirth: 'patientDob',
   problemTypeName: 'problemTypeName',
   orderTestCode: 'orderTestCode',
   orderTestName: 'orderTestName',
