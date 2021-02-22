@@ -4,14 +4,17 @@ import * as apiClient from '../services/api-client';
 import * as enumMappers from './utils/enum-mappers';
 import * as tags from './utils/tags';
 import * as serviceBus from '../utils/serviceBus';
-import { IClassificationRule, IEngineRule } from './types';
+import { IClassificationRule, IEngineRule, PatientTypeEnum } from './types';
 import * as rulesHelpers from './utils/classification/rules';
 import * as rulesParser from './utils/classification/rules-parser';
 import * as alertMapper from './utils/mapper-ac-alert';
-import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO } from '../types';
+import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO, ResultDataDTO } from '../types';
 import { IFacilityDetails } from '../types/IFacilityDetails';
 import * as alertUtils from './utils/alerts';
 import * as callBackTime from './utils/callback-time/compute-callback-time';
+
+process.env.REPORT_SUMMARY_QUEUE = 'report-summary-queue';
+process.env.IMMEDIATE_REPORT_TOPIC = 'sbt-immediate-report';
 
 describe('Function: Tier Classification', () => {
   const context: Context = ({
@@ -880,6 +883,114 @@ describe('Function: Tier Classification', () => {
           alertType: AlertTypesEnum.CORRECTED,
         }),
       );
+    });
+  });
+
+  describe('After classification', () => {
+    let payload: any[];
+
+    beforeEach(() => {
+      // given
+
+      spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
+        intExtStudy: 'I',
+      } as IFacilityDetails);
+
+      jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(2);
+      jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(3);
+      jest.spyOn(tags, 'computeTags').mockReturnValue(['Paged', 'Custom']);
+      jest.spyOn(rulesParser, 'getSubtestClassification').mockResolvedValue(0);
+      spyApi.fetchClassificationRules.mockReset().mockResolvedValue([{}, {}, {}] as IClassificationRule[]);
+      jest.spyOn(rulesHelpers, 'formatClassificationRuleForEngine').mockReturnValue({} as IEngineRule);
+      jest
+        .spyOn(rulesParser, 'getSubtestClassification')
+        .mockReset()
+        .mockResolvedValueOnce(1)
+        .mockResolvedValueOnce(3)
+        .mockResolvedValueOnce(2);
+
+      const alertSpy = createOrUpdateSpy.mockReset().mockResolvedValue({ id: 999 } as IAlertDTO);
+
+      jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
+        requisitionId: '1',
+        accessionNumber: '2',
+        orderTestCode: '3',
+      } as IAlertDataWithResults);
+
+      payload = [
+        {
+          receivingFacility1: 'A123',
+          eastWestFlag: 'SE',
+          testCode: '200C',
+          orderMethod: 'MICRO',
+        },
+        {
+          receivingFacility1: 'A123',
+          eastWestFlag: 'SE',
+          testCode: '200D',
+          orderMethod: 'MICRO',
+        },
+        {
+          receivingFacility1: 'A123',
+          eastWestFlag: 'SE',
+          testCode: '200E',
+          orderMethod: 'MICRO',
+        },
+      ];
+    });
+
+    it('Should send data to immediate report SB topic', async () => {
+      spyBus.sendToServiceBusTopic.mockReset();
+      spyBus.sendToServiceBusQueue.mockReset();
+
+      // when
+      await tierClassificationFunction(context, payload as ResultDataDTO[]);
+
+      // then
+      expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledTimes(1);
+      expect(spyBus.sendToServiceBusQueue).toHaveBeenCalledTimes(1);
+
+      expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledWith('sbt-immediate-report', {
+        id: 999,
+        shouldSendFax: true,
+      });
+
+      expect(spyBus.sendToServiceBusQueue).toHaveBeenCalledWith('report-summary-queue', { id: 999 });
+    });
+
+    it('should NOT send fax if Patient Type = SF', async () => {
+      // given
+
+      spyBus.sendToServiceBusTopic.mockReset();
+      spyBus.sendToServiceBusQueue.mockReset();
+      jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(PatientTypeEnum.SF);
+
+      // when
+      await tierClassificationFunction(context, payload as ResultDataDTO[]);
+
+      // then
+
+      expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledTimes(1);
+
+      expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledWith('sbt-immediate-report', {
+        id: 999,
+        shouldSendFax: false,
+      });
+    });
+
+    it('should NOT send data to summary report if Patient Type = SF', async () => {
+      // given
+
+      spyBus.sendToServiceBusTopic.mockReset();
+      spyBus.sendToServiceBusQueue.mockReset();
+      jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(PatientTypeEnum.SF);
+
+      // when
+      await tierClassificationFunction(context, payload as ResultDataDTO[]);
+
+      // then
+
+      expect(spyBus.sendToServiceBusQueue).not.toHaveBeenCalled();
     });
   });
 });

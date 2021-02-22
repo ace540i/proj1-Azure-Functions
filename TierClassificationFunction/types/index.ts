@@ -43,16 +43,15 @@ export enum TestStatusEnum {
 }
 
 export enum PatientTypeEnum {
-  UNDEFINED,
-  ACUTE,
-  AL,
-  ESRD,
-  ENVIRONMENTAL_MICRO,
-  ENVIRONMENTAL,
-  CORRECTIONS,
-  CKD,
-  STAFF,
-  NON_ESRD,
-  STUDY,
-  PHYSICIAN_OFFICE,
+  UNDEFINED = 0,
+  AC = 1,
+  ES = 2,
+  EN = 3,
+  NE = 4,
+  PO = 5,
+  CK = 6,
+  CO = 7,
+  EM = 8,
+  SF = 9,
+  ST = 10,
 }

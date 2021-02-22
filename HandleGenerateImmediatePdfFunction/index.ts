@@ -4,9 +4,14 @@ import * as apiClient from '../services/api-client';
 import { RightFax } from '../types/RightFax';
 import { sendToServiceBusTopic } from '../utils/serviceBus';
 
+interface GenerateImmediateReportMessage {
+  id: number;
+  shouldSendFax: boolean;
+}
+
 const HandleGenerateImmediatePdfFunction: AzureFunction = async function (
   context: Context,
-  message: any,
+  message: GenerateImmediateReportMessage,
 ): Promise<void> {
   context.log('ServiceBus topic trigger function for generate immediate PDF for alert:', message.id);
 
@@ -17,7 +22,9 @@ const HandleGenerateImmediatePdfFunction: AzureFunction = async function (
   try {
     const rightFaxData: RightFax[] = await apiClient.generateImmediatePdf(pdf);
 
-    await sendToServiceBusTopic(process.env.RIGHT_FAX_JOB_REPORT_TOPIC, rightFaxData);
+    if (message.shouldSendFax) {
+      await sendToServiceBusTopic(process.env.RIGHT_FAX_JOB_REPORT_TOPIC, rightFaxData);
+    }
   } catch (e) {
     context.log('[ERROR] Unable to generate PDF.', e.message);
 

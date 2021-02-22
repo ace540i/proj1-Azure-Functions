@@ -11,6 +11,7 @@ import { IFacilityDetails } from '../types/IFacilityDetails';
 import { computeCallbackTime } from './utils/callback-time/compute-callback-time';
 import ResultGroupClassifier from './utils/classification/ResultGroupClassifier';
 import { TierResult } from './utils/classification/types';
+import { PatientTypeEnum } from './types';
 
 const tierClassificationFunction: AzureFunction = async function (
   context: Context,
@@ -107,8 +108,15 @@ const classifySubGroup = async (
 
   try {
     const savedAlert = await pushAlertToPlac(alert);
-    sendToServiceBusTopic(process.env.IMMEDIATE_REPORT_TOPIC, { id: savedAlert.id });
-    sendToServiceBusQueue(process.env.REPORT_SUMMARY_QUEUE, { id: savedAlert.id });
+
+    sendToServiceBusTopic(process.env.IMMEDIATE_REPORT_TOPIC, {
+      id: savedAlert.id,
+      shouldSendFax: patientType !== PatientTypeEnum.SF,
+    });
+
+    if (patientType !== PatientTypeEnum.SF) {
+      sendToServiceBusQueue(process.env.REPORT_SUMMARY_QUEUE, { id: savedAlert.id });
+    }
   } catch (e) {
     context.log('[ERROR] Unable to create alert for given test.', e.message);
 
