@@ -6,6 +6,7 @@ import loadingRules from '../rules/loading-rules.json';
 import { ILoadingRule } from '../types';
 import { groupResults } from './group-results';
 import { sendBatchToServiceBus } from '../../utils/serviceBus';
+import { logLoadingRulesResults } from '../../TierClassificationFunction/utils/logger';
 
 export const pullAndProcessDataFromRR = async (context: Context, proxyRoute: string, startDate: string) => {
   // First step: get last updated items from RR
@@ -25,6 +26,10 @@ export const pullAndProcessDataFromRR = async (context: Context, proxyRoute: str
 
   context.log('Found following number of test results: ', results.length);
 
+  for (const result of results) {
+    context.log(`Fetched requisitionId ${result.requisitionId} with order test code ${result.compoundTestCode}`);
+  }
+
   // Step 2 : apply rules to get lists of cancelled, eligible,non-eligible tests and specimen conditions
 
   const { canceledTests, eligibleTests, nonEligibleTests, specimenConditions, correctedResults } = await parseResults(
@@ -43,6 +48,8 @@ export const pullAndProcessDataFromRR = async (context: Context, proxyRoute: str
   context.log('Found following number of eligible results: ', groupedEligibleTests.length);
   context.log('Found following number of non-eligible results: ', groupedNonEligibleTests.length);
   context.log('Found following number of corrected results: ', groupedCorrectedResults.length);
+
+  logLoadingRulesResults(context, groupedCanceledTests, groupedEligibleTests, groupedNonEligibleTests);
 
   // Step 4 : send all tests to Azure Service Bus, starting with eligible tests
 
