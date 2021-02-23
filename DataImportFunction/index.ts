@@ -6,12 +6,9 @@ const dataImporter: AzureFunction = async function (context: Context): Promise<v
   const timeStamp = new Date().toISOString();
   context.log('Executing function DataImport at:', timeStamp);
 
-  const userDefinedStartTime = context.bindingData && context.bindingData.myTimer ? context.bindingData.myTimer : null;
   const computedStartTime = await getStartDateTime();
 
-  const startDate = userDefinedStartTime || computedStartTime;
-
-  await pullAndProcessDataFromRR(context, 'testresults', startDate);
+  await pullAndProcessDataFromRR(context, 'testresults', computedStartTime);
 };
 
 export default dataImporter;
