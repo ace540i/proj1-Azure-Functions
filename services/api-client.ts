@@ -57,10 +57,22 @@ export const fetchFacilityDetailByLocation = async (hlabNum: string, location: s
   }
 };
 
+/**
+ * Fetch Tier classification rules by,
+ * 1) facility type
+ * 2) patient type
+ * 3) Test or Analyte code
+ * 4) Test or Analyte code Type
+ * @param facilityType
+ * @param patientType
+ * @param testCode
+ * @param codeType
+ */
 export const fetchClassificationRules = async (
   facilityType: number,
   patientType: number,
   testCode: string,
+  codeType: string,
 ): Promise<IClassificationRule[]> => {
   try {
     const { data } = await httpClient.get('/api/v1/classification-rules/applicable-rules', {
@@ -68,6 +80,7 @@ export const fetchClassificationRules = async (
         facilityType,
         patientType,
         resultTestCode: testCode,
+        codeType,
       },
     });
     return data;
