@@ -4,7 +4,10 @@ import { getExistingAlert } from './entities';
 
 describe('HandleCorrectedResult / utils / entities', () => {
   const mockApi = {
-    getAlertByIdentifiers: jest.spyOn(apiClient, 'getExistingAlert').mockResolvedValue({} as IAlertDTO),
+    getExistingAlert: jest.spyOn(apiClient, 'getExistingAlert').mockResolvedValue({} as IAlertDTO),
+    getExistingAlertForResultCode: jest
+      .spyOn(apiClient, 'getExistingAlertForResultCode')
+      .mockResolvedValue({} as IAlertDTO),
   };
 
   describe('Method: getExistingAlert()', () => {
@@ -14,16 +17,17 @@ describe('HandleCorrectedResult / utils / entities', () => {
       patientId: 'PAT-321',
       receivingFacility1: 'FAC-987',
       compoundTestCode: '404',
+      orderMethod: 'MICRO',
     } as ResultDataDTO;
 
-    it('should call the API with expected parameters', async () => {
+    it('should call the API with expected parameters - MICRO case', async () => {
       // when
       await getExistingAlert(rrItem);
 
       // then
-      expect(mockApi.getAlertByIdentifiers).toHaveBeenCalledTimes(1);
+      expect(mockApi.getExistingAlert).toHaveBeenCalledTimes(1);
 
-      expect(mockApi.getAlertByIdentifiers).toHaveBeenCalledWith({
+      expect(mockApi.getExistingAlert).toHaveBeenCalledWith({
         requisitionId: 'REQ-111',
         accessionNumber: 'ACC-111',
         patientId: 'PAT-321',
@@ -32,10 +36,38 @@ describe('HandleCorrectedResult / utils / entities', () => {
       });
     });
 
+    it('should call the API with expected parameters - NON-MICRO case', async () => {
+      // given
+
+      const nonMicroItem = {
+        ...rrItem,
+        orderMethod: 'HEMA',
+        compoundTestCode: '200',
+        testCode: '200C',
+      };
+
+      // when
+      await getExistingAlert(nonMicroItem);
+
+      // then
+      expect(mockApi.getExistingAlertForResultCode).toHaveBeenCalledTimes(1);
+
+      expect(mockApi.getExistingAlertForResultCode).toHaveBeenCalledWith(
+        {
+          requisitionId: 'REQ-111',
+          accessionNumber: 'ACC-111',
+          patientId: 'PAT-321',
+          hlabFacilityNumber: 'FAC-987',
+          orderTestCode: '200',
+        },
+        '200C',
+      );
+    });
+
     it('should return object if API returns an alert', async () => {
       // given
 
-      mockApi.getAlertByIdentifiers.mockReset().mockResolvedValue({
+      mockApi.getExistingAlert.mockReset().mockResolvedValue({
         id: 1,
       } as IAlertDTO);
 
@@ -51,7 +83,7 @@ describe('HandleCorrectedResult / utils / entities', () => {
     it('should return null if API returns null', async () => {
       // given
 
-      mockApi.getAlertByIdentifiers.mockReset().mockResolvedValue(null);
+      mockApi.getExistingAlert.mockReset().mockResolvedValue(null);
 
       // when
       const output = await getExistingAlert(rrItem);

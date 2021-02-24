@@ -46,8 +46,8 @@ const alert: Partial<IAlertDataWithResults> = {
       specimenReceivedDateTime: 202009010700,
       collectionDateTime: 202009010700,
       releaseDateTime: '2020-09-05 06:01:00 +00:00',
-      lastUpdateTime: '2020-09-05 09:06:46 +00:00',
-      timeCreated: '2020-09-05 09:01:15 +00:00',
+      lastUpdateTime: '2020-09-05 07:06:46 +00:00',
+      timeCreated: '2020-09-05 07:01:15 +00:00',
     },
     {
       performingLabId: null,
@@ -64,8 +64,8 @@ const alert: Partial<IAlertDataWithResults> = {
       specimenReceivedDateTime: 202009010700,
       collectionDateTime: 202009010700,
       releaseDateTime: '2020-09-05 06:01:00 +00:00',
-      lastUpdateTime: '2020-09-05 09:06:46 +00:00',
-      timeCreated: '2020-09-05 09:01:15 +00:00',
+      lastUpdateTime: '2020-09-05 07:06:46 +00:00',
+      timeCreated: '2020-09-05 07:01:15 +00:00',
     },
   ],
 };

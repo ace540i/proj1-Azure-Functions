@@ -14,7 +14,14 @@ export const pushAlertToPlac = async (alert: IAlertDataWithResults): Promise<IAl
 };
 
 export const createOrUpdateAlert = async (alert: ICreateAlertDTO, resultTestCode?: string): Promise<IAlertDTO> => {
-  const existingAlert: IAlertDTO | null = await apiClient.getExistingAlert(alert);
+  let existingAlert: IAlertDTO | null;
+
+  // Note: for now, we'll group only if orderMthod is 'micro'. Special cases could be implemented later
+  if (alert.orderMethod.toLowerCase() === 'micro') {
+    existingAlert = await apiClient.getExistingAlert(alert);
+  } else {
+    existingAlert = await apiClient.getExistingAlertForResultCode(alert, resultTestCode);
+  }
 
   let savedAlert;
 

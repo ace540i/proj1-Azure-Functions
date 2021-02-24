@@ -99,7 +99,7 @@ export const createAlert = async (alert: ICreateAlertDTO): Promise<IAlertDTO> =>
 };
 
 export const getExistingAlertForResultCode = async (
-  alert: ICreateAlertDTO,
+  alert: Pick<IAlertDTO, 'requisitionId' | 'accessionNumber' | 'patientId' | 'hlabFacilityNumber' | 'orderTestCode'>,
   resultTestCode: string,
 ): Promise<IAlertDTO | null> => {
   try {

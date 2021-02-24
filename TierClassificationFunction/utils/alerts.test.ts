@@ -37,7 +37,7 @@ describe('Tier Classification / Utils / Alerts', () => {
       // given
       spyApi.createAlert.mockReset();
       spyApi.updateAlert.mockReset();
-      spyApi.getExistingAlert.mockReset().mockResolvedValue(null);
+      spyApi.getExistingAlertForResultCode.mockReset().mockResolvedValue(null);
 
       // when
       await createOrUpdateAlert(fakeAlert, resultTestCode);
@@ -52,7 +52,7 @@ describe('Tier Classification / Utils / Alerts', () => {
       // given
       spyApi.createAlert.mockReset();
       spyApi.updateAlert.mockReset();
-      spyApi.getExistingAlert.mockReset().mockResolvedValue({ id: 123 } as IAlertDTO);
+      spyApi.getExistingAlertForResultCode.mockReset().mockResolvedValue({ id: 123 } as IAlertDTO);
 
       // when
       await createOrUpdateAlert(fakeAlert, resultTestCode);
