@@ -133,6 +133,16 @@ export default class ResultClassifier {
     }
   }
 
+  /**
+   * Get Tier classification by
+   * 1) facility type
+   * 2) patient type
+   * 3) Test or Analyte code
+   * 4) Test or Analyte code Type
+   * @param resultItem
+   * @param facilityType
+   * @param patientType
+   */
   protected async getTestClassificationRules(
     resultItem: ResultDataDTO,
     facilityType: number,
@@ -142,10 +152,11 @@ export default class ResultClassifier {
       facilityType,
       patientType,
       resultItem.compoundTestCode,
+      'T',
     );
 
     if (!dbRules || (dbRules && dbRules.length === 0)) {
-      dbRules = await apiClient.fetchClassificationRules(facilityType, patientType, resultItem.testCode);
+      dbRules = await apiClient.fetchClassificationRules(facilityType, patientType, resultItem.testCode, 'A');
     }
 
     const engineRules: IEngineRule[] = [];

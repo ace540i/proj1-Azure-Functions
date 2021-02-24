@@ -249,7 +249,7 @@ describe('Function: Tier Classification', () => {
       await tierClassificationFunction(context, payload);
 
       // then
-      expect(spyApi.fetchClassificationRules).toHaveBeenCalledWith(2, 3, '750');
+      expect(spyApi.fetchClassificationRules).toHaveBeenCalledWith(2, 3, '750', 'T');
     });
   });
 
