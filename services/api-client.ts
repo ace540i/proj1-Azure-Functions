@@ -215,9 +215,40 @@ export const getLastUpdatedTestResult = async (): Promise<ISavedTestResult> => {
   }
 };
 
+export type TSpecimenConditionIdentifiers = Pick<
+  ISpecimenCondition,
+  'requisitionId' | 'accessionNumber' | 'patientId' | 'orderTestCode' | 'resultTestCode'
+>;
+
+export const getExistingSpecimenCondition = async (
+  identifiers: TSpecimenConditionIdentifiers,
+): Promise<ISpecimenCondition> => {
+  try {
+    const { data } = await httpClient.get(
+      `/api/v1/specimen-conditions/requisition/${identifiers.requisitionId}/accession/${identifiers.accessionNumber}/patient/${identifiers.patientId}/order-test-code/${identifiers.orderTestCode}/result-test-code/${identifiers.resultTestCode}`,
+    );
+    return data;
+  } catch (e) {
+    if (e.response && e.response.status === 404) {
+      return null;
+    }
+
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
 export const createSpecimenCondition = async (payload: Partial<ISpecimenCondition>): Promise<ISpecimenCondition> => {
   try {
     const { data } = await httpClient.post('/api/v1/specimen-conditions', payload);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const updateSpecimenCondition = async (payload: ISpecimenCondition): Promise<ISpecimenCondition> => {
+  try {
+    const { data } = await httpClient.put(`/api/v1/specimen-conditions/${payload.id}`, payload);
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);

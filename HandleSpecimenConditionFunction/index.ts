@@ -1,7 +1,9 @@
 import { AzureFunction, Context } from '@azure/functions';
+import { pick } from 'lodash';
 import { ResultDataDTO } from '../types';
 import * as apiClient from '../services/api-client';
 import { ISpecimenCondition } from '../types/ISpecimenCondition';
+import { TSpecimenConditionIdentifiers } from '../services/api-client';
 
 const handleSpecimenCondition: AzureFunction = async function (
   context: Context,
@@ -20,6 +22,24 @@ const handleSpecimenCondition: AzureFunction = async function (
   };
 
   try {
+    const existingSpecimenCondition = await apiClient.getExistingSpecimenCondition(
+      pick(payload, [
+        'requisitionId',
+        'accessionNumber',
+        'patientId',
+        'orderTestCode',
+        'resultTestCode',
+      ]) as TSpecimenConditionIdentifiers,
+    );
+
+    if (existingSpecimenCondition) {
+      await apiClient.updateSpecimenCondition({
+        ...existingSpecimenCondition,
+        ...payload,
+      });
+      return;
+    }
+
     await apiClient.createSpecimenCondition(payload);
   } catch (e) {
     context.log('[ERROR] Unable to create specimen condition.', e.message);
