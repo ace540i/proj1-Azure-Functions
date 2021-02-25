@@ -23,6 +23,7 @@ describe('Function: Tier Classification', () => {
 
   const spyApi = {
     fetchFacilityDetailByLocation: jest.spyOn(apiClient, 'fetchFacilityDetailByLocation'),
+    getFacilityByHlabNumAndAccountNum: jest.spyOn(apiClient, 'getFacilityByHlabNumAndAccountNum'),
     fetchClassificationRules: jest.spyOn(apiClient, 'fetchClassificationRules'),
     createAlert: jest.spyOn(apiClient, 'createAlert').mockResolvedValue({} as IAlertDTO),
     logException: jest.spyOn(apiClient, 'logException').mockResolvedValue(),
@@ -67,7 +68,7 @@ describe('Function: Tier Classification', () => {
       const payload = [
         {
           receivingFacility1: 123,
-          eastWestFlag: 'SE',
+          receivingFacility2: '123E',
         },
       ];
 
@@ -79,8 +80,8 @@ describe('Function: Tier Classification', () => {
       }
 
       // then
-      expect(spyApi.fetchFacilityDetailByLocation).toHaveBeenCalledTimes(1);
-      expect(spyApi.fetchFacilityDetailByLocation).toHaveBeenCalledWith(123, 'east');
+      expect(spyApi.getFacilityByHlabNumAndAccountNum).toHaveBeenCalledTimes(1);
+      expect(spyApi.getFacilityByHlabNumAndAccountNum).toHaveBeenCalledWith(123, '123E');
     });
   });
 
@@ -96,7 +97,7 @@ describe('Function: Tier Classification', () => {
         },
       ];
 
-      spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
+      spyApi.getFacilityByHlabNumAndAccountNum.mockResolvedValue({
         intExtStudy: 'E',
       } as IFacilityDetails);
 
@@ -120,7 +121,7 @@ describe('Function: Tier Classification', () => {
     let payload;
 
     beforeEach(() => {
-      spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
+      spyApi.getFacilityByHlabNumAndAccountNum.mockResolvedValue({
         intExtStudy: 'I',
       } as IFacilityDetails);
 
@@ -260,7 +261,7 @@ describe('Function: Tier Classification', () => {
 
         process.env.NON_ELIGIBLE_TEST_TOPIC = 'sbt-non-eligible';
 
-        spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
+        spyApi.getFacilityByHlabNumAndAccountNum.mockResolvedValue({
           intExtStudy: 'I',
         } as IFacilityDetails);
 
@@ -293,7 +294,7 @@ describe('Function: Tier Classification', () => {
       let payload;
 
       beforeEach(() => {
-        spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
+        spyApi.getFacilityByHlabNumAndAccountNum.mockResolvedValue({
           intExtStudy: 'I',
         } as IFacilityDetails);
 
@@ -375,7 +376,7 @@ describe('Function: Tier Classification', () => {
     it('should create alert with highest tier', async () => {
       // given
 
-      spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
+      spyApi.getFacilityByHlabNumAndAccountNum.mockResolvedValue({
         intExtStudy: 'I',
       } as IFacilityDetails);
 
@@ -443,7 +444,7 @@ describe('Function: Tier Classification', () => {
     it('should create alert with proper classification reason', async () => {
       // given
 
-      spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
+      spyApi.getFacilityByHlabNumAndAccountNum.mockResolvedValue({
         intExtStudy: 'I',
       } as IFacilityDetails);
 
@@ -542,7 +543,7 @@ describe('Function: Tier Classification', () => {
       it('should call createAlert only once', async () => {
         // given
 
-        spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
+        spyApi.getFacilityByHlabNumAndAccountNum.mockResolvedValue({
           intExtStudy: 'E',
         } as IFacilityDetails);
 
@@ -608,7 +609,7 @@ describe('Function: Tier Classification', () => {
       it('should call createAlert for each subtest', async () => {
         // given
 
-        spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
+        spyApi.getFacilityByHlabNumAndAccountNum.mockResolvedValue({
           intExtStudy: 'E',
         } as IFacilityDetails);
 
@@ -685,7 +686,7 @@ describe('Function: Tier Classification', () => {
     let resultItems = [];
 
     beforeEach(() => {
-      spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
+      spyApi.getFacilityByHlabNumAndAccountNum.mockResolvedValue({
         intExtStudy: 'E',
       } as IFacilityDetails);
 
@@ -839,7 +840,7 @@ describe('Function: Tier Classification', () => {
     let resultItems = [];
 
     beforeEach(() => {
-      spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
+      spyApi.getFacilityByHlabNumAndAccountNum.mockResolvedValue({
         intExtStudy: 'E',
       } as IFacilityDetails);
 
@@ -892,7 +893,7 @@ describe('Function: Tier Classification', () => {
     beforeEach(() => {
       // given
 
-      spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
+      spyApi.getFacilityByHlabNumAndAccountNum.mockResolvedValue({
         intExtStudy: 'I',
       } as IFacilityDetails);
 
@@ -909,7 +910,7 @@ describe('Function: Tier Classification', () => {
         .mockResolvedValueOnce(3)
         .mockResolvedValueOnce(2);
 
-      const alertSpy = createOrUpdateSpy.mockReset().mockResolvedValue({ id: 999 } as IAlertDTO);
+      createOrUpdateSpy.mockReset().mockResolvedValue({ id: 999 } as IAlertDTO);
 
       jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
         requisitionId: '1',

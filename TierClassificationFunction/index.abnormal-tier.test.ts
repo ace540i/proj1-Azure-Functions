@@ -19,6 +19,7 @@ describe('Function: Abnormal Tier Classification', () => {
 
   const spyApi = {
     fetchFacilityDetailByLocation: jest.spyOn(apiClient, 'fetchFacilityDetailByLocation'),
+    getFacilityByHlabNumAndAccountNum: jest.spyOn(apiClient, 'getFacilityByHlabNumAndAccountNum'),
     fetchClassificationRules: jest.spyOn(apiClient, 'fetchClassificationRules'),
     createAlert: jest.spyOn(apiClient, 'createAlert').mockResolvedValue({} as IAlertDTO),
     logException: jest.spyOn(apiClient, 'logException').mockResolvedValue(),
@@ -35,7 +36,7 @@ describe('Function: Abnormal Tier Classification', () => {
     let resultItems = [];
 
     beforeEach(() => {
-      spyApi.fetchFacilityDetailByLocation.mockResolvedValue({
+      spyApi.getFacilityByHlabNumAndAccountNum.mockResolvedValue({
         intExtStudy: 'E',
       } as IFacilityDetails);
 

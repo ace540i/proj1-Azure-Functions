@@ -54,6 +54,9 @@ describe('HandleCorrectedResult', () => {
     fetchFacilityDetailByLocation: jest
       .spyOn(apiClient, 'fetchFacilityDetailByLocation')
       .mockResolvedValue({} as IFacilityDetails),
+    getFacilityByHlabNumAndAccountNum: jest
+      .spyOn(apiClient, 'getFacilityByHlabNumAndAccountNum')
+      .mockResolvedValue({} as IFacilityDetails),
     fetchClassificationRules: jest
       .spyOn(apiClient, 'fetchClassificationRules')
       .mockResolvedValue([] as IClassificationRule[]),
@@ -115,6 +118,7 @@ describe('HandleCorrectedResult', () => {
           {
             requisitionId: 'REQ-123',
             receivingFacility1: 'A100200',
+            receivingFacility2: '12019E',
             eastWestFlag: 'SE',
             textualNumericResult: '2.3',
           },
@@ -127,7 +131,7 @@ describe('HandleCorrectedResult', () => {
 
         // then
         expect(getFacilityInfo).toHaveBeenCalledTimes(1);
-        expect(getFacilityInfo).toHaveBeenCalledWith('A100200', 'SE');
+        expect(getFacilityInfo).toHaveBeenCalledWith('A100200', '12019E');
       });
 
       it('should classify the whole group of orderMethod is micro', async () => {

@@ -5,7 +5,6 @@ import * as apiClient from '../services/api-client';
 import { getFacilityTypeValue, getPatientTypeValue } from './utils/enum-mappers';
 import { sendToServiceBusQueue, sendToServiceBusTopic } from '../utils/serviceBus';
 import { computeTags } from './utils/tags';
-import { locationMapper } from '../utils/mapper/location';
 import { pushAlertToPlac } from './utils/alerts';
 import { IFacilityDetails } from '../types/IFacilityDetails';
 import { computeCallbackTime } from './utils/callback-time/compute-callback-time';
@@ -28,14 +27,14 @@ const tierClassificationFunction: AzureFunction = async function (
   // If no facility found, skip this test
 
   const facilityId = groupedResults[0].receivingFacility1;
-  const eastWestFlag = groupedResults[0].eastWestFlag;
+  const facilityAccountId = groupedResults[0].receivingFacility2 ? groupedResults[0].receivingFacility2 : '';
 
   let facility;
   let facilityType: number;
   let patientType: number;
 
   try {
-    facility = await apiClient.fetchFacilityDetailByLocation(facilityId, locationMapper[eastWestFlag] as string);
+    facility = await apiClient.getFacilityByHlabNumAndAccountNum(facilityId, facilityAccountId);
     facilityType = getFacilityTypeValue(facility.intExtStudy as string);
     patientType = getPatientTypeValue(groupedResults[0].patientType);
   } catch (e) {

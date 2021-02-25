@@ -8,7 +8,11 @@ import { groupResults } from './group-results';
 import { sendBatchToServiceBus } from '../../utils/serviceBus';
 import { logLoadingRulesResults } from '../../TierClassificationFunction/utils/logger';
 
-export const pullAndProcessDataFromRR = async (context: Context, proxyRoute: string, startDate: string) => {
+export const pullAndProcessDataFromRR = async (
+  context: Context,
+  proxyRoute: string,
+  startDate: string,
+): Promise<void> => {
   // First step: get last updated items from RR
   let results: ResultDataDTO[] = [];
   try {

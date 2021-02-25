@@ -32,12 +32,12 @@ const handleCorrectedResult: AzureFunction = async function (
 
   const patientType: number = getPatientTypeValue(groupedResults[0].patientType);
   const facilityId = groupedResults[0].receivingFacility1;
-  const eastWestFlag = groupedResults[0].eastWestFlag;
+  const facilityAccountId = groupedResults[0].receivingFacility2 ? groupedResults[0].receivingFacility2 : '';
 
   let facilityInfo: IFacilityInfoResponse | null = null;
 
   try {
-    facilityInfo = await getFacilityInfo(facilityId, eastWestFlag);
+    facilityInfo = await getFacilityInfo(facilityId, facilityAccountId);
   } catch (e) {
     context.log('Facility not found, skipping corrected result.');
     return;

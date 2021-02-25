@@ -57,6 +57,18 @@ export const fetchFacilityDetailByLocation = async (hlabNum: string, location: s
   }
 };
 
+export const getFacilityByHlabNumAndAccountNum = async (
+  hlabNum: string,
+  hlabAccountNum = '',
+): Promise<IFacilityDetails> => {
+  try {
+    const { data } = await httpClient.get<IFacilityDetails>(`/api/v1/facilities/account/${hlabNum}/${hlabAccountNum}`);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
 /**
  * Fetch Tier classification rules by,
  * 1) facility type
