@@ -40,6 +40,8 @@ export const parseClassificationRules = async (
 
       engine.addRule(rule);
 
+      //passing ...item will make all the properties of item to individually set as facts
+      //resultGroup is set as another fact
       const { events } = await engine.run({
         ...item,
         resultGroup,
