@@ -302,5 +302,83 @@ describe('Classification Methods', () => {
         expect(output).toBe(0);
       });
     });
+
+    describe('Case for 767 test code', () => {
+      it('should return Tier 4 for Rule#2 if Female and age is between 12-55', async () => {
+        // given
+
+        const resultData = {
+          collectionDateTime: 202102201010,
+          requisitionDob: '200202020000',
+          textualNumericResult: 'Streptococcus agalactiae',
+          compoundTestCode: '767',
+          requisitionGender: 'F',
+          resultName: 'Isolate',
+        };
+
+        const resultGroup = [{}];
+
+        const rules = testRules.rulesFor767T4;
+
+        // when
+        const output = await getSubtestClassification(
+          resultData as ResultDataDTO,
+          rules,
+          resultGroup as ResultDataDTO[],
+        );
+
+        // then
+        expect(output).toBe(4);
+      });
+
+      it('should return Tier 4 for Rule#1 if Isolate is Neiserria gonorrheae', async () => {
+        // given
+
+        const resultData = {
+          resultName: 'Isolate',
+          textualNumericResult: 'Neiserria gonorrheae',
+          requisitionGender: 'F',
+          collectionDateTime: 202102201010,
+          requisitionDob: '200202020000',
+        };
+
+        const resultGroup = [{}];
+
+        const rules = testRules.rulesFor767T4;
+
+        // when
+        const output = await getSubtestClassification(
+          resultData as ResultDataDTO,
+          rules,
+          resultGroup as ResultDataDTO[],
+        );
+
+        // then
+        expect(output).toBe(4);
+      });
+
+      it('should return Tier 3 for Rule#3 if Isolate or Gram Stain and result is Methicillin or Vancomycin', async () => {
+        // given
+
+        const resultData = {
+          resultName: 'Isolate',
+          textualNumericResult: 'Methicillin',
+        };
+
+        const resultGroup = [{}];
+
+        const rules = testRules.rulesFor767T3;
+
+        // when
+        const output = await getSubtestClassification(
+          resultData as ResultDataDTO,
+          rules,
+          resultGroup as ResultDataDTO[],
+        );
+
+        // then
+        expect(output).toBe(3);
+      });
+    });
   });
 });

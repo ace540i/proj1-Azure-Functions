@@ -1,5 +1,6 @@
 import { DynamicFactCallback, Engine } from 'json-rules-engine';
 import { find, get } from 'lodash';
+import moment from 'moment-timezone';
 import { ResultDataDTO } from '../types';
 
 export type IRuleEngineOperator = (factValue: string, jsonValue: string | string[]) => boolean;
@@ -33,6 +34,17 @@ const customFacts: Record<string, DynamicFactCallback> = {
     const resultGroup = await almanac.factValue<ResultDataDTO[]>('resultGroup');
 
     return params.testCode && resultGroup ? find(resultGroup, { testCode: params.testCode }) : {};
+  },
+
+  patientAge: async (params, almanac) => {
+    const requisitionDob: string = await almanac.factValue('requisitionDob');
+    const collectionDateTime: number = await almanac.factValue('collectionDateTime');
+
+    const age =
+      requisitionDob && collectionDateTime
+        ? moment(collectionDateTime, 'YYYYMMDDhhmm').diff(moment(requisitionDob, 'YYYYMMDDhhmm'), 'years')
+        : -1;
+    return age;
   },
 };
 

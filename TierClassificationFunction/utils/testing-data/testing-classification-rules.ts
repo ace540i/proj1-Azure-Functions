@@ -70,3 +70,85 @@ export const rulesFor731: IEngineRule[] = [
     },
   },
 ];
+
+export const rulesFor767T4: IEngineRule[] = [
+  {
+    conditions: {
+      any: [
+        {
+          all: [
+            {
+              fact: 'resultName',
+              operator: 'includes',
+              value: 'Isolate',
+            },
+            {
+              fact: 'textualNumericResult',
+              operator: 'includes',
+              value: 'Neiserria gonorrheae',
+            },
+            {
+              fact: 'textualNumericResult',
+              operator: 'doesNotIncludeOneOf',
+              value: ['Negative', 'No ', 'not'],
+            },
+          ],
+        },
+        {
+          all: [
+            {
+              fact: 'patientAge',
+              operator: 'greaterThanInclusive',
+              value: 12,
+            },
+            {
+              fact: 'patientAge',
+              operator: 'lessThanInclusive',
+              value: 55,
+            },
+            {
+              fact: 'textualNumericResult',
+              operator: 'includes',
+              value: 'Streptococcus agalactiae',
+            },
+            {
+              fact: 'requisitionGender',
+              operator: 'includes',
+              value: 'F',
+            },
+          ],
+        },
+      ],
+    },
+    event: {
+      type: 'classify_tier4',
+    },
+  },
+];
+
+export const rulesFor767T3: IEngineRule[] = [
+  {
+    conditions: {
+      all: [
+        {
+          fact: 'resultName',
+          operator: 'includesOneOf',
+          value: ['Gram Stain', 'Isolate'],
+        },
+        {
+          fact: 'textualNumericResult',
+          operator: 'doesNotIncludeOneOf',
+          value: ['No '],
+        },
+        {
+          fact: 'textualNumericResult',
+          operator: 'includesOneOf',
+          value: ['Methicillin', 'Vancomycin'],
+        },
+      ],
+    },
+    event: {
+      type: 'classify_tier3',
+    },
+  },
+];
