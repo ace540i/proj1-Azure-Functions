@@ -88,7 +88,7 @@ export const updateExistingAlert = async (
     tier: newTier,
     queueStatus: newStatus,
     callBackByTime: newCallbackTime,
-    tags: [...existingAlert.tags, 'Corrected'],
+    tags: !existingAlert.tags.includes('Corrected') ? [...existingAlert.tags, 'Corrected'] : [...existingAlert.tags],
     classificationReason: reasoningSteps.join(' '),
     alertType: AlertTypesEnum.CORRECTED,
   };
