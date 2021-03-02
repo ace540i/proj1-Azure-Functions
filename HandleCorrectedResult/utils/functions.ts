@@ -79,13 +79,23 @@ export const updateExistingAlert = async (
   facility: IFacilityDetails,
   reasoningSteps: string[],
 ): Promise<void> => {
+  const shouldApplyTier1Exception: boolean = isTier1Exception(newTier, groupedResults);
+
   // Note: Corrected result is always considered as AKI for callback time calculation
-  const newCallbackTime = computeCallbackTime(2, 1, facility);
-  const newStatus = QueueStatusEnum.CALL;
+  let newCallbackTime = computeCallbackTime(2, 1, facility);
+  let newStatus = QueueStatusEnum.CALL;
+  let updatedTier = newTier;
+
+  if (shouldApplyTier1Exception && existingAlert.queueStatus !== QueueStatusEnum.DONE) {
+    newCallbackTime = existingAlert.callBackByTime;
+    newStatus = existingAlert.queueStatus;
+  } else if (shouldApplyTier1Exception && existingAlert.queueStatus === QueueStatusEnum.DONE) {
+    updatedTier = 2;
+  }
 
   const alert: IAlertDTO = {
     ...existingAlert,
-    tier: newTier,
+    tier: updatedTier,
     queueStatus: newStatus,
     callBackByTime: newCallbackTime,
     tags: !existingAlert.tags.includes('Corrected') ? [...existingAlert.tags, 'Corrected'] : [...existingAlert.tags],
@@ -110,4 +120,15 @@ export const updateExistingAlert = async (
   for (const testResult of testResults) {
     await createOrUpdateTestResult(alert.id, testResult);
   }
+};
+
+export const isTier1Exception = (newTier: number, groupedResults: ResultDataDTO[]): boolean => {
+  // These test codes must be reported as tier 1 only if existing alert is still in CALL / CALLBACK status
+  const tier1Exceptions = ['750', '750A', '750B', '764', '736', '777'];
+
+  const doesTestCodeMatch =
+    tier1Exceptions.includes(groupedResults[0].compoundTestCode) ||
+    tier1Exceptions.includes(groupedResults[0].testCode);
+
+  return doesTestCodeMatch && newTier === 1;
 };
