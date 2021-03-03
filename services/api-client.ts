@@ -19,16 +19,54 @@ import { ISpecimenCondition } from '../types/ISpecimenCondition';
 import { INonEligibleTest } from '../types/INonEligibleTest';
 import { ICreateProblemLogDTO, IProblemLogDTO, IProblemTypeLookup, ICreateNonEligibleProblem } from '../types';
 import { IApplicationException } from '../types/IApplicationException';
-import { RightFax } from '../types/RightFax';
+import { IRightFax, IRightFaxJob, RightFax } from '../types/RightFax';
 
 const baseUrl = trimEnd(process.env.API_BASE_URL, '/');
+const rightFaxBaseUrl = trimEnd(process.env.RIGHT_FAX_API_BASE_URL, '/');
 
 const httpClient = axios.create({
   baseURL: baseUrl,
 });
 
+const rightFaxApiClient = axios.create({
+  baseURL: rightFaxBaseUrl,
+  auth: {
+    username: process.env.RIGHT_FAX_API_USERNAME,
+    password: process.env.RIGHT_FAX_API_PASSWORD,
+  },
+});
+
 httpClient.defaults.headers.common['Content-Type'] = 'application/json';
 httpClient.defaults.headers.common['X-Api-Key'] = process.env.API_KEY;
+
+export const getRightFaxJobs = async (): Promise<IRightFaxJob[]> => {
+  try {
+    const { data } = await httpClient.get<IRightFaxJob[]>('/api/v1/right-fax-jobs/actives');
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const updateRightFaxJobStatus = async (id: number, body: { status: string }): Promise<IRightFaxJob> => {
+  try {
+    const { data } = await httpClient.patch<IRightFaxJob>(`/api/v1/right-fax-jobs/${id}/status`, body);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const getRightFaxStatus = async (jobIdentifier: string): Promise<IRightFax> => {
+  try {
+    const { data } = await rightFaxApiClient.get<IRightFax>(
+      `/Documents?faxUniqueId=${jobIdentifier}&includeAllDelegates=true`,
+    );
+    return data;
+  } catch (e) {
+    throw new Error(`RightFax API Error: ${e.message}`);
+  }
+};
 
 export const fetchFacilityDetails = async (facilityNumber: string): Promise<IFacilityDetails> => {
   try {

@@ -1,0 +1,57 @@
+import { AzureFunction, Context } from '@azure/functions';
+import moment from 'moment-timezone';
+import * as apiClient from '../services/api-client';
+import { getRightFaxJobs, getRightFaxStatus, updateRightFaxJobStatus } from '../services/api-client';
+import { IRightFax, IRightFaxItem, IRightFaxJob } from '../types/RightFax';
+
+const handleRightFaxJobStatus: AzureFunction = async function (context: Context): Promise<void> {
+  try {
+    context.log.info('Start job: ', moment().utc().seconds(0).milliseconds(0).format('M/D/YYYY hh:mm:ssA'));
+
+    const jobs: IRightFaxJob[] = await getRightFaxJobs();
+
+    context.log.info(`Get ${jobs.length} actives jobs...`);
+
+    for (const job of jobs) {
+      if (job.jobIdentifier) {
+        const rightFax: IRightFax = await getRightFaxStatus(job.jobIdentifier);
+
+        if (rightFax.Items.length > 0) {
+          const item: IRightFaxItem = rightFax.Items[0];
+
+          if (item.Condition !== job.status) {
+            context.log(`Update status for job ${job.id}: status change => ${item.Condition}`);
+            await updateRightFaxJobStatus(job.id, { status: item.Condition });
+          } else {
+            context.log.warn(`Skip update job ${job.id}: status not change => ${job.status}`);
+          }
+        } else {
+          context.log.warn(`Skip job ${job.id}: no right fax item`);
+        }
+      } else {
+        context.log.warn(`Skip job ${job.id}: no jobIdentifier`);
+      }
+    }
+
+    context.log.info('Finish job: ', moment().utc().seconds(0).milliseconds(0).format('M/D/YYYY hh:mm:ssA'));
+  } catch (e) {
+    context.log.error('[ERROR] Unable to run the rightFax job status update.', e.message);
+
+    try {
+      await apiClient.logException({
+        process: 'HandleRightFaxJobStatus',
+        errorText: 'An exception occurred on rightFax job status update',
+        errorData: {
+          message: e.message,
+          rawException: e,
+        },
+      });
+    } catch {
+      context.log.error('[ERROR] Unable to log exception.');
+    }
+
+    throw e;
+  }
+};
+
+export default handleRightFaxJobStatus;
