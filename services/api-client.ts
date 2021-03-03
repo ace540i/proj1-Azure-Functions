@@ -14,6 +14,7 @@ import {
   ISavedTestResult,
   ProblemStatusEnum,
   ProblemStatusReasonEnum,
+  ProblemTypesEnum,
 } from '../types';
 import { IClassificationRule } from '../TierClassificationFunction/types';
 import { IFacilityDetails } from '../types/IFacilityDetails';
@@ -293,7 +294,12 @@ export const updateNonEligibleTest = async (
   }
 };
 
-export const queryProblems = async (params: Partial<ICreateProblemLogDTO>): Promise<IProblemLogDTO[]> => {
+export const queryProblems = async (params: {
+  requisitionId: string;
+  accessionNumber: string;
+  problemType: ProblemTypesEnum;
+  orderTestCode: string;
+}): Promise<IProblemLogDTO[]> => {
   try {
     const { data } = await httpClient.get('/api/v1/problems/query', { params });
     return data;
