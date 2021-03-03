@@ -1,4 +1,5 @@
 import { Context } from '@azure/functions';
+import { isEqual, pick } from 'lodash';
 import { AlertTypesEnum, IAlertDTO, QueueStatusEnum, ResultDataDTO } from '../../types';
 import { IFacilityDetails } from '../../types/IFacilityDetails';
 import ResultGroupClassifier from '../../TierClassificationFunction/utils/classification/ResultGroupClassifier';
@@ -105,15 +106,17 @@ export const updateExistingAlert = async (
 
   await apiClient.updateAlert(alert.id, alert);
 
-  await apiClient.createAlertHistoryItem({
-    alertId: alert.id,
-    user: 'System',
-    contactName: null,
-    userNotes: `Alert/exception updated from ${existingAlert.tier} to ${newTier}`,
-    callBackByTime: newCallbackTime,
-    queueStatus: QueueStatusEnum.CALL,
-    queueStatusReason: QueueStatusReasonEnum.RECEIVED,
-  });
+  if (hasAlertChanged(existingAlert, alert)) {
+    await apiClient.createAlertHistoryItem({
+      alertId: alert.id,
+      user: 'System',
+      contactName: null,
+      userNotes: `Alert/exception updated from ${existingAlert.tier} to ${newTier}`,
+      callBackByTime: newCallbackTime,
+      queueStatus: QueueStatusEnum.CALL,
+      queueStatusReason: QueueStatusReasonEnum.RECEIVED,
+    });
+  }
 
   const testResults = mapToACTestResult(groupedResults);
 
@@ -131,4 +134,11 @@ export const isTier1Exception = (newTier: number, groupedResults: ResultDataDTO[
     tier1Exceptions.includes(groupedResults[0].testCode);
 
   return doesTestCodeMatch && newTier === 1;
+};
+
+export const hasAlertChanged = (existingAlert: IAlertDTO, newAlert: IAlertDTO): boolean => {
+  // Comparable properties are based on AlertHistory columns
+  const comparableProperties = ['queueStatus', 'queueStatusReason', 'tier', 'callBackByTime'];
+
+  return !isEqual(pick(existingAlert, comparableProperties), pick(newAlert, comparableProperties));
 };
