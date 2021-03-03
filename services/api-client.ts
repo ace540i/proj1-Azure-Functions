@@ -295,7 +295,7 @@ export const updateNonEligibleTest = async (
 
 export const queryProblems = async (params: Partial<ICreateProblemLogDTO>): Promise<IProblemLogDTO[]> => {
   try {
-    const { data } = await httpClient.get('/api/v1/problems', { params });
+    const { data } = await httpClient.get('/api/v1/problems/query', { params });
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
