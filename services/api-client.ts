@@ -12,6 +12,9 @@ import {
   ILockedProblemsDTO,
   INonEligibleProblem,
   ISavedTestResult,
+  ProblemStatusEnum,
+  ProblemStatusReasonEnum,
+  ProblemTypesEnum,
 } from '../types';
 import { IClassificationRule } from '../TierClassificationFunction/types';
 import { IFacilityDetails } from '../types/IFacilityDetails';
@@ -323,6 +326,35 @@ export const updateNonEligibleTest = async (
 ): Promise<Record<string, unknown>> => {
   try {
     const { data } = await httpClient.put(`/api/v1/non-eligible-tests/${id}`, nonEligibleTest);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const queryProblems = async (
+  params: Partial<{
+    requisitionId: string;
+    accessionNumber: string;
+    problemType: ProblemTypesEnum;
+    orderTestCode: string;
+  }>,
+): Promise<IProblemLogDTO[]> => {
+  try {
+    const { data } = await httpClient.get('/api/v1/problems/query', { params });
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const patchProblemStatus = async (payload: {
+  problemIds: number[];
+  problemStatus: ProblemStatusEnum;
+  problemStatusReason: ProblemStatusReasonEnum;
+}): Promise<IProblemLogDTO[]> => {
+  try {
+    const { data } = await httpClient.patch('/api/v1/problems/status', payload);
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);

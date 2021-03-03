@@ -1,3 +1,5 @@
+import { ProblemTypesEnum } from './ProblemTypesEnum';
+
 export interface IProblemTypeLookupInfo {
   workflowType: number;
   initialDepartment: number;
@@ -6,6 +8,6 @@ export interface IProblemTypeLookupInfo {
 
 export interface IProblemTypeLookup extends IProblemTypeLookupInfo {
   id: number;
-  problemType: number;
+  problemType: ProblemTypesEnum;
   problemTypeName: string;
 }
