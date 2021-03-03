@@ -12,6 +12,7 @@ export * from './LockedProblems';
 export * from './ProblemDataDTO';
 export * from './problem';
 export * from './ProblemTypesEnum';
+export * from './ProblemStatusEnum';
 export * from './PatientModalityEnum';
 export * from './PatientTypeEnum';
 export * from './ResultTypeEnum';

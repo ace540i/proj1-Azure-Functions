@@ -1,5 +1,6 @@
 import { AzureFunction, Context } from '@azure/functions';
 import moment from 'moment-timezone';
+import { flatten } from 'lodash';
 import { getLastRunTimeUTC } from '../DataImportFunction/utils';
 import { IProblemLogDTO, ProblemStatusEnum, ProblemStatusReasonEnum, ProblemTypesEnum } from '../types';
 import * as apiClient from '../services/api-client';
@@ -15,11 +16,14 @@ const AutofaxProblemsToClose: AzureFunction = async function (context: Context, 
   try {
     context.log('Fetching items updated after: ', lastRunTimeInUTC);
     // Step 1 : get all problems with problem types ECMPD & MCC
-    const problems: IProblemLogDTO[] = await Promise.all([
-      await apiClient.queryProblems({ problemType: ProblemTypesEnum.ECMPD }),
-      await apiClient.queryProblems({ problemType: ProblemTypesEnum.MCC }),
-    ]);
+    const problems: IProblemLogDTO[] = flatten(
+      await Promise.all([
+        await apiClient.queryProblems({ problemType: ProblemTypesEnum.ECMPD }),
+        await apiClient.queryProblems({ problemType: ProblemTypesEnum.MCC }),
+      ]),
+    );
 
+    // problem ids for problems to be moved to DONE problem status
     const problemIds: number[] = [];
 
     for (const problem of problems) {
@@ -30,8 +34,8 @@ const AutofaxProblemsToClose: AzureFunction = async function (context: Context, 
       const now = moment.utc().toISOString();
       const timeCreated = moment(problem.timeCreated, 'YYYY-MM-DD HH:mm:ss Z');
 
-      // Step 2 : check if problems was created at least 5 days ago
-      if (Math.abs(timeCreated.diff(now, 'days')) < 5) {
+      // Step 2 : check if problems was created more than 5 days ago
+      if (Math.abs(timeCreated.diff(now, 'days')) <= 5) {
         continue;
       }
 

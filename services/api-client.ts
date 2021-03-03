@@ -293,7 +293,7 @@ export const updateNonEligibleTest = async (
   }
 };
 
-export const queryProblems = async (params: Partial<ICreateProblemLogDTO>): Promise<IProblemLogDTO> => {
+export const queryProblems = async (params: Partial<ICreateProblemLogDTO>): Promise<IProblemLogDTO[]> => {
   try {
     const { data } = await httpClient.get('/api/v1/problems', { params });
     return data;
@@ -306,7 +306,7 @@ export const patchProblemStatus = async (payload: {
   problemIds: number[];
   problemStatus: ProblemStatusEnum;
   problemStatusReason: ProblemStatusReasonEnum;
-}): Promise<IProblemLogDTO> => {
+}): Promise<IProblemLogDTO[]> => {
   try {
     const { data } = await httpClient.patch('/api/v1/problems/status', payload);
     return data;
