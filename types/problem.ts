@@ -1,3 +1,6 @@
+import { ProblemStatusEnum } from './ProblemStatusEnum';
+import { ProblemTypesEnum } from './ProblemTypesEnum';
+
 export interface ICreateProblemLogDTO {
   requisitionId: string;
   accessionNumber: string;
@@ -6,7 +9,7 @@ export interface ICreateProblemLogDTO {
   patientModality: number;
   patientType: number;
   patientDateOfBirth: string;
-  problemType: number;
+  problemType: ProblemTypesEnum;
   problemTypeName: string;
   orderTestCode: string;
   orderTestName: string;
@@ -17,7 +20,7 @@ export interface ICreateProblemLogDTO {
   labLocation: number;
   orderSystem: string;
   userComment: string;
-  problemStatus: number;
+  problemStatus: ProblemStatusEnum;
   workflowType: number;
   department: number;
   callBackTime: string;

@@ -1,0 +1,61 @@
+import { AzureFunction, Context } from '@azure/functions';
+import moment from 'moment-timezone';
+import { getLastRunTimeUTC } from '../DataImportFunction/utils';
+import { IProblemLogDTO, ProblemStatusEnum, ProblemStatusReasonEnum, ProblemTypesEnum } from '../types';
+import * as apiClient from '../services/api-client';
+
+const AutofaxProblemsToClose: AzureFunction = async function (context: Context, myTimer: any): Promise<void> {
+  const timeStamp = new Date().toISOString();
+  context.log('Executing function AutofaxProblemsToClose at:', timeStamp);
+
+  const userDefinedStartTime = context.bindingData && context.bindingData.myTimer ? context.bindingData.myTimer : null;
+  const lastRunTime = myTimer && myTimer.scheduleStatus ? myTimer.scheduleStatus.last : null;
+  const lastRunTimeInUTC = getLastRunTimeUTC(userDefinedStartTime || lastRunTime);
+
+  try {
+    context.log('Fetching items updated after: ', lastRunTimeInUTC);
+    // Step 1 : get all problems with problem types ECMPD & MCC
+    const problems: IProblemLogDTO[] = await Promise.all([
+      await apiClient.queryProblems({ problemType: ProblemTypesEnum.ECMPD }),
+      await apiClient.queryProblems({ problemType: ProblemTypesEnum.MCC }),
+    ]);
+
+    const problemIds: number[] = [];
+
+    for (const problem of problems) {
+      if (problem.problemStatus === ProblemStatusEnum.DONE) {
+        continue;
+      }
+
+      const now = moment.utc().toISOString();
+      const timeCreated = moment(problem.timeCreated, 'YYYY-MM-DD HH:mm:ss Z');
+
+      // Step 2 : check if problems was created at least 5 days ago
+      if (Math.abs(timeCreated.diff(now, 'days')) < 5) {
+        continue;
+      }
+
+      // Step 3 : add problem id to be moved to done
+      problemIds.push(problem.id);
+    }
+
+    if (!problemIds.length) {
+      return;
+    }
+
+    // Step 4 : update targeted problems to update problem status to done
+    await apiClient.patchProblemStatus({
+      problemIds,
+      problemStatus: ProblemStatusEnum.DONE,
+      problemStatusReason: ProblemStatusReasonEnum.NO_CALL_REQUIRED,
+    });
+
+    context.log(`Problem count moved to done: ${problems.length}`);
+  } catch (e) {
+    context.log(`Error while executing AutofaxProblemsToClose cron job with lastRunTimeInUTC ${lastRunTimeInUTC}.`);
+    context.log(e.message);
+    throw e;
+  }
+};
+
+export default AutofaxProblemsToClose;

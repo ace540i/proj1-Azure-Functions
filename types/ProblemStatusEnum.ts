@@ -1,0 +1,26 @@
+export enum ProblemStatusEnum {
+  RESEARCH = 0,
+  CALL = 1,
+  WAIT = 2,
+  UPDATE = 3,
+  DONE = 4,
+}
+
+export enum ProblemStatusReasonEnum {
+  RECEIVED = 0,
+  ADD_NOTE = 1,
+  WAITING_FACILITY = 2,
+  CALLBACK = 3,
+  LINE_BUSY = 4,
+  UNIT_CLOSED = 5,
+  LEFT_HOLDING = 6,
+  INVESTIGATE_CALLBACK = 7,
+  REACCESSIONED = 8,
+  ALREADY_ENTERED = 9,
+  NO_SECOND_PAGE = 10,
+  NO_CALL_REQUIRED = 11,
+  REMEDY_SENT = 12,
+  TEST_RECEIVED_VERBALLY = 13,
+  VOID_TUBE = 14,
+  WILL_FAX_REQ = 15,
+}
