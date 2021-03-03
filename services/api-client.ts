@@ -294,12 +294,14 @@ export const updateNonEligibleTest = async (
   }
 };
 
-export const queryProblems = async (params: {
-  requisitionId: string;
-  accessionNumber: string;
-  problemType: ProblemTypesEnum;
-  orderTestCode: string;
-}): Promise<IProblemLogDTO[]> => {
+export const queryProblems = async (
+  params: Partial<{
+    requisitionId: string;
+    accessionNumber: string;
+    problemType: ProblemTypesEnum;
+    orderTestCode: string;
+  }>,
+): Promise<IProblemLogDTO[]> => {
   try {
     const { data } = await httpClient.get('/api/v1/problems/query', { params });
     return data;
