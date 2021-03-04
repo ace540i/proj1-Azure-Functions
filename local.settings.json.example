@@ -25,6 +25,9 @@
     "SUMMARY_REPORT_TOPIC": "sbt-summary-report",
     "SUMMARY_SUBSCIPTION_NAME": "sbs-summary-report",
     "REPORT_SUMMARY_QUEUE": "report-summary-queue",
-    "RIGHT_FAX_JOB_REPORT_TOPIC": "sbt-rightfax-job"
+    "RIGHT_FAX_JOB_REPORT_TOPIC": "sbt-rightfax-job",
+    "AVAYA_SOAP_URL": "https://10.13.18.20/axis/services/TelephonyService?wsdl",
+    "AVAYA_USERNAME": "",
+    "AVAYA_PASSWORD": ""
   }
 }
