@@ -85,7 +85,7 @@ export const rulesFor767T4: IEngineRule[] = [
             {
               fact: 'textualNumericResult',
               operator: 'includes',
-              value: 'Neiserria gonorrheae',
+              value: 'Neisseria gonorrhoeae',
             },
             {
               fact: 'textualNumericResult',

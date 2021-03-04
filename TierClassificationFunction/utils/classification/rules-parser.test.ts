@@ -331,12 +331,12 @@ describe('Classification Methods', () => {
         expect(output).toBe(4);
       });
 
-      it('should return Tier 4 for Rule#1 if Isolate is Neiserria gonorrheae', async () => {
+      it('should return Tier 4 for Rule#1 if Isolate is Neisseria gonorrhoeae', async () => {
         // given
 
         const resultData = {
           resultName: 'Isolate',
-          textualNumericResult: 'Neiserria gonorrheae',
+          textualNumericResult: 'Neisseria gonorrhoeae',
           requisitionGender: 'F',
           collectionDateTime: 202102201010,
           requisitionDob: '200202020000',
