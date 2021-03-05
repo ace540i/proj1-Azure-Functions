@@ -1,5 +1,6 @@
 import { Context } from '@azure/functions';
 import { isEqual, pick } from 'lodash';
+import moment from 'moment';
 import { AlertTypesEnum, IAlertDTO, QueueStatusEnum, ResultDataDTO } from '../../types';
 import { IFacilityDetails } from '../../types/IFacilityDetails';
 import ResultGroupClassifier from '../../TierClassificationFunction/utils/classification/ResultGroupClassifier';
@@ -140,5 +141,15 @@ export const hasAlertChanged = (existingAlert: IAlertDTO, newAlert: IAlertDTO): 
   // Comparable properties are based on AlertHistory columns
   const comparableProperties = ['queueStatus', 'queueStatusReason', 'tier', 'callBackByTime'];
 
-  return !isEqual(pick(existingAlert, comparableProperties), pick(newAlert, comparableProperties));
+  const alert1 = {
+    ...pick(existingAlert, comparableProperties),
+    callBackByTime: moment.utc(existingAlert.callBackByTime).toISOString(),
+  };
+
+  const alert2 = {
+    ...pick(newAlert, comparableProperties),
+    callBackByTime: moment.utc(newAlert.callBackByTime).toISOString(),
+  };
+
+  return !isEqual(alert1, alert2);
 };
