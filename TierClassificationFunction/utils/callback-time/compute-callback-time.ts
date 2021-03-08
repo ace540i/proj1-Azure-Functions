@@ -16,11 +16,7 @@ export const computeCallbackTime = async (
 
   const currentTimeUTC = getCurrentTimeUTC();
   const currentLocalTime = convertUTCToLocalTime(currentTimeUTC, facility.timeZone);
-  const {
-    currentCloseTime: currentSpectraCloseTime,
-    nextOpenTime: nextSpectraOpenTime,
-    nextCloseTime: nextSpectraCloseTime,
-  } = await getSpectraOperatingHours();
+  const spectraLocalOperatingHours = await getSpectraOperatingHours();
 
   let callBackTime;
 
@@ -28,21 +24,26 @@ export const computeCallbackTime = async (
     case '1':
       callBackTime = conditionTier1(
         currentLocalTime,
-        currentSpectraCloseTime,
-        nextSpectraCloseTime,
-        nextSpectraOpenTime,
+        spectraLocalOperatingHours.currentCloseTime,
+        spectraLocalOperatingHours.nextCloseTime,
+        spectraLocalOperatingHours.nextOpenTime,
         facility,
       );
       break;
     case '2':
-      callBackTime = conditionTier2(currentLocalTime, currentSpectraCloseTime, nextSpectraCloseTime, facility);
+      callBackTime = conditionTier2(
+        currentLocalTime,
+        spectraLocalOperatingHours.currentCloseTime,
+        spectraLocalOperatingHours.nextCloseTime,
+        facility,
+      );
       break;
     case 'aki':
       callBackTime = conditionTierAki(
         currentLocalTime,
-        currentSpectraCloseTime,
-        nextSpectraCloseTime,
-        nextSpectraOpenTime,
+        spectraLocalOperatingHours.currentCloseTime,
+        spectraLocalOperatingHours.nextCloseTime,
+        spectraLocalOperatingHours.nextOpenTime,
         facility,
       );
       break;

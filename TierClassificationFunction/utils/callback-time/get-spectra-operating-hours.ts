@@ -12,6 +12,7 @@ export const getSpectraOperatingHours = async (): Promise<{
 }> => {
   const today = getCurrentTimeUTC();
   const tomorrow = addOneDay(getCurrentTimeUTC());
+
   const currentSpectraHours: IOperatingHoursDTO = await fetchCSOperatingHours(today);
   const nextSpectraHours: IOperatingHoursDTO = await fetchCSOperatingHours(tomorrow);
 
