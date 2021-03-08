@@ -147,7 +147,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 1)', () =>
       const cloneFacility: IFacilityDetails = Object.assign({}, facility);
       cloneAlert.tier = 1;
 
-      it('should return 22:30 current day', async () => {
+      it('should return current Spectra Operating Close Hours day', async () => {
         const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
           return '2020-10-05 23:30:00';
         });
