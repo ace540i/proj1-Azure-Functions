@@ -27,29 +27,5 @@ describe('TierClassification - CallBackTime - set-callback-time', () => {
         expect(output).toBe(null);
       });
     });
-    /*
-    describe('Conditions = Tier is 2', () => {
-      it('should TBH', async () => {
-        const cloneAlert: IAlertDataWithResults = Object.assign({ testResults: [] }, alert);
-        const cloneFacility = Object.assign(
-          {
-            openTimeMWF: null,
-            openTimeTTHS: null,
-            openTimeSat: null,
-            openSun: null,
-            closeTimeMWF: null,
-            closeTimeTTHS: null,
-            closeTimeSat: null,
-            closeSun: null,
-            timeZone: 'America/Los_Angeles',
-          },
-          facility,
-        );
-        cloneAlert.tier = 2;
-
-        const output = await computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
-        expect(output).toBe(null);
-      });
-    });*/
   });
 });
