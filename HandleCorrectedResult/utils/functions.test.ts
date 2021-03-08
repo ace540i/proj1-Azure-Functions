@@ -11,7 +11,7 @@ describe('HandleCorrectedResult / utils / functions', () => {
       describe('Some tests must be updated to Tier 1 only if alerts are still active', () => {
         const newTier = 1;
         const updateAlertSpy = jest.spyOn(apiClient, 'updateAlert').mockResolvedValue({} as IAlertDTO);
-        jest.spyOn(callbackTimeUtils, 'computeCallbackTime').mockReturnValue('2021-03-02T12:11:00.000Z');
+        jest.spyOn(callbackTimeUtils, 'computeCallbackTime').mockResolvedValue('2021-03-02T12:11:00.000Z');
 
         const groupedResults = [
           {
