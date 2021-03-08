@@ -43,7 +43,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 1)', () =>
   });
 
   describe('Method: computeCallbackTime()', () => {
-    describe('Conditions = Is close time provided: FALSE / Is it before 22:30: FALSE', () => {
+    describe('Conditions = Is close time provided: FALSE / Is it before Spectra Operating Hours: FALSE', () => {
       const cloneAlert: IAlertDataWithResults = Object.assign({ testResults: [] }, alert);
       const cloneFacility: IFacilityDetails = Object.assign({}, facility);
       cloneAlert.tier = 1;
@@ -64,9 +64,27 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 1)', () =>
         expect(spyServerTz).toBeCalled();
         expect(output).toBe('2020-10-06 14:00:00');
       });
+
+      it('should add 1 hour next Spectra Operating Open Hours', async () => {
+        cloneFacility.openTimeTTHS = null;
+        cloneFacility.openSun = null;
+        cloneFacility.openTimeMWF = null;
+        cloneFacility.openTimeSat = null;
+
+        const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
+          return '2020-10-05 23:38:47';
+        });
+
+        const output = await computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
+
+        expect(spy).toBeCalled();
+        expect(spyGetDay).toBeCalled();
+        expect(spyServerTz).toBeCalled();
+        expect(output).toBe('2020-10-06 11:30:00');
+      });
     });
 
-    describe('Conditions = Is close time provided: FALSE / Is it before 22:30: FALSE / Add one hour is before 22:30: FALSE', () => {
+    describe('Conditions = Is close time provided: FALSE / Is it before Spectra Operating Hours: TRUE / Add one hour is before Spectra Operating Hours: FALSE', () => {
       const cloneAlert: IAlertDataWithResults = Object.assign({ testResults: [] }, alert);
       const cloneFacility: IFacilityDetails = Object.assign({}, facility);
       cloneAlert.tier = 1;
@@ -75,7 +93,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 1)', () =>
       cloneFacility.closeTimeSat = null;
       cloneFacility.closeTimeTTHS = null;
 
-      it('should return current time 22:30', async () => {
+      it('should return current Spectra Operating Close Hours', async () => {
         const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
           return '2020-10-05 21:38:47';
         });
@@ -89,7 +107,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 1)', () =>
       });
     });
 
-    describe('Conditions = Is close time provided: FALSE / Is it before 22:30: FALSE / Add one hour is before 22:30: TRUE', () => {
+    describe('Conditions = Is close time provided: FALSE / Is it before Spectra Operating Hours: TRUE / Add one hour is before Spectra Operating Hours: TRUE', () => {
       const cloneAlert: IAlertDataWithResults = Object.assign({ testResults: [] }, alert);
       const cloneFacility: IFacilityDetails = Object.assign({}, facility);
       cloneAlert.tier = 1;
@@ -100,7 +118,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 1)', () =>
 
       it('should add 1 hour to the current time', async () => {
         const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
-          return '2020-10-05 23:30:00';
+          return '2020-10-05 20:30:00';
         });
 
         const output = await computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
@@ -108,7 +126,19 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 1)', () =>
         expect(spy).toBeCalled();
         expect(spyGetDay).toBeCalled();
         expect(spyServerTz).toBeCalled();
-        expect(output).toBe('2020-10-06 14:00:00');
+        expect(output).toBe('2020-10-06 01:30:00');
+      });
+      it('should return the current Spectra Operating Close Hours', async () => {
+        const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
+          return '2020-10-05 22:15:00';
+        });
+
+        const output = await computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
+
+        expect(spy).toBeCalled();
+        expect(spyGetDay).toBeCalled();
+        expect(spyServerTz).toBeCalled();
+        expect(output).toBe('2020-10-06 02:30:00');
       });
     });
 

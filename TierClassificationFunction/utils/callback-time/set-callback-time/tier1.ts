@@ -1,4 +1,4 @@
-import { IFacilityDetails } from '../../../../types/IFacilityDetails';
+import { IFacilityDetails } from '../../../../types';
 import {
   timeCloseProvided,
   isBeforeCloseTime,
@@ -37,7 +37,7 @@ export default (
   } else {
     if (isBeforeCloseTime(currentLocalTime, currentSpectraCloseTime)) {
       callBackByTime = isBeforeCloseTime(addOneHour(currentLocalTime), currentSpectraCloseTime)
-        ? addOneHour(currentSpectraCloseTime)
+        ? addOneHour(currentLocalTime)
         : currentSpectraCloseTime;
     } else {
       callBackByTime = nextOpenTime ? addOneHour(addOneDay(nextOpenTime)) : addOneHour(nextSpectraOpenTime);
