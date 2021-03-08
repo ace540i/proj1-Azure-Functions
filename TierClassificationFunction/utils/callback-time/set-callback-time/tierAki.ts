@@ -6,7 +6,7 @@ import {
   getNextOpenTime,
   formatToCurrentDateTime,
 } from '../open-close-time';
-import { addFourHours, addOneDay, formatToTenAndHalfPm, isBeforeTenAndHalfPm } from '../utils';
+import { addFourHours, addOneDay } from '../utils';
 
 export default (
   currentLocalTime: string,
@@ -32,8 +32,8 @@ export default (
         ? addFourHours(currentLocalTime)
         : closeTime;
     } else {
-      callBackByTime = isBeforeTenAndHalfPm(currentLocalTime)
-        ? formatToTenAndHalfPm(currentLocalTime)
+      callBackByTime = isBeforeCloseTime(currentLocalTime, currentSpectraCloseTime)
+        ? currentSpectraCloseTime
         : addFourHours(addOneDay(nextOpenTime));
     }
   } else {

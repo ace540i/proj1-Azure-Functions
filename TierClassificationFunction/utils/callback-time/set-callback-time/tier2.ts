@@ -1,6 +1,5 @@
-import { IFacilityDetails } from '../../../../types/IFacilityDetails';
+import { IFacilityDetails } from '../../../../types';
 import { timeCloseProvided, isBeforeCloseTime, getCloseTime, formatToCurrentDateTime } from '../open-close-time';
-import { formatToTenAndHalfPm } from '../utils';
 
 export default (
   currentLocalTime: string,
@@ -16,9 +15,7 @@ export default (
   }
 
   if (timeCloseProvided(facility)) {
-    callBackByTime = isBeforeCloseTime(currentLocalTime, closeTime)
-      ? formatToTenAndHalfPm(currentLocalTime)
-      : closeTime;
+    callBackByTime = isBeforeCloseTime(currentLocalTime, closeTime) ? currentSpectraCloseTime : closeTime;
   } else {
     callBackByTime = isBeforeCloseTime(currentLocalTime, currentSpectraCloseTime)
       ? currentSpectraCloseTime
