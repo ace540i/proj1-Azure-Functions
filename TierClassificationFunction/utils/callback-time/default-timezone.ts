@@ -7,3 +7,5 @@ export const setDefaultTimeZoneIfEmpty = (facility: IFacilityDetails): string =>
 
   return facility.timeZone;
 };
+
+export const SPECTRA_DEFAULT_TIMEZONE = 'America/New_York';

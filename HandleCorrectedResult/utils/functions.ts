@@ -84,7 +84,7 @@ export const updateExistingAlert = async (
   const shouldApplyTier1Exception: boolean = isTier1Exception(newTier, groupedResults);
 
   // Note: Corrected result is always considered as AKI for callback time calculation
-  let newCallbackTime = computeCallbackTime(2, 1, facility);
+  let newCallbackTime = await computeCallbackTime(2, 1, facility);
   let newStatus = QueueStatusEnum.CALL;
   let updatedTier = newTier;
 

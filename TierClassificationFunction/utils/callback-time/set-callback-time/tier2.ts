@@ -1,9 +1,14 @@
 import { IFacilityDetails } from '../../../../types/IFacilityDetails';
 import { timeCloseProvided, isBeforeCloseTime, getCloseTime, formatToCurrentDateTime } from '../open-close-time';
-import { addOneDay, formatToTenAndHalfPm, isBeforeTenAndHalfPm } from '../utils';
+import { formatToTenAndHalfPm } from '../utils';
 
-export default (currentLocalTime: string, facility: IFacilityDetails): string | null => {
-  let callBackByTime = null;
+export default (
+  currentLocalTime: string,
+  currentSpectraCloseTime: string,
+  nextSpectraCloseTime: string,
+  facility: IFacilityDetails,
+): string | null => {
+  let callBackByTime;
   let closeTime = null;
 
   if (getCloseTime(facility)) {
@@ -11,17 +16,13 @@ export default (currentLocalTime: string, facility: IFacilityDetails): string | 
   }
 
   if (timeCloseProvided(facility)) {
-    if (isBeforeCloseTime(currentLocalTime, closeTime)) {
-      callBackByTime = formatToTenAndHalfPm(currentLocalTime);
-    } else {
-      callBackByTime = closeTime;
-    }
+    callBackByTime = isBeforeCloseTime(currentLocalTime, closeTime)
+      ? formatToTenAndHalfPm(currentLocalTime)
+      : closeTime;
   } else {
-    if (isBeforeTenAndHalfPm(currentLocalTime)) {
-      callBackByTime = formatToTenAndHalfPm(currentLocalTime);
-    } else {
-      callBackByTime = formatToTenAndHalfPm(addOneDay(currentLocalTime));
-    }
+    callBackByTime = isBeforeCloseTime(currentLocalTime, currentSpectraCloseTime)
+      ? currentSpectraCloseTime
+      : nextSpectraCloseTime;
   }
 
   return callBackByTime;

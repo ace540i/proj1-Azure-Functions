@@ -6,10 +6,16 @@ import {
   getNextOpenTime,
   formatToCurrentDateTime,
 } from '../open-close-time';
-import { addOneDay, addOneHour, formatToTenAndHalfPm, isBeforeTenAndHalfPm } from '../utils';
+import { addOneDay, addOneHour, formatToTenAndHalfPm } from '../utils';
 
-export default (currentLocalTime: string, facility: IFacilityDetails): string | null => {
-  let callBackByTime = null;
+export default (
+  currentLocalTime: string,
+  currentSpectraCloseTime: string,
+  nextSpectraCloseTime: string,
+  nextSpectraOpenTime: string,
+  facility: IFacilityDetails,
+): string | null => {
+  let callBackByTime;
   let closeTime = null;
   let nextOpenTime = null;
 
@@ -23,25 +29,19 @@ export default (currentLocalTime: string, facility: IFacilityDetails): string | 
 
   if (timeCloseProvided(facility)) {
     if (isBeforeCloseTime(currentLocalTime, closeTime)) {
-      if (isBeforeCloseTime(addOneHour(currentLocalTime), closeTime)) {
-        callBackByTime = addOneHour(currentLocalTime);
-      } else {
-        callBackByTime = closeTime;
-      }
+      callBackByTime = isBeforeCloseTime(addOneHour(currentLocalTime), closeTime)
+        ? addOneHour(currentLocalTime)
+        : closeTime;
     } else {
       callBackByTime = formatToTenAndHalfPm(currentLocalTime);
     }
   } else {
-    if (isBeforeTenAndHalfPm(currentLocalTime)) {
-      if (isBeforeTenAndHalfPm(addOneHour(currentLocalTime))) {
-        callBackByTime = addOneHour(currentLocalTime);
-      } else {
-        callBackByTime = formatToTenAndHalfPm(currentLocalTime);
-      }
+    if (isBeforeCloseTime(currentLocalTime, currentSpectraCloseTime)) {
+      callBackByTime = isBeforeCloseTime(addOneHour(currentLocalTime), currentSpectraCloseTime)
+        ? addOneHour(currentSpectraCloseTime)
+        : currentSpectraCloseTime;
     } else {
-      if (nextOpenTime) {
-        callBackByTime = addOneHour(addOneDay(nextOpenTime));
-      }
+      callBackByTime = nextOpenTime ? addOneHour(addOneDay(nextOpenTime)) : addOneHour(nextSpectraOpenTime);
     }
   }
 

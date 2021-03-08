@@ -18,6 +18,7 @@ import * as apiClient from '../services/api-client';
 import { IClassificationRule } from '../TierClassificationFunction/types';
 import { QueueStatusReasonEnum } from '../types/AlertHistoryEnums';
 import * as alertsUtils from '../TierClassificationFunction/utils/alerts';
+import { DayTypeEnum } from '../types/DayTypeEnum';
 
 const classifierInstance = {
   classify: jest.fn(),
@@ -69,6 +70,7 @@ describe('HandleCorrectedResult', () => {
     createTestResult: jest.spyOn(apiClient, 'createTestResult').mockResolvedValue({} as ISavedTestResult),
     getExistingTestResult: jest.spyOn(apiClient, 'getExistingTestResult').mockResolvedValue(null),
     updateTestResult: jest.spyOn(apiClient, 'updateTestResult'),
+    fetchCSOperatingHours: jest.spyOn(apiClient, 'fetchCSOperatingHours'),
   };
 
   const processSubGroup = jest.spyOn(functions, 'processSubGroup').mockReset().mockResolvedValue();
@@ -350,6 +352,12 @@ describe('HandleCorrectedResult', () => {
     it('should call update alert', async () => {
       // given
       spyApi.updateAlert.mockReset();
+      spyApi.fetchCSOperatingHours.mockResolvedValue({
+        id: 3,
+        dayType: DayTypeEnum.MONDAY,
+        openTime: '1970-01-01 11:30:00 +00:00',
+        closeTime: '1970-01-01 03:30:00 +00:00',
+      });
 
       // when
       await functions.updateExistingAlert(existingAlert, newTier, subGroup, fakeFacility, reasoningSteps);
@@ -373,6 +381,12 @@ describe('HandleCorrectedResult', () => {
     it('should create alert history item', async () => {
       // given
       spyApi.createAlertHistoryItem.mockReset();
+      spyApi.fetchCSOperatingHours.mockResolvedValue({
+        id: 3,
+        dayType: DayTypeEnum.MONDAY,
+        openTime: '1970-01-01 11:30:00 +00:00',
+        closeTime: '1970-01-01 03:30:00 +00:00',
+      });
 
       // when
       await functions.updateExistingAlert(existingAlert, newTier, subGroup, fakeFacility, reasoningSteps);

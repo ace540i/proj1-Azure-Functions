@@ -2,7 +2,10 @@ import { IAlertDataWithResults } from '../../../../types';
 import { IFacilityDetails } from '../../../../types/IFacilityDetails';
 import { computeCallbackTime } from '../compute-callback-time';
 import * as utils from '../utils';
+import * as apiClient from '../../../../services/api-client';
+import * as spectraOperatingHours from '../get-spectra-operating-hours';
 import { alert, facility } from './alert-facility-test';
+import { DayTypeEnum } from '../../../../types/DayTypeEnum';
 
 describe('TierClassification - CallBackTime - set-callback-time (Tier Aki)', () => {
   const spyGetDay = jest.spyOn(utils, 'getDay').mockImplementation(() => {
@@ -11,6 +14,34 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier Aki)', () 
 
   const spyServerTz = jest.spyOn(utils, 'getServerTimeZone').mockImplementation(() => {
     return 'America/Toronto';
+  });
+
+  const spyApi = {
+    fetchCSOperatingHours: jest.spyOn(apiClient, 'fetchCSOperatingHours'),
+  };
+
+  beforeEach(() => {
+    jest.spyOn(spectraOperatingHours, 'getSpectraOperatingHours').mockImplementation(async () => {
+      return Promise.resolve({
+        currentCloseTime: '2020-10-05 22:30:00',
+        nextOpenTime: '2020-10-06 06:30:00',
+        nextCloseTime: '2020-10-06 22:30:00',
+      });
+    });
+
+    spyApi.fetchCSOperatingHours
+      .mockResolvedValueOnce({
+        id: 3,
+        dayType: DayTypeEnum.MONDAY,
+        openTime: '1970-01-01 11:30:00 +00:00',
+        closeTime: '1970-01-01 03:30:00 +00:00',
+      })
+      .mockResolvedValueOnce({
+        id: 4,
+        dayType: DayTypeEnum.TUESDAY,
+        openTime: '1970-01-01 11:30:00 +00:00',
+        closeTime: '1970-01-01 03:30:00 +00:00',
+      });
   });
 
   describe('Method: computeCallbackTime()', () => {
@@ -24,12 +55,12 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier Aki)', () 
       cloneFacility.closeTimeSat = null;
       cloneFacility.closeTimeTTHS = null;
 
-      it('should add 4 hours', () => {
+      it('should add 4 hours', async () => {
         const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
           return '2020-10-05 23:00:00';
         });
 
-        const output = computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
+        const output = await computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
 
         expect(spy).toBeCalled();
         expect(spyGetDay).toBeCalled();
@@ -48,12 +79,12 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier Aki)', () 
       cloneFacility.closeTimeSat = null;
       cloneFacility.closeTimeTTHS = null;
 
-      it('should return 22:30 current day', () => {
+      it('should return 22:30 current day', async () => {
         const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
           return '2020-10-05 21:00:00';
         });
 
-        const output = computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
+        const output = await computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
 
         expect(spy).toBeCalled();
         expect(spyGetDay).toBeCalled();
@@ -72,12 +103,12 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier Aki)', () 
       cloneFacility.closeTimeSat = '1899-12-30 17:00:00';
       cloneFacility.closeTimeTTHS = '1899-12-30 17:00:00';
 
-      it('should add 4 hours after next open day', () => {
+      it('should add 4 hours after next open day', async () => {
         const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
           return '2020-10-05 23:00:00';
         });
 
-        const output = computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
+        const output = await computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
 
         expect(spy).toBeCalled();
         expect(spyGetDay).toBeCalled();
@@ -96,12 +127,12 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier Aki)', () 
       cloneFacility.closeTimeSat = '1899-12-30 17:00:00';
       cloneFacility.closeTimeTTHS = '1899-12-30 17:00:00';
 
-      it('should retuen 22:30 current day', () => {
+      it('should retuen 22:30 current day', async () => {
         const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
           return '2020-10-05 21:00:00';
         });
 
-        const output = computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
+        const output = await computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
 
         expect(spy).toBeCalled();
         expect(spyGetDay).toBeCalled();
@@ -120,12 +151,12 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier Aki)', () 
       cloneFacility.closeTimeSat = '1899-12-30 20:00:00';
       cloneFacility.closeTimeTTHS = '1899-12-30 20:00:00';
 
-      it('should add 4 hour to currentLocalTime', () => {
+      it('should add 4 hour to currentLocalTime', async () => {
         const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
           return '2020-11-18 11:30:00';
         });
 
-        const output = computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
+        const output = await computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
 
         expect(spy).toBeCalled();
         expect(spyGetDay).toBeCalled();
@@ -144,12 +175,12 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier Aki)', () 
       cloneFacility.closeTimeSat = '1899-12-30 20:00:00';
       cloneFacility.closeTimeTTHS = '1899-12-30 20:00:00';
 
-      it('should return close time', () => {
+      it('should return close time', async () => {
         const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
           return '2020-11-18 16:00:00';
         });
 
-        const output = computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
+        const output = await computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
 
         expect(spy).toBeCalled();
         expect(spyGetDay).toBeCalled();

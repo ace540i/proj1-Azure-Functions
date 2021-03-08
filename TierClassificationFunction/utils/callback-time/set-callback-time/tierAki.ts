@@ -8,8 +8,14 @@ import {
 } from '../open-close-time';
 import { addFourHours, addOneDay, formatToTenAndHalfPm, isBeforeTenAndHalfPm } from '../utils';
 
-export default (currentLocalTime: string, facility: IFacilityDetails): string | null => {
-  let callBackByTime = null;
+export default (
+  currentLocalTime: string,
+  currentSpectraCloseTime: string,
+  nextSpectraCloseTime: string,
+  nextSpectraOpenTime: string,
+  facility: IFacilityDetails,
+): string | null => {
+  let callBackByTime;
   let closeTime = null;
   let nextOpenTime = null;
 
@@ -23,27 +29,19 @@ export default (currentLocalTime: string, facility: IFacilityDetails): string | 
 
   if (timeCloseProvided(facility)) {
     if (isBeforeCloseTime(currentLocalTime, closeTime)) {
-      if (isBeforeCloseTime(addFourHours(currentLocalTime), closeTime)) {
-        callBackByTime = addFourHours(currentLocalTime);
-      } else {
-        callBackByTime = closeTime;
-      }
+      callBackByTime = isBeforeCloseTime(addFourHours(currentLocalTime), closeTime)
+        ? addFourHours(currentLocalTime)
+        : closeTime;
     } else {
-      if (isBeforeTenAndHalfPm(currentLocalTime)) {
-        callBackByTime = formatToTenAndHalfPm(currentLocalTime);
-      } else {
-        if (nextOpenTime) {
-          callBackByTime = addFourHours(addOneDay(nextOpenTime));
-        }
-      }
+      callBackByTime = isBeforeTenAndHalfPm(currentLocalTime)
+        ? formatToTenAndHalfPm(currentLocalTime)
+        : addFourHours(addOneDay(nextOpenTime));
     }
   } else {
-    if (isBeforeTenAndHalfPm(currentLocalTime)) {
-      callBackByTime = formatToTenAndHalfPm(currentLocalTime);
+    if (isBeforeCloseTime(currentLocalTime, currentSpectraCloseTime)) {
+      callBackByTime = currentSpectraCloseTime;
     } else {
-      if (nextOpenTime) {
-        callBackByTime = addFourHours(addOneDay(nextOpenTime));
-      }
+      callBackByTime = nextOpenTime ? addFourHours(addOneDay(nextOpenTime)) : addFourHours(nextSpectraOpenTime);
     }
   }
 
