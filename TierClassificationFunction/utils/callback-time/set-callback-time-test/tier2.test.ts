@@ -43,7 +43,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 2)', () =>
   });
 
   describe('Method: computeCallbackTime()', () => {
-    describe('Conditions = Is close time provided: FALSE / Is it before 22:30: FALSE', () => {
+    describe('Conditions = Is close time provided: FALSE / Is it before Spectra Operating Hours: FALSE', () => {
       const cloneAlert: IAlertDataWithResults = Object.assign({ testResults: [] }, alert);
       const cloneFacility: IFacilityDetails = Object.assign({}, facility);
       cloneAlert.tier = 2;
@@ -53,7 +53,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 2)', () =>
       cloneFacility.closeTimeSat = null;
       cloneFacility.closeTimeTTHS = null;
 
-      it('should return 22:30 next day', async () => {
+      it('should return Spectra Operating Close Hours next day', async () => {
         const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
           return '2020-10-05 23:30:00';
         });
@@ -67,7 +67,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 2)', () =>
       });
     });
 
-    describe('Conditions = Is close time provided: FALSE / Is it before 22:30: TRUE', () => {
+    describe('Conditions = Is close time provided: FALSE / Is it before Spectra Operating Hours: TRUE', () => {
       const cloneAlert: IAlertDataWithResults = Object.assign({ testResults: [] }, alert);
       const cloneFacility: IFacilityDetails = Object.assign({}, facility);
       cloneAlert.tier = 2;
@@ -77,7 +77,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 2)', () =>
       cloneFacility.closeTimeSat = null;
       cloneFacility.closeTimeTTHS = null;
 
-      it('should return 22:30 current day', async () => {
+      it('should return Spectra Operating Close Hours current day', async () => {
         const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
           return '2020-10-05 21:30:00';
         });
@@ -97,7 +97,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 2)', () =>
       cloneAlert.tier = 2;
       cloneAlert.patientType = 3;
 
-      it('should return close time', async () => {
+      it('should return facility close time', async () => {
         const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
           return '2020-10-05 23:30:00';
         });
@@ -117,7 +117,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 2)', () =>
       cloneAlert.tier = 2;
       cloneAlert.patientType = 3;
 
-      it('should return 22:30 current day', async () => {
+      it('should return Spectra Operating Close Hours current day', async () => {
         const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
           return '2020-10-05 20:30:00';
         });
