@@ -32,9 +32,11 @@ export default (
         ? addFourHours(currentLocalTime)
         : closeTime;
     } else {
-      callBackByTime = isBeforeCloseTime(currentLocalTime, currentSpectraCloseTime)
-        ? currentSpectraCloseTime
-        : addFourHours(addOneDay(nextOpenTime));
+      if (isBeforeCloseTime(currentLocalTime, currentSpectraCloseTime)) {
+        callBackByTime = currentSpectraCloseTime;
+      } else {
+        callBackByTime = nextOpenTime ? addFourHours(addOneDay(nextOpenTime)) : addFourHours(nextSpectraOpenTime);
+      }
     }
   } else {
     if (isBeforeCloseTime(currentLocalTime, currentSpectraCloseTime)) {

@@ -43,7 +43,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier Aki)', () 
   });
 
   describe('Method: computeCallbackTime()', () => {
-    describe('Conditions = Is close time provided: FALSE / Is it before 22:30: FALSE', () => {
+    describe('Conditions = Is close time provided: FALSE / Is it before Spectra Operating Hours: FALSE', () => {
       const cloneAlert: IAlertDataWithResults = Object.assign({ testResults: [] }, alert);
       const cloneFacility: IFacilityDetails = Object.assign({}, facility);
       cloneAlert.tier = 2;
@@ -53,7 +53,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier Aki)', () 
       cloneFacility.closeTimeSat = null;
       cloneFacility.closeTimeTTHS = null;
 
-      it('should add 4 hours', async () => {
+      it('should add 4 hours to next facility open time', async () => {
         const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
           return '2020-10-05 23:00:00';
         });
@@ -65,9 +65,27 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier Aki)', () 
         expect(spyServerTz).toBeCalled();
         expect(output).toBe('2020-10-06 17:00:00');
       });
+
+      it('should add 4 hours to next Spectra Operating Open Hours time', async () => {
+        cloneFacility.openTimeSat = null;
+        cloneFacility.openTimeMWF = null;
+        cloneFacility.openTimeTTHS = null;
+        cloneFacility.openSun = null;
+
+        const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
+          return '2020-10-05 23:00:00';
+        });
+
+        const output = await computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
+
+        expect(spy).toBeCalled();
+        expect(spyGetDay).toBeCalled();
+        expect(spyServerTz).toBeCalled();
+        expect(output).toBe('2020-10-06 14:30:00');
+      });
     });
 
-    describe('Conditions = Is close time provided: FALSE / Is it before 22:30: TRUE', () => {
+    describe('Conditions = Is close time provided: FALSE / Is it before Spectra Operating Hours: TRUE', () => {
       const cloneAlert: IAlertDataWithResults = Object.assign({ testResults: [] }, alert);
       const cloneFacility: IFacilityDetails = Object.assign({}, facility);
       cloneAlert.tier = 2;
@@ -77,7 +95,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier Aki)', () 
       cloneFacility.closeTimeSat = null;
       cloneFacility.closeTimeTTHS = null;
 
-      it('should return 22:30 current day', async () => {
+      it('should return Spectra Operating Close Hours current day', async () => {
         const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
           return '2020-10-05 21:00:00';
         });
@@ -91,7 +109,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier Aki)', () 
       });
     });
 
-    describe('Conditions = Is close time provided: TRUE / Is it before close time: FALSE / Is it before 22:30: FALSE', () => {
+    describe('Conditions = Is close time provided: TRUE / Is it before close time: FALSE / Is it before Spectra Operating Hours: FALSE', () => {
       const cloneAlert: IAlertDataWithResults = Object.assign({ testResults: [] }, alert);
       const cloneFacility: IFacilityDetails = Object.assign({}, facility);
       cloneAlert.tier = 2;
@@ -113,9 +131,27 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier Aki)', () 
         expect(spyServerTz).toBeCalled();
         expect(output).toBe('2020-10-06 17:00:00');
       });
+
+      it('should add 4 hours after next Spectra Operating Open Hours day', async () => {
+        cloneFacility.openTimeTTHS = null;
+        cloneFacility.openSun = null;
+        cloneFacility.openTimeMWF = null;
+        cloneFacility.openTimeSat = null;
+
+        const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
+          return '2020-10-05 23:00:00';
+        });
+
+        const output = await computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
+
+        expect(spy).toBeCalled();
+        expect(spyGetDay).toBeCalled();
+        expect(spyServerTz).toBeCalled();
+        expect(output).toBe('2020-10-06 14:30:00');
+      });
     });
 
-    describe('Conditions = Is close time provided: TRUE / Is it before close time: FALSE / Is it before 22:30: TRUE', () => {
+    describe('Conditions = Is close time provided: TRUE / Is it before close time: FALSE / Is it before Spectra Operating Hours: TRUE', () => {
       const cloneAlert: IAlertDataWithResults = Object.assign({ testResults: [] }, alert);
       const cloneFacility: IFacilityDetails = Object.assign({}, facility);
       cloneAlert.tier = 2;
@@ -125,7 +161,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier Aki)', () 
       cloneFacility.closeTimeSat = '1899-12-30 17:00:00';
       cloneFacility.closeTimeTTHS = '1899-12-30 17:00:00';
 
-      it('should retuen 22:30 current day', async () => {
+      it('should return Spectra Operating Open Hours current day', async () => {
         const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
           return '2020-10-05 21:00:00';
         });
