@@ -11,7 +11,6 @@ import { addOneDay, addOneHour, formatToTenAndHalfPm } from '../utils';
 export default (
   currentLocalTime: string,
   currentSpectraCloseTime: string,
-  nextSpectraCloseTime: string,
   nextSpectraOpenTime: string,
   facility: IFacilityDetails,
 ): string | null => {

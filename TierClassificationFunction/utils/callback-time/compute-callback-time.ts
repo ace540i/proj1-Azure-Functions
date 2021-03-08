@@ -25,7 +25,6 @@ export const computeCallbackTime = async (
       callBackTime = conditionTier1(
         currentLocalTime,
         spectraLocalOperatingHours.currentCloseTime,
-        spectraLocalOperatingHours.nextCloseTime,
         spectraLocalOperatingHours.nextOpenTime,
         facility,
       );
@@ -42,7 +41,6 @@ export const computeCallbackTime = async (
       callBackTime = conditionTierAki(
         currentLocalTime,
         spectraLocalOperatingHours.currentCloseTime,
-        spectraLocalOperatingHours.nextCloseTime,
         spectraLocalOperatingHours.nextOpenTime,
         facility,
       );

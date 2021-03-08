@@ -11,7 +11,6 @@ import { addFourHours, addOneDay, formatToTenAndHalfPm, isBeforeTenAndHalfPm } f
 export default (
   currentLocalTime: string,
   currentSpectraCloseTime: string,
-  nextSpectraCloseTime: string,
   nextSpectraOpenTime: string,
   facility: IFacilityDetails,
 ): string | null => {
