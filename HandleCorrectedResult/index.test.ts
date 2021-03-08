@@ -13,12 +13,11 @@ import {
 } from '../types';
 import handleCorrectedResult from './index';
 import * as functions from './utils/functions';
-import { IFacilityDetails } from '../types/IFacilityDetails';
+import { DayTypeEnum, IFacilityDetails } from '../types';
+import { QueueStatusReasonEnum } from '../types/AlertHistoryEnums';
 import * as apiClient from '../services/api-client';
 import { IClassificationRule } from '../TierClassificationFunction/types';
-import { QueueStatusReasonEnum } from '../types/AlertHistoryEnums';
 import * as alertsUtils from '../TierClassificationFunction/utils/alerts';
-import { DayTypeEnum } from '../types/DayTypeEnum';
 
 const classifierInstance = {
   classify: jest.fn(),

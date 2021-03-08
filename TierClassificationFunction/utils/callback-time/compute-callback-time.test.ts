@@ -1,8 +1,7 @@
-import { IAlertDataWithResults } from '../../../types';
+import { DayTypeEnum, IAlertDataWithResults } from '../../../types';
 import { computeCallbackTime } from './compute-callback-time';
 import { facility, alert } from './set-callback-time-test/alert-facility-test';
 import * as apiClient from '../../../services/api-client';
-import { DayTypeEnum } from '../../../types/DayTypeEnum';
 
 describe('TierClassification - CallBackTime - set-callback-time', () => {
   const spyApi = {

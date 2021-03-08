@@ -1,4 +1,4 @@
-import { IFacilityDetails } from '../../../../types/IFacilityDetails';
+import { IFacilityDetails } from '../../../../types';
 import {
   timeCloseProvided,
   isBeforeCloseTime,

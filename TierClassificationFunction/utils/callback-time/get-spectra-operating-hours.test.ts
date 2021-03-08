@@ -1,7 +1,7 @@
 import moment from 'moment';
 import { getSpectraOperatingHours } from './get-spectra-operating-hours';
 import * as apiClient from '../../../services/api-client';
-import { DayTypeEnum } from '../../../types/DayTypeEnum';
+import { DayTypeEnum } from '../../../types';
 import { formatMoment } from './utils';
 import * as utils from './utils';
 

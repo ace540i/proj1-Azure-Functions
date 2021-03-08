@@ -1,11 +1,9 @@
-import { IAlertDataWithResults } from '../../../../types';
-import { IFacilityDetails } from '../../../../types/IFacilityDetails';
+import { DayTypeEnum, IFacilityDetails, IAlertDataWithResults } from '../../../../types';
 import { computeCallbackTime } from '../compute-callback-time';
 import * as apiClient from '../../../../services/api-client';
 import * as utils from '../utils';
 import * as spectraOperatingHours from '../get-spectra-operating-hours';
 import { alert, facility } from './alert-facility-test';
-import { DayTypeEnum } from '../../../../types/DayTypeEnum';
 
 describe('TierClassification - CallBackTime - set-callback-time (Tier 1)', () => {
   const spyGetDay = jest.spyOn(utils, 'getDay').mockImplementation(() => {
