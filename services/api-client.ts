@@ -11,6 +11,7 @@ import {
   ILockedFacilityDTO,
   ILockedProblemsDTO,
   INonEligibleProblem,
+  IOperatingHoursDTO,
   ISavedTestResult,
   ProblemStatusEnum,
   ProblemStatusReasonEnum,
@@ -501,6 +502,15 @@ export const fetchAllLockedProblems = async (): Promise<ILockedProblemsDTO[]> =>
 export const batchRemoveLockedProblems = async (problemIds: number[]): Promise<{ status: 'deleted' }> => {
   try {
     const { data } = await httpClient.post(`/api/v1/locked-problems/batch-delete`, { ids: problemIds });
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const fetchCSOperatingHours = async (date?: string): Promise<IOperatingHoursDTO> => {
+  try {
+    const { data } = await httpClient.get('/api/v1/administration/operating-hours', { params: date });
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);

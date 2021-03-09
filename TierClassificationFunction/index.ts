@@ -100,7 +100,7 @@ const classifySubGroup = async (
     tags,
     alertType,
     classificationReason: reasoningSteps.join(' '),
-    callBackByTime: computeCallbackTime(highestTier.tierLevel, patientType, facility),
+    callBackByTime: await computeCallbackTime(highestTier.tierLevel, patientType, facility),
   };
 
   context.log('Sending alert with tier: ', highestTier.tierLevel);

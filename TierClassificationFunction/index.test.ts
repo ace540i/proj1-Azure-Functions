@@ -36,7 +36,7 @@ describe('Function: Tier Classification', () => {
 
   const createOrUpdateSpy = jest.spyOn(alertUtils, 'pushAlertToPlac');
 
-  jest.spyOn(callBackTime, 'computeCallbackTime').mockReturnValue('2020-04-01 10:30:00');
+  jest.spyOn(callBackTime, 'computeCallbackTime').mockResolvedValue('2020-04-01 10:30:00');
 
   describe('If payload is not a valid array', () => {
     it('should log a message if payload is not a array', async () => {

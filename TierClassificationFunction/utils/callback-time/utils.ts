@@ -18,7 +18,7 @@ export const isBeforeTenAndHalfPm = (currentTime: string): boolean =>
 export const getDay = (timeZone: string): string => moment().tz(timeZone).format('dddd');
 
 export const formatToTenAndHalfPm = (currentLocalTime: string): string =>
-  formatMoment(moment(`${moment(currentLocalTime).format('YYYY-MM-DD')} 22:30:00`));
+  formatMoment(moment(currentLocalTime).set({ hour: 22, minute: 30, second: 0 }));
 
 export const formatMoment = (momentDateTime: moment.Moment): string => momentDateTime.format(dateFormat);
 

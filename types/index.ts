@@ -1,6 +1,8 @@
 export * from './alerts';
 export * from './AlertTypesEnum';
 export * from './AbnormalFlagEnum';
+export * from './DayTypeEnum';
+export * from './IFacilityDetails';
 export * from './GenderEnum';
 export * from './HubLocationEnum';
 export * from './INonEligibleMessage';
@@ -9,6 +11,7 @@ export * from './IProblemTypeLookup';
 export * from './LocationEnum';
 export * from './LockedFacilities';
 export * from './LockedProblems';
+export * from './OperatingHours';
 export * from './ProblemDataDTO';
 export * from './problem';
 export * from './ProblemTypesEnum';
