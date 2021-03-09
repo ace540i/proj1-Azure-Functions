@@ -3,8 +3,8 @@ import { ResultDataDTO } from '../../../types';
 import { IClassificationRule, IEngineRule } from '../../types';
 import * as apiClient from '../../../services/api-client';
 import { formatClassificationRuleForEngine } from './rules';
-import { getSubtestClassification } from './rules-parser';
-import { TierResult } from './types';
+import { getSubtestClassification, getExceptionTier } from './rules-parser';
+import { TestResultTiers, TierResult } from './types';
 
 const abnormalTiersByFlag: Record<string, number> = {
   AA: 2,
@@ -27,6 +27,9 @@ export default class ResultClassifier {
   // Abnormal Flag tiers are defined if Abnormal Flag for the result record is one of AA, AL, AH, EL, EH.
   protected abnormalTier = 0;
 
+  // Tier computed by exception rules, leave 'null' if no exception applies
+  protected exceptionTier: number | null = null;
+
   protected hasClassified = false;
 
   protected pushReasoningStep(text: string): void {
@@ -47,14 +50,25 @@ export default class ResultClassifier {
     this.evaluateCustomTier(resultItem);
     await this.evaluateComputedTier(resultItem, resultGroup, facilityType, patientType);
 
+    const highestTier = this.getHighestTier();
+    const highestTierLevel = highestTier ? highestTier.tierLevel : 0;
+
+    await this.evaluateExceptionTier(
+      resultItem,
+      {
+        highestTier: highestTierLevel,
+        customTier: this.customTier,
+        computedTier: this.computedTier,
+        abnormalTier: this.abnormalTier,
+      },
+      facilityType,
+      patientType,
+    );
+
     this.hasClassified = true;
   }
 
-  getHighestTier(): TierResult | null {
-    if (!this.hasClassified) {
-      throw new Error('You must run classify() method before getting highest tier.');
-    }
-
+  protected getHighestTier(): TierResult | null {
     const tiers: TierResult[] = [];
 
     if (this.computedTier > 0) {
@@ -84,6 +98,21 @@ export default class ResultClassifier {
     }
 
     return null;
+  }
+
+  getFinalTier(): TierResult | null {
+    if (!this.hasClassified) {
+      throw new Error('You must run classify() method before getting highest tier.');
+    }
+
+    if (this.exceptionTier) {
+      return {
+        tierType: 'exception',
+        tierLevel: this.exceptionTier,
+      };
+    }
+
+    return this.getHighestTier();
   }
 
   protected evaluateAbnormalTier(resultItem: ResultDataDTO): void {
@@ -133,6 +162,22 @@ export default class ResultClassifier {
     }
   }
 
+  protected async evaluateExceptionTier(
+    resultItem: ResultDataDTO,
+    tiers: TestResultTiers,
+    facilityType: number,
+    patientType: number,
+  ): Promise<void> {
+    const engineRules: IEngineRule[] = await this.getExceptionRules(resultItem, facilityType, patientType);
+
+    const tier = await getExceptionTier(resultItem, engineRules, tiers);
+
+    if (tier > 0) {
+      this.exceptionTier = tier;
+      this.pushReasoningStep(`Subtest ${resultItem.testCode} has Tier ${tier} from exception rules.`);
+    }
+  }
+
   /**
    * Get Tier classification by
    * 1) facility type
@@ -164,6 +209,43 @@ export default class ResultClassifier {
     if (Array.isArray(dbRules) && dbRules.length > 0) {
       this.pushReasoningStep(
         `Evaluating subtest ${resultItem.testCode} with rules: ${dbRules
+          .map((rule) => `${rule.id} (tier ${rule.tier})`)
+          .join(', ')}.`,
+      );
+
+      for (const dbRule of dbRules) {
+        try {
+          engineRules.push(formatClassificationRuleForEngine(dbRule));
+        } catch (e) {
+          this.pushReasoningStep(`Rule ${dbRule.id} is invalid and will be ignored.`);
+        }
+      }
+    }
+
+    return engineRules;
+  }
+
+  protected async getExceptionRules(
+    resultItem: ResultDataDTO,
+    facilityType: number,
+    patientType: number,
+  ): Promise<IEngineRule[]> {
+    let dbRules: IClassificationRule[] = await apiClient.fetchExceptionRules(
+      facilityType,
+      patientType,
+      resultItem.compoundTestCode,
+      'T',
+    );
+
+    if (!dbRules || (dbRules && dbRules.length === 0)) {
+      dbRules = await apiClient.fetchExceptionRules(facilityType, patientType, resultItem.testCode, 'A');
+    }
+
+    const engineRules: IEngineRule[] = [];
+
+    if (Array.isArray(dbRules) && dbRules.length > 0) {
+      this.pushReasoningStep(
+        `Evaluating subtest ${resultItem.testCode} with exception rules: ${dbRules
           .map((rule) => `${rule.id} (tier ${rule.tier})`)
           .join(', ')}.`,
       );

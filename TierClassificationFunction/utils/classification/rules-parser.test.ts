@@ -1,6 +1,8 @@
 import * as testRules from '../testing-data/testing-classification-rules';
-import { getSubtestClassification } from './rules-parser';
+import * as testingExceptionRules from '../testing-data/testing-exception-rules';
+import { getExceptionTier, getSubtestClassification } from './rules-parser';
 import { ResultDataDTO } from '../../../types';
+import { TestResultTiers } from './types';
 
 describe('Classification Methods', () => {
   describe('Method: getSubtestClassification()', () => {
@@ -379,6 +381,32 @@ describe('Classification Methods', () => {
         // then
         expect(output).toBe(3);
       });
+    });
+  });
+
+  describe('method: getExceptionTier()', () => {
+    it('should keep given test in Tier 4 even if having a Custom Tier 3', async () => {
+      // given
+
+      const resultData = {
+        testCode: '124',
+        compoundTestCode: '124',
+      };
+
+      const tiers: TestResultTiers = {
+        highestTier: 3,
+        customTier: 3,
+        computedTier: 4,
+        abnormalTier: 0,
+      };
+
+      const rules = testingExceptionRules.rulesFor124;
+
+      // when
+      const output = await getExceptionTier(resultData as ResultDataDTO, rules, tiers);
+
+      // then
+      expect(output).toBe(4);
     });
   });
 });

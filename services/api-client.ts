@@ -143,6 +143,27 @@ export const fetchClassificationRules = async (
   }
 };
 
+export const fetchExceptionRules = async (
+  facilityType: number,
+  patientType: number,
+  testCode: string,
+  codeType: string,
+): Promise<IClassificationRule[]> => {
+  try {
+    const { data } = await httpClient.get('/api/v1/exception-rules/applicable-rules', {
+      params: {
+        facilityType,
+        patientType,
+        resultTestCode: testCode,
+        codeType,
+      },
+    });
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
 export const createAlert = async (alert: ICreateAlertDTO): Promise<IAlertDTO> => {
   try {
     const { data } = await httpClient.post('/api/v1/alerts', alert);

@@ -25,7 +25,7 @@ export default class ResultGroupClassifier {
       const itemClassifier = new ResultClassifier();
       await itemClassifier.classify(resultItem, resultGroup, facilityType, patientType);
 
-      const tierResult = itemClassifier.getHighestTier();
+      const tierResult = itemClassifier.getFinalTier();
 
       if (tierResult) {
         this.tiers.push(tierResult);
