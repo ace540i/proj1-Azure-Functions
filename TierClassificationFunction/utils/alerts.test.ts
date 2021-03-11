@@ -63,7 +63,7 @@ describe('Tier Classification / Utils / Alerts', () => {
     it('should UPDATE alert if existing alert found', async () => {
       // given
       spyApi.createAlert.mockReset();
-      spyApi.updateAlert.mockReset();
+      spyApi.updateAlert.mockReset().mockResolvedValue({} as IAlertDTO);
       spyApi.getExistingAlertForResultCode.mockReset().mockResolvedValue({ id: 123 } as IAlertDTO);
 
       // when

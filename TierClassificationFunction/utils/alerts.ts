@@ -12,6 +12,7 @@ import { QueueStatusEnum, QueueStatusReasonEnum } from '../../types/AlertHistory
 import { QueueStatusEnum as AlertQueueStatusEnum } from '../../types';
 import { computeCallbackTime } from './callback-time/compute-callback-time';
 import { isTier1Exception } from '../index';
+import { hasAlertChanged } from '../../HandleCorrectedResult/utils/functions';
 
 export const pushAlertToPlac = async (alert: IAlertDataWithResults): Promise<IAlertDTO> => {
   const savedAlert = await createOrUpdateAlert(omit(alert, 'testResults'), alert.testResults[0].resultTestCode);
@@ -33,10 +34,22 @@ export const createOrUpdateAlert = async (alert: ICreateAlertDTO, resultTestCode
     existingAlert = await apiClient.getExistingAlertForResultCode(alert, resultTestCode);
   }
 
-  let savedAlert;
+  let savedAlert: IAlertDTO;
 
   if (existingAlert) {
     savedAlert = await apiClient.updateAlert(existingAlert.id, alert);
+
+    if (hasAlertChanged(existingAlert, savedAlert)) {
+      await apiClient.createAlertHistoryItem({
+        alertId: savedAlert.id,
+        user: 'System',
+        contactName: null,
+        userNotes: `Alert/exception updated from ${existingAlert.tier} to ${savedAlert.tier}`,
+        callBackByTime: savedAlert.callBackByTime,
+        queueStatus: savedAlert.queueStatus,
+        queueStatusReason: QueueStatusReasonEnum.RECEIVED,
+      });
+    }
   } else {
     savedAlert = await apiClient.createAlert(alert);
   }
