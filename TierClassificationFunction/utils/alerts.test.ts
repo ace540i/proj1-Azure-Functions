@@ -1,6 +1,16 @@
-import { IACTestResult, IAlertDTO, IAlertHistoryItemDTO, ICreateAlertDTO, ISavedTestResult } from '../../types';
+import {
+  IACTestResult,
+  IAlertDataWithResults,
+  IAlertDTO,
+  IAlertHistoryItemDTO,
+  ICreateAlertDTO,
+  IFacilityDetails,
+  ISavedTestResult,
+  QueueStatusEnum,
+} from '../../types';
 import * as apiClient from '../../services/api-client';
-import { createAlertHistoryItem, createOrUpdateAlert, createOrUpdateTestResult } from './alerts';
+import { applyTier1Exception, createAlertHistoryItem, createOrUpdateAlert, createOrUpdateTestResult } from './alerts';
+import * as callbackTimeUtils from './callback-time/compute-callback-time';
 
 describe('Tier Classification / Utils / Alerts', () => {
   const spyApi = {
@@ -15,6 +25,8 @@ describe('Tier Classification / Utils / Alerts', () => {
       .spyOn(apiClient, 'createAlertHistoryItem')
       .mockResolvedValue({} as IAlertHistoryItemDTO),
   };
+
+  jest.spyOn(callbackTimeUtils, 'computeCallbackTime').mockResolvedValue('2021-03-02T12:11:00.000Z');
 
   describe('Method: createOrUpdateAlert()', () => {
     let fakeAlert: ICreateAlertDTO = {} as ICreateAlertDTO;
@@ -127,6 +139,159 @@ describe('Tier Classification / Utils / Alerts', () => {
         callBackByTime: null,
         queueStatus: 3,
         queueStatusReason: 9,
+      });
+    });
+  });
+
+  describe('Method: applyTier1Exception()', () => {
+    const patientType = 3;
+    const facility = {
+      hlabNum: 'A100200',
+    } as IFacilityDetails;
+
+    const baseAlert = {
+      requisitionId: 'QS0303A',
+      patientId: '8000900',
+      orderTestCode: '123',
+    } as IAlertDataWithResults;
+
+    describe('If test code is not in exception list', () => {
+      it('should return given alert as-is', async () => {
+        // when
+        const output = await applyTier1Exception(baseAlert, patientType, facility);
+
+        // then
+        expect(output).toEqual(baseAlert);
+      });
+    });
+
+    describe('If Alert if not Tier 1', () => {
+      it('should return given alert as-is', async () => {
+        // given
+
+        const alert = {
+          ...baseAlert,
+          orderTestCode: '777',
+          tier: 2,
+        };
+
+        // when
+        const output = await applyTier1Exception(alert, patientType, facility);
+
+        // then
+        expect(output).toEqual(alert);
+      });
+    });
+
+    describe('If TestCode is listed and Alert is tier 1', () => {
+      it('should fetch existing alert', async () => {
+        // given
+
+        const alert = {
+          ...baseAlert,
+          orderTestCode: '777',
+          tier: 1,
+          orderMethod: 'MICRO',
+        };
+
+        spyApi.getExistingAlert.mockReset();
+
+        // when
+        await applyTier1Exception(alert, patientType, facility);
+
+        // then
+        expect(spyApi.getExistingAlert).toHaveBeenCalledTimes(1);
+        expect(spyApi.getExistingAlert).toHaveBeenCalledWith(alert);
+      });
+
+      describe('If no existing alert found', () => {
+        it('should return alert as-is', async () => {
+          // given
+
+          const alert = {
+            ...baseAlert,
+            orderTestCode: '777',
+            tier: 1,
+            orderMethod: 'MICRO',
+          };
+
+          spyApi.getExistingAlert.mockReset().mockResolvedValue(null);
+
+          // when
+          const output = await applyTier1Exception(alert, patientType, facility);
+
+          // then
+          expect(output).toEqual(alert);
+        });
+      });
+
+      describe('If existing alert is found', () => {
+        describe('If existing alert is DONE', () => {
+          it('should downgrade to Tier 2 and recompute callback time', async () => {
+            // given
+
+            const alert = {
+              ...baseAlert,
+              orderTestCode: '777',
+              tier: 1,
+              orderMethod: 'MICRO',
+            };
+
+            const existingAlert = {
+              id: 123,
+              tags: [],
+              tier: 1,
+              queueStatus: QueueStatusEnum.DONE,
+              callBackByTime: '2021-03-01T15:30:00.000Z',
+            } as IAlertDTO;
+
+            spyApi.getExistingAlert.mockReset().mockResolvedValue(existingAlert);
+
+            // when
+            const output = await applyTier1Exception(alert, patientType, facility);
+
+            // then
+            expect(output).toEqual({
+              ...alert,
+              tier: 2,
+              queueStatus: QueueStatusEnum.CALL,
+              callBackByTime: '2021-03-02T12:11:00.000Z',
+            });
+          });
+        });
+
+        describe('If existing alert is NOT DONE', () => {
+          it('should keep its existing status and callback time', async () => {
+            // given
+
+            const alert = {
+              ...baseAlert,
+              orderTestCode: '777',
+              tier: 1,
+              orderMethod: 'MICRO',
+            };
+
+            const existingAlert = {
+              id: 123,
+              tags: [],
+              queueStatus: QueueStatusEnum.CALLBACK,
+              callBackByTime: '2021-03-01T15:30:00.000Z',
+            } as IAlertDTO;
+
+            spyApi.getExistingAlert.mockReset().mockResolvedValue(existingAlert);
+
+            // when
+            const output = await applyTier1Exception(alert, patientType, facility);
+
+            // then
+            expect(output).toEqual({
+              ...alert,
+              tier: 1,
+              queueStatus: QueueStatusEnum.CALLBACK,
+              callBackByTime: '2021-03-01T15:30:00.000Z',
+            });
+          });
+        });
       });
     });
   });

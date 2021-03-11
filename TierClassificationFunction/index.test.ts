@@ -36,6 +36,7 @@ describe('Function: Tier Classification', () => {
   };
 
   const createOrUpdateSpy = jest.spyOn(alertUtils, 'pushAlertToPlac');
+  const applyTier1Exceptions = jest.spyOn(alertUtils, 'applyTier1Exception');
 
   jest.spyOn(callBackTime, 'computeCallbackTime').mockResolvedValue('2020-04-01 10:30:00');
 
@@ -374,9 +375,10 @@ describe('Function: Tier Classification', () => {
   });
 
   describe('If test HAS been classified', () => {
-    it('should create alert with highest tier', async () => {
-      // given
+    let payload;
+    let alertSpy;
 
+    beforeEach(() => {
       spyApi.getFacilityByHlabNumAndAccountNum.mockResolvedValue({
         intExtStudy: 'I',
       } as IFacilityDetails);
@@ -394,7 +396,7 @@ describe('Function: Tier Classification', () => {
         .mockResolvedValueOnce(3)
         .mockResolvedValueOnce(2);
 
-      const alertSpy = createOrUpdateSpy.mockReset().mockResolvedValue({ id: 999 } as IAlertDTO);
+      alertSpy = createOrUpdateSpy.mockReset().mockResolvedValue({ id: 999 } as IAlertDTO);
 
       jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
         requisitionId: '1',
@@ -402,7 +404,7 @@ describe('Function: Tier Classification', () => {
         orderTestCode: '3',
       } as IAlertDataWithResults);
 
-      const payload = [
+      payload = [
         {
           receivingFacility1: 123,
           eastWestFlag: 'SE',
@@ -422,7 +424,9 @@ describe('Function: Tier Classification', () => {
           orderMethod: 'MICRO',
         },
       ];
+    });
 
+    it('should create alert with highest tier', async () => {
       // when
       await tierClassificationFunction(context, payload);
 
@@ -438,6 +442,14 @@ describe('Function: Tier Classification', () => {
         classificationReason: expect.any(String),
         alertType: AlertTypesEnum.NORMAL,
       });
+    });
+
+    it('should apply Tier 1 exceptions', async () => {
+      // when
+      await tierClassificationFunction(context, payload);
+
+      // then
+      expect(applyTier1Exceptions).toHaveBeenCalled();
     });
   });
 

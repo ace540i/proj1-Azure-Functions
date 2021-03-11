@@ -1,7 +1,17 @@
 import { omit } from 'lodash';
-import { IACTestResult, IAlertDTO, IAlertDataWithResults, ICreateAlertDTO, ISavedTestResult } from '../../types';
+import {
+  IACTestResult,
+  IAlertDTO,
+  IAlertDataWithResults,
+  ICreateAlertDTO,
+  ISavedTestResult,
+  IFacilityDetails,
+} from '../../types';
 import * as apiClient from '../../services/api-client';
 import { QueueStatusEnum, QueueStatusReasonEnum } from '../../types/AlertHistoryEnums';
+import { QueueStatusEnum as AlertQueueStatusEnum } from '../../types';
+import { computeCallbackTime } from './callback-time/compute-callback-time';
+import { isTier1Exception } from '../index';
 
 export const pushAlertToPlac = async (alert: IAlertDataWithResults): Promise<IAlertDTO> => {
   const savedAlert = await createOrUpdateAlert(omit(alert, 'testResults'), alert.testResults[0].resultTestCode);
@@ -61,4 +71,45 @@ export const createAlertHistoryItem = async (alertId: number): Promise<void> => 
     queueStatus: QueueStatusEnum.RECEIVED,
     queueStatusReason: QueueStatusReasonEnum.RECEIVED,
   });
+};
+
+export const applyTier1Exception = async (
+  alert: IAlertDataWithResults,
+  patientType: number,
+  facility: IFacilityDetails,
+): Promise<IAlertDataWithResults> => {
+  if (isTier1Exception(alert) && alert.orderMethod.toLowerCase() === 'micro') {
+    const existingAlert = await apiClient.getExistingAlert(alert);
+
+    if (!existingAlert) {
+      return alert;
+    }
+
+    if (
+      existingAlert.queueStatus === AlertQueueStatusEnum.CALL ||
+      existingAlert.queueStatus === AlertQueueStatusEnum.CALLBACK
+    ) {
+      // Alert should be Tier 1, and should maintain its current QueueStatus and CallBackByTime
+
+      return {
+        ...alert,
+        queueStatus: existingAlert.queueStatus,
+        callBackByTime: existingAlert.callBackByTime,
+      };
+    } else if (existingAlert.queueStatus === AlertQueueStatusEnum.DONE) {
+      // Alert should be downgraded to Tier 2, callback time should be recalculated
+      alert.tier = 2;
+      alert.queueStatus = AlertQueueStatusEnum.CALL;
+      alert.callBackByTime = await computeCallbackTime(2, patientType, facility);
+
+      return {
+        ...alert,
+        tier: 2,
+        queueStatus: AlertQueueStatusEnum.CALL,
+        callBackByTime: await computeCallbackTime(2, patientType, facility),
+      };
+    }
+  }
+
+  return alert;
 };

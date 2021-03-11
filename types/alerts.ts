@@ -28,6 +28,7 @@ export interface ICreateAlertDTO {
   tags: string[];
   alertType: number;
   classificationReason: string;
+  queueStatus?: number;
 }
 
 export interface IAlertDataWithResults extends ICreateAlertDTO {

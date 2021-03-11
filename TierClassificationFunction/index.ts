@@ -1,11 +1,11 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { AlertTypesEnum, IAlertDataWithResults, ResultDataDTO } from '../types';
+import { AlertTypesEnum, IAlertDataWithResults, ICreateAlertDTO, ResultDataDTO } from '../types';
 import { createAlertObjectFromResultItem } from './utils/mapper-ac-alert';
 import * as apiClient from '../services/api-client';
 import { getFacilityTypeValue, getPatientTypeValue } from './utils/enum-mappers';
 import { sendToServiceBusQueue, sendToServiceBusTopic } from '../utils/serviceBus';
 import { computeTags } from './utils/tags';
-import { pushAlertToPlac } from './utils/alerts';
+import { applyTier1Exception, pushAlertToPlac } from './utils/alerts';
 import { IFacilityDetails } from '../types/IFacilityDetails';
 import { computeCallbackTime } from './utils/callback-time/compute-callback-time';
 import ResultGroupClassifier from './utils/classification/ResultGroupClassifier';
@@ -94,7 +94,7 @@ const classifySubGroup = async (
 
   reasoningSteps.push(`Alert classified as Tier ${highestTier.tierLevel}.`);
 
-  const alert: IAlertDataWithResults = {
+  let alert: IAlertDataWithResults = {
     ...createAlertObjectFromResultItem(groupedResults),
     tier: highestTier.tierLevel,
     tags,
@@ -104,6 +104,10 @@ const classifySubGroup = async (
   };
 
   context.log('Sending alert with tier: ', highestTier.tierLevel);
+
+  // Step 4C: apply exceptions for culture results updated after moved to DONE status
+
+  alert = await applyTier1Exception(alert, patientType, facility);
 
   try {
     const savedAlert = await pushAlertToPlac(alert);
@@ -149,6 +153,14 @@ const classifySubGroup = async (
     // Make sure to rethrow the exception so that Azure can handle it
     throw e;
   }
+};
+
+export const isTier1Exception = (alert: ICreateAlertDTO): boolean => {
+  // These test codes must be reported as tier 1 only if existing alert is still in CALL / CALLBACK status
+  const tier1Exceptions = ['750', '750A', '750B', '764', '736', '777'];
+  const doesTestCodeMatch = tier1Exceptions.includes(alert.orderTestCode);
+
+  return doesTestCodeMatch && alert.tier === 1;
 };
 
 export default tierClassificationFunction;
