@@ -1,5 +1,5 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { AlertTypesEnum, IAlertDataWithResults, ICreateAlertDTO, ResultDataDTO } from '../types';
+import { AlertTypesEnum, IAlertDataWithResults, ResultDataDTO } from '../types';
 import { createAlertObjectFromResultItem } from './utils/mapper-ac-alert';
 import * as apiClient from '../services/api-client';
 import { getFacilityTypeValue, getPatientTypeValue } from './utils/enum-mappers';
@@ -153,14 +153,6 @@ const classifySubGroup = async (
     // Make sure to rethrow the exception so that Azure can handle it
     throw e;
   }
-};
-
-export const isTier1Exception = (alert: ICreateAlertDTO): boolean => {
-  // These test codes must be reported as tier 1 only if existing alert is still in CALL / CALLBACK status
-  const tier1Exceptions = ['750', '750A', '750B', '764', '736', '777'];
-  const doesTestCodeMatch = tier1Exceptions.includes(alert.orderTestCode);
-
-  return doesTestCodeMatch && alert.tier === 1;
 };
 
 export default tierClassificationFunction;

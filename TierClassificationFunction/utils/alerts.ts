@@ -11,7 +11,6 @@ import * as apiClient from '../../services/api-client';
 import { QueueStatusEnum, QueueStatusReasonEnum } from '../../types/AlertHistoryEnums';
 import { QueueStatusEnum as AlertQueueStatusEnum } from '../../types';
 import { computeCallbackTime } from './callback-time/compute-callback-time';
-import { isTier1Exception } from '../index';
 import { hasAlertChanged } from '../../HandleCorrectedResult/utils/functions';
 
 export const pushAlertToPlac = async (alert: IAlertDataWithResults): Promise<IAlertDTO> => {
@@ -125,4 +124,12 @@ export const applyTier1Exception = async (
   }
 
   return alert;
+};
+
+const isTier1Exception = (alert: ICreateAlertDTO): boolean => {
+  // These test codes must be reported as tier 1 only if existing alert is still in CALL / CALLBACK status
+  const tier1Exceptions = ['750', '750A', '750B', '764', '736', '777'];
+  const doesTestCodeMatch = tier1Exceptions.includes(alert.orderTestCode);
+
+  return doesTestCodeMatch && alert.tier === 1;
 };

@@ -125,6 +125,7 @@ describe('Tier Classification / Utils / Alerts', () => {
     it('should sent proper data to API', async () => {
       // given
       const alertId = 118;
+      spyApi.createAlertHistoryItem.mockReset();
 
       // when
       await createAlertHistoryItem(alertId);
