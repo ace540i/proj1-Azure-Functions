@@ -29,7 +29,6 @@ export const mappingACAlert: MapperObject = {
   labLocation: (data: Record<string, any>): number => enumValueToIndex(LocationValues, data.eastWestFlag),
   hlabFacilityNumber: 'receivingFacility1',
   hlabFacilityAccountNumber: 'receivingFacility2',
-  resultComments: 'resultComments',
   reportNotes: (data: Record<string, any>): string => (data.reportNotes ? data.reportNotes : ''),
   physicianNPI: 'npi',
   physicianName: 'orderingPhysicianName',
