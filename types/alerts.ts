@@ -18,7 +18,6 @@ export interface ICreateAlertDTO {
   labLocation: number;
   hlabFacilityNumber: string;
   hlabFacilityAccountNumber: string;
-  resultComments: string;
   reportNotes: string;
   physicianNPI: string;
   physicianName: string;
