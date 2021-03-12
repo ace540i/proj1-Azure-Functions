@@ -22,6 +22,9 @@ const HandleGenerateImmediatePdfFunction: AzureFunction = async function (
   try {
     const rightFaxData: RightFax[] = await apiClient.generateImmediatePdf(pdf);
 
+    context.log(`Have generate: ${rightFaxData.length} PDF`);
+    context.log(`Should send PDF to rightfax: ${message.shouldSendFax ? 'YES' : 'NO'}`);
+
     if (message.shouldSendFax) {
       await sendToServiceBusTopic(process.env.RIGHT_FAX_JOB_REPORT_TOPIC, rightFaxData);
     }
