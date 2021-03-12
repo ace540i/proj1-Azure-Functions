@@ -15,7 +15,6 @@ const alert: Partial<IAlertDataWithResults> = {
   hlabFacilityNumber: 'A103770',
   hlabFacilityAccountNumber: '12870W',
   labLocation: 1,
-  resultComments: null,
   reportNotes: '',
   physicianNPI: '1801864020',
   physicianName: 'DHINDSA, HARPREET, S',

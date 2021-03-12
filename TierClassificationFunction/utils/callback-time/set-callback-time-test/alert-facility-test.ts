@@ -1,5 +1,4 @@
-import { ICreateAlertDTO } from '../../../../types';
-import { IFacilityDetails } from '../../../../types/IFacilityDetails';
+import { ICreateAlertDTO, IFacilityDetails } from '../../../../types';
 
 export const alert: ICreateAlertDTO = {
   requisitionId: 'REQ1234',
@@ -12,7 +11,6 @@ export const alert: ICreateAlertDTO = {
   hlabFacilityNumber: 'A103770',
   hlabFacilityAccountNumber: '12870W',
   labLocation: 1,
-  resultComments: '',
   reportNotes: '',
   physicianNPI: '1801864020',
   physicianName: 'DHINDSA, HARPREET, S',
