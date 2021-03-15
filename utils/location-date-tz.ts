@@ -30,7 +30,7 @@ export const getUTCDateByLocationTimezone = (
       break;
     case 'SE':
     default:
-      timezone = 'EST';
+      timezone = 'America/New_York';
   }
 
   // returns utc date based on lab timezone
