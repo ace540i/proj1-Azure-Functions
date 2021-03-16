@@ -8,6 +8,7 @@ import {
   ICreateAlertHistoryItemDTO,
   ICreateImmediatePdf,
   ICreateSummaryPdf,
+  ICreateSummaryPlPdf,
   ILockedFacilityDTO,
   ILockedProblemsDTO,
   INonEligibleProblem,
@@ -479,6 +480,15 @@ export const generateImmediatePdf = async (pdf: ICreateImmediatePdf): Promise<Ri
 export const generateSummaryPdf = async (pdf: ICreateSummaryPdf): Promise<boolean> => {
   try {
     const { data } = await httpClient.post(`/api/v1/alerts/pdf/summary`, pdf);
+    return data.status === 'success';
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const generateSummaryPlPdf = async (pdf: ICreateSummaryPlPdf): Promise<boolean> => {
+  try {
+    const { data } = await httpClient.post('/api/v1/problems/pdf', pdf);
     return data.status === 'success';
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);

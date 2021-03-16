@@ -1,8 +1,9 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { IProblemHubDataDTO, IProblemTypeLookupInfo, ICreateProblemLogDTO } from '../types';
+import { IProblemHubDataDTO, IProblemTypeLookupInfo, ICreateProblemLogDTO, IProblemLogDTO } from '../types';
 import { createOrUpdateProblem } from './utils/problems';
 import { createPlacProblemEntity } from './utils/mapper-plac-problem';
 import * as apiClient from '../services/api-client';
+import { sendToServiceBusQueue } from '../utils/serviceBus';
 
 const handleEligibleProblems: AzureFunction = async function (
   context: Context,
@@ -22,7 +23,10 @@ const handleEligibleProblems: AzureFunction = async function (
     const payload: ICreateProblemLogDTO = createPlacProblemEntity(problemItem, facilityItem, lookupItem);
 
     // Step 2: push problem to PLAC database
-    await createOrUpdateProblem(payload);
+    const problem: IProblemLogDTO = await createOrUpdateProblem(payload);
+
+    context.log.info(`Send problem: ${problem.id} to PL_REPORT_SUMMARY_QUEUE`);
+    sendToServiceBusQueue(process.env.PL_REPORT_SUMMARY_QUEUE, { id: problem.id });
   } catch (e) {
     context.log('[ERROR] Unable to create problem for given hub problem.', e.message);
     throw e;

@@ -5,3 +5,7 @@ export interface ICreateImmediatePdf {
 export interface ICreateSummaryPdf {
   alerts: number[];
 }
+
+export interface ICreateSummaryPlPdf {
+  ids: number[];
+}
