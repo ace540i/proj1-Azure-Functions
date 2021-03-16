@@ -14,4 +14,5 @@ export const mappingACTestResults: MapperObject = {
   referenceRange: 'referenceRange',
   abnormalFlag: (data: Record<string, any>): number => enumValueToIndex(AbnormalFlagValues, data.abnormalFlag),
   reportNotes: (data: Record<string, any>): string => (data.reportNotes ? data.reportNotes : ''),
+  orderControlReason: 'orderControlReason',
 };

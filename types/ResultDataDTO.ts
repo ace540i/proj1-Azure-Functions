@@ -52,6 +52,7 @@ export interface ResultDataDTO {
   orderMethod: string;
   specimenSource: string;
   eastWestFlag: 'SW' | 'SE' | 'SS';
+  orderControlReason: string;
 }
 
 export type GroupedResultData = Array<ResultDataDTO[]>;

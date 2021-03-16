@@ -5,13 +5,14 @@ import { parseResults } from './parse-results';
 import loadingRules from '../rules/loading-rules.json';
 import { ILoadingRule } from '../types';
 import { groupResults } from './group-results';
-import { sendBatchToServiceBus } from '../../utils/serviceBus';
+import { sendBatchToServiceBus, sendCanceledToServiceBus } from '../../utils/serviceBus';
 import { logLoadingRulesResults } from '../../TierClassificationFunction/utils/logger';
 
 export const pullAndProcessDataFromRR = async (
   context: Context,
   proxyRoute: string,
   startDate: string,
+  type: 'covid' | 'non-covid',
 ): Promise<void> => {
   // First step: get last updated items from RR
   let results: ResultDataDTO[] = [];
@@ -60,7 +61,7 @@ export const pullAndProcessDataFromRR = async (
   await Promise.all([
     sendBatchToServiceBus(groupedEligibleTests, process.env.TIER_CLASSIFICATION_TOPIC),
     sendBatchToServiceBus(groupedNonEligibleTests, process.env.NON_ELIGIBLE_TEST_TOPIC),
-    sendBatchToServiceBus(groupedCanceledTests, process.env.CANCELED_TEST_TOPIC),
+    sendCanceledToServiceBus(groupedCanceledTests, type),
     sendBatchToServiceBus(specimenConditions, process.env.SPECIMEN_CONDITION_TOPIC),
     sendBatchToServiceBus(groupedCorrectedResults, process.env.CORRECTED_RESULT_TOPIC),
   ]);

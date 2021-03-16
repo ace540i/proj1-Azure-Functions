@@ -1,23 +1,42 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { findExistingAlertForTestResult } from './utils/find-existing-alert';
-import { ResultDataDTO } from '../types';
-import { sendToServiceBusTopic } from '../utils/serviceBus';
-import { INonEligibleMessage } from '../types/INonEligibleMessage';
+import { CanceledTestMessage } from './types';
+import { getExistingAlert } from '../HandleCorrectedResult/utils/entities';
+import { discardResultData, isCancellationReasonReportable, loadResultData } from './utils/functions';
 
-const handleCanceledTest: AzureFunction = async function (context: Context, mySbMsg: any): Promise<void> {
-  context.log('ServiceBus topic trigger HandleCanceledTestFunction', mySbMsg);
+const handleCanceledTest: AzureFunction = async function (
+  context: Context,
+  message: CanceledTestMessage,
+): Promise<void> {
+  context.log('ServiceBus topic trigger HandleCanceledTestFunction', message);
 
-  const groupedCanceledTests: ResultDataDTO[] = mySbMsg as ResultDataDTO[];
+  const { resultData, type } = message;
 
-  const alert = await findExistingAlertForTestResult(groupedCanceledTests[0]);
+  const orderControlReason = resultData[0].orderControlReason || '';
+  const alert = await getExistingAlert(resultData[0]);
 
-  if (alert) {
-    // TODO
-    context.log('[Alert IS FOUND]');
-  } else {
-    const nonEligibleMessage: INonEligibleMessage = { reason: 'Cancelled test', resultData: groupedCanceledTests };
-    sendToServiceBusTopic(process.env.NON_ELIGIBLE_TEST_TOPIC, nonEligibleMessage);
+  if (type === 'covid') {
+    if (!alert && isCancellationReasonReportable(orderControlReason)) {
+      await loadResultData(resultData);
+      return;
+    } else if (
+      alert &&
+      isCancellationReasonReportable(orderControlReason) &&
+      orderControlReason !== 'Test(s) canceled per facility'
+    ) {
+      await loadResultData(resultData);
+      return;
+    }
+  } else if (
+    alert &&
+    isCancellationReasonReportable(orderControlReason) &&
+    orderControlReason !== 'Test(s) canceled per facility' &&
+    orderControlReason !== 'Canceled by Client'
+  ) {
+    await loadResultData(resultData);
+    return;
   }
+
+  await discardResultData('Cancelled test', resultData);
 };
 
 export default handleCanceledTest;

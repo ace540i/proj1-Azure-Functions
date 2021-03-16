@@ -11,7 +11,7 @@ const covidDataImporter: AzureFunction = async function (context: Context): Prom
 
   const startDate = userDefinedStartTime || computedStartTime;
 
-  await pullAndProcessDataFromRR(context, 'testresults/covid', startDate);
+  await pullAndProcessDataFromRR(context, 'testresults/covid', startDate, 'covid');
 };
 
 export default covidDataImporter;

@@ -1,54 +1,226 @@
 import { Context } from '@azure/functions';
-import serviceBusTopicTrigger from './index';
-import * as findExistingAlert from './utils/find-existing-alert';
-import * as serviceBus from '../utils/serviceBus';
+import handleCanceledTest from './index';
+import * as alertUtils from '../HandleCorrectedResult/utils/entities';
+import { CanceledTestMessage } from './types';
+import * as functions from './utils/functions';
+import { IAlertDTO, ResultDataDTO } from '../types';
 
-const testItems = [
-  {
-    requisitionId: '00001FS',
-    patientId: '8000044444',
-    accessionNo: '700111ZZZ',
-    compoundTestCode: '762',
-    testCode: '762D',
-    testName: 'Culture, Stool',
-    resultName: 'LEVOFLOXACIN',
-    textualNumericResult: '<=1',
-    orderMethod: 'HEMO',
-  },
-];
-
-const nonEligibleMessage = {
-  reason: 'Cancelled test',
-  resultData: [
-    {
-      requisitionId: '00001FS',
-      patientId: '8000044444',
-      accessionNo: '700111ZZZ',
-      compoundTestCode: '762',
-      testCode: '762D',
-      testName: 'Culture, Stool',
-      resultName: 'LEVOFLOXACIN',
-      textualNumericResult: '<=1',
-      orderMethod: 'HEMO',
-    },
-  ],
+const testItem = {
+  requisitionId: '00001FS',
+  patientId: '8000044444',
+  accessionNo: '700111ZZZ',
+  compoundTestCode: '762',
+  testCode: '762D',
+  testName: 'Culture, Stool',
+  resultName: 'LEVOFLOXACIN',
+  textualNumericResult: '<=1',
+  orderMethod: 'HEMO',
 };
 
-describe('Function: HandleCanceledTest', () => {
-  it('should call sendToServiceBusTopic if no alert exists', async () => {
-    const spyAlert = jest.spyOn(findExistingAlert, 'findExistingAlertForTestResult').mockResolvedValue(null);
-    const spyForward = jest.spyOn(serviceBus, 'sendToServiceBusTopic').mockReturnThis();
+const testItems = [testItem];
 
-    process.env.NON_ELIGIBLE_TEST_TOPIC = 'topic-name';
+describe('HandleCanceledTest', () => {
+  const context: Context = ({
+    log: jest.fn(),
+  } as unknown) as Context;
 
-    const log = jest.fn();
-    const context = {
-      log,
+  const discardResultData = jest.spyOn(functions, 'discardResultData').mockResolvedValue();
+  const loadResultData = jest.spyOn(functions, 'loadResultData').mockResolvedValue();
+  const getExistingAlert = jest.spyOn(alertUtils, 'getExistingAlert').mockResolvedValue(null);
+
+  describe('If result type is covid', () => {
+    const message: CanceledTestMessage = {
+      type: 'covid',
+      resultData: testItems as ResultDataDTO[],
     };
 
-    await serviceBusTopicTrigger((context as unknown) as Context, testItems);
+    beforeEach(() => {
+      discardResultData.mockReset();
+      loadResultData.mockReset();
+    });
 
-    expect(spyAlert).toBeCalled();
-    expect(spyForward).toBeCalledWith('topic-name', nonEligibleMessage);
+    describe('Straight cancellation', () => {
+      it('should load data if is reportable', async () => {
+        // given
+
+        jest.spyOn(functions, 'isCancellationReasonReportable').mockReturnValue(true);
+        getExistingAlert.mockResolvedValue(null);
+
+        // when
+        await handleCanceledTest(context, message);
+
+        // then
+        expect(loadResultData).toHaveBeenCalledTimes(1);
+        expect(loadResultData).toHaveBeenCalledWith(testItems);
+        expect(discardResultData).not.toHaveBeenCalled();
+      });
+
+      it('should discard data if not reportable', async () => {
+        // given
+
+        jest.spyOn(functions, 'isCancellationReasonReportable').mockReturnValue(false);
+        getExistingAlert.mockResolvedValue(null);
+
+        // when
+        await handleCanceledTest(context, message);
+
+        // then
+        expect(discardResultData).toHaveBeenCalledTimes(1);
+        expect(loadResultData).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('Corrected cancellation', () => {
+      it('should load data if is reportable and not canceled per facility', async () => {
+        // given
+
+        jest.spyOn(functions, 'isCancellationReasonReportable').mockReturnValue(true);
+        getExistingAlert.mockResolvedValue({ id: 123 } as IAlertDTO);
+
+        // when
+
+        await handleCanceledTest(context, {
+          ...message,
+          resultData: [
+            {
+              ...testItem,
+              orderControlReason: 'Some good reason',
+            },
+          ],
+        });
+
+        // then
+        expect(loadResultData).toHaveBeenCalledTimes(1);
+        expect(loadResultData).toHaveBeenCalledWith(
+          expect.arrayContaining([
+            {
+              ...testItem,
+              orderControlReason: 'Some good reason',
+            },
+          ]),
+        );
+        expect(discardResultData).not.toHaveBeenCalled();
+      });
+
+      it('should NOT load if non reportable', async () => {
+        // given
+
+        jest.spyOn(functions, 'isCancellationReasonReportable').mockReturnValue(false);
+        getExistingAlert.mockResolvedValue({ id: 123 } as IAlertDTO);
+
+        // when
+
+        await handleCanceledTest(context, {
+          ...message,
+          resultData: [
+            {
+              ...testItem,
+              orderControlReason: 'Some other good reason',
+            },
+          ],
+        });
+
+        // then
+        expect(discardResultData).toHaveBeenCalledTimes(1);
+        expect(loadResultData).not.toHaveBeenCalled();
+      });
+
+      it('should NOT load if canceled per facility', async () => {
+        // given
+
+        jest.spyOn(functions, 'isCancellationReasonReportable').mockReturnValue(true);
+        getExistingAlert.mockResolvedValue({ id: 123 } as IAlertDTO);
+
+        // when
+
+        await handleCanceledTest(context, {
+          ...message,
+          resultData: [
+            {
+              ...testItem,
+              orderControlReason: 'Test(s) canceled per facility',
+            },
+          ],
+        });
+
+        // then
+        expect(discardResultData).toHaveBeenCalledTimes(1);
+        expect(loadResultData).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('If result type is not covid', () => {
+    const message: CanceledTestMessage = {
+      type: 'non-covid',
+      resultData: testItems as ResultDataDTO[],
+    };
+
+    beforeEach(() => {
+      discardResultData.mockReset();
+      loadResultData.mockReset();
+    });
+
+    describe('If corrected cancellation', () => {
+      it('should load if reportable, not canceled by client and not canceled by facility', async () => {
+        // given
+
+        jest.spyOn(functions, 'isCancellationReasonReportable').mockReturnValue(true);
+        getExistingAlert.mockResolvedValue({ id: 123 } as IAlertDTO);
+
+        // when
+
+        await handleCanceledTest(context, {
+          ...message,
+          resultData: [
+            {
+              ...testItem,
+              orderControlReason: 'Some good reason',
+            },
+          ],
+        });
+
+        // then
+        expect(loadResultData).toHaveBeenCalledTimes(1);
+        expect(discardResultData).not.toHaveBeenCalled();
+      });
+
+      it('should not load otherwise', async () => {
+        // given
+
+        jest.spyOn(functions, 'isCancellationReasonReportable').mockReturnValue(true);
+        getExistingAlert.mockResolvedValue({ id: 123 } as IAlertDTO);
+
+        // when
+
+        await handleCanceledTest(context, {
+          ...message,
+          resultData: [
+            {
+              ...testItem,
+              orderControlReason: 'Canceled by Client',
+            },
+          ],
+        });
+
+        // then
+        expect(discardResultData).toHaveBeenCalledTimes(1);
+        expect(loadResultData).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('Straight cancellation', () => {
+      it('should NOT load', async () => {
+        // given
+        getExistingAlert.mockResolvedValue(null);
+
+        // when
+        await handleCanceledTest(context, message);
+
+        // then
+        expect(discardResultData).toHaveBeenCalledTimes(1);
+        expect(loadResultData).not.toHaveBeenCalled();
+      });
+    });
   });
 });
