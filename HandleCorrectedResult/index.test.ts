@@ -78,6 +78,8 @@ describe('HandleCorrectedResult', () => {
     .spyOn(alertsUtils, 'createOrUpdateTestResult')
     .mockResolvedValue({} as ISavedTestResult);
 
+  const createTierZeroAlert = jest.spyOn(functions, 'createTierZeroAlert').mockReset().mockResolvedValue();
+
   beforeEach(() => {
     sendToServiceBusTopic.mockReset();
   });
@@ -255,16 +257,12 @@ describe('HandleCorrectedResult', () => {
         getExistingAlert.mockResolvedValue(null);
       });
 
-      it('should send to non eligible topic', async () => {
+      it('should create tier 0 alert', async () => {
         // when
         await functions.processSubGroup(context, subGroup, fakeFacility, 2, 0);
 
         // then
-        expect(sendToServiceBusTopic).toHaveBeenCalledTimes(1);
-        expect(sendToServiceBusTopic).toHaveBeenCalledWith('sbt-noneligible-test', {
-          reason: 'Corrected results not classified.',
-          resultData: subGroup,
-        });
+        expect(createTierZeroAlert).toHaveBeenCalledTimes(1);
       });
     });
 

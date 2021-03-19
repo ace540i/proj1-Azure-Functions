@@ -1,17 +1,21 @@
 import { Context } from '@azure/functions';
 import { isEqual, pick } from 'lodash';
 import moment from 'moment';
-import { AlertTypesEnum, IAlertDTO, QueueStatusEnum, ResultDataDTO } from '../../types';
+import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO, QueueStatusEnum, ResultDataDTO } from '../../types';
 import { IFacilityDetails } from '../../types/IFacilityDetails';
 import ResultGroupClassifier from '../../TierClassificationFunction/utils/classification/ResultGroupClassifier';
 import { TierResult } from '../../TierClassificationFunction/utils/classification/types';
 import { getExistingAlert } from './entities';
-import { sendToServiceBusTopic } from '../../utils/serviceBus';
+import { sendToServiceBusQueue, sendToServiceBusTopic } from '../../utils/serviceBus';
 import * as apiClient from '../../services/api-client';
 import { computeCallbackTime } from '../../TierClassificationFunction/utils/callback-time/compute-callback-time';
 import { QueueStatusReasonEnum } from '../../types/AlertHistoryEnums';
-import { mapToACTestResult } from '../../TierClassificationFunction/utils/mapper-ac-alert';
-import { createOrUpdateTestResult } from '../../TierClassificationFunction/utils/alerts';
+import {
+  createAlertObjectFromResultItem,
+  mapToACTestResult,
+} from '../../TierClassificationFunction/utils/mapper-ac-alert';
+import { createOrUpdateTestResult, pushAlertToPlac } from '../../TierClassificationFunction/utils/alerts';
+import { PatientTypeEnum } from '../../TierClassificationFunction/types';
 
 export const processSubGroup = async (
   context: Context,
@@ -33,10 +37,7 @@ export const processSubGroup = async (
   const existingAlert = await getExistingAlert(groupedResults[0]);
 
   if (!existingAlert && !highestTier) {
-    await sendToServiceBusTopic(process.env.NON_ELIGIBLE_TEST_TOPIC, {
-      reason: 'Corrected results not classified.',
-      resultData: groupedResults,
-    });
+    await createTierZeroAlert(groupedResults, facility, facilityType, patientType);
     return;
   } else if (!existingAlert) {
     await sendToServiceBusTopic(process.env.TIER_CLASSIFICATION_TOPIC, groupedResults);
@@ -131,4 +132,40 @@ export const hasAlertChanged = (existingAlert: IAlertDTO, newAlert: IAlertDTO): 
   };
 
   return !isEqual(alert1, alert2);
+};
+
+export const createTierZeroAlert = async (
+  groupedResults: ResultDataDTO[],
+  facility: IFacilityDetails,
+  facilityType: number,
+  patientType: number,
+): Promise<void> => {
+  let alertType = AlertTypesEnum.NORMAL;
+
+  for (const subResult of groupedResults) {
+    if (subResult.resultComments && subResult.resultComments.indexOf('The previously reported result of') > -1) {
+      alertType = AlertTypesEnum.CORRECTED;
+    }
+  }
+
+  const alertPayload: IAlertDataWithResults = {
+    ...createAlertObjectFromResultItem(groupedResults),
+    tier: 0,
+    tags: ['Corrected'],
+    alertType,
+    classificationReason: 'Non-Alert/Non-Exception corrected to Non-Alert/Non-Exception',
+    // Note: Corrected result is always considered as AKI for callback time calculation
+    callBackByTime: await computeCallbackTime(2, 1, facility),
+  };
+
+  const savedAlert = await pushAlertToPlac(alertPayload);
+
+  await sendToServiceBusTopic(process.env.IMMEDIATE_REPORT_TOPIC, {
+    id: savedAlert.id,
+    shouldSendFax: patientType !== PatientTypeEnum.SF,
+  });
+
+  if (patientType !== PatientTypeEnum.SF) {
+    await sendToServiceBusQueue(process.env.REPORT_SUMMARY_QUEUE, { id: savedAlert.id });
+  }
 };
