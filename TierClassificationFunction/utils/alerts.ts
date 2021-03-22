@@ -12,6 +12,7 @@ import { QueueStatusEnum, QueueStatusReasonEnum } from '../../types/AlertHistory
 import { QueueStatusEnum as AlertQueueStatusEnum } from '../../types';
 import { computeCallbackTime } from './callback-time/compute-callback-time';
 import { hasAlertChanged } from '../../HandleCorrectedResult/utils/functions';
+import { PatientTypeEnum } from '../types';
 
 export const pushAlertToPlac = async (alert: IAlertDataWithResults): Promise<IAlertDTO> => {
   const savedAlert = await createOrUpdateAlert(omit(alert, 'testResults'), alert.testResults[0].resultTestCode);
@@ -132,4 +133,17 @@ const isTier1Exception = (alert: ICreateAlertDTO): boolean => {
   const doesTestCodeMatch = tier1Exceptions.includes(alert.orderTestCode);
 
   return doesTestCodeMatch && alert.tier === 1;
+};
+
+export const shouldBeIncludedInSummaryReport = (alert: IAlertDTO, patientType: number): boolean => {
+  if (patientType === PatientTypeEnum.SF) {
+    return false;
+  }
+
+  // Ignore tier 3 and 4 for COVID results
+  if (alert.orderTestCode === '8410' && (alert.tier === 3 || alert.tier === 4)) {
+    return false;
+  }
+
+  return true;
 };

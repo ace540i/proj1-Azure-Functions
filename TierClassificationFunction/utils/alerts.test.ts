@@ -9,8 +9,15 @@ import {
   QueueStatusEnum,
 } from '../../types';
 import * as apiClient from '../../services/api-client';
-import { applyTier1Exception, createAlertHistoryItem, createOrUpdateAlert, createOrUpdateTestResult } from './alerts';
+import {
+  applyTier1Exception,
+  createAlertHistoryItem,
+  createOrUpdateAlert,
+  createOrUpdateTestResult,
+  shouldBeIncludedInSummaryReport,
+} from './alerts';
 import * as callbackTimeUtils from './callback-time/compute-callback-time';
+import { PatientTypeEnum } from '../types';
 
 describe('Tier Classification / Utils / Alerts', () => {
   const spyApi = {
@@ -294,6 +301,72 @@ describe('Tier Classification / Utils / Alerts', () => {
           });
         });
       });
+    });
+  });
+
+  describe('Method: shouldBeIncludedInSummaryReport()', () => {
+    it('should return false if patient type is SF', () => {
+      // given
+
+      const alert = { id: 123 } as IAlertDTO;
+      const patientType = PatientTypeEnum.SF;
+
+      // when
+      const output = shouldBeIncludedInSummaryReport(alert, patientType);
+
+      // then
+      expect(output).toBeFalsy();
+    });
+
+    it('should return false for Tier 3 covid results', () => {
+      // given
+
+      const alert = {
+        id: 123,
+        orderTestCode: '8410',
+        tier: 3,
+      } as IAlertDTO;
+      const patientType = PatientTypeEnum.AC;
+
+      // when
+      const output = shouldBeIncludedInSummaryReport(alert, patientType);
+
+      // then
+      expect(output).toBeFalsy();
+    });
+
+    it('should return false for Tier 4 covid results', () => {
+      // given
+
+      const alert = {
+        id: 123,
+        orderTestCode: '8410',
+        tier: 4,
+      } as IAlertDTO;
+      const patientType = PatientTypeEnum.AC;
+
+      // when
+      const output = shouldBeIncludedInSummaryReport(alert, patientType);
+
+      // then
+      expect(output).toBeFalsy();
+    });
+
+    it('should return true for other cases', () => {
+      // given
+
+      const alert = {
+        id: 123,
+        orderTestCode: '777',
+        tier: 2,
+      } as IAlertDTO;
+      const patientType = PatientTypeEnum.AC;
+
+      // when
+      const output = shouldBeIncludedInSummaryReport(alert, patientType);
+
+      // then
+      expect(output).toBeTruthy();
     });
   });
 });

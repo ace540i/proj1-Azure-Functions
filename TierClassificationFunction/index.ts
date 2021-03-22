@@ -5,7 +5,7 @@ import * as apiClient from '../services/api-client';
 import { getFacilityTypeValue, getPatientTypeValue } from './utils/enum-mappers';
 import { sendToServiceBusQueue, sendToServiceBusTopic } from '../utils/serviceBus';
 import { computeTags } from './utils/tags';
-import { applyTier1Exception, pushAlertToPlac } from './utils/alerts';
+import { applyTier1Exception, pushAlertToPlac, shouldBeIncludedInSummaryReport } from './utils/alerts';
 import { IFacilityDetails } from '../types/IFacilityDetails';
 import { computeCallbackTime } from './utils/callback-time/compute-callback-time';
 import ResultGroupClassifier from './utils/classification/ResultGroupClassifier';
@@ -117,7 +117,7 @@ const classifySubGroup = async (
       shouldSendFax: patientType !== PatientTypeEnum.SF,
     });
 
-    if (patientType !== PatientTypeEnum.SF) {
+    if (shouldBeIncludedInSummaryReport(savedAlert, patientType)) {
       sendToServiceBusQueue(process.env.REPORT_SUMMARY_QUEUE, { id: savedAlert.id });
     }
   } catch (e) {

@@ -37,6 +37,7 @@ describe('Function: Tier Classification', () => {
 
   const createOrUpdateSpy = jest.spyOn(alertUtils, 'pushAlertToPlac');
   const applyTier1Exceptions = jest.spyOn(alertUtils, 'applyTier1Exception');
+  const shouldBeIncludedInSummaryReport = jest.spyOn(alertUtils, 'shouldBeIncludedInSummaryReport');
 
   jest.spyOn(callBackTime, 'computeCallbackTime').mockResolvedValue('2020-04-01 10:30:00');
 
@@ -992,12 +993,12 @@ describe('Function: Tier Classification', () => {
       });
     });
 
-    it('should NOT send data to summary report if Patient Type = SF', async () => {
+    it('should NOT send data to summary report if alert if logic function returns false', async () => {
       // given
 
       spyBus.sendToServiceBusTopic.mockReset();
       spyBus.sendToServiceBusQueue.mockReset();
-      jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(PatientTypeEnum.SF);
+      shouldBeIncludedInSummaryReport.mockReset().mockReturnValue(false);
 
       // when
       await tierClassificationFunction(context, payload as ResultDataDTO[]);
@@ -1005,6 +1006,21 @@ describe('Function: Tier Classification', () => {
       // then
 
       expect(spyBus.sendToServiceBusQueue).not.toHaveBeenCalled();
+    });
+
+    it('should NOT send data to summary report if alert if logic function returns true', async () => {
+      // given
+
+      spyBus.sendToServiceBusTopic.mockReset();
+      spyBus.sendToServiceBusQueue.mockReset();
+      shouldBeIncludedInSummaryReport.mockReset().mockReturnValue(true);
+
+      // when
+      await tierClassificationFunction(context, payload as ResultDataDTO[]);
+
+      // then
+
+      expect(spyBus.sendToServiceBusQueue).toHaveBeenCalledTimes(1);
     });
   });
 });
