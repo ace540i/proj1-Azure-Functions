@@ -2,6 +2,11 @@ import { Context } from '@azure/functions';
 import { mock } from 'jest-mock-extended';
 import handleRightFaxJobStatus from './index';
 import * as api from '../services/api-client';
+import * as serviceBus from '../utils/serviceBus';
+
+const sendToServiceBusTopic = jest.spyOn(serviceBus, 'sendToServiceBusTopic').mockResolvedValue();
+
+process.env.RIGHT_FAX_FAILED_TOPIC = 'failed-jobs-topic';
 
 describe('handleRightFaxJobStatus function', () => {
   const context = mock<Context>();
@@ -88,6 +93,37 @@ describe('handleRightFaxJobStatus function', () => {
       expect(spyLoggerInfo).toBeCalledTimes(3);
       expect(spyLoggerLog).toBeCalledTimes(1);
       expect(spyUpdateRightFaxJobStatus).toBeCalledWith('testId', { status: 'error' });
+    });
+
+    it('should send to service bus if job has failed', async () => {
+      // given
+      jest.spyOn(api, 'getRightFaxJobs').mockResolvedValue([
+        {
+          id: 'testId',
+          jobIdentifier: 'test',
+          status: 'none',
+          jobType: 1,
+          fileName: 'abc.pdf',
+          destination: '127.0.0.1',
+        },
+      ] as any);
+      jest.spyOn(api, 'getRightFaxStatus').mockResolvedValue({ Items: [{ Condition: 'Failed' }] } as any);
+      jest.spyOn(api, 'updateRightFaxJobStatus').mockResolvedValue({} as any);
+      jest.spyOn(context.log, 'info');
+      jest.spyOn(context, 'log');
+
+      sendToServiceBusTopic.mockReset();
+
+      // when
+      await handleRightFaxJobStatus(context);
+
+      // then
+      expect(sendToServiceBusTopic).toHaveBeenCalledTimes(1);
+      expect(sendToServiceBusTopic).toHaveBeenCalledWith('failed-jobs-topic', {
+        destination: '127.0.0.1',
+        jobType: 1,
+        content: 'abc.pdf',
+      });
     });
   });
 });

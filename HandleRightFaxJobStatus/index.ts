@@ -2,7 +2,8 @@ import { AzureFunction, Context } from '@azure/functions';
 import moment from 'moment-timezone';
 import * as apiClient from '../services/api-client';
 import { getRightFaxJobs, getRightFaxStatus, updateRightFaxJobStatus } from '../services/api-client';
-import { IRightFax, IRightFaxItem, IRightFaxJob } from '../types/RightFax';
+import { IRightFax, IRightFaxItem, IRightFaxJob, RightFaxStatusEnum } from '../types/RightFax';
+import { sendToServiceBusTopic } from '../utils/serviceBus';
 
 const handleRightFaxJobStatus: AzureFunction = async function (context: Context): Promise<void> {
   try {
@@ -10,7 +11,7 @@ const handleRightFaxJobStatus: AzureFunction = async function (context: Context)
 
     const jobs: IRightFaxJob[] = await getRightFaxJobs();
 
-    context.log.info(`Get ${jobs.length} actives jobs...`);
+    context.log.info(`Get ${jobs.length} active jobs...`);
 
     for (const job of jobs) {
       if (job.jobIdentifier) {
@@ -20,10 +21,18 @@ const handleRightFaxJobStatus: AzureFunction = async function (context: Context)
           const item: IRightFaxItem = rightFax.Items[0];
 
           if (item.Condition !== job.status) {
-            context.log(`Update status for job ${job.id}: status change => ${item.Condition}`);
+            context.log(`Update status for job ${job.id}: status changed => ${item.Condition}`);
             await updateRightFaxJobStatus(job.id, { status: item.Condition });
           } else {
-            context.log.warn(`Skip update job ${job.id}: status not change => ${job.status}`);
+            context.log.warn(`Skip update job ${job.id}: status did not change => ${job.status}`);
+          }
+
+          if (item.Condition === RightFaxStatusEnum.FAILED) {
+            await sendToServiceBusTopic(process.env.RIGHT_FAX_FAILED_TOPIC, {
+              destination: job.destination,
+              jobType: job.jobType,
+              content: job.fileName,
+            });
           }
         } else {
           context.log.warn(`Skip job ${job.id}: no right fax item`);

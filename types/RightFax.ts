@@ -20,7 +20,7 @@ export interface IRightFaxJob {
 }
 
 export enum RightFaxStatusEnum {
-  CREATED = 'creaated',
+  CREATED = 'Created',
   NONE = 'None',
   PROCESSING = 'Processing',
   WAITING = 'Waiting',
