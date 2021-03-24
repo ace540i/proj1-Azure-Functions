@@ -10,7 +10,7 @@ import { IFacilityDetails } from '../types/IFacilityDetails';
 import { computeCallbackTime } from './utils/callback-time/compute-callback-time';
 import ResultGroupClassifier from './utils/classification/ResultGroupClassifier';
 import { TierResult } from './utils/classification/types';
-import { PatientTypeEnum } from './types';
+import { HOUSE_PROBLEM_ACCOUNT, PatientTypeEnum } from './types';
 
 const tierClassificationFunction: AzureFunction = async function (
   context: Context,
@@ -102,6 +102,10 @@ const classifySubGroup = async (
     classificationReason: reasoningSteps.join(' '),
     callBackByTime: await computeCallbackTime(highestTier.tierLevel, patientType, facility),
   };
+
+  if (facility.facilityNum === HOUSE_PROBLEM_ACCOUNT) {
+    alert.hlabFacilityNumber = HOUSE_PROBLEM_ACCOUNT;
+  }
 
   context.log('Sending alert with tier: ', highestTier.tierLevel);
 

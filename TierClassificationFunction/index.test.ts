@@ -1023,4 +1023,63 @@ describe('Function: Tier Classification', () => {
       expect(spyBus.sendToServiceBusQueue).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('House Problem Account', () => {
+    it('should use House Problem Account if original facility not found', async () => {
+      // given
+
+      spyApi.getFacilityByHlabNumAndAccountNum.mockResolvedValue({
+        intExtStudy: 'E',
+        hlabNum: 'A101937',
+        facilityNum: '71662',
+        facilityName: 'Facility not on File Account',
+      } as IFacilityDetails);
+
+      jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(0);
+      jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(2);
+      jest.spyOn(tags, 'computeTags').mockReturnValue([]);
+
+      spyApi.fetchClassificationRules.mockReset().mockResolvedValue([{}] as IClassificationRule[]);
+
+      jest.spyOn(rulesHelpers, 'formatClassificationRuleForEngine').mockReturnValue({} as IEngineRule);
+
+      jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValueOnce(2);
+
+      const createAlertSpy = createOrUpdateSpy.mockReset().mockResolvedValue({ id: 123 } as IAlertDTO);
+
+      jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
+        requisitionId: 'REQ1',
+        accessionNumber: 'ACC2',
+        orderTestCode: '200',
+      } as IAlertDataWithResults);
+
+      const resultItems = [
+        {
+          receivingFacility1: 123,
+          eastWestFlag: 'SE',
+          testCode: '200C',
+          orderMethod: 'HEMA',
+        },
+      ];
+
+      // when
+      await tierClassificationFunction(context, resultItems);
+
+      // then
+
+      expect(createAlertSpy).toHaveBeenCalledTimes(1);
+
+      expect(createAlertSpy).toHaveBeenCalledWith({
+        hlabFacilityNumber: '71662',
+        tier: 2,
+        requisitionId: 'REQ1',
+        accessionNumber: 'ACC2',
+        orderTestCode: '200',
+        tags: [],
+        classificationReason: expect.any(String),
+        callBackByTime: '2020-04-01 10:30:00',
+        alertType: AlertTypesEnum.NORMAL,
+      });
+    });
+  });
 });
