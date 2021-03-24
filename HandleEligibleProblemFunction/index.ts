@@ -1,5 +1,11 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { IProblemHubDataDTO, IProblemTypeLookupInfo, ICreateProblemLogDTO, IProblemLogDTO } from '../types';
+import {
+  IProblemHubDataDTO,
+  IProblemTypeLookupInfo,
+  ICreateProblemLogDTO,
+  IProblemLogDTO,
+  ProblemTypesEnum,
+} from '../types';
 import { createOrUpdateProblem } from './utils/problems';
 import { createPlacProblemEntity } from './utils/mapper-plac-problem';
 import * as apiClient from '../services/api-client';
@@ -27,6 +33,10 @@ const handleEligibleProblems: AzureFunction = async function (
 
     context.log.info(`Send problem: ${problem.id} to PL_REPORT_SUMMARY_QUEUE`);
     sendToServiceBusQueue(process.env.PL_REPORT_SUMMARY_QUEUE, { id: problem.id });
+    if (problem.problemType === ProblemTypesEnum.NCTP && problem.hlabFacilityAccountNumber.slice(-1) === 'E') {
+      context.log.info(`Send problem: ${problem.id} to PL_REPORT_NCTP_QUEUE`);
+      sendToServiceBusQueue(process.env.PL_REPORT_NCTP_QUEUE, { id: problem.id });
+    }
   } catch (e) {
     context.log('[ERROR] Unable to create problem for given hub problem.', e.message);
     throw e;
