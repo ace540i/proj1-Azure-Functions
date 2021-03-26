@@ -10,7 +10,7 @@ describe('TierClassification - CallBackTime - get-spectra-operating-hours', () =
     fetchCSOperatingHours: jest.spyOn(apiClient, 'fetchCSOperatingHours'),
   };
 
-  const commonDate = '2021-01-01 15:38:00';
+  const commonDate = '2021-01-01T15:38:00.000Z';
 
   jest.spyOn(utils, 'getCurrentTimeUTC').mockImplementation(() => {
     return commonDate;
