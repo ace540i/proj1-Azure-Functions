@@ -1,6 +1,5 @@
-import { ICreateProblemLogDTO, IProblemHubDataDTO, IProblemTypeLookup } from '../../types';
+import { ICreateProblemLogDTO, IFacilityDetails, IProblemHubDataDTO, IProblemTypeLookup } from '../../types';
 import { createPlacProblemEntity } from './mapper-plac-problem';
-import { IFacilityDetails } from '../../types/IFacilityDetails';
 
 const facilityData: IFacilityDetails = {
   facilityNum: '30281',
@@ -52,11 +51,11 @@ const problemPlacData: ICreateProblemLogDTO = {
   hlabFacilityNumber: 'B121737',
   labLocation: 0,
   userComment: 'Lavender',
-  collectionDateTime: '2018-09-11 00:00:00 +00:00',
-  problemStartDateTime: '2018-09-11 14:12:27 +00:00',
+  collectionDateTime: '2018-09-11T00:00:00.000Z',
+  problemStartDateTime: '2018-09-11T14:12:27.000Z',
   createdBy: 'Johanne Doe',
-  hubLastUpdateTime: '2020-11-13 14:52:26 +00:00',
-  placLastUpdateTime: '2020-11-13 14:52:26 +00:00',
+  hubLastUpdateTime: '2020-11-13T14:52:26.865Z',
+  placLastUpdateTime: '2020-11-13T14:52:26.865Z',
 } as ICreateProblemLogDTO;
 
 describe('Method: createPlacProblemEntity()', () => {

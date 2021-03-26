@@ -21,13 +21,10 @@ export const mappingProblem = {
   userComment: 'problemTypeComment',
   callBackTime: null,
   collectionDateTime: (data: Record<string, any>): string =>
-    data.collectionDate ? moment.utc(data.collectionDate).format('YYYY-MM-DD HH:mm:ss Z') : null,
-  problemStartDateTime: (data: Record<string, any>): string =>
-    moment.utc(data.problemStartDate).format('YYYY-MM-DD HH:mm:ss Z'),
+    data.collectionDate ? moment.utc(data.collectionDate).toISOString() : null,
+  problemStartDateTime: (data: Record<string, any>): string => moment.utc(data.problemStartDate).toISOString(),
   createdBy: 'enteredBy',
   checkedOutBy: null,
-  hubLastUpdateTime: (data: Record<string, any>): string =>
-    moment.utc(data.lastUpdatedDate).format('YYYY-MM-DD HH:mm:ss Z'),
-  placLastUpdateTime: (data: Record<string, any>): string =>
-    moment.utc(data.lastUpdatedDate).format('YYYY-MM-DD HH:mm:ss Z'),
+  hubLastUpdateTime: (data: Record<string, any>): string => moment.utc(data.lastUpdatedDate).toISOString(),
+  placLastUpdateTime: (data: Record<string, any>): string => moment.utc(data.lastUpdatedDate).toISOString(),
 };

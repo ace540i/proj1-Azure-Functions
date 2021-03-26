@@ -2,7 +2,7 @@ import moment from 'moment';
 import * as openCloseTime from './open-close-time';
 import * as callBackTimeUtils from './utils';
 import { facility } from './set-callback-time-test/alert-facility-test';
-import { IFacilityDetails } from '../../../types/IFacilityDetails';
+import { IFacilityDetails } from '../../../types';
 
 describe('TierClassification - CallBackTime - open-close-time', () => {
   describe('Method: isBeforeCloseTime()', () => {
@@ -78,7 +78,7 @@ describe('TierClassification - CallBackTime - open-close-time', () => {
 
       const output = openCloseTime.getCloseTime(facility);
       expect(spy).toBeCalled();
-      expect(output).toBe(moment(facility.closeTimeMWF.toString()).format('YYYY-MM-DD HH:mm:ss'));
+      expect(output).toBe(moment(facility.closeTimeMWF.toString()).toISOString());
     });
   });
 
@@ -132,14 +132,14 @@ describe('TierClassification - CallBackTime - open-close-time', () => {
 
       const output = openCloseTime.getOpenTime(facility);
       expect(spy).toBeCalled();
-      expect(output).toBe(moment(facility.openTimeMWF.toString()).format('YYYY-MM-DD HH:mm:ss'));
+      expect(output).toBe(moment(facility.openTimeMWF.toString()).toISOString());
     });
   });
 
   describe('Method: formatToCurrentDateTime()', () => {
     it('should format the datetime', () => {
-      const output = openCloseTime.formatToCurrentDateTime('2020-12-12 23:12:33', '2000-01-01 12:30:00');
-      expect(output).toBe('2020-12-12 12:30:00');
+      const output = openCloseTime.formatToCurrentDateTime('2020-12-12 23:12:33 +00:00', '2000-01-01 12:30:00 +00:00');
+      expect(output).toBe('2020-12-12T12:30:00.000Z');
     });
   });
 

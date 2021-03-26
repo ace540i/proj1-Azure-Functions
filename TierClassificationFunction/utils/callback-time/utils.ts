@@ -20,7 +20,7 @@ export const getDay = (timeZone: string): string => moment().tz(timeZone).format
 export const formatToTenAndHalfPm = (currentLocalTime: string): string =>
   formatMoment(moment(currentLocalTime).set({ hour: 22, minute: 30, second: 0 }));
 
-export const formatMoment = (momentDateTime: moment.Moment): string => momentDateTime.format(dateFormat);
+export const formatMoment = (momentDateTime: moment.Moment): string => momentDateTime.toISOString();
 
 export const addOneHour = (dateTime: string): string => formatMoment(moment(dateTime).add(1, 'hours'));
 

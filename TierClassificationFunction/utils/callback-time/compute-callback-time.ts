@@ -1,7 +1,7 @@
-import { IFacilityDetails } from '../../../types/IFacilityDetails';
+import { IFacilityDetails } from '../../../types';
 import { setDefaultTimeZoneIfEmpty } from './default-timezone';
 import { getTier } from './get-tier';
-import { getCurrentTimeUTC, convertUTCToLocalTime, convertLocalTimeToUTC } from './utils';
+import { getCurrentTimeUTC, convertUTCToLocalTime } from './utils';
 import conditionTier1 from './set-callback-time/tier1';
 import conditionTier2 from './set-callback-time/tier2';
 import conditionTierAki from './set-callback-time/tierAki';
@@ -48,6 +48,5 @@ export const computeCallbackTime = async (
     default:
       callBackTime = null;
   }
-
-  return callBackTime ? convertLocalTimeToUTC(callBackTime, facility.timeZone) : callBackTime;
+  return callBackTime;
 };

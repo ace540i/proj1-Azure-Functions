@@ -12,8 +12,8 @@ describe('TierClassification - CallBackTime - set-callback-time', () => {
     spyApi.fetchCSOperatingHours.mockResolvedValue({
       id: 3,
       dayType: DayTypeEnum.MONDAY,
-      openTime: '1970-01-01 11:30:00 +00:00',
-      closeTime: '1970-01-01 03:30:00 +00:00',
+      openTime: '1970-01-01T11:30:00.000Z',
+      closeTime: '1970-01-01T03:30:00.000Z',
     });
   });
 

@@ -1,6 +1,6 @@
 import moment from 'moment-timezone';
-import { IFacilityDetails } from '../../../types/IFacilityDetails';
-import { formatMoment, getDay } from './utils';
+import { IFacilityDetails } from '../../../types';
+import { convertLocalTimeToUTC, formatMoment, getDay } from './utils';
 
 export const formatToCurrentDateTime = (date: string, time: string): string =>
   formatMoment(moment(`${moment(date).format('YYYY-MM-DD')} ${moment(time).format('HH:mm:ss')}`));
@@ -10,14 +10,14 @@ export const getCloseTime = (facility: IFacilityDetails): string => {
     case 'Monday':
     case 'Wednesday':
     case 'Friday':
-      return facility.closeTimeMWF ? formatMoment(moment(facility.closeTimeMWF.toString())) : null;
+      return facility.closeTimeMWF ? convertLocalTimeToUTC(facility.closeTimeMWF, facility.timeZone) : null;
     case 'Tuesday':
     case 'Thursday':
-      return facility.closeTimeTTHS ? formatMoment(moment(facility.closeTimeTTHS.toString())) : null;
+      return facility.closeTimeTTHS ? convertLocalTimeToUTC(facility.closeTimeTTHS, facility.timeZone) : null;
     case 'Saturday':
-      return facility.closeTimeSat ? formatMoment(moment(facility.closeTimeSat.toString())) : null;
+      return facility.closeTimeSat ? convertLocalTimeToUTC(facility.closeTimeSat, facility.timeZone) : null;
     case 'Sunday':
-      return facility.closeSun ? formatMoment(moment(facility.closeSun.toString())) : null;
+      return facility.closeSun ? convertLocalTimeToUTC(facility.closeSun, facility.timeZone) : null;
     default:
       return null;
   }
@@ -28,14 +28,14 @@ export const getOpenTime = (facility: IFacilityDetails): string => {
     case 'Monday':
     case 'Wednesday':
     case 'Friday':
-      return facility.openTimeMWF ? formatMoment(moment(facility.openTimeMWF.toString())) : null;
+      return facility.openTimeMWF ? convertLocalTimeToUTC(facility.openTimeMWF, facility.timeZone) : null;
     case 'Tuesday':
     case 'Thursday':
-      return facility.openTimeTTHS ? formatMoment(moment(facility.openTimeTTHS.toString())) : null;
+      return facility.openTimeTTHS ? convertLocalTimeToUTC(facility.openTimeTTHS, facility.timeZone) : null;
     case 'Saturday':
-      return facility.openTimeSat ? formatMoment(moment(facility.openTimeSat.toString())) : null;
+      return facility.openTimeSat ? convertLocalTimeToUTC(facility.openTimeSat, facility.timeZone) : null;
     case 'Sunday':
-      return facility.openSun ? formatMoment(moment(facility.openSun.toString())) : null;
+      return facility.openSun ? convertLocalTimeToUTC(facility.openSun, facility.timeZone) : null;
     default:
       return null;
   }
