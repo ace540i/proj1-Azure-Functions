@@ -1,23 +1,30 @@
 import moment from 'moment-timezone';
 import { IFacilityDetails } from '../../../types';
-import { convertLocalTimeToUTC, formatMoment, getDay } from './utils';
+import { formatMoment, getDay } from './utils';
 
-export const formatToCurrentDateTime = (date: string, time: string): string =>
-  formatMoment(moment(`${moment(date).format('YYYY-MM-DD')} ${moment(time).format('HH:mm:ss')}`));
+export const formatToCurrentDateTime = (date: string, time: string, timeZone: string): string => {
+  const momentTime = moment(time);
+
+  return formatMoment(
+    moment
+      .tz(date, 'YYYY-MM-DD HH:mm:ss Z', timeZone)
+      .set({ hour: momentTime.hour(), minutes: momentTime.minutes(), seconds: momentTime.seconds() }),
+  );
+};
 
 export const getCloseTime = (facility: IFacilityDetails): string => {
   switch (getDay(facility.timeZone)) {
     case 'Monday':
     case 'Wednesday':
     case 'Friday':
-      return facility.closeTimeMWF ? convertLocalTimeToUTC(facility.closeTimeMWF, facility.timeZone) : null;
+      return facility.closeTimeMWF ? moment(facility.closeTimeMWF).format('YYYY-MM-DD HH:mm:ss') : null;
     case 'Tuesday':
     case 'Thursday':
-      return facility.closeTimeTTHS ? convertLocalTimeToUTC(facility.closeTimeTTHS, facility.timeZone) : null;
+      return facility.closeTimeTTHS ? moment(facility.closeTimeTTHS).format('YYYY-MM-DD HH:mm:ss') : null;
     case 'Saturday':
-      return facility.closeTimeSat ? convertLocalTimeToUTC(facility.closeTimeSat, facility.timeZone) : null;
+      return facility.closeTimeSat ? moment(facility.closeTimeSat).format('YYYY-MM-DD HH:mm:ss') : null;
     case 'Sunday':
-      return facility.closeSun ? convertLocalTimeToUTC(facility.closeSun, facility.timeZone) : null;
+      return facility.closeSun ? moment(facility.closeSun).format('YYYY-MM-DD HH:mm:ss') : null;
     default:
       return null;
   }
@@ -28,14 +35,14 @@ export const getOpenTime = (facility: IFacilityDetails): string => {
     case 'Monday':
     case 'Wednesday':
     case 'Friday':
-      return facility.openTimeMWF ? convertLocalTimeToUTC(facility.openTimeMWF, facility.timeZone) : null;
+      return facility.openTimeMWF ? moment(facility.openTimeMWF).format('YYYY-MM-DD HH:mm:ss') : null;
     case 'Tuesday':
     case 'Thursday':
-      return facility.openTimeTTHS ? convertLocalTimeToUTC(facility.openTimeTTHS, facility.timeZone) : null;
+      return facility.openTimeTTHS ? moment(facility.openTimeTTHS).format('YYYY-MM-DD HH:mm:ss') : null;
     case 'Saturday':
-      return facility.openTimeSat ? convertLocalTimeToUTC(facility.openTimeSat, facility.timeZone) : null;
+      return facility.openTimeSat ? moment(facility.openTimeSat).format('YYYY-MM-DD HH:mm:ss') : null;
     case 'Sunday':
-      return facility.openSun ? convertLocalTimeToUTC(facility.openSun, facility.timeZone) : null;
+      return facility.openSun ? moment(facility.openSun).format('YYYY-MM-DD HH:mm:ss') : null;
     default:
       return null;
   }
@@ -44,19 +51,19 @@ export const getOpenTime = (facility: IFacilityDetails): string => {
 export const getNextOpenTime = (facility: IFacilityDetails): string => {
   switch (getDay(facility.timeZone)) {
     case 'Monday':
-      return facility.openTimeTTHS ? facility.openTimeTTHS.toString() : null;
+      return facility.openTimeTTHS ? moment(facility.openTimeTTHS).format('YYYY-MM-DD HH:mm:ss') : null;
     case 'Wednesday':
-      return facility.openTimeTTHS ? facility.openTimeTTHS.toString() : null;
+      return facility.openTimeTTHS ? moment(facility.openTimeTTHS).format('YYYY-MM-DD HH:mm:ss') : null;
     case 'Friday':
-      return facility.openTimeSat ? facility.openTimeSat.toString() : null;
+      return facility.openTimeSat ? moment(facility.openTimeSat).format('YYYY-MM-DD HH:mm:ss') : null;
     case 'Tuesday':
-      return facility.openTimeMWF ? facility.openTimeMWF.toString() : null;
+      return facility.openTimeMWF ? moment(facility.openTimeMWF).format('YYYY-MM-DD HH:mm:ss') : null;
     case 'Thursday':
-      return facility.openTimeMWF ? facility.openTimeMWF.toString() : null;
+      return facility.openTimeMWF ? moment(facility.openTimeMWF).format('YYYY-MM-DD HH:mm:ss') : null;
     case 'Saturday':
-      return facility.openSun ? facility.openSun.toString() : null;
+      return facility.openSun ? moment(facility.openSun).format('YYYY-MM-DD HH:mm:ss') : null;
     case 'Sunday':
-      return facility.openTimeMWF ? facility.openTimeMWF.toString() : null;
+      return facility.openTimeMWF ? moment(facility.openTimeMWF).format('YYYY-MM-DD HH:mm:ss') : null;
     default:
       return null;
   }

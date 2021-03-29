@@ -19,11 +19,11 @@ export default (
   let nextOpenTime = null;
 
   if (getCloseTime(facility)) {
-    closeTime = formatToCurrentDateTime(currentLocalTime, getCloseTime(facility));
+    closeTime = formatToCurrentDateTime(currentLocalTime, getCloseTime(facility), facility.timeZone);
   }
 
   if (getNextOpenTime(facility)) {
-    nextOpenTime = formatToCurrentDateTime(currentLocalTime, getNextOpenTime(facility));
+    nextOpenTime = formatToCurrentDateTime(currentLocalTime, getNextOpenTime(facility), facility.timeZone);
   }
 
   if (timeCloseProvided(facility)) {

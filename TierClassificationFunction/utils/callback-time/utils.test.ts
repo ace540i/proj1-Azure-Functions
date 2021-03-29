@@ -53,8 +53,8 @@ describe('TierClassification - CallBackTime - utils', () => {
   });
 
   describe('Method: formatToTenAndHalfPm()', () => {
-    it('should format the date to 22:30 (3:00 AM UTC)', () => {
-      const output = utils.formatToTenAndHalfPm('2020-12-12 23:30:00 +00:00');
+    it('should format the date to 22:30 (03:30 AM UTC)', () => {
+      const output = utils.formatToTenAndHalfPm('2020-12-12 23:30:00', 'America/New_York');
       expect(output).toBe('2020-12-13T03:30:00.000Z');
     });
   });
