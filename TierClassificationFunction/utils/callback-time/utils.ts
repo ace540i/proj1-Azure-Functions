@@ -4,6 +4,8 @@ const dateFormat = 'YYYY-MM-DD HH:mm:ss';
 
 export const getServerTimeZone = (): string => moment.tz.guess();
 
+export const getCurrentLocalTime = (): string => moment.tz(moment(), 'UTC').tz(getServerTimeZone()).format(dateFormat);
+
 export const getCurrentTimeUTC = (): string => formatMoment(moment.utc(moment().tz(getServerTimeZone()).utc()));
 
 export const convertUTCToLocalTime = (utcTime: string, timeZone: string): string =>

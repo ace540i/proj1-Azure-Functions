@@ -9,7 +9,7 @@ import {
 import { addFourHours, addOneDay } from '../utils';
 
 export default (
-  currentLocalTime: string,
+  currentUTCTime: string,
   currentSpectraCloseTime: string,
   nextSpectraOpenTime: string,
   facility: IFacilityDetails,
@@ -19,27 +19,27 @@ export default (
   let nextOpenTime = null;
 
   if (getCloseTime(facility)) {
-    closeTime = formatToCurrentDateTime(currentLocalTime, getCloseTime(facility), facility.timeZone);
+    closeTime = formatToCurrentDateTime(currentUTCTime, getCloseTime(facility), facility.timeZone);
   }
 
   if (getNextOpenTime(facility)) {
-    nextOpenTime = formatToCurrentDateTime(currentLocalTime, getNextOpenTime(facility), facility.timeZone);
+    nextOpenTime = formatToCurrentDateTime(currentUTCTime, getNextOpenTime(facility), facility.timeZone);
   }
 
   if (timeCloseProvided(facility)) {
-    if (isBeforeCloseTime(currentLocalTime, closeTime)) {
-      callBackByTime = isBeforeCloseTime(addFourHours(currentLocalTime), closeTime)
-        ? addFourHours(currentLocalTime)
+    if (isBeforeCloseTime(currentUTCTime, closeTime)) {
+      callBackByTime = isBeforeCloseTime(addFourHours(currentUTCTime), closeTime)
+        ? addFourHours(currentUTCTime)
         : closeTime;
     } else {
-      if (isBeforeCloseTime(currentLocalTime, currentSpectraCloseTime)) {
+      if (isBeforeCloseTime(currentUTCTime, currentSpectraCloseTime)) {
         callBackByTime = currentSpectraCloseTime;
       } else {
         callBackByTime = nextOpenTime ? addFourHours(addOneDay(nextOpenTime)) : addFourHours(nextSpectraOpenTime);
       }
     }
   } else {
-    if (isBeforeCloseTime(currentLocalTime, currentSpectraCloseTime)) {
+    if (isBeforeCloseTime(currentUTCTime, currentSpectraCloseTime)) {
       callBackByTime = currentSpectraCloseTime;
     } else {
       callBackByTime = nextOpenTime ? addFourHours(addOneDay(nextOpenTime)) : addFourHours(nextSpectraOpenTime);

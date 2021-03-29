@@ -12,10 +12,6 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 2)', () =>
     return 'Tuesday';
   });
 
-  const spyServerTz = jest.spyOn(utils, 'getServerTimeZone').mockImplementation(() => {
-    return 'America/Toronto';
-  });
-
   const spyApi = {
     fetchCSOperatingHours: jest.spyOn(apiClient, 'fetchCSOperatingHours'),
   };
@@ -56,15 +52,14 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 2)', () =>
       cloneFacility.closeTimeTTHS = null;
 
       it('should return Spectra Operating Close Hours next day', async () => {
-        const spy = jest.spyOn(utils, 'convertLocalTimeToUTC').mockImplementation(() => {
-          return moment.tz('2020-10-05 23:30:00', 'YYYY-MM-DD HH:mm:ss', facility.timeZone).toISOString();
+        const spy = jest.spyOn(utils, 'getCurrentLocalTime').mockImplementation(() => {
+          return '2020-10-05 23:30:00';
         });
 
         const output = await computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
 
         expect(spy).toBeCalled();
         expect(spyGetDay).toBeCalled();
-        expect(spyServerTz).toBeCalled();
         expect(output).toBe('2020-10-06T03:30:00.000Z');
         expect(moment.utc(output).tz(SPECTRA_DEFAULT_TIMEZONE).format('YYYY-MM-DD HH:mm:ss')).toBe(
           '2020-10-05 23:30:00',
@@ -83,15 +78,14 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 2)', () =>
       cloneFacility.closeTimeTTHS = null;
 
       it('should return Spectra Operating Close Hours current day', async () => {
-        const spy = jest.spyOn(utils, 'convertLocalTimeToUTC').mockImplementation(() => {
-          return moment.tz('2020-10-05 21:30:00', 'YYYY-MM-DD HH:mm:ss', facility.timeZone).toISOString();
+        const spy = jest.spyOn(utils, 'getCurrentLocalTime').mockImplementation(() => {
+          return '2020-10-05 21:30:00';
         });
 
         const output = await computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
 
         expect(spy).toBeCalled();
         expect(spyGetDay).toBeCalled();
-        expect(spyServerTz).toBeCalled();
         expect(output).toBe('2020-10-06T03:30:00.000Z');
         expect(moment.utc(output).tz(SPECTRA_DEFAULT_TIMEZONE).format('YYYY-MM-DD HH:mm:ss')).toBe(
           '2020-10-05 23:30:00',
@@ -106,15 +100,14 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 2)', () =>
       cloneAlert.patientType = 3;
 
       it('should return facility close time', async () => {
-        const spy = jest.spyOn(utils, 'convertLocalTimeToUTC').mockImplementation(() => {
-          return moment.tz('2020-10-05 23:30:00', 'YYYY-MM-DD HH:mm:ss', facility.timeZone).toISOString();
+        const spy = jest.spyOn(utils, 'getCurrentLocalTime').mockImplementation(() => {
+          return '2020-10-05 23:30:00';
         });
 
         const output = await computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
 
         expect(spy).toBeCalled();
         expect(spyGetDay).toBeCalled();
-        expect(spyServerTz).toBeCalled();
         expect(output).toBe('2020-10-06T03:00:00.000Z');
         expect(moment.utc(output).tz(facility.timeZone).format('YYYY-MM-DD HH:mm:ss')).toBe('2020-10-05 23:00:00');
       });
@@ -127,15 +120,14 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 2)', () =>
       cloneAlert.patientType = 3;
 
       it('should return Spectra Operating Close Hours current day', async () => {
-        const spy = jest.spyOn(utils, 'convertLocalTimeToUTC').mockImplementation(() => {
-          return moment.tz('2020-10-05 20:30:00', 'YYYY-MM-DD HH:mm:ss', facility.timeZone).toISOString();
+        const spy = jest.spyOn(utils, 'getCurrentLocalTime').mockImplementation(() => {
+          return '2020-10-05 20:30:00';
         });
 
         const output = await computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
 
         expect(spy).toBeCalled();
         expect(spyGetDay).toBeCalled();
-        expect(spyServerTz).toBeCalled();
         expect(output).toBe('2020-10-06T03:30:00.000Z');
         expect(moment.utc(output).tz(SPECTRA_DEFAULT_TIMEZONE).format('YYYY-MM-DD HH:mm:ss')).toBe(
           '2020-10-05 23:30:00',
