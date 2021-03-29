@@ -6,7 +6,7 @@ import moment from 'moment-timezone';
  * When mapping RR entities, need to convert all date values
  * from their local time to UTC time where their respective timezones are defined as follows
  * - West lab (SW): PST - Pacific Standard Time (America/Los_Angeles)
- * - East lab (SE): EST - Eastern time (EST)
+ * - East lab (SE): EST - Eastern time (America/New_York)
  * - South Haven lab (SS):  CST - Central time (America/Chicago)
  *
  * @param date represents the date to be formatted

@@ -1,26 +1,18 @@
 import { IFacilityDetails } from '../../../../types';
-import { timeCloseProvided, isBeforeCloseTime, getCloseTime, formatToCurrentDateTime } from '../open-close-time';
+import { isBeforeCloseTime, getCloseTime, formatToCurrentDateTime } from '../open-close-time';
 
 export default (
-  currentLocalTime: string,
+  currentUTCTime: string,
   currentSpectraCloseTime: string,
   nextSpectraCloseTime: string,
   facility: IFacilityDetails,
-): string | null => {
-  let callBackByTime;
-  let closeTime = null;
+): string => {
+  const closeTime = getCloseTime(facility);
+  const closeCurrentTime = closeTime ? formatToCurrentDateTime(currentUTCTime, closeTime, facility.timeZone) : null;
 
-  if (getCloseTime(facility)) {
-    closeTime = formatToCurrentDateTime(currentLocalTime, getCloseTime(facility));
+  if (closeCurrentTime) {
+    return isBeforeCloseTime(currentUTCTime, closeCurrentTime) ? currentSpectraCloseTime : closeCurrentTime;
   }
 
-  if (timeCloseProvided(facility)) {
-    callBackByTime = isBeforeCloseTime(currentLocalTime, closeTime) ? currentSpectraCloseTime : closeTime;
-  } else {
-    callBackByTime = isBeforeCloseTime(currentLocalTime, currentSpectraCloseTime)
-      ? currentSpectraCloseTime
-      : nextSpectraCloseTime;
-  }
-
-  return callBackByTime;
+  return isBeforeCloseTime(currentUTCTime, currentSpectraCloseTime) ? currentSpectraCloseTime : nextSpectraCloseTime;
 };

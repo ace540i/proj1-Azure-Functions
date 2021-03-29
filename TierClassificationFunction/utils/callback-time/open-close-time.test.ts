@@ -2,7 +2,7 @@ import moment from 'moment';
 import * as openCloseTime from './open-close-time';
 import * as callBackTimeUtils from './utils';
 import { facility } from './set-callback-time-test/alert-facility-test';
-import { IFacilityDetails } from '../../../types/IFacilityDetails';
+import { IFacilityDetails } from '../../../types';
 
 describe('TierClassification - CallBackTime - open-close-time', () => {
   describe('Method: isBeforeCloseTime()', () => {
@@ -78,7 +78,7 @@ describe('TierClassification - CallBackTime - open-close-time', () => {
 
       const output = openCloseTime.getCloseTime(facility);
       expect(spy).toBeCalled();
-      expect(output).toBe(moment(facility.closeTimeMWF.toString()).format('YYYY-MM-DD HH:mm:ss'));
+      expect(output).toBe('1899-12-30 23:00:00');
     });
   });
 
@@ -132,14 +132,14 @@ describe('TierClassification - CallBackTime - open-close-time', () => {
 
       const output = openCloseTime.getOpenTime(facility);
       expect(spy).toBeCalled();
-      expect(output).toBe(moment(facility.openTimeMWF.toString()).format('YYYY-MM-DD HH:mm:ss'));
+      expect(output).toBe('1899-12-30 09:00:00');
     });
   });
 
   describe('Method: formatToCurrentDateTime()', () => {
     it('should format the datetime', () => {
-      const output = openCloseTime.formatToCurrentDateTime('2020-12-12 23:12:33', '2000-01-01 12:30:00');
-      expect(output).toBe('2020-12-12 12:30:00');
+      const output = openCloseTime.formatToCurrentDateTime('2020-12-12 23:12:33', '2000-01-01 12:30:00', 'UTC');
+      expect(output).toBe('2020-12-12T12:30:00.000Z');
     });
   });
 
@@ -151,7 +151,7 @@ describe('TierClassification - CallBackTime - open-close-time', () => {
 
       const output = openCloseTime.getNextOpenTime(facility);
       expect(spy).toBeCalled();
-      expect(output).toBe(moment(facility.openTimeTTHS.toString()).format('YYYY-MM-DD HH:mm:ss'));
+      expect(output).toBe('1899-12-30 09:00:00');
     });
 
     it('should return openTimeTTHS if we are on Wednesday', () => {
@@ -161,7 +161,7 @@ describe('TierClassification - CallBackTime - open-close-time', () => {
 
       const output = openCloseTime.getNextOpenTime(facility);
       expect(spy).toBeCalled();
-      expect(output).toBe(moment(facility.openTimeTTHS.toString()).format('YYYY-MM-DD HH:mm:ss'));
+      expect(output).toBe('1899-12-30 09:00:00');
     });
 
     it('should return openTimeSat if we are on Friday', () => {
@@ -171,7 +171,7 @@ describe('TierClassification - CallBackTime - open-close-time', () => {
 
       const output = openCloseTime.getNextOpenTime(facility);
       expect(spy).toBeCalled();
-      expect(output).toBe(moment(facility.openTimeSat.toString()).format('YYYY-MM-DD HH:mm:ss'));
+      expect(output).toBe('1899-12-30 09:00:00');
     });
 
     it('should return openTimeMWF if we are on Tuesday', () => {
@@ -181,7 +181,7 @@ describe('TierClassification - CallBackTime - open-close-time', () => {
 
       const output = openCloseTime.getNextOpenTime(facility);
       expect(spy).toBeCalled();
-      expect(output).toBe(moment(facility.openTimeMWF.toString()).format('YYYY-MM-DD HH:mm:ss'));
+      expect(output).toBe('1899-12-30 09:00:00');
     });
 
     it('should return openTimeMWF if we are on Thursday', () => {
@@ -191,7 +191,7 @@ describe('TierClassification - CallBackTime - open-close-time', () => {
 
       const output = openCloseTime.getNextOpenTime(facility);
       expect(spy).toBeCalled();
-      expect(output).toBe(moment(facility.openTimeMWF.toString()).format('YYYY-MM-DD HH:mm:ss'));
+      expect(output).toBe('1899-12-30 09:00:00');
     });
 
     it('should return openSun if we are on Saturday', () => {
@@ -203,7 +203,7 @@ describe('TierClassification - CallBackTime - open-close-time', () => {
 
       const output = openCloseTime.getNextOpenTime(cloneFacility);
       expect(spy).toBeCalled();
-      expect(output).toBe(moment(cloneFacility.openSun.toString()).format('YYYY-MM-DD HH:mm:ss'));
+      expect(output).toBe('1899-12-30 09:00:00');
     });
 
     it('should return openTimeMWF if we are on Sunday', () => {
@@ -213,7 +213,7 @@ describe('TierClassification - CallBackTime - open-close-time', () => {
 
       const output = openCloseTime.getNextOpenTime(facility);
       expect(spy).toBeCalled();
-      expect(output).toBe(moment(facility.openTimeMWF.toString()).format('YYYY-MM-DD HH:mm:ss'));
+      expect(output).toBe('1899-12-30 09:00:00');
     });
   });
 });

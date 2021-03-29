@@ -1,7 +1,7 @@
-import { IFacilityDetails } from '../../../types/IFacilityDetails';
+import { IFacilityDetails } from '../../../types';
 import { setDefaultTimeZoneIfEmpty } from './default-timezone';
 import { getTier } from './get-tier';
-import { getCurrentTimeUTC, convertUTCToLocalTime, convertLocalTimeToUTC } from './utils';
+import { convertLocalTimeToUTC, getCurrentLocalTime } from './utils';
 import conditionTier1 from './set-callback-time/tier1';
 import conditionTier2 from './set-callback-time/tier2';
 import conditionTierAki from './set-callback-time/tierAki';
@@ -14,8 +14,8 @@ export const computeCallbackTime = async (
 ): Promise<string | null> => {
   facility.timeZone = setDefaultTimeZoneIfEmpty(facility);
 
-  const currentTimeUTC = getCurrentTimeUTC();
-  const currentLocalTime = convertUTCToLocalTime(currentTimeUTC, facility.timeZone);
+  const currentLocalTime = getCurrentLocalTime();
+  const currentUTCTime = convertLocalTimeToUTC(currentLocalTime, facility.timeZone);
   const spectraLocalOperatingHours = await getSpectraOperatingHours();
 
   let callBackTime;
@@ -23,7 +23,7 @@ export const computeCallbackTime = async (
   switch (getTier(tier, patientType)) {
     case '1':
       callBackTime = conditionTier1(
-        currentLocalTime,
+        currentUTCTime,
         spectraLocalOperatingHours.currentCloseTime,
         spectraLocalOperatingHours.nextOpenTime,
         facility,
@@ -31,7 +31,7 @@ export const computeCallbackTime = async (
       break;
     case '2':
       callBackTime = conditionTier2(
-        currentLocalTime,
+        currentUTCTime,
         spectraLocalOperatingHours.currentCloseTime,
         spectraLocalOperatingHours.nextCloseTime,
         facility,
@@ -39,7 +39,7 @@ export const computeCallbackTime = async (
       break;
     case 'aki':
       callBackTime = conditionTierAki(
-        currentLocalTime,
+        currentUTCTime,
         spectraLocalOperatingHours.currentCloseTime,
         spectraLocalOperatingHours.nextOpenTime,
         facility,
@@ -48,6 +48,5 @@ export const computeCallbackTime = async (
     default:
       callBackTime = null;
   }
-
-  return callBackTime ? convertLocalTimeToUTC(callBackTime, facility.timeZone) : callBackTime;
+  return callBackTime;
 };

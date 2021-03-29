@@ -14,26 +14,28 @@ export const mapToACTestResult = (itemsDTO: ResultDataDTO[]): IACTestResult[] =>
         mappingACTestResults,
         item,
       ),
-      // Note: lastUpdateTime & creationTime are always in EST time
-      lastUpdateTime: getUTCDateByLocationTimezone(item.lastUpdateTime, 'SE').format('YYYY-MM-DD HH:mm:ss Z'),
-      timeCreated: getUTCDateByLocationTimezone(item.creationTime, 'SE').format('YYYY-MM-DD HH:mm:ss Z'),
-      // TODO update format to YYYY-MM-DD HH:mm:ss Z when table format will be updated
+      // Note: lastUpdateTime & creationTime are always in America/New_York time
+      lastUpdateTime: getUTCDateByLocationTimezone(item.lastUpdateTime, 'SE').toISOString(),
+      timeCreated: getUTCDateByLocationTimezone(item.creationTime, 'SE').toISOString(),
+      // TODO update format to ISO format when table format will be updated
       specimenReceivedDateTime: parseInt(
         getUTCDateByLocationTimezone(item.specimenReceiveDateTime, item.eastWestFlag, 'YYYYMMDDHHmm')?.format(
           'YYYYMMDDHHmm',
         ),
         10,
       ),
-      // TODO update format to YYYY-MM-DD HH:mm:ss Z when table format will be updated
+      // TODO update format to ISO format when table format will be updated
       collectionDateTime: parseInt(
         getUTCDateByLocationTimezone(item.collectionDateTime, item.eastWestFlag, 'YYYYMMDDHHmm')?.format(
           'YYYYMMDDHHmm',
         ),
         10,
       ),
-      releaseDateTime: getUTCDateByLocationTimezone(item.releaseDateTime, item.eastWestFlag, 'YYYYMMDDHHmm')?.format(
-        'YYYY-MM-DD HH:mm:ss Z',
-      ),
+      releaseDateTime: getUTCDateByLocationTimezone(
+        item.releaseDateTime,
+        item.eastWestFlag,
+        'YYYYMMDDHHmm',
+      )?.toISOString(),
     });
   }
 

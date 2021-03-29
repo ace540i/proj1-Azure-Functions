@@ -7,10 +7,15 @@ import {
   ICreateAlertDTO,
   ICreateAlertHistoryItemDTO,
   ICreateImmediatePdf,
+  ICreateNonEligibleProblem,
+  ICreateProblemLogDTO,
   ICreateSummaryPdf,
   ICreateSummaryPlPdf,
+  IFacilityDetails,
   ILockedFacilityDTO,
   ILockedProblemsDTO,
+  IProblemLogDTO,
+  IProblemTypeLookup,
   INonEligibleProblem,
   IOperatingHoursDTO,
   ISavedTestResult,
@@ -19,10 +24,8 @@ import {
   ProblemTypesEnum,
 } from '../types';
 import { IClassificationRule } from '../TierClassificationFunction/types';
-import { IFacilityDetails } from '../types/IFacilityDetails';
 import { ISpecimenCondition } from '../types/ISpecimenCondition';
 import { INonEligibleTest } from '../types/INonEligibleTest';
-import { ICreateProblemLogDTO, IProblemLogDTO, IProblemTypeLookup, ICreateNonEligibleProblem } from '../types';
 import { IApplicationException } from '../types/IApplicationException';
 import { IRightFax, IRightFaxJob, RightFax } from '../types/RightFax';
 
