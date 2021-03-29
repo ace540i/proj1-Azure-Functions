@@ -16,10 +16,17 @@ describe('TierClassification - CallBackTime - utils', () => {
     });
   });
 
+  describe('Method: getCurrentLocalTime()', () => {
+    it('should return the current datetime in local formatted like YYYY-MM-DD HH:mm:ss', () => {
+      const output = utils.getCurrentLocalTime();
+      expect(output).toBe(moment().format('YYYY-MM-DD HH:mm:ss'));
+    });
+  });
+
   describe('Method: getCurrentTimeUTC()', () => {
-    it('should return the current datetime in UTC formatted like YYYY-MM-DD HH:mm:ss', () => {
+    it('should return the current datetime in UTC ISO format', () => {
       const output = utils.getCurrentTimeUTC();
-      expect(moment.utc(output).format('YYYY-MM-DD HH:mm:ss Z')).toBe(moment().utc().format('YYYY-MM-DD HH:mm:ss Z'));
+      expect(output).toBe(moment().utc().toISOString());
     });
   });
 
