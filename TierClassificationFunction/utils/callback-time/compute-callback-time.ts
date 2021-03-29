@@ -1,7 +1,7 @@
 import { IFacilityDetails } from '../../../types';
 import { setDefaultTimeZoneIfEmpty } from './default-timezone';
 import { getTier } from './get-tier';
-import { getCurrentTimeUTC, convertUTCToLocalTime } from './utils';
+import { getCurrentTimeUTC, convertLocalTimeToUTC } from './utils';
 import conditionTier1 from './set-callback-time/tier1';
 import conditionTier2 from './set-callback-time/tier2';
 import conditionTierAki from './set-callback-time/tierAki';
@@ -15,7 +15,7 @@ export const computeCallbackTime = async (
   facility.timeZone = setDefaultTimeZoneIfEmpty(facility);
 
   const currentTimeUTC = getCurrentTimeUTC();
-  const currentLocalTime = convertUTCToLocalTime(currentTimeUTC, facility.timeZone);
+  const currentLocalTime = convertLocalTimeToUTC(currentTimeUTC, facility.timeZone);
   const spectraLocalOperatingHours = await getSpectraOperatingHours();
 
   let callBackTime;

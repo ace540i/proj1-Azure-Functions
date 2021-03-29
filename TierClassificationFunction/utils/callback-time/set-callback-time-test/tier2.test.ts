@@ -56,7 +56,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 2)', () =>
       cloneFacility.closeTimeTTHS = null;
 
       it('should return Spectra Operating Close Hours next day', async () => {
-        const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
+        const spy = jest.spyOn(utils, 'convertLocalTimeToUTC').mockImplementation(() => {
           return moment.tz('2020-10-05 23:30:00', 'YYYY-MM-DD HH:mm:ss', facility.timeZone).toISOString();
         });
 
@@ -83,7 +83,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 2)', () =>
       cloneFacility.closeTimeTTHS = null;
 
       it('should return Spectra Operating Close Hours current day', async () => {
-        const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
+        const spy = jest.spyOn(utils, 'convertLocalTimeToUTC').mockImplementation(() => {
           return moment.tz('2020-10-05 21:30:00', 'YYYY-MM-DD HH:mm:ss', facility.timeZone).toISOString();
         });
 
@@ -106,7 +106,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 2)', () =>
       cloneAlert.patientType = 3;
 
       it('should return facility close time', async () => {
-        const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
+        const spy = jest.spyOn(utils, 'convertLocalTimeToUTC').mockImplementation(() => {
           return moment.tz('2020-10-05 23:30:00', 'YYYY-MM-DD HH:mm:ss', facility.timeZone).toISOString();
         });
 
@@ -127,7 +127,7 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 2)', () =>
       cloneAlert.patientType = 3;
 
       it('should return Spectra Operating Close Hours current day', async () => {
-        const spy = jest.spyOn(utils, 'convertUTCToLocalTime').mockImplementation(() => {
+        const spy = jest.spyOn(utils, 'convertLocalTimeToUTC').mockImplementation(() => {
           return moment.tz('2020-10-05 20:30:00', 'YYYY-MM-DD HH:mm:ss', facility.timeZone).toISOString();
         });
 
