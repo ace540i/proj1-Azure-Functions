@@ -122,7 +122,10 @@ const classifySubGroup = async (
     });
 
     if (shouldBeIncludedInSummaryReport(savedAlert, patientType)) {
-      sendToServiceBusQueue(process.env.REPORT_SUMMARY_QUEUE, { id: savedAlert.id });
+      sendToServiceBusQueue(process.env.REPORT_SUMMARY_QUEUE, {
+        id: savedAlert.id,
+        hlabNum: facility.hlabNum,
+      });
     }
   } catch (e) {
     context.log('[ERROR] Unable to create alert for given test.', e.message);

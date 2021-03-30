@@ -36,7 +36,7 @@ export const sendToServiceBusQueue = async (queue: string, body: Record<string, 
   }
 };
 
-export const getQueueMessages = async (queue: string, maxMessage = 10): Promise<Array<any>> => {
+export const getQueueMessages = async <T = any>(queue: string, maxMessage = 10): Promise<Array<T>> => {
   const sbClient = ServiceBusClient.createFromConnectionString(process.env['AzureWebJobsServiceBus']);
   const data = [];
 

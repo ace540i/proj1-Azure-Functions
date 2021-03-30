@@ -3,6 +3,7 @@ export interface ICreateImmediatePdf {
 }
 
 export interface ICreateSummaryPdf {
+  hlabNum: string;
   alerts: number[];
 }
 

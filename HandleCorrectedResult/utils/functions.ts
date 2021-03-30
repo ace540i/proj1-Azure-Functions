@@ -170,6 +170,9 @@ export const createTierZeroAlert = async (
   });
 
   if (patientType !== PatientTypeEnum.SF) {
-    await sendToServiceBusQueue(process.env.REPORT_SUMMARY_QUEUE, { id: savedAlert.id });
+    await sendToServiceBusQueue(process.env.REPORT_SUMMARY_QUEUE, {
+      id: savedAlert.id,
+      hlabNum: facility.hlabNum,
+    });
   }
 };
