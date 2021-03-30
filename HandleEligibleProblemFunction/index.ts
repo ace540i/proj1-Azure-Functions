@@ -41,6 +41,10 @@ const handleEligibleProblems: AzureFunction = async function (
       context.log.info(`Send problem: ${problem.id} to PL_REPORT_NO_PROBLEM_QUEUE`);
       sendToServiceBusQueue(process.env.PL_REPORT_NO_PROBLEM_QUEUE, { id: problem.id });
     }
+    if (problem.problemType === ProblemTypesEnum.TNT) {
+      context.log.info(`Send problem: ${problem.id} to PL_REPORT_TNT_QUEUE`);
+      sendToServiceBusQueue(process.env.PL_REPORT_TNT_QUEUE, { id: problem.id });
+    }
   } catch (e) {
     context.log('[ERROR] Unable to create problem for given hub problem.', e.message);
     throw e;
