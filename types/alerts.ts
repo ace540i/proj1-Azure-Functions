@@ -39,6 +39,19 @@ export interface IAlertDTO extends ICreateAlertDTO {
   printStatus: number;
   queueStatus: number;
   timeCreated: string;
+  historyEntries: AlertHistoryEntry[];
+}
+
+export interface AlertHistoryEntry {
+  id: number;
+  alertId: number;
+  user: string;
+  timeCreated: string;
+  contactName: string;
+  userNotes: string;
+  callBackByTime: string;
+  queueStatusReason: number;
+  queueStatus: number;
 }
 
 export interface IACTestResult {

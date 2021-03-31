@@ -184,6 +184,11 @@ export const getExistingAlertForResultCode = async (
   try {
     const { data } = await httpClient.get(
       `/api/v1/alerts/requisition/${alert.requisitionId}/accession/${alert.accessionNumber}/patient/${alert.patientId}/facility/${alert.hlabFacilityNumber}/order-test-code/${alert.orderTestCode}/result-test-code/${resultTestCode}`,
+      {
+        params: {
+          relations: ['historyEntries'],
+        },
+      },
     );
     return data;
   } catch (e) {
@@ -204,6 +209,11 @@ export const getExistingAlert = async (
   try {
     const { data } = await httpClient.get(
       `/api/v1/alerts/requisition/${identifiers.requisitionId}/accession/${identifiers.accessionNumber}/patient/${identifiers.patientId}/facility/${identifiers.hlabFacilityNumber}/order-test-code/${identifiers.orderTestCode}`,
+      {
+        params: {
+          relations: ['historyEntries'],
+        },
+      },
     );
     return data;
   } catch (e) {

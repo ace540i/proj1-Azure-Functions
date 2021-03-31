@@ -1,4 +1,5 @@
-import { omit } from 'lodash';
+import { omit, orderBy } from 'lodash';
+import moment from 'moment';
 import {
   IACTestResult,
   IAlertDTO,
@@ -6,6 +7,7 @@ import {
   ICreateAlertDTO,
   ISavedTestResult,
   IFacilityDetails,
+  AlertHistoryEntry,
 } from '../../types';
 import * as apiClient from '../../services/api-client';
 import { QueueStatusEnum, QueueStatusReasonEnum } from '../../types/AlertHistoryEnums';
@@ -15,7 +17,13 @@ import { hasAlertChanged } from '../../HandleCorrectedResult/utils/functions';
 import { PatientTypeEnum } from '../types';
 
 export const pushAlertToPlac = async (alert: IAlertDataWithResults): Promise<IAlertDTO> => {
-  const savedAlert = await createOrUpdateAlert(omit(alert, 'testResults'), alert.testResults[0].resultTestCode);
+  const lastUpdateTime = getLastUpdateTime(alert);
+
+  const savedAlert = await createOrUpdateAlert(
+    omit(alert, 'testResults'),
+    alert.testResults[0].resultTestCode,
+    lastUpdateTime,
+  );
 
   for (const testResult of alert.testResults) {
     await createOrUpdateTestResult(savedAlert.id, testResult);
@@ -24,7 +32,27 @@ export const pushAlertToPlac = async (alert: IAlertDataWithResults): Promise<IAl
   return savedAlert;
 };
 
-export const createOrUpdateAlert = async (alert: ICreateAlertDTO, resultTestCode?: string): Promise<IAlertDTO> => {
+export const getLastUpdateTime = (alert: IAlertDataWithResults): string | null => {
+  if (alert.testResults && alert.testResults.length > 0) {
+    return orderBy(alert.testResults, ['lastUpdateTime'], ['desc'])[0].lastUpdateTime;
+  }
+
+  return null;
+};
+
+export const getLastHistoryTime = (historyEntries: AlertHistoryEntry[]): string | null => {
+  if (historyEntries && historyEntries.length > 0) {
+    return orderBy(historyEntries, ['timeCreated'], ['desc'])[0].timeCreated;
+  }
+
+  return null;
+};
+
+export const createOrUpdateAlert = async (
+  alert: ICreateAlertDTO,
+  resultTestCode?: string,
+  lastUpdateTime?: string,
+): Promise<IAlertDTO> => {
   let existingAlert: IAlertDTO | null;
 
   // Note: for now, we'll group only if orderMthod is 'micro'. Special cases could be implemented later
@@ -37,6 +65,13 @@ export const createOrUpdateAlert = async (alert: ICreateAlertDTO, resultTestCode
   let savedAlert: IAlertDTO;
 
   if (existingAlert) {
+    const lastHistoryItemTime = getLastHistoryTime(existingAlert.historyEntries);
+
+    // If test result has been updated before the most recent alert history item, do not overwrite alert
+    if (lastHistoryItemTime && moment(lastUpdateTime).isBefore(lastHistoryItemTime)) {
+      return existingAlert;
+    }
+
     savedAlert = await apiClient.updateAlert(existingAlert.id, alert);
 
     if (hasAlertChanged(existingAlert, savedAlert)) {
