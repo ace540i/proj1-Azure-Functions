@@ -21,6 +21,11 @@ const customOperators: Record<string, IRuleEngineOperator> = {
     return jsonValue.some((keyword) => factValue.toLowerCase().indexOf(keyword.toLowerCase()) > -1);
   },
 
+  includesOneExactOf: (factValue, jsonValue: string[]) => {
+    if (!factValue || !factValue.length || !Array.isArray(jsonValue)) return false;
+    return jsonValue.some((keyword) => factValue.toLowerCase() === keyword.toLowerCase());
+  },
+
   doesNotIncludeOneOf: (factValue, jsonValue: string[]) => {
     if (!factValue || !factValue.length || !Array.isArray(jsonValue)) return true;
     return !jsonValue.some((keyword) => factValue.toLowerCase().indexOf(keyword.toLowerCase()) > -1);
