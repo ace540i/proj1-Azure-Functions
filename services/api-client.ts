@@ -535,6 +535,15 @@ export const generatePlTntPdf = async (pdf: ICreateSummaryPlPdf): Promise<boolea
   }
 };
 
+export const generatePlMccPdf = async (pdf: ICreateSummaryPlPdf): Promise<boolean> => {
+  try {
+    const { data } = await httpClient.post('/api/v1/problems/pdf/mcc', pdf);
+    return data.status === 'success';
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
 export const generatePlNoProblemPdf = async (pdf: ICreateSummaryPlPdf): Promise<boolean> => {
   try {
     const { data } = await httpClient.post('/api/v1/problems/pdf/no-problem', pdf);
