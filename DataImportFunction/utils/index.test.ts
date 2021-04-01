@@ -1,6 +1,7 @@
 import { getCurrentTimeUTC, getLastRunTimeUTC, getStartDateTime, getYesterday } from './index';
 import * as apiClient from '../../services/api-client';
 import { ISavedTestResult } from '../../types';
+import { INonEligibleTest } from '../../types/INonEligibleTest';
 
 jest.mock('moment-timezone', () => {
   return (input) => {
@@ -12,6 +13,7 @@ jest.mock('moment-timezone', () => {
 
 const mockApi = {
   getLastUpdatedTestResult: jest.spyOn(apiClient, 'getLastUpdatedTestResult').mockResolvedValue({} as ISavedTestResult),
+  getLatestNonEligibleTest: jest.spyOn(apiClient, 'getLatestNonEligibleTest').mockResolvedValue({} as INonEligibleTest),
 };
 
 describe('Utils', () => {
@@ -64,24 +66,90 @@ describe('Utils', () => {
   });
 
   describe('Method: getStartDateTime()', () => {
-    it('should return last update time from fetched test result', async () => {
-      // given
+    describe('If a test result is found but no non-eligible', () => {
+      it('should return last update time from fetched test result', async () => {
+        // given
 
-      mockApi.getLastUpdatedTestResult.mockReset().mockResolvedValue({
-        id: 123,
-        lastUpdateTime: '2021-01-12T10:15:13.000Z',
-      } as ISavedTestResult);
+        mockApi.getLastUpdatedTestResult.mockReset().mockResolvedValue({
+          id: 123,
+          lastUpdateTime: '2021-01-12T10:15:13.000Z',
+        } as ISavedTestResult);
 
-      // when
-      const output = await getStartDateTime();
+        mockApi.getLatestNonEligibleTest.mockReset().mockResolvedValue(null);
 
-      // then
-      expect(output).toBe('1/12/2021 10:15:13AM');
+        // when
+        const output = await getStartDateTime();
+
+        // then
+        expect(output).toBe('1/12/2021 10:15:13AM');
+      });
     });
 
-    it('should return yesterday otherwise', async () => {
+    describe('If a non-eligible test is found but no test result', () => {
+      it('should return created time from non-eligible item', async () => {
+        // given
+
+        mockApi.getLastUpdatedTestResult.mockReset().mockResolvedValue(null);
+
+        mockApi.getLatestNonEligibleTest.mockReset().mockResolvedValue(({
+          id: 345,
+          timeCreated: '2021-04-01T14:25:11.000Z',
+        } as unknown) as INonEligibleTest);
+
+        // when
+        const output = await getStartDateTime();
+
+        // then
+        expect(output).toBe('4/1/2021 02:25:11PM');
+      });
+    });
+
+    describe('If both entities are found', () => {
+      it('should return last update time from test result if most recent', async () => {
+        // given
+
+        mockApi.getLastUpdatedTestResult.mockReset().mockResolvedValue({
+          id: 123,
+          lastUpdateTime: '2021-01-12T10:15:13.000Z',
+        } as ISavedTestResult);
+
+        mockApi.getLatestNonEligibleTest.mockReset().mockResolvedValue(({
+          id: 345,
+          timeCreated: '2021-01-11T14:25:11.000Z',
+        } as unknown) as INonEligibleTest);
+
+        // when
+        const output = await getStartDateTime();
+
+        // then
+        expect(output).toBe('1/12/2021 10:15:13AM');
+      });
+
+      it('should return timeCreated from non-eligible if most recent', async () => {
+        // given
+
+        mockApi.getLastUpdatedTestResult.mockReset().mockResolvedValue({
+          id: 123,
+          lastUpdateTime: '2021-01-12T10:15:13.000Z',
+        } as ISavedTestResult);
+
+        mockApi.getLatestNonEligibleTest.mockReset().mockResolvedValue(({
+          id: 345,
+          timeCreated: '2021-04-01T14:25:11.000Z',
+        } as unknown) as INonEligibleTest);
+
+        // when
+        const output = await getStartDateTime();
+
+        // then
+        expect(output).toBe('4/1/2021 02:25:11PM');
+      });
+    });
+
+    it('should return yesterday if no valid date found', async () => {
       // given
-      mockApi.getLastUpdatedTestResult.mockReset().mockRejectedValue(undefined);
+      mockApi.getLastUpdatedTestResult.mockReset().mockRejectedValue(null);
+      mockApi.getLatestNonEligibleTest.mockReset().mockRejectedValue(null);
 
       // when
       const output = await getStartDateTime();

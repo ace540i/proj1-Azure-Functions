@@ -1,4 +1,5 @@
 export interface INonEligibleTest {
+  id?: string;
   requisitionId: string;
   accessionNo: string;
   receivingFacility1: string;
@@ -6,4 +7,5 @@ export interface INonEligibleTest {
   compoundTestCode: string;
   rrEntityJson: string;
   rejectionReason: string;
+  timeCreated?: string;
 }

@@ -283,9 +283,18 @@ export const updateTestResult = async (id: number, testResult: IACTestResult): P
   }
 };
 
-export const getLastUpdatedTestResult = async (): Promise<ISavedTestResult> => {
+export const getLastUpdatedTestResult = async (): Promise<ISavedTestResult | null> => {
   try {
-    const { data } = await httpClient.get(`/api/v1/test-results/last-updated`);
+    const { data } = await httpClient.get('/api/v1/test-results/last-updated');
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const getLatestNonEligibleTest = async (): Promise<INonEligibleTest | null> => {
+  try {
+    const { data } = await httpClient.get('/api/v1/non-eligible-tests/latest');
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
