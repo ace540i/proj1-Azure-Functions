@@ -599,7 +599,7 @@ export const batchRemoveLockedProblems = async (problemIds: number[]): Promise<{
 
 export const fetchCSOperatingHours = async (date?: string): Promise<IOperatingHoursDTO> => {
   try {
-    const { data } = await httpClient.get('/api/v1/administration/operating-hours', { params: date });
+    const { data } = await httpClient.get('/api/v1/operating-hours/date', { params: { date } });
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
