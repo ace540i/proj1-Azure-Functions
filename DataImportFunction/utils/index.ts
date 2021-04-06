@@ -1,5 +1,6 @@
 import moment from 'moment-timezone';
 import { getLastUpdatedTestResult, getLatestNonEligibleTest } from '../../services/api-client';
+import { getYesterday } from '../../utils/dates';
 
 export const getLastRunTimeUTC = (lastExecutionTime: string | null, frequencyInMinutes = 5): string => {
   const m = lastExecutionTime ? moment(lastExecutionTime) : moment().subtract(frequencyInMinutes, 'minutes');
@@ -8,10 +9,6 @@ export const getLastRunTimeUTC = (lastExecutionTime: string | null, frequencyInM
 
 export const getCurrentTimeUTC = (): string => {
   return moment().utc().seconds(0).milliseconds(0).format('M/D/YYYY hh:mm:ssA');
-};
-
-export const getYesterday = (): string => {
-  return moment().subtract('1', 'day').startOf('day').format('M/D/YYYY hh:mm:ssA');
 };
 
 export const getStartDateTime = async (): Promise<string> => {

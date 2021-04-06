@@ -1,4 +1,4 @@
-import { getCurrentTimeUTC, getLastRunTimeUTC, getStartDateTime, getYesterday } from './index';
+import { getCurrentTimeUTC, getLastRunTimeUTC, getStartDateTime } from './index';
 import * as apiClient from '../../services/api-client';
 import { ISavedTestResult } from '../../types';
 import { INonEligibleTest } from '../../types/INonEligibleTest';
@@ -52,16 +52,6 @@ describe('Utils', () => {
 
       // then
       expect(result).toBe('8/5/2020 07:02:00PM');
-    });
-  });
-
-  describe('Method: getYesterday()', () => {
-    it("should return formatted yesterday's date", () => {
-      // when
-      const result = getYesterday();
-
-      // then
-      expect(result).toBe('8/4/2020 12:00:00AM');
     });
   });
 
