@@ -1,12 +1,11 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { AlertTypesEnum, IAlertDataWithResults, ResultDataDTO } from '../types';
+import { AlertTypesEnum, IAlertDataWithResults, IFacilityDetails, ResultDataDTO } from '../types';
 import { createAlertObjectFromResultItem } from './utils/mapper-ac-alert';
 import * as apiClient from '../services/api-client';
 import { getFacilityTypeValue, getPatientTypeValue } from './utils/enum-mappers';
 import { sendToServiceBusQueue, sendToServiceBusTopic } from '../utils/serviceBus';
 import { computeTags } from './utils/tags';
 import { applyTier1Exception, pushAlertToPlac, shouldBeIncludedInSummaryReport } from './utils/alerts';
-import { IFacilityDetails } from '../types/IFacilityDetails';
 import { computeCallbackTime } from './utils/callback-time/compute-callback-time';
 import ResultGroupClassifier from './utils/classification/ResultGroupClassifier';
 import { TierResult } from './utils/classification/types';
@@ -104,7 +103,7 @@ const classifySubGroup = async (
   };
 
   if (facility.facilityNum === HOUSE_PROBLEM_ACCOUNT) {
-    alert.hlabFacilityNumber = HOUSE_PROBLEM_ACCOUNT;
+    alert.hlabFacilityNumber = facility.hlabNum;
   }
 
   context.log('Sending alert with tier: ', highestTier.tierLevel);

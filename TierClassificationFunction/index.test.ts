@@ -8,8 +8,7 @@ import { IClassificationRule, IEngineRule, PatientTypeEnum } from './types';
 import * as rulesHelpers from './utils/classification/rules';
 import * as rulesParser from './utils/classification/rules-parser';
 import * as alertMapper from './utils/mapper-ac-alert';
-import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO, ResultDataDTO } from '../types';
-import { IFacilityDetails } from '../types/IFacilityDetails';
+import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO, IFacilityDetails, ResultDataDTO } from '../types';
 import * as alertUtils from './utils/alerts';
 import * as callBackTime from './utils/callback-time/compute-callback-time';
 
@@ -1070,7 +1069,7 @@ describe('Function: Tier Classification', () => {
       expect(createAlertSpy).toHaveBeenCalledTimes(1);
 
       expect(createAlertSpy).toHaveBeenCalledWith({
-        hlabFacilityNumber: '71662',
+        hlabFacilityNumber: 'A101937',
         tier: 2,
         requisitionId: 'REQ1',
         accessionNumber: 'ACC2',
