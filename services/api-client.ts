@@ -377,6 +377,15 @@ export const updateNonEligibleTest = async (
   }
 };
 
+export const getLastUpdatedProblem = async (): Promise<IProblemLogDTO | null> => {
+  try {
+    const { data } = await httpClient.get('/api/v1/problems/last-updated');
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
 export const queryProblems = async (
   params: Partial<{
     requisitionId: string;

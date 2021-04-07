@@ -4,7 +4,7 @@ import * as apiClient from '../services/api-client';
 import * as apiProxy from '../services/api-proxy';
 import * as serviceBus from '../utils/serviceBus';
 import problemLogDataImporter from './index';
-import { IProblemHubDataDTO, IProblemTypeLookup, IProblemTypeLookupInfo } from '../types';
+import { IProblemHubDataDTO, IProblemLogDTO, IProblemTypeLookup, IProblemTypeLookupInfo } from '../types';
 
 describe('Function: Problem Log Import', () => {
   const problemItem = {
@@ -46,6 +46,7 @@ describe('Function: Problem Log Import', () => {
   const spyApi = {
     fetchNewItemsFromRepository: jest.spyOn(apiProxy, 'fetchNewItemsFromRepository'),
     fetchAllLookupItems: jest.spyOn(apiClient, 'fetchAllLookupItems'),
+    getLastUpdatedProblem: jest.spyOn(apiClient, 'getLastUpdatedProblem'),
   };
 
   const spyBus = {
@@ -55,6 +56,7 @@ describe('Function: Problem Log Import', () => {
   beforeEach(() => {
     spyApi.fetchNewItemsFromRepository.mockReset();
     spyApi.fetchAllLookupItems.mockReset();
+    spyApi.getLastUpdatedProblem.mockReset();
     spyBus.sendToServiceBusTopic.mockReset();
   });
 
@@ -64,6 +66,7 @@ describe('Function: Problem Log Import', () => {
       process.env.ELIGIBLE_PROBLEM_TOPIC = 'sbt-eligible-problem';
       spyApi.fetchNewItemsFromRepository.mockResolvedValue([problemItem]);
       spyApi.fetchAllLookupItems.mockResolvedValue([lookup]);
+      spyApi.getLastUpdatedProblem.mockResolvedValue({} as IProblemLogDTO);
       const lookupItem: IProblemTypeLookupInfo = omit(lookup, 'id', 'problemType', 'problemTypeName');
 
       const payload = {
@@ -87,6 +90,7 @@ describe('Function: Problem Log Import', () => {
         process.env.NON_ELIGIBLE_PROBLEM_TOPIC = 'sbt-noneligible-problem';
         spyApi.fetchNewItemsFromRepository.mockResolvedValue([{ ...problemItem, problemTypeCode: 'BAD_CODE' }]);
         spyApi.fetchAllLookupItems.mockResolvedValue([lookup]);
+        spyApi.getLastUpdatedProblem.mockResolvedValue({} as IProblemLogDTO);
 
         const payload = {
           input: '9/10/2020',
