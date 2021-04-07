@@ -1,8 +1,14 @@
 import { Context } from '@azure/functions';
 import { isEqual, pick } from 'lodash';
 import moment from 'moment';
-import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO, QueueStatusEnum, ResultDataDTO } from '../../types';
-import { IFacilityDetails } from '../../types/IFacilityDetails';
+import {
+  AlertTypesEnum,
+  IAlertDataWithResults,
+  IAlertDTO,
+  IFacilityDetails,
+  QueueStatusEnum,
+  ResultDataDTO,
+} from '../../types';
 import ResultGroupClassifier from '../../TierClassificationFunction/utils/classification/ResultGroupClassifier';
 import { TierResult } from '../../TierClassificationFunction/utils/classification/types';
 import { getExistingAlert } from './entities';
@@ -159,7 +165,7 @@ export const createTierZeroAlert = async (
   };
 
   if (facility.facilityNum === HOUSE_PROBLEM_ACCOUNT) {
-    alertPayload.hlabFacilityNumber = HOUSE_PROBLEM_ACCOUNT;
+    alertPayload.hlabFacilityNumber = facility.hlabNum;
   }
 
   const savedAlert = await pushAlertToPlac(alertPayload);
