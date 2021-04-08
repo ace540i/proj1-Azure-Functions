@@ -33,13 +33,14 @@ const handleEligibleProblems: AzureFunction = async function (
 
     context.log.info(`Send problem: ${problem.id} to PL_REPORT_SUMMARY_QUEUE`);
     sendToServiceBusQueue(process.env.PL_REPORT_SUMMARY_QUEUE, { id: problem.id });
+
     if (problem.problemType === ProblemTypesEnum.NCTP && problem.hlabFacilityAccountNumber.slice(-1) === 'E') {
       context.log.info(`Send problem: ${problem.id} to PL_REPORT_NCTP_QUEUE`);
       sendToServiceBusQueue(process.env.PL_REPORT_NCTP_QUEUE, { id: problem.id });
     }
     if (problem.problemType === ProblemTypesEnum.NO) {
-      context.log.info(`Send problem: ${problem.id} to PL_REPORT_NO_PROBLEM_QUEUE`);
-      sendToServiceBusQueue(process.env.PL_REPORT_NO_PROBLEM_QUEUE, { id: problem.id });
+      context.log.info(`Send problem: ${problem.id} to PL_REPORT_NO_QUEUE`);
+      sendToServiceBusQueue(process.env.PL_REPORT_NO_QUEUE, { id: problem.id });
     }
     if (problem.problemType === ProblemTypesEnum.TNT) {
       context.log.info(`Send problem: ${problem.id} to PL_REPORT_TNT_QUEUE`);

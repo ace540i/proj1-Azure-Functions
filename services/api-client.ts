@@ -10,7 +10,6 @@ import {
   ICreateNonEligibleProblem,
   ICreateProblemLogDTO,
   ICreateSummaryPdf,
-  ICreateSummaryPlPdf,
   IFacilityDetails,
   ILockedFacilityDTO,
   ILockedProblemsDTO,
@@ -22,6 +21,7 @@ import {
   ProblemStatusEnum,
   ProblemStatusReasonEnum,
   ProblemTypesEnum,
+  ICreatePlPdf,
 } from '../types';
 import { IClassificationRule } from '../TierClassificationFunction/types';
 import { ISpecimenCondition } from '../types/ISpecimenCondition';
@@ -517,45 +517,9 @@ export const generateSummaryPdf = async (pdf: ICreateSummaryPdf): Promise<boolea
   }
 };
 
-export const generateSummaryPlPdf = async (pdf: ICreateSummaryPlPdf): Promise<boolean> => {
+export const generatePlPdf = async (pdf: ICreatePlPdf): Promise<boolean> => {
   try {
     const { data } = await httpClient.post('/api/v1/problems/pdf', pdf);
-    return data.status === 'success';
-  } catch (e) {
-    throw new Error(`PLAC API Error: ${e.message}`);
-  }
-};
-
-export const generatePlNctpPdf = async (pdf: ICreateSummaryPlPdf): Promise<boolean> => {
-  try {
-    const { data } = await httpClient.post('/api/v1/problems/pdf/nctp', pdf);
-    return data.status === 'success';
-  } catch (e) {
-    throw new Error(`PLAC API Error: ${e.message}`);
-  }
-};
-
-export const generatePlTntPdf = async (pdf: ICreateSummaryPlPdf): Promise<boolean> => {
-  try {
-    const { data } = await httpClient.post('/api/v1/problems/pdf/tnt', pdf);
-    return data.status === 'success';
-  } catch (e) {
-    throw new Error(`PLAC API Error: ${e.message}`);
-  }
-};
-
-export const generatePlMccPdf = async (pdf: ICreateSummaryPlPdf): Promise<boolean> => {
-  try {
-    const { data } = await httpClient.post('/api/v1/problems/pdf/mcc', pdf);
-    return data.status === 'success';
-  } catch (e) {
-    throw new Error(`PLAC API Error: ${e.message}`);
-  }
-};
-
-export const generatePlNoProblemPdf = async (pdf: ICreateSummaryPlPdf): Promise<boolean> => {
-  try {
-    const { data } = await httpClient.post('/api/v1/problems/pdf/no-problem', pdf);
     return data.status === 'success';
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);

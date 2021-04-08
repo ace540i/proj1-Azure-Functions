@@ -2,8 +2,9 @@ import { Context } from '@azure/functions';
 import { mock } from 'jest-mock-extended';
 import generatePlMccPdf from './index';
 import * as apiClient from '../services/api-client';
-import { ICreateSummaryPlPdf } from '../types';
+import { ICreatePlPdf } from '../types';
 import * as serviceBus from '../utils/serviceBus';
+import PlPdfService from '../services/PlPdfService';
 
 describe('Function: Handle Generate PL MCC PDF', () => {
   const context = mock<Context>();
@@ -15,22 +16,25 @@ describe('Function: Handle Generate PL MCC PDF', () => {
   });
 
   it('should call api method with alerts ID for create the pl mcc report', async () => {
-    const pdf: ICreateSummaryPlPdf = {
+    const pdf: ICreatePlPdf = {
       ids: [123, 456],
+      template: 'mcc',
     };
 
     process.env.PL_REPORT_MCC_QUEUE = 'test';
 
     const spy = {
       getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([{ id: 123 }, { id: 456 }]),
-      generatePlMccPdf: jest.spyOn(apiClient, 'generatePlMccPdf').mockResolvedValue(true),
+      generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
+      PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
       loggerInfo: jest.spyOn(context.log, 'info'),
     };
 
     await generatePlMccPdf(context);
 
+    expect(spy.PlPdfService).toHaveBeenCalledWith(context, 'test', 'mcc');
     expect(spy.getQueueMessages).toHaveBeenCalled();
-    expect(spy.generatePlMccPdf).toHaveBeenCalledWith(pdf);
+    expect(spy.generatePlPdf).toHaveBeenCalledWith(pdf);
     expect(spy.loggerInfo).toBeCalledTimes(3);
   });
 
@@ -39,6 +43,7 @@ describe('Function: Handle Generate PL MCC PDF', () => {
 
     const spy = {
       getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([]),
+      PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
       loggerInfo: jest.spyOn(context.log, 'info'),
       loggerWarn: jest.spyOn(context.log, 'warn'),
     };
@@ -46,6 +51,7 @@ describe('Function: Handle Generate PL MCC PDF', () => {
     await generatePlMccPdf(context);
 
     expect(spy.getQueueMessages).toHaveBeenCalled();
+    expect(spy.PlPdfService).toHaveBeenCalledWith(context, 'test', 'mcc');
     expect(spy.loggerInfo).toBeCalledTimes(1);
     expect(spy.loggerWarn).toBeCalledTimes(1);
   });

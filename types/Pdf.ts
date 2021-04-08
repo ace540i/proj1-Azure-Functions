@@ -7,6 +7,15 @@ export interface ICreateSummaryPdf {
   alerts: number[];
 }
 
-export interface ICreateSummaryPlPdf {
+export interface ICreatePlPdf {
   ids: number[];
+  template: string;
+}
+
+export enum PlType {
+  PL = 'pl',
+  TNT = 'tnt',
+  NCTP = 'nctp',
+  NO = 'no',
+  MCC = 'mcc',
 }
