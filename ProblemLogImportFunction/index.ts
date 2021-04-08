@@ -6,6 +6,7 @@ import { fetchAllLookupItems, getLastUpdatedProblem } from '../services/api-clie
 import { enumValueToIndex } from '../utils/enumArray';
 import { fetchNewItemsFromRepository } from '../services/api-proxy';
 import { getYesterday } from '../utils/dates';
+import { formatStartDateTime } from '../DataImportFunction/utils';
 
 const problemLogDataImporter: AzureFunction = async function (context: Context): Promise<void> {
   const timeStamp = new Date().toISOString();
@@ -18,7 +19,10 @@ const problemLogDataImporter: AzureFunction = async function (context: Context):
     const computedStartTime = !problem ? getYesterday() : problem.hubLastUpdateTime;
 
     context.log('Fetching items updated after: ', computedStartTime);
-    problems = await fetchNewItemsFromRepository<IProblemHubDataDTO>('problems', computedStartTime);
+    problems = await fetchNewItemsFromRepository<IProblemHubDataDTO>(
+      'problems',
+      formatStartDateTime(computedStartTime),
+    );
   } catch (e) {
     context.log(`Error while fetching problem from the hub proxy server.`);
     context.log(e.message);
