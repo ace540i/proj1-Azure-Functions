@@ -93,4 +93,33 @@ describe('TierClassification - CallBackTime - utils', () => {
       expect(output).toBe('2020-12-13T12:30:00.000Z');
     });
   });
+
+  describe('Method: convertUTCDateAndTimeToLocalTime()', () => {
+    it('should return locale date for utc date and utc time', () => {
+      // Arrange
+      const utcDate = '2020-12-12T12:05:00.000Z';
+      const utcTime = '1970-01-01T03:30:00.000Z';
+      const timeZone = 'America/New_York';
+
+      // Act
+      const output = utils.convertUTCDateAndTimeToLocalTime(utcDate, utcTime, timeZone);
+
+      // Assert
+      expect(output).toBe('2020-12-11 22:30:00');
+    });
+  });
+
+  describe('Method: convertLocalDateAndTimeToUTC()', () => {
+    it('should add one day', () => {
+      // Arrange
+      const localDate = '2020-12-12 12:05:00';
+      const localTime = '1970-01-01 22:30:00';
+
+      // Act
+      const output = utils.convertLocalDateAndTimeToUTC(localDate, localTime);
+
+      // Assert
+      expect(output).toBe('2020-12-13T03:30:00.000Z');
+    });
+  });
 });

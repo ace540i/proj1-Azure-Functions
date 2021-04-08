@@ -29,3 +29,25 @@ export const addFourHours = (dateTime: string): string => formatMoment(moment(da
 export const addOneDay = (dateTime: string): string => formatMoment(moment(dateTime).add(1, 'days'));
 
 export const formatMoment = (momentDateTime: moment.Moment): string => momentDateTime.toISOString();
+
+export const convertUTCDateAndTimeToLocalTime = (utcDate: string, utcTime: string, timeZone: string): string =>
+  moment
+    .utc(utcDate)
+    .set({
+      hours: moment.utc(utcTime).get('hour'),
+      minute: moment.utc(utcTime).get('minute'),
+      second: 0,
+      millisecond: 0,
+    })
+    .tz(timeZone)
+    .format(dateFormat);
+
+export const convertLocalDateAndTimeToUTC = (utcDate: string, localTime: string): string =>
+  formatMoment(
+    moment(utcDate).set({
+      hours: moment(localTime).get('hour'),
+      minute: moment(localTime).get('minute'),
+      second: 0,
+      millisecond: 0,
+    }),
+  );

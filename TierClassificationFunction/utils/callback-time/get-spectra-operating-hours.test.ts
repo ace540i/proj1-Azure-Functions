@@ -40,8 +40,8 @@ describe('TierClassification - CallBackTime - get-spectra-operating-hours', () =
 
       // Assert
       expect(output).toEqual({
-        currentCloseTime: '2021-01-01T03:30:00.000Z',
-        nextCloseTime: '2021-01-02T01:30:00.000Z',
+        currentCloseTime: '2021-01-02T03:30:00.000Z',
+        nextCloseTime: '2021-01-03T01:30:00.000Z',
         nextOpenTime: '2021-01-02T12:00:00.000Z',
       });
     });
