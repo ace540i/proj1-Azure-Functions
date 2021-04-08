@@ -21,7 +21,11 @@ export const getSpectraOperatingHours = async (): Promise<{
     currentSpectraHours.closeTime,
     SPECTRA_DEFAULT_TIMEZONE,
   );
-  const currentUTCSpectraCloseTime = convertLocalDateAndTimeToUTC(cloneDeep(today), currentLocalSpectraCloseTime);
+  const currentUTCSpectraCloseTime = convertLocalDateAndTimeToUTC(
+    cloneDeep(today),
+    currentLocalSpectraCloseTime,
+    SPECTRA_DEFAULT_TIMEZONE,
+  );
 
   // set next Spectra Open Time
   const nextLocalSpectraOpenTime = convertUTCDateAndTimeToLocalTime(
@@ -29,7 +33,11 @@ export const getSpectraOperatingHours = async (): Promise<{
     nextSpectraHours.openTime,
     SPECTRA_DEFAULT_TIMEZONE,
   );
-  const nextUTCSpectraOpenTime = convertLocalDateAndTimeToUTC(cloneDeep(tomorrow), nextLocalSpectraOpenTime);
+  const nextUTCSpectraOpenTime = convertLocalDateAndTimeToUTC(
+    cloneDeep(tomorrow),
+    nextLocalSpectraOpenTime,
+    SPECTRA_DEFAULT_TIMEZONE,
+  );
 
   // set next Spectra Close Time
   const nextLocalSpectraCloseTime = convertUTCDateAndTimeToLocalTime(
@@ -37,7 +45,11 @@ export const getSpectraOperatingHours = async (): Promise<{
     nextSpectraHours.closeTime,
     SPECTRA_DEFAULT_TIMEZONE,
   );
-  const nextUTCSpectraCloseTime = convertLocalDateAndTimeToUTC(cloneDeep(tomorrow), nextLocalSpectraCloseTime);
+  const nextUTCSpectraCloseTime = convertLocalDateAndTimeToUTC(
+    cloneDeep(tomorrow),
+    nextLocalSpectraCloseTime,
+    SPECTRA_DEFAULT_TIMEZONE,
+  );
 
   return {
     currentCloseTime: currentUTCSpectraCloseTime,

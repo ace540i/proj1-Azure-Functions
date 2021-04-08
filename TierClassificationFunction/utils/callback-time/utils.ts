@@ -42,9 +42,9 @@ export const convertUTCDateAndTimeToLocalTime = (utcDate: string, utcTime: strin
     .tz(timeZone)
     .format(dateFormat);
 
-export const convertLocalDateAndTimeToUTC = (utcDate: string, localTime: string): string =>
+export const convertLocalDateAndTimeToUTC = (utcDate: string, localTime: string, timeZone: string): string =>
   formatMoment(
-    moment(utcDate).set({
+    moment.tz(utcDate, dateFormat, timeZone).set({
       hours: moment(localTime).get('hour'),
       minute: moment(localTime).get('minute'),
       second: 0,

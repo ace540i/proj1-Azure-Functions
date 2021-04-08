@@ -114,9 +114,10 @@ describe('TierClassification - CallBackTime - utils', () => {
       // Arrange
       const localDate = '2020-12-12 12:05:00';
       const localTime = '1970-01-01 22:30:00';
+      const timeZone = 'America/New_York';
 
       // Act
-      const output = utils.convertLocalDateAndTimeToUTC(localDate, localTime);
+      const output = utils.convertLocalDateAndTimeToUTC(localDate, localTime, timeZone);
 
       // Assert
       expect(output).toBe('2020-12-13T03:30:00.000Z');
