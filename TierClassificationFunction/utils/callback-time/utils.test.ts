@@ -95,7 +95,7 @@ describe('TierClassification - CallBackTime - utils', () => {
   });
 
   describe('Method: convertUTCDateAndTimeToLocalTime()', () => {
-    it('should return locale date for utc date and utc time', () => {
+    it('should return locale date from a utc date and a utc time', () => {
       // Arrange
       const utcDate = '2020-12-12T12:05:00.000Z';
       const utcTime = '1970-01-01T03:30:00.000Z';
@@ -110,7 +110,7 @@ describe('TierClassification - CallBackTime - utils', () => {
   });
 
   describe('Method: convertLocalDateAndTimeToUTC()', () => {
-    it('should add one day', () => {
+    it('should return a UTC date from a local date and local time', () => {
       // Arrange
       const localDate = '2020-12-12 12:05:00';
       const localTime = '1970-01-01 22:30:00';
