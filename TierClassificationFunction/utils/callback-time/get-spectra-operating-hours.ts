@@ -1,8 +1,8 @@
-import moment from 'moment';
 import { cloneDeep } from 'lodash';
 import { IOperatingHoursDTO } from '../../../types';
 import { fetchCSOperatingHours } from '../../../services/api-client';
-import { addOneDay, formatMoment, getCurrentTimeUTC } from './utils';
+import { addOneDay, convertLocalDateAndTimeToUTC, convertUTCDateAndTimeToLocalTime, getCurrentTimeUTC } from './utils';
+import { SPECTRA_DEFAULT_TIMEZONE } from './default-timezone';
 
 export const getSpectraOperatingHours = async (): Promise<{
   currentCloseTime: string;
@@ -15,37 +15,45 @@ export const getSpectraOperatingHours = async (): Promise<{
   const currentSpectraHours: IOperatingHoursDTO = await fetchCSOperatingHours(today);
   const nextSpectraHours: IOperatingHoursDTO = await fetchCSOperatingHours(tomorrow);
 
-  const currentSpectraCloseTime = currentSpectraHours.closeTime;
-  const nextSpectraCloseTime = nextSpectraHours.closeTime;
-  const nextSpectraOpenTime = nextSpectraHours.openTime;
-
-  const currentLocalSpectraCloseTime = formatMoment(
-    moment.utc(cloneDeep(today)).set({
-      hour: moment.utc(currentSpectraCloseTime).get('hour'),
-      minute: moment.utc(currentSpectraCloseTime).get('minute'),
-      second: 0,
-    }),
+  // set current Spectra Close Time
+  const currentLocalSpectraCloseTime = convertUTCDateAndTimeToLocalTime(
+    cloneDeep(today),
+    currentSpectraHours.closeTime,
+    SPECTRA_DEFAULT_TIMEZONE,
+  );
+  const currentUTCSpectraCloseTime = convertLocalDateAndTimeToUTC(
+    cloneDeep(today),
+    currentLocalSpectraCloseTime,
+    SPECTRA_DEFAULT_TIMEZONE,
   );
 
-  const nextLocalSpectraCloseTime = formatMoment(
-    moment.utc(cloneDeep(tomorrow)).set({
-      hour: moment.utc(nextSpectraCloseTime).get('hour'),
-      minute: moment.utc(nextSpectraCloseTime).get('minute'),
-      second: 0,
-    }),
+  // set next Spectra Open Time
+  const nextLocalSpectraOpenTime = convertUTCDateAndTimeToLocalTime(
+    cloneDeep(tomorrow),
+    nextSpectraHours.openTime,
+    SPECTRA_DEFAULT_TIMEZONE,
+  );
+  const nextUTCSpectraOpenTime = convertLocalDateAndTimeToUTC(
+    cloneDeep(tomorrow),
+    nextLocalSpectraOpenTime,
+    SPECTRA_DEFAULT_TIMEZONE,
   );
 
-  const nextLocalSpectraOpenTime = formatMoment(
-    moment.utc(cloneDeep(tomorrow)).set({
-      hour: moment.utc(nextSpectraOpenTime).get('hour'),
-      minute: moment.utc(nextSpectraOpenTime).get('minute'),
-      second: 0,
-    }),
+  // set next Spectra Close Time
+  const nextLocalSpectraCloseTime = convertUTCDateAndTimeToLocalTime(
+    cloneDeep(tomorrow),
+    nextSpectraHours.closeTime,
+    SPECTRA_DEFAULT_TIMEZONE,
+  );
+  const nextUTCSpectraCloseTime = convertLocalDateAndTimeToUTC(
+    cloneDeep(tomorrow),
+    nextLocalSpectraCloseTime,
+    SPECTRA_DEFAULT_TIMEZONE,
   );
 
   return {
-    currentCloseTime: currentLocalSpectraCloseTime,
-    nextOpenTime: nextLocalSpectraOpenTime,
-    nextCloseTime: nextLocalSpectraCloseTime,
+    currentCloseTime: currentUTCSpectraCloseTime,
+    nextOpenTime: nextUTCSpectraOpenTime,
+    nextCloseTime: nextUTCSpectraCloseTime,
   };
 };

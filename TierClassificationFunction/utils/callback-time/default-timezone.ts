@@ -1,4 +1,4 @@
-import { IFacilityDetails } from '../../../types/IFacilityDetails';
+import { IFacilityDetails } from '../../../types';
 
 export const setDefaultTimeZoneIfEmpty = (facility: IFacilityDetails): string => {
   if (!facility.timeZone || facility.timeZone === '') {
