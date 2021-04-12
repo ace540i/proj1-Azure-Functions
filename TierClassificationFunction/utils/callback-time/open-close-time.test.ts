@@ -147,14 +147,20 @@ describe('TierClassification - CallBackTime - open-close-time', () => {
       console.log('----> getServerTimeZone', getServerTimeZone());
       console.log('----> currentLocalTime', currentLocalTime);
       const currentUTCTime = convertLocalTimeToUTC(currentLocalTime, facility.timeZone);
-      console.log('----> currentUTCTime', facility.timeZone, currentUTCTime);
       const testing = moment.tz(moment(), 'UTC').tz('Africa/Abidjan').format('YYYY-MM-DD HH:mm:ss');
-      console.log('----> africa/abidjan', testing, convertLocalTimeToUTC(testing, facility.timeZone));
+      console.log('----> currentUTCTime', facility.timeZone, currentUTCTime);
+      console.log(
+        '----> currentUTCTime with africa/abidjan',
+        testing,
+        convertLocalTimeToUTC(testing, facility.timeZone),
+      );
       console.log('----> global', moment.tz(moment(), 'UTC').format('YYYY-MM-DD HH:mm:ss'));
 
-      const test = moment('1899-12-30 17:00:00').format('YYYY-MM-DD HH:mm:ss');
-      const output = openCloseTime.formatToCurrentDateTime('2021-04-12T17:10:02.591Z', test, 'America/New_York');
-      console.log('----> test', test, output);
+      const output = openCloseTime.formatToCurrentDateTime(
+        '2021-04-12T17:10:02.591Z',
+        '1899-12-30 17:00:00',
+        'America/New_York',
+      );
       expect(output).toBe('2021-04-12T21:00:00.000Z');
     });
   });
