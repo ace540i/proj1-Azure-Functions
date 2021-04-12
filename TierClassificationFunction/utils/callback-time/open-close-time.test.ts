@@ -144,6 +144,7 @@ describe('TierClassification - CallBackTime - open-close-time', () => {
     });
     it('should format the datetime with America/New_York timezone', () => {
       const currentLocalTime = getCurrentLocalTime();
+      console.log('----1 currentLocalTime', currentLocalTime);
       const currentUTCTime = convertLocalTimeToUTC(currentLocalTime, facility.timeZone);
       console.log('----1 currentUTCTime', facility.timeZone, currentUTCTime);
 
