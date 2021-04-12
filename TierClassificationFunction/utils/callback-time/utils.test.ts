@@ -26,6 +26,7 @@ describe('TierClassification - CallBackTime - utils', () => {
   describe('Method: getCurrentTimeUTC()', () => {
     it('should return the current datetime in UTC ISO format', () => {
       const output = utils.getCurrentTimeUTC();
+      console.log('---- same?', utils.getCurrentTimeUTC());
       expect(moment(output).seconds(0).milliseconds(0).toISOString()).toBe(
         moment().utc().seconds(0).milliseconds(0).toISOString(),
       );
