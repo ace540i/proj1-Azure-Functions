@@ -3,7 +3,7 @@ import * as openCloseTime from './open-close-time';
 import * as callBackTimeUtils from './utils';
 import { facility } from './set-callback-time-test/alert-facility-test';
 import { IFacilityDetails } from '../../../types';
-import { convertLocalTimeToUTC, getCurrentLocalTime } from './utils';
+import { convertLocalTimeToUTC, getCurrentLocalTime, getServerTimeZone } from './utils';
 
 describe('TierClassification - CallBackTime - open-close-time', () => {
   describe('Method: isBeforeCloseTime()', () => {
@@ -144,13 +144,14 @@ describe('TierClassification - CallBackTime - open-close-time', () => {
     });
     it('should format the datetime with America/New_York timezone', () => {
       const currentLocalTime = getCurrentLocalTime();
-      console.log('----1 currentLocalTime', currentLocalTime);
+      console.log('----> getServerTimeZone', getServerTimeZone());
+      console.log('----> currentLocalTime', currentLocalTime);
       const currentUTCTime = convertLocalTimeToUTC(currentLocalTime, facility.timeZone);
-      console.log('----1 currentUTCTime', facility.timeZone, currentUTCTime);
+      console.log('----> currentUTCTime', facility.timeZone, currentUTCTime);
 
       const test = moment('1899-12-30 17:00:00').format('YYYY-MM-DD HH:mm:ss');
       const output = openCloseTime.formatToCurrentDateTime('2021-04-12T17:10:02.591Z', test, 'America/New_York');
-      console.log('----1 test', test, output);
+      console.log('----> test', test, output);
       expect(output).toBe('2021-04-12T21:00:00.000Z');
     });
   });
