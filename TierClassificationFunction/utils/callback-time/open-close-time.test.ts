@@ -141,6 +141,14 @@ describe('TierClassification - CallBackTime - open-close-time', () => {
       const output = openCloseTime.formatToCurrentDateTime('2020-12-12 23:12:33', '2000-01-01 12:30:00', 'UTC');
       expect(output).toBe('2020-12-12T12:30:00.000Z');
     });
+    it('should format the datetime with America/New_York timezone', () => {
+      const output = openCloseTime.formatToCurrentDateTime(
+        '2021-04-12T17:10:02.591Z',
+        '1899-12-30 17:00:00',
+        'America/New_York',
+      );
+      expect(output).toBe('2021-04-12T21:00:00.000Z');
+    });
   });
 
   describe('Method: getNextOpenTime()', () => {
