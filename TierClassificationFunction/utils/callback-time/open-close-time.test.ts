@@ -3,7 +3,6 @@ import * as openCloseTime from './open-close-time';
 import * as callBackTimeUtils from './utils';
 import { facility } from './set-callback-time-test/alert-facility-test';
 import { IFacilityDetails } from '../../../types';
-import { convertLocalTimeToUTC, getCurrentLocalTime, getServerTimeZone } from './utils';
 
 describe('TierClassification - CallBackTime - open-close-time', () => {
   describe('Method: isBeforeCloseTime()', () => {
@@ -143,19 +142,6 @@ describe('TierClassification - CallBackTime - open-close-time', () => {
       expect(output).toBe('2020-12-12T12:30:00.000Z');
     });
     it('should format the datetime with America/New_York timezone', () => {
-      const currentLocalTime = getCurrentLocalTime();
-      console.log('----> getServerTimeZone', getServerTimeZone());
-      console.log('----> currentLocalTime', currentLocalTime);
-      const currentUTCTime = convertLocalTimeToUTC(currentLocalTime, facility.timeZone);
-      const testing = moment.tz(moment(), 'UTC').tz('Africa/Abidjan').format('YYYY-MM-DD HH:mm:ss');
-      console.log('----> currentUTCTime', facility.timeZone, currentUTCTime);
-      console.log(
-        '----> currentUTCTime with africa/abidjan',
-        testing,
-        convertLocalTimeToUTC(testing, facility.timeZone),
-      );
-      console.log('----> global', moment.tz(moment(), 'UTC').format('YYYY-MM-DD HH:mm:ss'));
-
       const output = openCloseTime.formatToCurrentDateTime(
         '2021-04-12T17:10:02.591Z',
         '1899-12-30 17:00:00',

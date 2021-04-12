@@ -51,8 +51,8 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 1)', () =>
       cloneFacility.closeTimeTTHS = null;
 
       it('should add 1 hour next open day', async () => {
-        const spy = jest.spyOn(utils, 'getCurrentLocalTime').mockImplementation(() => {
-          return '2020-10-05 23:38:47';
+        const spy = jest.spyOn(utils, 'getCurrentTimeUTC').mockImplementation(() => {
+          return '2020-10-06T03:38:00.000Z';
         });
 
         const output = await computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
@@ -70,8 +70,8 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 1)', () =>
         cloneFacility.openTimeMWF = null;
         cloneFacility.openTimeSat = null;
 
-        const spy = jest.spyOn(utils, 'getCurrentLocalTime').mockImplementation(() => {
-          return '2020-10-05 23:38:47';
+        const spy = jest.spyOn(utils, 'getCurrentTimeUTC').mockImplementation(() => {
+          return '2020-10-06T03:38:00.000Z';
         });
 
         const output = await computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
@@ -96,8 +96,8 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 1)', () =>
       cloneFacility.closeTimeTTHS = null;
 
       it('should return current Spectra Operating Close Hours', async () => {
-        const spy = jest.spyOn(utils, 'getCurrentLocalTime').mockImplementation(() => {
-          return '2020-10-05 22:38:47';
+        const spy = jest.spyOn(utils, 'getCurrentTimeUTC').mockImplementation(() => {
+          return '2020-10-06T02:38:00.000Z';
         });
 
         const output = await computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
@@ -121,8 +121,8 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 1)', () =>
       cloneFacility.closeTimeTTHS = null;
 
       it('should add 1 hour to the current time', async () => {
-        const spy = jest.spyOn(utils, 'getCurrentLocalTime').mockImplementation(() => {
-          return '2020-10-05 20:30:00';
+        const spy = jest.spyOn(utils, 'getCurrentTimeUTC').mockImplementation(() => {
+          return '2020-10-06T00:30:00.000Z';
         });
 
         const output = await computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
@@ -140,8 +140,8 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 1)', () =>
       cloneAlert.tier = 1;
 
       it('should return current Spectra Operating Close Hours day', async () => {
-        const spy = jest.spyOn(utils, 'getCurrentLocalTime').mockImplementation(() => {
-          return '2020-10-05 23:30:00';
+        const spy = jest.spyOn(utils, 'getCurrentTimeUTC').mockImplementation(() => {
+          return '2020-10-06T03:30:00.000Z';
         });
 
         const output = await computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
@@ -161,8 +161,8 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 1)', () =>
       cloneAlert.tier = 1;
 
       it('should return close time', async () => {
-        const spy = jest.spyOn(utils, 'getCurrentLocalTime').mockImplementation(() => {
-          return '2020-10-05 22:00:00';
+        const spy = jest.spyOn(utils, 'getCurrentTimeUTC').mockImplementation(() => {
+          return '2020-10-06T02:00:00.000Z';
         });
 
         const output = await computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
@@ -180,8 +180,8 @@ describe('TierClassification - CallBackTime - set-callback-time (Tier 1)', () =>
       cloneAlert.tier = 1;
 
       it('should add one hour', async () => {
-        const spy = jest.spyOn(utils, 'getCurrentLocalTime').mockImplementation(() => {
-          return '2020-10-05 21:20:00';
+        const spy = jest.spyOn(utils, 'getCurrentTimeUTC').mockImplementation(() => {
+          return '2020-10-06T01:20:00.000Z';
         });
 
         const output = await computeCallbackTime(cloneAlert.tier, cloneAlert.patientType, cloneFacility);
