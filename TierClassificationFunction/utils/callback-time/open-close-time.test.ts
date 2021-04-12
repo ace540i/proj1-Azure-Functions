@@ -148,8 +148,8 @@ describe('TierClassification - CallBackTime - open-close-time', () => {
       console.log('----1 currentUTCTime', facility.timeZone, currentUTCTime);
 
       const test = moment('1899-12-30 17:00:00').format('YYYY-MM-DD HH:mm:ss');
-      console.log('----1 test', test);
       const output = openCloseTime.formatToCurrentDateTime('2021-04-12T17:10:02.591Z', test, 'America/New_York');
+      console.log('----1 test', test, output);
       expect(output).toBe('2021-04-12T21:00:00.000Z');
     });
   });
