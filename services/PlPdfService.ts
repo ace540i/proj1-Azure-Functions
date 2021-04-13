@@ -1,9 +1,19 @@
 import { Context } from '@azure/functions';
 import { ICreatePlPdf } from '../types';
-import { getQueueMessages } from '../utils/serviceBus';
+import { getQueueMessages, sendToServiceBusQueue } from '../utils/serviceBus';
 import * as apiClient from './api-client';
 
 export class PlPdfService {
+  async retryLater(context: Context, queue: string, pdf: ICreatePlPdf): Promise<void> {
+    for (const id of pdf.ids) {
+      await sendToServiceBusQueue(queue, {
+        id,
+      });
+    }
+
+    context.log.warn(`Retry => Queue: ${queue} | PDF:`, pdf);
+  }
+
   async generatePdf(context: Context, queue: string, type: string): Promise<void> {
     const pdf: ICreatePlPdf = {
       ids: [],
@@ -30,6 +40,8 @@ export class PlPdfService {
       }
     } catch (e) {
       context.log.error('[ERROR] Unable to generate PDF.', e.message);
+
+      await this.retryLater(context, queue, pdf);
 
       try {
         await apiClient.logException({
