@@ -106,5 +106,5 @@ export const timeOpenProvided = (facility: IFacilityDetails): boolean => {
 };
 
 export const isBeforeCloseTime = (currentDateTime: string, closeDateTime: string): boolean => {
-  return moment(currentDateTime) <= moment(closeDateTime);
+  return moment.utc(currentDateTime) <= moment.utc(closeDateTime);
 };
