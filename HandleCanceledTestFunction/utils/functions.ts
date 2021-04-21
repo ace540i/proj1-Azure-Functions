@@ -1,5 +1,26 @@
-import { INonEligibleMessage, ResultDataDTO } from '../../types';
+import { Context } from '@azure/functions';
+import {
+  AlertTypesEnum,
+  IAlertDataWithResults,
+  IAlertDTO,
+  IFacilityDetails,
+  INonEligibleMessage,
+  QueueStatusEnum,
+  ResultDataDTO,
+} from '../../types';
 import { sendToServiceBusTopic } from '../../utils/serviceBus';
+import { getFacilityInfo, IFacilityInfoResponse } from '../../utils/facilities';
+import { getExistingAlert } from '../../HandleCorrectedResult/utils/entities';
+import {
+  createAlertObjectFromResultItem,
+  mapToACTestResult,
+} from '../../TierClassificationFunction/utils/mapper-ac-alert';
+import { computeCallbackTime } from '../../TierClassificationFunction/utils/callback-time/compute-callback-time';
+import { HOUSE_PROBLEM_ACCOUNT } from '../../TierClassificationFunction/types';
+import { createOrUpdateTestResult, pushAlertToPlac } from '../../TierClassificationFunction/utils/alerts';
+import * as apiClient from '../../services/api-client';
+import { QueueStatusReasonEnum } from '../../types/AlertHistoryEnums';
+import { hasAlertChanged } from '../../HandleCorrectedResult/utils/functions';
 
 export const isCancellationReasonReportable = (reason: string): boolean => {
   const ignoredReasons = [
@@ -23,6 +44,116 @@ export const discardResultData = async (reason: string, resultData: ResultDataDT
   await sendToServiceBusTopic(process.env.NON_ELIGIBLE_TEST_TOPIC, nonEligibleMessage);
 };
 
-export const loadResultData = async (resultData: ResultDataDTO[]): Promise<void> => {
-  await sendToServiceBusTopic(process.env.TIER_CLASSIFICATION_TOPIC, resultData);
+export const loadResultData = async (context: Context, resultData: ResultDataDTO[]): Promise<void> => {
+  const facilityId = resultData[0].receivingFacility1;
+  const facilityAccountId = resultData[0].receivingFacility2 ? resultData[0].receivingFacility2 : '';
+
+  let facilityInfo: IFacilityInfoResponse | null = null;
+
+  try {
+    facilityInfo = await getFacilityInfo(facilityId, facilityAccountId);
+  } catch (e) {
+    context.log('Facility not found, skipping cancelled result.');
+    return;
+  }
+
+  if (resultData[0].orderMethod && resultData[0].orderMethod.toLowerCase() === 'micro') {
+    await processSubGroup(context, resultData, facilityInfo.facility);
+  } else {
+    for (const subResult of resultData) {
+      await processSubGroup(context, [subResult], facilityInfo.facility);
+    }
+  }
+};
+
+export const processSubGroup = async (
+  context: Context,
+  groupedResults: ResultDataDTO[],
+  facility: IFacilityDetails,
+): Promise<void> => {
+  const existingAlert = await getExistingAlert(groupedResults[0]);
+
+  if (!existingAlert) {
+    try {
+      await createTierZeroAlert(groupedResults, facility);
+      return;
+    } catch (e) {
+      context.log('[ERROR] Unable to create Tier 0 alert for cancelled result.');
+      context.log(e);
+
+      throw e;
+    }
+  }
+
+  try {
+    await updateExistingAlert(existingAlert, groupedResults, facility);
+  } catch (e) {
+    context.log('[ERROR] Unable to update alert to Tier 0 for cancelled result.');
+    context.log(e);
+
+    throw e;
+  }
+};
+
+export const createTierZeroAlert = async (
+  groupedResults: ResultDataDTO[],
+  facility: IFacilityDetails,
+): Promise<void> => {
+  const alertType = AlertTypesEnum.NORMAL;
+
+  const alertPayload: IAlertDataWithResults = {
+    ...createAlertObjectFromResultItem(groupedResults),
+    tier: 0,
+    tags: [],
+    alertType,
+    classificationReason: 'Reportable cancellation, classified as Tier 0.',
+    // Note: Reportable cancelled result is always considered as AKI for callback time calculation
+    callBackByTime: await computeCallbackTime(2, 1, facility),
+  };
+
+  if (facility.facilityNum === HOUSE_PROBLEM_ACCOUNT) {
+    alertPayload.hlabFacilityNumber = facility.hlabNum;
+  }
+
+  await pushAlertToPlac(alertPayload);
+};
+
+export const updateExistingAlert = async (
+  existingAlert: IAlertDTO,
+  groupedResults: ResultDataDTO[],
+  facility: IFacilityDetails,
+): Promise<void> => {
+  // Note: Corrected result is always considered as AKI for callback time calculation
+  const newCallbackTime = await computeCallbackTime(2, 1, facility);
+  const newStatus = QueueStatusEnum.CALL;
+
+  const alert: IAlertDTO = {
+    ...existingAlert,
+    tier: 0,
+    queueStatus: newStatus,
+    callBackByTime: newCallbackTime,
+    tags: [...existingAlert.tags],
+    classificationReason: 'Reportable cancellation, updated as Tier 0.',
+    alertType: existingAlert.alertType,
+  };
+
+  await apiClient.updateAlert(alert.id, alert);
+
+  if (hasAlertChanged(existingAlert, alert)) {
+    await apiClient.createAlertHistoryItem({
+      alertId: alert.id,
+      user: 'System',
+      contactName: null,
+      userNotes: `Alert/exception updated from ${existingAlert.tier} to 0`,
+      callBackByTime: newCallbackTime,
+      queueStatus: QueueStatusEnum.CALL,
+      queueStatusReason: QueueStatusReasonEnum.RECEIVED,
+    });
+  }
+
+  const testResults = mapToACTestResult(groupedResults);
+
+  for (const testResult of testResults) {
+    await createOrUpdateTestResult(alert.id, testResult);
+  }
 };

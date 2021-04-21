@@ -1,13 +1,38 @@
-import { isCancellationReasonReportable } from './functions';
+import { Context } from '@azure/functions';
+import * as functions from './functions';
+import * as facilityUtils from '../../utils/facilities';
+import * as entityUtils from '../../HandleCorrectedResult/utils/entities';
+import { IAlertDTO, IAlertHistoryItemDTO, IFacilityDetails, ISavedTestResult, ResultDataDTO } from '../../types';
+import * as classificationFunctions from '../../TierClassificationFunction/utils/alerts';
+import * as apiClient from '../../services/api-client';
+import * as callbackTime from '../../TierClassificationFunction/utils/callback-time/compute-callback-time';
 
 describe('HandleCanceledTest / utils / functions', () => {
+  const context: Context = ({
+    log: jest.fn(),
+  } as unknown) as Context;
+
+  const callbackTimeMockResponse = '2021-05-01T00:00:00.000Z';
+
+  const getFacilityInfo = jest.spyOn(facilityUtils, 'getFacilityInfo').mockResolvedValue(null);
+  const getExistingAlert = jest.spyOn(entityUtils, 'getExistingAlert').mockResolvedValue({} as IAlertDTO);
+  const pushAlertToPlac = jest.spyOn(classificationFunctions, 'pushAlertToPlac').mockResolvedValue({} as IAlertDTO);
+  const updateAlert = jest.spyOn(apiClient, 'updateAlert').mockResolvedValue({} as IAlertDTO);
+  const computeCallbackTime = jest
+    .spyOn(callbackTime, 'computeCallbackTime')
+    .mockResolvedValue(callbackTimeMockResponse);
+  jest.spyOn(classificationFunctions, 'createOrUpdateTestResult').mockResolvedValue({} as ISavedTestResult);
+  const createAlertHistoryItem = jest
+    .spyOn(apiClient, 'createAlertHistoryItem')
+    .mockResolvedValue({} as IAlertHistoryItemDTO);
+
   describe('Method: isCancellationReasonReportable', () => {
     it('should return false if reason is in ignore list', () => {
       // given
       const reason = 'Non reportable cancellation';
 
       // when
-      const output = isCancellationReasonReportable(reason);
+      const output = functions.isCancellationReasonReportable(reason);
 
       // then
       expect(output).toBeFalsy();
@@ -18,10 +43,263 @@ describe('HandleCanceledTest / utils / functions', () => {
       const reason = 'Some other reason';
 
       // when
-      const output = isCancellationReasonReportable(reason);
+      const output = functions.isCancellationReasonReportable(reason);
 
       // then
       expect(output).toBeTruthy();
+    });
+  });
+
+  describe('Method: loadResultData()', () => {
+    const processSubGroup = jest.spyOn(functions, 'processSubGroup').mockResolvedValue();
+
+    beforeEach(() => {
+      getFacilityInfo.mockReset().mockResolvedValue({
+        facilityType: 0,
+        facility: {
+          hlabNum: 'A100200',
+        } as IFacilityDetails,
+      });
+
+      processSubGroup.mockReset();
+    });
+
+    it('should call getFacilityInfo with expected parameters', async () => {
+      // given
+
+      const resultData = [
+        {
+          receivingFacility1: 'A100200',
+          receivingFacility2: 'B200300',
+          orderMethod: 'chem',
+        },
+      ] as ResultDataDTO[];
+
+      // when
+      await functions.loadResultData(context, resultData);
+
+      // then
+      expect(getFacilityInfo).toBeCalledTimes(1);
+      expect(getFacilityInfo).toBeCalledWith('A100200', 'B200300');
+    });
+
+    it('should process whole group if orderMethod is micro', async () => {
+      // given
+
+      const resultData = [
+        {
+          testCode: '777E',
+          receivingFacility1: 'A100200',
+          receivingFacility2: 'B200300',
+          orderMethod: 'MICRO',
+        },
+        {
+          testCode: '777F',
+          receivingFacility1: 'A100200',
+          receivingFacility2: 'B200300',
+          orderMethod: 'MICRO',
+        },
+      ] as ResultDataDTO[];
+
+      // when
+      await functions.loadResultData(context, resultData);
+
+      // then
+      expect(processSubGroup).toBeCalledTimes(1);
+      expect(processSubGroup).toBeCalledWith(context, resultData, expect.anything());
+    });
+
+    it('should split results if orderMethod is not micro', async () => {
+      // given
+
+      const resultData = [
+        {
+          testCode: '777E',
+          receivingFacility1: 'A100200',
+          receivingFacility2: 'B200300',
+          orderMethod: 'CHEM',
+        },
+        {
+          testCode: '777F',
+          receivingFacility1: 'A100200',
+          receivingFacility2: 'B200300',
+          orderMethod: 'CHEM',
+        },
+      ] as ResultDataDTO[];
+
+      // when
+      await functions.loadResultData(context, resultData);
+
+      // then
+      expect(processSubGroup).toBeCalledTimes(2);
+      expect(processSubGroup).toBeCalledWith(context, [resultData[0]], expect.anything());
+      expect(processSubGroup).toBeCalledWith(context, [resultData[1]], expect.anything());
+    });
+  });
+
+  describe('Method: processSubGroup()', () => {
+    const createTierZeroAlert = jest.spyOn(functions, 'createTierZeroAlert').mockResolvedValue();
+    const updateExistingAlert = jest.spyOn(functions, 'updateExistingAlert').mockResolvedValue();
+
+    const facility = {
+      hlabNum: 'A100200',
+    } as IFacilityDetails;
+
+    const groupedResults = [
+      {
+        testCode: '777E',
+        receivingFacility1: 'A100200',
+        receivingFacility2: 'B200300',
+        orderMethod: 'CHEM',
+      },
+    ] as ResultDataDTO[];
+
+    beforeEach(() => {
+      jest.spyOn(functions, 'processSubGroup').mockRestore();
+      getExistingAlert.mockReset();
+      createTierZeroAlert.mockReset();
+      updateExistingAlert.mockReset();
+    });
+
+    it('should call getExistingAlert with expected params', async () => {
+      // given
+
+      // when
+      await functions.processSubGroup(context, groupedResults, facility);
+
+      // then
+      expect(getExistingAlert).toBeCalledTimes(1);
+      expect(getExistingAlert).toBeCalledWith(groupedResults[0]);
+    });
+
+    it('should create new alert if no existing alert found', async () => {
+      // given
+      getExistingAlert.mockResolvedValue(null);
+
+      // when
+      await functions.processSubGroup(context, groupedResults, facility);
+
+      // then
+      expect(createTierZeroAlert).toBeCalledTimes(1);
+      expect(createTierZeroAlert).toBeCalledWith(groupedResults, facility);
+
+      expect(updateExistingAlert).not.toHaveBeenCalled();
+    });
+
+    it('should update alert if a previous alert exists', async () => {
+      // given
+      const existingAlert = {
+        id: 987,
+      } as IAlertDTO;
+
+      getExistingAlert.mockResolvedValue(existingAlert);
+
+      // when
+      await functions.processSubGroup(context, groupedResults, facility);
+
+      // then
+      expect(createTierZeroAlert).not.toHaveBeenCalled();
+
+      expect(updateExistingAlert).toBeCalledTimes(1);
+      expect(updateExistingAlert).toBeCalledWith(existingAlert, groupedResults, facility);
+    });
+  });
+
+  describe('Method: createTierZeroAlert()', () => {
+    beforeEach(() => {
+      jest.spyOn(functions, 'createTierZeroAlert').mockRestore();
+      computeCallbackTime.mockReset().mockResolvedValue(callbackTimeMockResponse);
+    });
+
+    it('should create alert with Tier 0', async () => {
+      // given
+
+      pushAlertToPlac.mockReset();
+
+      const facility = {
+        hlabNum: 'A100200',
+      } as IFacilityDetails;
+
+      const groupedResults = [
+        {
+          testCode: '777E',
+          receivingFacility1: 'A100200',
+          receivingFacility2: 'B200300',
+          orderMethod: 'CHEM',
+        },
+      ] as ResultDataDTO[];
+
+      // when
+      await functions.createTierZeroAlert(groupedResults, facility);
+
+      // then
+      expect(computeCallbackTime).toBeCalledWith(2, 1, facility);
+
+      expect(pushAlertToPlac).toBeCalledTimes(1);
+      expect(pushAlertToPlac).toBeCalledWith(
+        expect.objectContaining({
+          tier: 0,
+          callBackByTime: callbackTimeMockResponse,
+        }),
+      );
+    });
+  });
+
+  describe('Method: updateExistingAlert()', () => {
+    beforeEach(() => {
+      jest.spyOn(functions, 'updateExistingAlert').mockRestore();
+      computeCallbackTime.mockReset().mockResolvedValue(callbackTimeMockResponse);
+      createAlertHistoryItem.mockReset();
+    });
+
+    it('should update alert with Tier 0', async () => {
+      // given
+
+      const existingAlert = {
+        id: 123,
+        tags: [],
+      } as IAlertDTO;
+
+      updateAlert.mockReset();
+
+      const facility = {
+        hlabNum: 'A100200',
+      } as IFacilityDetails;
+
+      const groupedResults = [
+        {
+          testCode: '777E',
+          receivingFacility1: 'A100200',
+          receivingFacility2: 'B200300',
+          orderMethod: 'CHEM',
+        },
+      ] as ResultDataDTO[];
+
+      // when
+      await functions.updateExistingAlert(existingAlert, groupedResults, facility);
+
+      // then
+      expect(computeCallbackTime).toBeCalledWith(2, 1, facility);
+
+      expect(updateAlert).toBeCalledTimes(1);
+      expect(updateAlert).toBeCalledWith(
+        123,
+        expect.objectContaining({
+          tier: 0,
+          callBackByTime: callbackTimeMockResponse,
+          queueStatus: 0,
+        }),
+      );
+
+      expect(createAlertHistoryItem).toHaveBeenCalledTimes(1);
+      expect(createAlertHistoryItem).toHaveBeenCalledWith(
+        expect.objectContaining({
+          alertId: 123,
+          user: 'System',
+          callBackByTime: callbackTimeMockResponse,
+          queueStatus: 0,
+        }),
+      );
     });
   });
 });

@@ -51,7 +51,7 @@ describe('HandleCanceledTest', () => {
 
         // then
         expect(loadResultData).toHaveBeenCalledTimes(1);
-        expect(loadResultData).toHaveBeenCalledWith(testItems);
+        expect(loadResultData).toHaveBeenCalledWith(context, testItems);
         expect(discardResultData).not.toHaveBeenCalled();
       });
 
@@ -92,6 +92,7 @@ describe('HandleCanceledTest', () => {
         // then
         expect(loadResultData).toHaveBeenCalledTimes(1);
         expect(loadResultData).toHaveBeenCalledWith(
+          context,
           expect.arrayContaining([
             {
               ...testItem,

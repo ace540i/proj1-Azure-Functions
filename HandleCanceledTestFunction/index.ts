@@ -16,14 +16,14 @@ const handleCanceledTest: AzureFunction = async function (
 
   if (type === 'covid') {
     if (!alert && isCancellationReasonReportable(orderControlReason)) {
-      await loadResultData(resultData);
+      await loadResultData(context, resultData);
       return;
     } else if (
       alert &&
       isCancellationReasonReportable(orderControlReason) &&
       orderControlReason !== 'Test(s) canceled per facility'
     ) {
-      await loadResultData(resultData);
+      await loadResultData(context, resultData);
       return;
     }
   } else if (
@@ -32,7 +32,7 @@ const handleCanceledTest: AzureFunction = async function (
     orderControlReason !== 'Test(s) canceled per facility' &&
     orderControlReason !== 'Canceled by Client'
   ) {
-    await loadResultData(resultData);
+    await loadResultData(context, resultData);
     return;
   }
 
