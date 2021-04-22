@@ -17,6 +17,7 @@ export interface IRightFaxJob {
   status: string | null;
   triggeredBy: string | null;
   timeCreated: string;
+  source: 'Alert Call' | 'Problem Log';
 }
 
 export enum RightFaxStatusEnum {
