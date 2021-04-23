@@ -8,4 +8,5 @@ export interface INonEligibleTest {
   rrEntityJson: string;
   rejectionReason: string;
   timeCreated?: string;
+  lastUpdatedTime?: string;
 }

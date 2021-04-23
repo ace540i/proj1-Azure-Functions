@@ -25,7 +25,7 @@ export const getStartDateTime = async (): Promise<string> => {
     return formatStartDateTime(
       getMostRecentDate(
         latestTestResult ? latestTestResult.lastUpdateTime : undefined,
-        latestNonEligible ? latestNonEligible.timeCreated : undefined,
+        latestNonEligible ? latestNonEligible.lastUpdatedTime : undefined,
       ),
     );
   } catch (e) {

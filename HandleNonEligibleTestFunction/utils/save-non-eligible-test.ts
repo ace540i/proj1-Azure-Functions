@@ -1,6 +1,8 @@
+import { orderBy } from 'lodash';
 import { INonEligibleMessage } from '../../types';
 import * as apiClient from '../../services/api-client';
 import { INonEligibleTest } from '../../types/INonEligibleTest';
+import { getUTCDateByLocationTimezone } from '../../utils/location-date-tz';
 
 /**
  * Persist all non eligible test records into NonEligibleTests table with valid rejection reason.
@@ -12,6 +14,8 @@ export const saveNonEligibleTest = async (
   try {
     if (nonEligibleMessage.resultData.length === 0) throw new Error('ResultData is empty');
 
+    const itemsSortedByUpdateTime = orderBy(nonEligibleMessage.resultData, ['lastUpdateTime'], ['desc']);
+
     const nonEligibleTest: INonEligibleTest = {
       requisitionId: nonEligibleMessage.resultData[0].requisitionId,
       accessionNo: nonEligibleMessage.resultData[0].accessionNo,
@@ -20,6 +24,7 @@ export const saveNonEligibleTest = async (
       compoundTestCode: nonEligibleMessage.resultData[0].compoundTestCode,
       rrEntityJson: JSON.stringify(nonEligibleMessage.resultData),
       rejectionReason: nonEligibleMessage.reason,
+      lastUpdatedTime: getUTCDateByLocationTimezone(itemsSortedByUpdateTime[0].lastUpdateTime, 'SE').toISOString(),
     };
 
     let result = await apiClient.searchNonEligibleTest(nonEligibleTest);

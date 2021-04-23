@@ -83,7 +83,7 @@ describe('Utils', () => {
 
         mockApi.getLatestNonEligibleTest.mockReset().mockResolvedValue(({
           id: 345,
-          timeCreated: '2021-04-01T14:25:11.000Z',
+          lastUpdatedTime: '2021-04-01T14:25:11.000Z',
         } as unknown) as INonEligibleTest);
 
         // when
@@ -105,7 +105,7 @@ describe('Utils', () => {
 
         mockApi.getLatestNonEligibleTest.mockReset().mockResolvedValue(({
           id: 345,
-          timeCreated: '2021-01-11T14:25:11.000Z',
+          lastUpdatedTime: '2021-01-11T14:25:11.000Z',
         } as unknown) as INonEligibleTest);
 
         // when
@@ -115,7 +115,7 @@ describe('Utils', () => {
         expect(output).toBe('1/12/2021 10:15:13AM');
       });
 
-      it('should return timeCreated from non-eligible if most recent', async () => {
+      it('should return lastUpdatedTime from non-eligible if most recent', async () => {
         // given
 
         mockApi.getLastUpdatedTestResult.mockReset().mockResolvedValue({
@@ -125,7 +125,7 @@ describe('Utils', () => {
 
         mockApi.getLatestNonEligibleTest.mockReset().mockResolvedValue(({
           id: 345,
-          timeCreated: '2021-04-01T14:25:11.000Z',
+          lastUpdatedTime: '2021-04-01T14:25:11.000Z',
         } as unknown) as INonEligibleTest);
 
         // when
