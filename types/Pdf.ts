@@ -19,4 +19,5 @@ export enum PlType {
   NCTP = 'nctp',
   NO = 'no',
   MCC = 'mcc',
+  ECMPD = 'ecmpd',
 }
