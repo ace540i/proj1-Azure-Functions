@@ -15,7 +15,11 @@ const handleCanceledTest: AzureFunction = async function (
   const alert = await getExistingAlert(resultData[0]);
 
   if (type === 'covid') {
-    if (!alert && isCancellationReasonReportable(orderControlReason)) {
+    if (
+      !alert &&
+      isCancellationReasonReportable(orderControlReason) &&
+      orderControlReason !== 'Test(s) canceled per facility'
+    ) {
       await loadResultData(context, resultData);
       return;
     } else if (
