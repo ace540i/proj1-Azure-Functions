@@ -9,7 +9,10 @@ import * as callbackTime from '../../TierClassificationFunction/utils/callback-t
 
 describe('HandleCanceledTest / utils / functions', () => {
   const context: Context = ({
-    log: jest.fn(),
+    log: {
+      info: jest.fn(),
+      error: jest.fn(),
+    },
   } as unknown) as Context;
 
   const callbackTimeMockResponse = '2021-05-01T00:00:00.000Z';

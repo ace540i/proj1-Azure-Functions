@@ -7,14 +7,16 @@ import { IClassificationRule, IEngineRule } from './types';
 import * as rulesHelpers from './utils/classification/rules';
 import * as rulesParser from './utils/classification/rules-parser';
 import * as alertMapper from './utils/mapper-ac-alert';
-import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO } from '../types';
-import { IFacilityDetails } from '../types/IFacilityDetails';
+import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO, IFacilityDetails } from '../types';
 import * as alertUtils from './utils/alerts';
 import * as callBackTime from './utils/callback-time/compute-callback-time';
 
 describe('Function: Abnormal Tier Classification', () => {
   const context: Context = ({
-    log: jest.fn(),
+    log: {
+      info: jest.fn(),
+      error: jest.fn(),
+    },
   } as unknown) as Context;
 
   const spyApi = {
