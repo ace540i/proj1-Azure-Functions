@@ -8,7 +8,10 @@ describe('Function: Autofax Problem Send to Done', () => {
   const DATE_FORMAT = 'YYYY-MM-DD HH:mm:ss Z';
 
   const context: Context = ({
-    log: jest.fn(),
+    log: {
+      info: jest.fn(),
+      error: jest.fn(),
+    },
   } as unknown) as Context;
 
   jest.mock('process');

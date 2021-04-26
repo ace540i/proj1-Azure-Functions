@@ -9,7 +9,10 @@ process.env.RIGHT_FAX_JOB_REPORT_TOPIC = 'sbt-rightfax-job';
 
 describe('Function: Handle Generate Immediate PDF', () => {
   const context: Context = ({
-    log: jest.fn(),
+    log: {
+      info: jest.fn(),
+      error: jest.fn(),
+    },
   } as unknown) as Context;
 
   const spyApi = {

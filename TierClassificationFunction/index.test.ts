@@ -17,7 +17,10 @@ process.env.IMMEDIATE_REPORT_TOPIC = 'sbt-immediate-report';
 
 describe('Function: Tier Classification', () => {
   const context: Context = ({
-    log: jest.fn(),
+    log: {
+      info: jest.fn(),
+      error: jest.fn(),
+    },
   } as unknown) as Context;
 
   const spyApi = {
@@ -49,7 +52,7 @@ describe('Function: Tier Classification', () => {
       await tierClassificationFunction(context, payload);
 
       // then
-      expect(context.log).toHaveBeenCalledWith('Given result data is not a valid array.');
+      expect(context.log.error).toHaveBeenCalledWith('Given result data is not a valid array.');
     });
 
     it('should log a message if array is empty', async () => {
@@ -60,7 +63,7 @@ describe('Function: Tier Classification', () => {
       await tierClassificationFunction(context, payload);
 
       // then
-      expect(context.log).toHaveBeenCalledWith('Given result data is not a valid array.');
+      expect(context.log.error).toHaveBeenCalledWith('Given result data is not a valid array.');
     });
   });
 

@@ -6,7 +6,10 @@ import { ISpecimenCondition } from '../types/ISpecimenCondition';
 
 describe('Function: Handle Specimen Condition', () => {
   const context: Context = ({
-    log: jest.fn(),
+    log: {
+      info: jest.fn(),
+      error: jest.fn(),
+    },
   } as unknown) as Context;
 
   const spyApi = {

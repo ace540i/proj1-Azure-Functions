@@ -7,7 +7,10 @@ process.env.REPORT_SUMMARY_QUEUE = 'report-summary-queue';
 
 describe('Function: Handle Generate Summary PDF', () => {
   const context: Context = ({
-    log: jest.fn(),
+    log: {
+      info: jest.fn(),
+      error: jest.fn(),
+    },
   } as unknown) as Context;
 
   it('should call api with alerts ID for each facility', async () => {

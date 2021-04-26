@@ -34,7 +34,10 @@ process.env.TIER_CLASSIFICATION_TOPIC = 'sbt-eligible-test';
 
 describe('HandleCorrectedResult', () => {
   const context: Context = ({
-    log: jest.fn(),
+    log: {
+      info: jest.fn(),
+      error: jest.fn(),
+    },
   } as unknown) as Context;
 
   process.env.NON_ELIGIBLE_TEST_TOPIC = 'sbt-noneligible-test';

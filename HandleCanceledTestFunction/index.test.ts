@@ -21,7 +21,10 @@ const testItems = [testItem];
 
 describe('HandleCanceledTest', () => {
   const context: Context = ({
-    log: jest.fn(),
+    log: {
+      info: jest.fn(),
+      error: jest.fn(),
+    },
   } as unknown) as Context;
 
   const discardResultData = jest.spyOn(functions, 'discardResultData').mockResolvedValue();

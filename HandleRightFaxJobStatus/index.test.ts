@@ -84,14 +84,12 @@ describe('handleRightFaxJobStatus function', () => {
         .mockResolvedValue({ Items: [{ Condition: 'error' }] } as any);
       const spyUpdateRightFaxJobStatus = jest.spyOn(api, 'updateRightFaxJobStatus').mockResolvedValue({} as any);
       const spyLoggerInfo = jest.spyOn(context.log, 'info');
-      const spyLoggerLog = jest.spyOn(context, 'log');
 
       await handleRightFaxJobStatus(context);
 
       expect(spyGetRightFaxJobs).toBeCalledTimes(1);
       expect(spyGetRightFaxStatus).toBeCalledTimes(1);
-      expect(spyLoggerInfo).toBeCalledTimes(3);
-      expect(spyLoggerLog).toBeCalledTimes(1);
+      expect(spyLoggerInfo).toBeCalledTimes(4);
       expect(spyUpdateRightFaxJobStatus).toBeCalledWith('testId', { status: 'error' });
     });
 

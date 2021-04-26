@@ -38,7 +38,10 @@ describe('Function: Problem Log Import', () => {
   };
 
   const context: Context = ({
-    log: jest.fn(),
+    log: {
+      info: jest.fn(),
+      error: jest.fn(),
+    },
   } as unknown) as Context;
 
   jest.mock('process');
