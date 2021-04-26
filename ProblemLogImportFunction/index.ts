@@ -10,7 +10,7 @@ import { formatStartDateTime } from '../DataImportFunction/utils';
 
 const problemLogDataImporter: AzureFunction = async function (context: Context): Promise<void> {
   const timeStamp = new Date().toISOString();
-  context.log('Executing function DataImport at:', timeStamp);
+  context.log.info('Executing function DataImport at:', timeStamp);
 
   // Step 1 : get last updated items from RR oracle DB
   let problems: IProblemHubDataDTO[] = [];
@@ -18,15 +18,15 @@ const problemLogDataImporter: AzureFunction = async function (context: Context):
     const problem = await getLastUpdatedProblem();
     const computedStartTime = !problem ? getYesterday() : formatStartDateTime(problem.hubLastUpdateTime);
 
-    context.log('Fetching items updated after: ', computedStartTime);
+    context.log.info('Fetching items updated after: ', computedStartTime);
     problems = await fetchNewItemsFromRepository<IProblemHubDataDTO>('problems', computedStartTime);
   } catch (e) {
-    context.log(`Error while fetching problem from the hub proxy server.`);
-    context.log(e.message);
+    context.log.error(`Error while fetching problem from the hub proxy server.`);
+    context.log.error(e.message);
     throw e;
   }
 
-  context.log('Found following number of problem logs: ', problems.length);
+  context.log.info('Found following number of problem logs: ', problems.length);
 
   // Step 2 : fetch all problem types lookup from plac.api
 

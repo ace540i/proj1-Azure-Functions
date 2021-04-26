@@ -76,7 +76,7 @@ export const processSubGroup = async (
         },
       });
     } catch {
-      context.log('[ERROR] Unable to log exception.');
+      context.log.error('[ERROR] Unable to log exception.');
     }
   }
 };

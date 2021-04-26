@@ -17,22 +17,22 @@ export const pullAndProcessDataFromRR = async (
   // First step: get last updated items from RR
   let results: ResultDataDTO[] = [];
   try {
-    context.log('Fetching items updated after: ', startDate);
+    context.log.info('Fetching items updated after: ', startDate);
     results = await fetchNewItemsFromRepository<ResultDataDTO>(proxyRoute, startDate);
 
     results = results.filter((result) => {
       return result.etl === null;
     });
   } catch (e) {
-    context.log(`Error while fetching problem from RR proxy server with startDate ${startDate}.`);
-    context.log(e.message);
+    context.log.error(`Error while fetching problem from RR proxy server with startDate ${startDate}.`);
+    context.log.error(e.message);
     throw e;
   }
 
-  context.log('Found following number of test results: ', results.length);
+  context.log.info('Found following number of test results: ', results.length);
 
   for (const result of results) {
-    context.log(`Fetched requisitionId ${result.requisitionId} with order test code ${result.compoundTestCode}`);
+    context.log.info(`Fetched requisitionId ${result.requisitionId} with order test code ${result.compoundTestCode}`);
   }
 
   // Step 2 : apply rules to get lists of cancelled, eligible,non-eligible tests and specimen conditions
@@ -49,10 +49,10 @@ export const pullAndProcessDataFromRR = async (
   const groupedNonEligibleTests = groupResults(nonEligibleTests);
   const groupedCorrectedResults = groupResults(correctedResults);
 
-  context.log('Found following number of canceled results: ', groupedCanceledTests.length);
-  context.log('Found following number of eligible results: ', groupedEligibleTests.length);
-  context.log('Found following number of non-eligible results: ', groupedNonEligibleTests.length);
-  context.log('Found following number of corrected results: ', groupedCorrectedResults.length);
+  context.log.info('Found following number of canceled results: ', groupedCanceledTests.length);
+  context.log.info('Found following number of eligible results: ', groupedEligibleTests.length);
+  context.log.info('Found following number of non-eligible results: ', groupedNonEligibleTests.length);
+  context.log.info('Found following number of corrected results: ', groupedCorrectedResults.length);
 
   logLoadingRulesResults(context, groupedCanceledTests, groupedEligibleTests, groupedNonEligibleTests);
 

@@ -15,10 +15,10 @@ const tierClassificationFunction: AzureFunction = async function (
   context: Context,
   groupedResults: ResultDataDTO[],
 ): Promise<void> {
-  context.log('[ServiceBus] Tier Classification function processed message', groupedResults);
+  context.log.info('[ServiceBus] Tier Classification function processed message', groupedResults);
 
   if (!(Array.isArray(groupedResults) && groupedResults.length > 0)) {
-    context.log('Given result data is not a valid array.');
+    context.log.error('Given result data is not a valid array.');
     return;
   }
 
@@ -37,8 +37,8 @@ const tierClassificationFunction: AzureFunction = async function (
     facilityType = getFacilityTypeValue(facility.intExtStudy as string);
     patientType = getPatientTypeValue(groupedResults[0].patientType);
   } catch (e) {
-    context.log('Error while fetching facility type, skipping.');
-    context.log(e.message);
+    context.log.error('Error while fetching facility type, skipping.');
+    context.log.error(e.message);
     throw e;
   }
 
@@ -80,7 +80,7 @@ const classifySubGroup = async (
   // Step 4A: If no Tier found, ignore the test - send it to 'non-eligible' service bus topic
 
   if (!highestTier) {
-    context.log('Sending to non-eligible topic');
+    context.log.info('Sending to non-eligible topic');
 
     sendToServiceBusTopic(process.env.NON_ELIGIBLE_TEST_TOPIC, {
       reason: 'Test results not classified.',
@@ -106,7 +106,7 @@ const classifySubGroup = async (
     alert.hlabFacilityNumber = facility.hlabNum;
   }
 
-  context.log('Sending alert with tier: ', highestTier.tierLevel);
+  context.log.info('Sending alert with tier: ', highestTier.tierLevel);
 
   // Step 4C: apply exceptions for culture results updated after moved to DONE status
 
@@ -127,7 +127,7 @@ const classifySubGroup = async (
       });
     }
   } catch (e) {
-    context.log('[ERROR] Unable to create alert for given test.', e.message);
+    context.log.error('[ERROR] Unable to create alert for given test.', e.message);
 
     try {
       // TODO: in a next iteration, we will send a message to sbs-process-error service bus when it will be created in azure
@@ -153,7 +153,7 @@ const classifySubGroup = async (
         },
       });
     } catch {
-      context.log('[ERROR] Unable to log exception.');
+      context.log.error('[ERROR] Unable to log exception.');
     }
 
     // Make sure to rethrow the exception so that Azure can handle it

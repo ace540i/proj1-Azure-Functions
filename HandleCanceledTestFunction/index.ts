@@ -7,7 +7,7 @@ const handleCanceledTest: AzureFunction = async function (
   context: Context,
   message: CanceledTestMessage,
 ): Promise<void> {
-  context.log('ServiceBus topic trigger HandleCanceledTestFunction', message);
+  context.log.info('ServiceBus topic trigger HandleCanceledTestFunction', message);
 
   const { resultData, type } = message;
 

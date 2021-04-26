@@ -7,14 +7,14 @@ import * as apiClient from '../services/api-client';
 
 const AutofaxProblemsToClose: AzureFunction = async function (context: Context, myTimer: any): Promise<void> {
   const timeStamp = new Date().toISOString();
-  context.log('Executing function AutofaxProblemsToClose at:', timeStamp);
+  context.log.info('Executing function AutofaxProblemsToClose at:', timeStamp);
 
   const userDefinedStartTime = context.bindingData && context.bindingData.myTimer ? context.bindingData.myTimer : null;
   const lastRunTime = myTimer && myTimer.scheduleStatus ? myTimer.scheduleStatus.last : null;
   const lastRunTimeInUTC = getLastRunTimeUTC(userDefinedStartTime || lastRunTime);
 
   try {
-    context.log('Fetching items updated after: ', lastRunTimeInUTC);
+    context.log.info('Fetching items updated after: ', lastRunTimeInUTC);
     // Step 1 : get all problems with problem types ECMPD & MCC
     const problems: IProblemLogDTO[] = flatten(
       await Promise.all([
@@ -54,10 +54,12 @@ const AutofaxProblemsToClose: AzureFunction = async function (context: Context, 
       problemStatusReason: ProblemStatusReasonEnum.NO_CALL_REQUIRED,
     });
 
-    context.log(`Problem count moved to done: ${problems.length}`);
+    context.log.info(`Problem count moved to done: ${problems.length}`);
   } catch (e) {
-    context.log(`Error while executing AutofaxProblemsToClose cron job with lastRunTimeInUTC ${lastRunTimeInUTC}.`);
-    context.log(e.message);
+    context.log.error(
+      `Error while executing AutofaxProblemsToClose cron job with lastRunTimeInUTC ${lastRunTimeInUTC}.`,
+    );
+    context.log.error(e.message);
     throw e;
   }
 };

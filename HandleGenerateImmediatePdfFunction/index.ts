@@ -13,7 +13,7 @@ const HandleGenerateImmediatePdfFunction: AzureFunction = async function (
   context: Context,
   message: GenerateImmediateReportMessage,
 ): Promise<void> {
-  context.log('ServiceBus topic trigger function for generate immediate PDF for alert:', message.id);
+  context.log.info('ServiceBus topic trigger function for generate immediate PDF for alert:', message.id);
 
   const pdf: ICreateImmediatePdf = {
     alertId: message.id,
@@ -23,15 +23,15 @@ const HandleGenerateImmediatePdfFunction: AzureFunction = async function (
   try {
     const rightFaxData: RightFax[] = await apiClient.generateImmediatePdf(pdf);
 
-    context.log('Generation PDF for:', pdf);
-    context.log(`Have generate: ${rightFaxData.length} RightFaxJobs`);
-    context.log(`Should send PDF to rightfax: ${message.shouldSendFax ? 'YES' : 'NO'}`);
+    context.log.info('Generation PDF for:', pdf);
+    context.log.info(`Have generate: ${rightFaxData.length} RightFaxJobs`);
+    context.log.info(`Should send PDF to rightfax: ${message.shouldSendFax ? 'YES' : 'NO'}`);
 
     if (message.shouldSendFax) {
       await sendToServiceBusTopic(process.env.RIGHT_FAX_JOB_REPORT_TOPIC, rightFaxData);
     }
   } catch (e) {
-    context.log('[ERROR] Unable to generate PDF.', e.message);
+    context.log.error('[ERROR] Unable to generate PDF.', e.message);
 
     try {
       await apiClient.logException({
@@ -46,7 +46,7 @@ const HandleGenerateImmediatePdfFunction: AzureFunction = async function (
         },
       });
     } catch {
-      context.log('[ERROR] Unable to log exception.');
+      context.log.error('[ERROR] Unable to log exception.');
     }
 
     throw e;
