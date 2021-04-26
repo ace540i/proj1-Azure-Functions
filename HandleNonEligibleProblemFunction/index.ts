@@ -6,13 +6,13 @@ const handleNonEligibleProblem: AzureFunction = async function (
   context: Context,
   nonEligibleProblem: IProblemHubDataDTO,
 ): Promise<void> {
-  context.log('ServiceBus topic NonEligibleProblem trigger function processing message', nonEligibleProblem);
+  context.log.info('ServiceBus topic NonEligibleProblem trigger function processing message', nonEligibleProblem);
   try {
     const result = await saveNonEligibleProblem(nonEligibleProblem);
 
-    context.log(`result of saving NonEligibleProblem ${result}`);
+    context.log.info(`result of saving NonEligibleProblem ${result}`);
   } catch (e) {
-    console.log(`Error in processing NonEligibleTest record: ${e.message}`);
+    context.log.error(`Error in processing NonEligibleTest record: ${e.message}`);
     // upon error, Azure function is setup to retry processing a set number of times and move the message to DEAD-LETTER queue
     throw e;
   }

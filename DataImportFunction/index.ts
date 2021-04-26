@@ -4,7 +4,7 @@ import { pullAndProcessDataFromRR } from './utils/import';
 
 const dataImporter: AzureFunction = async function (context: Context): Promise<void> {
   const timeStamp = new Date().toISOString();
-  context.log('Executing function DataImport at:', timeStamp);
+  context.log.info('Executing function DataImport at:', timeStamp);
 
   const computedStartTime = await getStartDateTime();
 

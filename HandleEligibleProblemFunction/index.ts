@@ -15,10 +15,10 @@ const handleEligibleProblems: AzureFunction = async function (
   context: Context,
   { problemItem, lookupItem }: { problemItem: IProblemHubDataDTO; lookupItem: IProblemTypeLookupInfo },
 ): Promise<void> {
-  context.log('[ServiceBus] Problem Log function processed message', problemItem);
+  context.log.info('[ServiceBus] Problem Log function processed message', problemItem);
 
   if (!problemItem) {
-    context.log('Given problem data is not a valid object.');
+    context.log.error('Given problem data is not a valid object.');
     return;
   }
 
@@ -55,7 +55,7 @@ const handleEligibleProblems: AzureFunction = async function (
       sendToServiceBusQueue(process.env.PL_REPORT_ECMPD_QUEUE, { id: problem.id });
     }
   } catch (e) {
-    context.log('[ERROR] Unable to create problem for given hub problem.', e.message);
+    context.log.error('[ERROR] Unable to create problem for given hub problem.', e.message);
     throw e;
   }
 };

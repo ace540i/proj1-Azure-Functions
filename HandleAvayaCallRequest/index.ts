@@ -6,7 +6,7 @@ const handleCallRequest: AzureFunction = async function (
   context: Context,
   message: MakeCallMessageBody,
 ): Promise<void> {
-  context.log('Received a call request ', JSON.stringify(message));
+  context.log.info('Received a call request ', JSON.stringify(message));
 
   try {
     context.log.info(`Make call, from extension ${message.callerExtension} to ${message.destinationNumber}`);

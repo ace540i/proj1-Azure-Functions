@@ -6,7 +6,7 @@ import { getQueueMessages } from '../utils/serviceBus';
 import { GroupedSummaryQueueMessages, SummaryQueueMessage } from './types';
 
 const HandleGenerateSummaryPdfFunction: AzureFunction = async function (context: Context): Promise<void> {
-  context.log('ServiceBus queue trigger function for generate summary PDF');
+  context.log.info('ServiceBus queue trigger function for generate summary PDF');
 
   try {
     const queueMessages: SummaryQueueMessage[] = await getQueueMessages<SummaryQueueMessage>(
@@ -28,14 +28,14 @@ const HandleGenerateSummaryPdfFunction: AzureFunction = async function (context:
       }
 
       if (pdf.alerts.length > 0) {
-        context.log('Create summary PDF:', hlabNum, pdf);
+        context.log.info('Create summary PDF:', hlabNum, pdf);
         await apiClient.generateSummaryPdf(pdf);
       } else {
-        context.log('No PDF to create');
+        context.log.info('No PDF to create');
       }
     }
   } catch (e) {
-    context.log('[ERROR] Unable to generate PDF.', e.message);
+    context.log.error('[ERROR] Unable to generate PDF.', e.message);
 
     try {
       await apiClient.logException({
@@ -47,7 +47,7 @@ const HandleGenerateSummaryPdfFunction: AzureFunction = async function (context:
         },
       });
     } catch {
-      context.log('[ERROR] Unable to log exception.');
+      context.log.error('[ERROR] Unable to log exception.');
     }
 
     throw e;

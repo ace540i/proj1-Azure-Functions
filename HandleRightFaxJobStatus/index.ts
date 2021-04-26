@@ -21,7 +21,7 @@ const handleRightFaxJobStatus: AzureFunction = async function (context: Context)
           const item: IRightFaxItem = rightFax.Items[0];
 
           if (item.Condition !== job.status) {
-            context.log(`Update status for job ${job.id}: status changed => ${item.Condition}`);
+            context.log.info(`Update status for job ${job.id}: status changed => ${item.Condition}`);
             await updateRightFaxJobStatus(job.id, { status: item.Condition });
           } else {
             context.log.warn(`Skip update job ${job.id}: status did not change => ${job.status}`);

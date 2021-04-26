@@ -53,7 +53,7 @@ export const loadResultData = async (context: Context, resultData: ResultDataDTO
   try {
     facilityInfo = await getFacilityInfo(facilityId, facilityAccountId);
   } catch (e) {
-    context.log('Facility not found, skipping cancelled result.');
+    context.log.error('Facility not found, skipping cancelled result.');
     return;
   }
 
@@ -78,8 +78,8 @@ export const processSubGroup = async (
       await createTierZeroAlert(groupedResults, facility);
       return;
     } catch (e) {
-      context.log('[ERROR] Unable to create Tier 0 alert for cancelled result.');
-      context.log(e);
+      context.log.error('[ERROR] Unable to create Tier 0 alert for cancelled result.');
+      context.log.error(e);
 
       throw e;
     }
@@ -88,8 +88,8 @@ export const processSubGroup = async (
   try {
     await updateExistingAlert(existingAlert, groupedResults, facility);
   } catch (e) {
-    context.log('[ERROR] Unable to update alert to Tier 0 for cancelled result.');
-    context.log(e);
+    context.log.error('[ERROR] Unable to update alert to Tier 0 for cancelled result.');
+    context.log.error(e);
 
     throw e;
   }

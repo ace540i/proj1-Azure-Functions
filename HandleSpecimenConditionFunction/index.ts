@@ -9,7 +9,7 @@ const handleSpecimenCondition: AzureFunction = async function (
   context: Context,
   resultData: ResultDataDTO,
 ): Promise<void> {
-  context.log('ServiceBus topic trigger function processed message', resultData);
+  context.log.info('ServiceBus topic trigger function processed message', resultData);
 
   const payload: Partial<ISpecimenCondition> = {
     requisitionId: resultData.requisitionId,
@@ -42,7 +42,7 @@ const handleSpecimenCondition: AzureFunction = async function (
 
     await apiClient.createSpecimenCondition(payload);
   } catch (e) {
-    context.log('[ERROR] Unable to create specimen condition.', e.message);
+    context.log.error('[ERROR] Unable to create specimen condition.', e.message);
     throw e;
   }
 };

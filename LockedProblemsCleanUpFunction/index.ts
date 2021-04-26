@@ -6,14 +6,14 @@ import * as apiClient from '../services/api-client';
 
 const lockedProblemsCleanUp: AzureFunction = async function (context: Context, myTimer: any): Promise<void> {
   const timeStamp = new Date().toISOString();
-  context.log('Executing function lockedProblemsCleanUp at:', timeStamp);
+  context.log.info('Executing function lockedProblemsCleanUp at:', timeStamp);
 
   const userDefinedStartTime = context.bindingData && context.bindingData.myTimer ? context.bindingData.myTimer : null;
   const lastRunTime = myTimer && myTimer.scheduleStatus ? myTimer.scheduleStatus.last : null;
   const lastRunTimeInUTC = getLastRunTimeUTC(userDefinedStartTime || lastRunTime);
 
   try {
-    context.log('Fetching items updated after: ', lastRunTimeInUTC);
+    context.log.info('Fetching items updated after: ', lastRunTimeInUTC);
     // Step 1 : get all locked problems from PLAC DB
     const lockedProblems: ILockedProblemsDTO[] = await apiClient.fetchAllLockedProblems();
     const expiredLockedProblemIds: number[] = [];
@@ -35,10 +35,12 @@ const lockedProblemsCleanUp: AzureFunction = async function (context: Context, m
       await apiClient.batchRemoveLockedProblems(expiredLockedProblemIds);
     }
 
-    context.log('Deleted Locked Problems:', expiredLockedProblemIds.length);
+    context.log.info('Deleted Locked Problems:', expiredLockedProblemIds.length);
   } catch (e) {
-    context.log(`Error while executing lockedProblemsCleanUp cron job with lastRunTimeInUTC ${lastRunTimeInUTC}.`);
-    context.log(e.message);
+    context.log.error(
+      `Error while executing lockedProblemsCleanUp cron job with lastRunTimeInUTC ${lastRunTimeInUTC}.`,
+    );
+    context.log.error(e.message);
     throw e;
   }
 };

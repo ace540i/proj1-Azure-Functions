@@ -10,10 +10,10 @@ const handleCorrectedResult: AzureFunction = async function (
   context: Context,
   groupedResults: ResultDataDTO[],
 ): Promise<void> {
-  context.log('[ServiceBus] HandleCorrectedResult function processed message', groupedResults);
+  context.log.info('[ServiceBus] HandleCorrectedResult function processed message', groupedResults);
 
   if (!(Array.isArray(groupedResults) && groupedResults.length > 0)) {
-    context.log('Given result data is not a valid array.');
+    context.log.error('Given result data is not a valid array.');
     return;
   }
 
@@ -39,7 +39,7 @@ const handleCorrectedResult: AzureFunction = async function (
   try {
     facilityInfo = await getFacilityInfo(facilityId, facilityAccountId);
   } catch (e) {
-    context.log('Facility not found, skipping corrected result.');
+    context.log.error('Facility not found, skipping corrected result.');
     return;
   }
 
