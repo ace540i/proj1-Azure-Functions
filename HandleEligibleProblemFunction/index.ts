@@ -31,7 +31,7 @@ const handleEligibleProblems: AzureFunction = async function (
     // Step 2: push problem to PLAC database
     const problem: IProblemLogDTO = await createOrUpdateProblem(payload);
 
-    context.log.info(`Send problem: ${problem.id} to PL_REPORT_SUMMARY_QUEUE`);
+    context.log.info(`Send problem: ${problem.id} to PL_REPORT_SUMMARY_QUEUE. Problem type is: ${problem.problemType}`);
     sendToServiceBusQueue(process.env.PL_REPORT_SUMMARY_QUEUE, { id: problem.id });
 
     if (problem.problemType === ProblemTypesEnum.NCTP && problem.hlabFacilityAccountNumber.slice(-1) === 'E') {
@@ -50,7 +50,7 @@ const handleEligibleProblems: AzureFunction = async function (
       context.log.info(`Send problem: ${problem.id} to PL_REPORT_MCC_QUEUE`);
       sendToServiceBusQueue(process.env.PL_REPORT_MCC_QUEUE, { id: problem.id });
     }
-    if (problem.problemType === ProblemTypesEnum.MPD) {
+    if (problem.problemType === ProblemTypesEnum.ECMPD) {
       context.log.info(`Send problem: ${problem.id} to PL_REPORT_ECMPD_QUEUE`);
       sendToServiceBusQueue(process.env.PL_REPORT_ECMPD_QUEUE, { id: problem.id });
     }
