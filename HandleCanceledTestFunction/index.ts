@@ -1,7 +1,7 @@
 import { AzureFunction, Context } from '@azure/functions';
 import { CanceledTestMessage } from './types';
-import { getExistingAlert } from '../HandleCorrectedResult/utils/entities';
 import { discardResultData, isCancellationReasonReportable, loadResultData } from './utils/functions';
+import { isTestCodeExcluded } from '../HandleCorrectedResult/utils/exclusions';
 
 const handleCanceledTest: AzureFunction = async function (
   context: Context,
@@ -11,33 +11,24 @@ const handleCanceledTest: AzureFunction = async function (
 
   const { resultData, type } = message;
 
-  const orderControlReason = resultData[0].orderControlReason || '';
-  const alert = await getExistingAlert(resultData[0]);
+  if (isTestCodeExcluded(resultData)) {
+    await discardResultData('Test code of canceled test is in ignore list.', resultData);
+    return;
+  }
 
-  if (type === 'covid') {
-    if (
-      !alert &&
-      isCancellationReasonReportable(orderControlReason) &&
-      orderControlReason !== 'Test(s) canceled per facility'
-    ) {
-      await loadResultData(context, resultData);
-      return;
-    } else if (
-      alert &&
-      isCancellationReasonReportable(orderControlReason) &&
-      orderControlReason !== 'Test(s) canceled per facility'
-    ) {
+  const orderControlReason = resultData[0].orderControlReason || '';
+  const isStraightCancellation = resultData[0].resultStatus === 'X';
+
+  if (isCancellationReasonReportable(orderControlReason) && orderControlReason !== 'Test(s) canceled per facility') {
+    if (type === 'covid') {
       await loadResultData(context, resultData);
       return;
     }
-  } else if (
-    alert &&
-    isCancellationReasonReportable(orderControlReason) &&
-    orderControlReason !== 'Test(s) canceled per facility' &&
-    orderControlReason !== 'Canceled by Client'
-  ) {
-    await loadResultData(context, resultData);
-    return;
+
+    if (!isStraightCancellation && orderControlReason !== 'Canceled by Client') {
+      await loadResultData(context, resultData);
+      return;
+    }
   }
 
   await discardResultData('Cancelled test', resultData);

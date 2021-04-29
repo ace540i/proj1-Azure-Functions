@@ -240,6 +240,17 @@ const excludedTestCodes: string[] = [
   '11M',
   '180R',
   '180C',
+  '71N',
+  '77N',
+  '73N',
+  '773T',
+  '74U',
+  '74P',
+  '74Q',
+  '77A',
+  '74R',
+  '771B',
+  '773B',
 ];
 
 export const isTestCodeExcluded = (groupedResults: ResultDataDTO[]): boolean => {

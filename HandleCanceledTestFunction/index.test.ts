@@ -1,9 +1,8 @@
 import { Context } from '@azure/functions';
 import handleCanceledTest from './index';
-import * as alertUtils from '../HandleCorrectedResult/utils/entities';
 import { CanceledTestMessage } from './types';
 import * as functions from './utils/functions';
-import { IAlertDTO, ResultDataDTO } from '../types';
+import { ResultDataDTO } from '../types';
 
 const testItem = {
   requisitionId: '00001FS',
@@ -29,7 +28,6 @@ describe('HandleCanceledTest', () => {
 
   const discardResultData = jest.spyOn(functions, 'discardResultData').mockResolvedValue();
   const loadResultData = jest.spyOn(functions, 'loadResultData').mockResolvedValue();
-  const getExistingAlert = jest.spyOn(alertUtils, 'getExistingAlert').mockResolvedValue(null);
 
   describe('If result type is covid', () => {
     const message: CanceledTestMessage = {
@@ -47,14 +45,28 @@ describe('HandleCanceledTest', () => {
         // given
 
         jest.spyOn(functions, 'isCancellationReasonReportable').mockReturnValue(true);
-        getExistingAlert.mockResolvedValue(null);
 
         // when
-        await handleCanceledTest(context, message);
+        await handleCanceledTest(context, {
+          ...message,
+          resultData: [
+            {
+              ...testItem,
+              orderControlReason: 'Some good reason',
+              resultStatus: 'X',
+            },
+          ],
+        });
 
         // then
         expect(loadResultData).toHaveBeenCalledTimes(1);
-        expect(loadResultData).toHaveBeenCalledWith(context, testItems);
+        expect(loadResultData).toHaveBeenCalledWith(context, [
+          {
+            ...testItem,
+            orderControlReason: 'Some good reason',
+            resultStatus: 'X',
+          },
+        ]);
         expect(discardResultData).not.toHaveBeenCalled();
       });
 
@@ -62,10 +74,18 @@ describe('HandleCanceledTest', () => {
         // given
 
         jest.spyOn(functions, 'isCancellationReasonReportable').mockReturnValue(false);
-        getExistingAlert.mockResolvedValue(null);
 
         // when
-        await handleCanceledTest(context, message);
+        await handleCanceledTest(context, {
+          ...message,
+          resultData: [
+            {
+              ...testItem,
+              orderControlReason: 'Some good reason',
+              resultStatus: 'X',
+            },
+          ],
+        });
 
         // then
         expect(discardResultData).toHaveBeenCalledTimes(1);
@@ -78,7 +98,6 @@ describe('HandleCanceledTest', () => {
         // given
 
         jest.spyOn(functions, 'isCancellationReasonReportable').mockReturnValue(true);
-        getExistingAlert.mockResolvedValue({ id: 123 } as IAlertDTO);
 
         // when
 
@@ -110,7 +129,6 @@ describe('HandleCanceledTest', () => {
         // given
 
         jest.spyOn(functions, 'isCancellationReasonReportable').mockReturnValue(false);
-        getExistingAlert.mockResolvedValue({ id: 123 } as IAlertDTO);
 
         // when
 
@@ -133,7 +151,6 @@ describe('HandleCanceledTest', () => {
         // given
 
         jest.spyOn(functions, 'isCancellationReasonReportable').mockReturnValue(true);
-        getExistingAlert.mockResolvedValue({ id: 123 } as IAlertDTO);
 
         // when
 
@@ -168,9 +185,7 @@ describe('HandleCanceledTest', () => {
     describe('If corrected cancellation', () => {
       it('should load if reportable, not canceled by client and not canceled by facility', async () => {
         // given
-
         jest.spyOn(functions, 'isCancellationReasonReportable').mockReturnValue(true);
-        getExistingAlert.mockResolvedValue({ id: 123 } as IAlertDTO);
 
         // when
 
@@ -191,9 +206,7 @@ describe('HandleCanceledTest', () => {
 
       it('should not load otherwise', async () => {
         // given
-
         jest.spyOn(functions, 'isCancellationReasonReportable').mockReturnValue(true);
-        getExistingAlert.mockResolvedValue({ id: 123 } as IAlertDTO);
 
         // when
 
@@ -215,11 +228,17 @@ describe('HandleCanceledTest', () => {
 
     describe('Straight cancellation', () => {
       it('should NOT load', async () => {
-        // given
-        getExistingAlert.mockResolvedValue(null);
-
         // when
-        await handleCanceledTest(context, message);
+        await handleCanceledTest(context, {
+          ...message,
+          resultData: [
+            {
+              ...testItem,
+              orderControlReason: 'Some good reason',
+              resultStatus: 'X',
+            },
+          ],
+        });
 
         // then
         expect(discardResultData).toHaveBeenCalledTimes(1);
