@@ -4,6 +4,7 @@ export * from './AbnormalFlagEnum';
 export * from './DayTypeEnum';
 export * from './IFacilityDetails';
 export * from './GenderEnum';
+export * from './HLabCancelData';
 export * from './HubLocationEnum';
 export * from './INonEligibleMessage';
 export * from './INonEligibleProblem';

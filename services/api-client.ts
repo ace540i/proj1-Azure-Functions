@@ -28,6 +28,7 @@ import { ISpecimenCondition } from '../types/ISpecimenCondition';
 import { INonEligibleTest } from '../types/INonEligibleTest';
 import { IApplicationException } from '../types/IApplicationException';
 import { IRightFax, IRightFaxJob, RightFax } from '../types/RightFax';
+import { PdfCancellationReportData } from '../GenerateCancellationReport/types';
 
 const baseUrl = trimEnd(process.env.API_BASE_URL, '/');
 const rightFaxBaseUrl = trimEnd(process.env.RIGHT_FAX_API_BASE_URL, '/');
@@ -573,6 +574,15 @@ export const batchRemoveLockedProblems = async (problemIds: number[]): Promise<{
 export const fetchCSOperatingHours = async (date?: string): Promise<IOperatingHoursDTO> => {
   try {
     const { data } = await httpClient.get('/api/v1/operating-hours/date', { params: { date } });
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const generateCancellationReport = async (payload: PdfCancellationReportData): Promise<Record<string, any>> => {
+  try {
+    const { data } = await httpClient.post('/api/v1/cancellation-reports/pdf', payload);
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
