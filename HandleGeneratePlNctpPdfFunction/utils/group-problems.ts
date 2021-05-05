@@ -22,7 +22,7 @@ export const groupProblemIds = async (
       continue;
     }
 
-    const allHaveCollectionDateTime = problems.every((p) => !!p.collectionDateTime);
+    const allHaveCollectionDateTime = problems.some((p) => p.id !== problem.id && !!p.collectionDateTime);
 
     if (allHaveCollectionDateTime) {
       doneIds.push(problem.id);

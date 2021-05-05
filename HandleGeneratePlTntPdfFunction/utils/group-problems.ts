@@ -31,7 +31,7 @@ export const groupProblemIds = async (
       continue;
     }
 
-    const shouldBeMoveToDoneStatus = problems.every(
+    const shouldBeMoveToDoneStatus = problems.some(
       (p) => p.id !== problem.id && p.orderTestCode?.toLowerCase() !== 'tnt' && p?.orderTestCode.toLowerCase() !== 'cs',
     );
 
