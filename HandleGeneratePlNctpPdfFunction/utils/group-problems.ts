@@ -22,9 +22,9 @@ export const groupProblemIds = async (
       continue;
     }
 
-    const allHaveCollectionDateTime = problems.some((p) => p.id !== problem.id && !!p.collectionDateTime);
+    const shouldMovetoDoneStatus = problems.some((p) => p.id !== problem.id && !!p.collectionDateTime);
 
-    if (allHaveCollectionDateTime) {
+    if (shouldMovetoDoneStatus) {
       doneIds.push(problem.id);
       continue;
     }
