@@ -15,7 +15,7 @@ describe('Function: Handle Generate PL ECMPD PDF', () => {
     jest.clearAllMocks();
   });
 
-  it('should call api method with alerts ID for create the pl ECMPD report', async () => {
+  it('should call api method with problems ID for create the pl ECMPD report', async () => {
     const pdf: ICreatePlPdf = {
       ids: [123, 456],
       template: 'ecmpd',
@@ -32,7 +32,7 @@ describe('Function: Handle Generate PL ECMPD PDF', () => {
 
     await generatePlEcmpdPdf(context);
 
-    expect(spy.PlPdfService).toHaveBeenCalledWith(context, 'test', 'ecmpd');
+    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [123, 456], 'test', 'ecmpd');
     expect(spy.getQueueMessages).toHaveBeenCalled();
     expect(spy.generatePlPdf).toHaveBeenCalledWith(pdf);
     expect(spy.loggerInfo).toBeCalledTimes(3);
@@ -51,7 +51,7 @@ describe('Function: Handle Generate PL ECMPD PDF', () => {
     await generatePlEcmpdPdf(context);
 
     expect(spy.getQueueMessages).toHaveBeenCalled();
-    expect(spy.PlPdfService).toHaveBeenCalledWith(context, 'test', 'ecmpd');
+    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', 'ecmpd');
     expect(spy.loggerInfo).toBeCalledTimes(1);
     expect(spy.loggerWarn).toBeCalledTimes(1);
   });
