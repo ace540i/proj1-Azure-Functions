@@ -10,6 +10,7 @@ import { createOrUpdateProblem } from './utils/problems';
 import { createPlacProblemEntity } from './utils/mapper-plac-problem';
 import * as apiClient from '../services/api-client';
 import { sendToServiceBusQueue } from '../utils/serviceBus';
+import { getProblemTypeData } from './utils/problem-type-data';
 
 const handleEligibleProblems: AzureFunction = async function (
   context: Context,
@@ -29,7 +30,10 @@ const handleEligibleProblems: AzureFunction = async function (
     const payload: ICreateProblemLogDTO = createPlacProblemEntity(problemItem, facilityItem, lookupItem);
 
     // Step 2: push problem to PLAC database
-    const problem: IProblemLogDTO = await createOrUpdateProblem(payload);
+    const problem: IProblemLogDTO = await createOrUpdateProblem({
+      ...payload,
+      problemTypeDataJson: await getProblemTypeData(problemItem),
+    });
 
     context.log.info(`Send problem: ${problem.id} to PL_REPORT_SUMMARY_QUEUE. Problem type is: ${problem.problemType}`);
     sendToServiceBusQueue(process.env.PL_REPORT_SUMMARY_QUEUE, { id: problem.id });

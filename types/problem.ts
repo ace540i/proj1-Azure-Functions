@@ -30,6 +30,7 @@ export interface ICreateProblemLogDTO {
   checkedOutBy: string;
   hubLastUpdateTime: string;
   placLastUpdateTime: string;
+  problemTypeDataJson?: string;
 }
 
 export interface IProblemLogDTO extends ICreateProblemLogDTO {
