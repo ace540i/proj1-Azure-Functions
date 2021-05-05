@@ -27,13 +27,13 @@ describe('Method: groupProblemIds()', () => {
     expect(doneIds).toEqual([]);
   });
 
-  it('should skip problem if problem statuses are are already in Research status', async () => {
+  it('should skip problem if problem statuses have a problem status other than Research', async () => {
     // Arrange
     const queueMessages: { id: number }[] = [{ id: 123 }];
     const problem123 = {
       id: 123,
       problemType: ProblemTypesEnum.DDOV,
-      problemStatus: ProblemStatusEnum.RESEARCH,
+      problemStatus: ProblemStatusEnum.DONE,
     } as IProblemLogDTO;
 
     const spy = {
@@ -57,7 +57,7 @@ describe('Method: groupProblemIds()', () => {
     const problem123 = {
       id: 123,
       accessionNumber: '45acc',
-      problemStatus: ProblemStatusEnum.CALL,
+      problemStatus: ProblemStatusEnum.RESEARCH,
       problemType: ProblemTypesEnum.DDOV,
     } as IProblemLogDTO;
 
@@ -84,14 +84,14 @@ describe('Method: groupProblemIds()', () => {
       accessionNumber: '45acc',
       collectionDateTime: '2020-01-01T00:00:00',
       problemType: ProblemTypesEnum.DDOV,
-      problemStatus: ProblemStatusEnum.CALL,
+      problemStatus: ProblemStatusEnum.RESEARCH,
     } as IProblemLogDTO;
     const problem678 = {
       id: 678,
       accessionNumber: '45acc',
       collectionDateTime: '2018-09-11T14:12:27',
       problemType: ProblemTypesEnum.DDOV,
-      problemStatus: ProblemStatusEnum.CALL,
+      problemStatus: ProblemStatusEnum.RESEARCH,
     } as IProblemLogDTO;
 
     const spy = {
@@ -116,14 +116,14 @@ describe('Method: groupProblemIds()', () => {
       accessionNumber: '45acc',
       collectionDateTime: '2020-01-01T00:00:00',
       problemType: ProblemTypesEnum.DDOV,
-      problemStatus: ProblemStatusEnum.CALL,
+      problemStatus: ProblemStatusEnum.RESEARCH,
     } as IProblemLogDTO;
     const problem678 = {
       id: 678,
       accessionNumber: '45acc',
       collectionDateTime: '2020-01-01T00:00:00',
       problemType: ProblemTypesEnum.DDOV,
-      problemStatus: ProblemStatusEnum.CALL,
+      problemStatus: ProblemStatusEnum.RESEARCH,
     } as IProblemLogDTO;
 
     const spy = {

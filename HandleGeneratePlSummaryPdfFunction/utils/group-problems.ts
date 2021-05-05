@@ -17,7 +17,7 @@ export const groupProblemIds = async (
       continue;
     }
 
-    if (problem.problemStatus === ProblemStatusEnum.RESEARCH) {
+    if (problem.problemStatus !== ProblemStatusEnum.RESEARCH) {
       continue;
     }
 
@@ -28,9 +28,9 @@ export const groupProblemIds = async (
       continue;
     }
 
-    const hasSameCollectionDateTime = problems.every((p) => p.collectionDateTime === problem.collectionDateTime);
+    const shouldMoveToDoneStatus = problems.some((p) => p.collectionDateTime !== problem.collectionDateTime);
 
-    if (!hasSameCollectionDateTime) {
+    if (shouldMoveToDoneStatus) {
       doneIds.push(problem.id);
       continue;
     }
