@@ -1,11 +1,15 @@
 import { AzureFunction, Context } from '@azure/functions';
 import { PlType } from '../types';
 import PlPdfService from '../services/PlPdfService';
+import { getQueueMessages } from '../utils/serviceBus';
 
 const generatePlEcmpdPdf: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate PL ECMPD PDF');
+  const queue = process.env.PL_REPORT_ECMPD_QUEUE;
+  const queueMessages = await getQueueMessages<{ id: number }>(queue);
+  const ids = queueMessages.map((message) => message.id);
 
-  await PlPdfService.generatePdf(context, process.env.PL_REPORT_ECMPD_QUEUE, PlType.ECMPD);
+  await PlPdfService.generatePdf(context, ids, queue, PlType.ECMPD);
 };
 
 export default generatePlEcmpdPdf;

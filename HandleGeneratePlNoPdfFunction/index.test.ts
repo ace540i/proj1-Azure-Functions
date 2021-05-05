@@ -2,7 +2,8 @@ import { Context } from '@azure/functions';
 import { mock } from 'jest-mock-extended';
 import generatePlNoPdf from './index';
 import * as apiClient from '../services/api-client';
-import { ICreatePlPdf } from '../types';
+import * as groupProblems from './utils/group-problems';
+import { ICreatePlPdf, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
 import * as serviceBus from '../utils/serviceBus';
 import PlPdfService from '../services/PlPdfService';
 
@@ -15,7 +16,7 @@ describe('Function: Handle Generate PL NO Problem PDF', () => {
     jest.clearAllMocks();
   });
 
-  it('should call api method with alerts ID for create the pl NO Problem report', async () => {
+  it('should call api method with problems ID for create the pl NO Problem report', async () => {
     const pdf: ICreatePlPdf = {
       ids: [123, 456],
       template: 'no',
@@ -25,6 +26,10 @@ describe('Function: Handle Generate PL NO Problem PDF', () => {
 
     const spy = {
       getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([{ id: 123 }, { id: 456 }]),
+      groupProblemIds: jest
+        .spyOn(groupProblems, 'groupProblemIds')
+        .mockResolvedValue({ pdfIds: [123, 456], updateIds: [] }),
+      patchProblemStatus: jest.spyOn(apiClient, 'patchProblemStatus').mockResolvedValue([]),
       generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
       loggerInfo: jest.spyOn(context.log, 'info'),
@@ -32,10 +37,42 @@ describe('Function: Handle Generate PL NO Problem PDF', () => {
 
     await generatePlNoPdf(context);
 
-    expect(spy.PlPdfService).toHaveBeenCalledWith(context, 'test', 'no');
+    expect(spy.groupProblemIds).toHaveBeenCalledWith([{ id: 123 }, { id: 456 }]);
+    expect(spy.patchProblemStatus).toHaveBeenCalledTimes(0);
+    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [123, 456], 'test', 'no');
     expect(spy.getQueueMessages).toHaveBeenCalled();
     expect(spy.generatePlPdf).toHaveBeenCalledWith(pdf);
     expect(spy.loggerInfo).toBeCalledTimes(3);
+  });
+
+  it('should update problems ID to update status and not generate reports', async () => {
+    process.env.PL_REPORT_NO_QUEUE = 'test';
+
+    const spy = {
+      getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([{ id: 123 }, { id: 456 }]),
+      generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
+      groupProblemIds: jest
+        .spyOn(groupProblems, 'groupProblemIds')
+        .mockResolvedValue({ pdfIds: [], updateIds: [123, 456] }),
+      patchProblemStatus: jest.spyOn(apiClient, 'patchProblemStatus').mockResolvedValue([]),
+      PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
+      loggerInfo: jest.spyOn(context.log, 'info'),
+    };
+
+    await generatePlNoPdf(context);
+
+    expect(spy.getQueueMessages).toHaveBeenCalled();
+    expect(spy.groupProblemIds).toHaveBeenCalledWith([{ id: 123 }, { id: 456 }]);
+    expect(spy.patchProblemStatus).toHaveBeenCalledWith({
+      problemIds: [123, 456],
+      problemStatus: ProblemStatusEnum.UPDATE,
+      problemStatusReason: ProblemStatusReasonEnum.ADD_NOTE,
+      userNotes: 'System auto-updated',
+      department: 2,
+    });
+    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', 'no');
+    expect(spy.generatePlPdf).toHaveBeenCalledTimes(0);
+    expect(spy.loggerInfo).toBeCalledTimes(2);
   });
 
   it('should not call api if no problem is in the queue', async () => {
@@ -43,6 +80,8 @@ describe('Function: Handle Generate PL NO Problem PDF', () => {
 
     const spy = {
       getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([]),
+      groupProblemIds: jest.spyOn(groupProblems, 'groupProblemIds').mockResolvedValue({ pdfIds: [], updateIds: [] }),
+      patchProblemStatus: jest.spyOn(apiClient, 'patchProblemStatus').mockResolvedValue([]),
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
       loggerInfo: jest.spyOn(context.log, 'info'),
       loggerWarn: jest.spyOn(context.log, 'warn'),
@@ -51,7 +90,9 @@ describe('Function: Handle Generate PL NO Problem PDF', () => {
     await generatePlNoPdf(context);
 
     expect(spy.getQueueMessages).toHaveBeenCalled();
-    expect(spy.PlPdfService).toHaveBeenCalledWith(context, 'test', 'no');
+    expect(spy.groupProblemIds).toHaveBeenCalledWith([]);
+    expect(spy.patchProblemStatus).toHaveBeenCalledTimes(0);
+    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', 'no');
     expect(spy.loggerInfo).toBeCalledTimes(1);
     expect(spy.loggerWarn).toBeCalledTimes(1);
   });

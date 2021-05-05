@@ -407,6 +407,8 @@ export const patchProblemStatus = async (payload: {
   problemIds: number[];
   problemStatus: ProblemStatusEnum;
   problemStatusReason: ProblemStatusReasonEnum;
+  userNotes?: string;
+  department?: number;
 }): Promise<IProblemLogDTO[]> => {
   try {
     const { data } = await httpClient.patch('/api/v1/problems/status', payload);
@@ -421,6 +423,19 @@ export const createProblem = async (problem: ICreateProblemLogDTO): Promise<IPro
     const { data } = await httpClient.post('/api/v1/problems', problem);
     return data;
   } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const getProblemById = async (id: number): Promise<IProblemLogDTO | null> => {
+  try {
+    const { data } = await httpClient.get(`/api/v1/problems/${id}`);
+    return data;
+  } catch (e) {
+    if (e.response && e.response.status === 404) {
+      return null;
+    }
+
     throw new Error(`PLAC API Error: ${e.message}`);
   }
 };

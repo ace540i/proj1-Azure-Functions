@@ -1,6 +1,6 @@
 import { Context } from '@azure/functions';
-import { ICreatePlPdf } from '../types';
-import { getQueueMessages, sendToServiceBusQueue } from '../utils/serviceBus';
+import { ICreatePlPdf, PlType } from '../types';
+import { sendToServiceBusQueue } from '../utils/serviceBus';
 import * as apiClient from './api-client';
 
 export class PlPdfService {
@@ -14,19 +14,10 @@ export class PlPdfService {
     context.log.warn(`Retry => Queue: ${queue} | PDF:`, pdf);
   }
 
-  async generatePdf(context: Context, queue: string, type: string): Promise<void> {
-    const pdf: ICreatePlPdf = {
-      ids: [],
-      template: type,
-    };
+  async generatePdf(context: Context, ids: number[], queue: string, type: PlType): Promise<void> {
+    const pdf: ICreatePlPdf = { ids, template: type };
 
     try {
-      const queueMessages = await getQueueMessages(queue);
-
-      for (const message of queueMessages) {
-        pdf.ids.push(message.id);
-      }
-
       if (pdf.ids.length > 0) {
         pdf.ids = pdf.ids.filter((item, index) => pdf.ids.indexOf(item) === index);
 
