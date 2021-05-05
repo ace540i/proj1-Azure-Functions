@@ -23,6 +23,13 @@ import {
 import { createOrUpdateTestResult, pushAlertToPlac } from '../../TierClassificationFunction/utils/alerts';
 import { HOUSE_PROBLEM_ACCOUNT, PatientTypeEnum } from '../../TierClassificationFunction/types';
 
+export const discardSubGroup = async (groupedResults: ResultDataDTO[]): Promise<void> => {
+  await sendToServiceBusTopic(process.env.NON_ELIGIBLE_TEST_TOPIC, {
+    reason: 'Corrected result test code is in ignore list.',
+    resultData: groupedResults,
+  });
+};
+
 export const processSubGroup = async (
   context: Context,
   groupedResults: ResultDataDTO[],

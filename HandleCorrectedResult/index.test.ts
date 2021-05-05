@@ -120,6 +120,11 @@ describe('HandleCorrectedResult', () => {
       beforeEach(() => {
         isTestCodeExcluded.mockReset().mockReturnValue(false);
 
+        getFacilityInfo.mockReset().mockResolvedValue({
+          facility: { hlabNum: '123' } as IFacilityDetails,
+          facilityType: 2,
+        });
+
         group = [
           {
             requisitionId: 'REQ-123',
