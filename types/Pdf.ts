@@ -14,7 +14,7 @@ export interface ICreatePlPdf {
 }
 
 export enum PlType {
-  PL = 'pl',
+  PL = 'pl', // includes DDOV
   TNT = 'tnt',
   NCTP = 'nctp',
   NO = 'no',

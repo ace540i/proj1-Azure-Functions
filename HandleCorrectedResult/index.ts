@@ -1,10 +1,9 @@
 import { AzureFunction, Context } from '@azure/functions';
 import { ResultDataDTO } from '../types';
-import { sendToServiceBusTopic } from '../utils/serviceBus';
 import { isTestCodeExcluded } from './utils/exclusions';
 import { getPatientTypeValue } from '../TierClassificationFunction/utils/enum-mappers';
 import { getFacilityInfo, IFacilityInfoResponse } from '../utils/facilities';
-import { processSubGroup } from './utils/functions';
+import { discardSubGroup, processSubGroup } from './utils/functions';
 
 const handleCorrectedResult: AzureFunction = async function (
   context: Context,
@@ -17,17 +16,7 @@ const handleCorrectedResult: AzureFunction = async function (
     return;
   }
 
-  // Step 1 : Handle excluded codes
-
-  if (isTestCodeExcluded(groupedResults)) {
-    await sendToServiceBusTopic(process.env.NON_ELIGIBLE_TEST_TOPIC, {
-      reason: 'Corrected result test code is in ignore list.',
-      resultData: groupedResults,
-    });
-    return;
-  }
-
-  // Step 2 : get facility and patient info
+  // Get facility and patient info
   // If no facility found, skip this test
 
   const patientType: number = getPatientTypeValue(groupedResults[0].patientType);
@@ -44,9 +33,19 @@ const handleCorrectedResult: AzureFunction = async function (
   }
 
   if (groupedResults[0].orderMethod && groupedResults[0].orderMethod.toLowerCase() === 'micro') {
+    if (isTestCodeExcluded(groupedResults)) {
+      await discardSubGroup(groupedResults);
+      return;
+    }
+
     await processSubGroup(context, groupedResults, facilityInfo.facility, facilityInfo.facilityType, patientType);
   } else {
     for (const subResult of groupedResults) {
+      if (isTestCodeExcluded([subResult])) {
+        await discardSubGroup([subResult]);
+        return;
+      }
+
       await processSubGroup(context, [subResult], facilityInfo.facility, facilityInfo.facilityType, patientType);
     }
   }

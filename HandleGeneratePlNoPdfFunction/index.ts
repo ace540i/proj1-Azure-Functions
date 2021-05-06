@@ -1,11 +1,29 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { PlType } from '../types';
+import { PlType, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
 import PlPdfService from '../services/PlPdfService';
+import { getQueueMessages } from '../utils/serviceBus';
+import * as apiClient from '../services/api-client';
+import { groupProblemIds } from './utils/group-problems';
 
 const generatePlNoPdf: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate PL NO Problem PDF');
+  const queue = process.env.PL_REPORT_NO_QUEUE;
+  const queueMessages = await getQueueMessages<{ id: number }>(queue);
 
-  await PlPdfService.generatePdf(context, process.env.PL_REPORT_NO_QUEUE, PlType.NO);
+  const { pdfIds, updateIds } = await groupProblemIds(queueMessages);
+
+  if (updateIds.length > 0) {
+    context.log.info('Move problems to update status (will not be included in report)', updateIds);
+    await apiClient.patchProblemStatus({
+      problemIds: updateIds,
+      problemStatus: ProblemStatusEnum.UPDATE,
+      problemStatusReason: ProblemStatusReasonEnum.ADD_NOTE,
+      userNotes: 'System auto-updated',
+      department: 2, // Lab department
+    });
+  }
+
+  await PlPdfService.generatePdf(context, pdfIds, queue, PlType.NO);
 };
 
 export default generatePlNoPdf;
