@@ -17,16 +17,16 @@ describe('Function: Autofax Problem Send to Done', () => {
   jest.mock('process');
 
   const spyApi = {
-    queryProblems: jest.spyOn(apiClient, 'queryProblems'),
+    queryActiveProblems: jest.spyOn(apiClient, 'queryActiveProblems'),
     patchProblemStatus: jest.spyOn(apiClient, 'patchProblemStatus'),
   };
 
   beforeEach(() => {
-    spyApi.queryProblems.mockReset();
+    spyApi.queryActiveProblems.mockReset();
     spyApi.patchProblemStatus.mockReset();
   });
 
-  it('should only not move any problems to done', async () => {
+  it('should not move any problems to done', async () => {
     // given
     const noneEligibleProblem = {
       problemStatus: ProblemStatusEnum.DONE,
@@ -34,7 +34,7 @@ describe('Function: Autofax Problem Send to Done', () => {
       timeCreated: '2020-01-01 21:35:00 +00:00',
     } as IProblemLogDTO;
 
-    spyApi.queryProblems.mockResolvedValue([noneEligibleProblem]);
+    spyApi.queryActiveProblems.mockResolvedValue([noneEligibleProblem]);
 
     const payload = {
       input: '9/10/2020',
@@ -44,9 +44,9 @@ describe('Function: Autofax Problem Send to Done', () => {
     await AutofaxProblemsToClose(context, payload);
 
     // then
-    expect(spyApi.queryProblems).toHaveBeenCalledTimes(2);
-    expect(spyApi.queryProblems).toHaveBeenCalledWith({ problemType: ProblemTypesEnum.ECMPD });
-    expect(spyApi.queryProblems).toHaveBeenCalledWith({ problemType: ProblemTypesEnum.MCC });
+    expect(spyApi.queryActiveProblems).toHaveBeenCalledTimes(2);
+    expect(spyApi.queryActiveProblems).toHaveBeenCalledWith({ problemType: ProblemTypesEnum.ECMPD });
+    expect(spyApi.queryActiveProblems).toHaveBeenCalledWith({ problemType: ProblemTypesEnum.MCC });
     expect(spyApi.patchProblemStatus).toHaveBeenCalledTimes(0);
   });
 
@@ -90,7 +90,7 @@ describe('Function: Autofax Problem Send to Done', () => {
     const ecmpdProblems: IProblemLogDTO[] = [noneEligibleProblem, expiredProblem1, expiredProblem2];
     const mccProblems: IProblemLogDTO[] = [eligibleProblem1, eligibleProblem2];
 
-    spyApi.queryProblems.mockResolvedValueOnce(ecmpdProblems).mockResolvedValueOnce(mccProblems);
+    spyApi.queryActiveProblems.mockResolvedValueOnce(ecmpdProblems).mockResolvedValueOnce(mccProblems);
     spyApi.patchProblemStatus.mockResolvedValue([expiredProblem1, expiredProblem2]);
 
     const payload = {
@@ -101,9 +101,9 @@ describe('Function: Autofax Problem Send to Done', () => {
     await AutofaxProblemsToClose(context, payload);
 
     // then
-    expect(spyApi.queryProblems).toHaveBeenCalledTimes(2);
-    expect(spyApi.queryProblems).toHaveBeenCalledWith({ problemType: ProblemTypesEnum.ECMPD });
-    expect(spyApi.queryProblems).toHaveBeenCalledWith({ problemType: ProblemTypesEnum.MCC });
+    expect(spyApi.queryActiveProblems).toHaveBeenCalledTimes(2);
+    expect(spyApi.queryActiveProblems).toHaveBeenCalledWith({ problemType: ProblemTypesEnum.ECMPD });
+    expect(spyApi.queryActiveProblems).toHaveBeenCalledWith({ problemType: ProblemTypesEnum.MCC });
     expect(spyApi.patchProblemStatus).toHaveBeenCalledTimes(1);
     expect(spyApi.patchProblemStatus).toHaveBeenCalledWith({
       problemIds: [2, 3],

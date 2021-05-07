@@ -387,7 +387,7 @@ export const getLastUpdatedProblem = async (): Promise<IProblemLogDTO | null> =>
   }
 };
 
-export const queryProblems = async (
+export const queryActiveProblems = async (
   params: Partial<{
     requisitionId: string;
     accessionNumber: string;
@@ -396,7 +396,7 @@ export const queryProblems = async (
   }>,
 ): Promise<IProblemLogDTO[]> => {
   try {
-    const { data } = await httpClient.get('/api/v1/problems/query', { params });
+    const { data } = await httpClient.get('/api/v1/problems/query/active', { params });
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
