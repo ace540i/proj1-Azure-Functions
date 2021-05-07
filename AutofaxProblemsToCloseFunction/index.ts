@@ -1,6 +1,6 @@
 import { AzureFunction, Context } from '@azure/functions';
 import moment from 'moment-timezone';
-import { flatten } from 'lodash';
+import { chunk, flatten } from 'lodash';
 import { getLastRunTimeUTC } from '../DataImportFunction/utils';
 import { IProblemLogDTO, ProblemStatusEnum, ProblemStatusReasonEnum, ProblemTypesEnum } from '../types';
 import * as apiClient from '../services/api-client';
@@ -15,11 +15,11 @@ const AutofaxProblemsToClose: AzureFunction = async function (context: Context, 
 
   try {
     context.log.info('Fetching items updated after: ', lastRunTimeInUTC);
-    // Step 1 : get all problems with problem types ECMPD & MCC
+    // Step 1 : get all active problems with problem types ECMPD & MCC
     const problems: IProblemLogDTO[] = flatten(
       await Promise.all([
-        await apiClient.queryProblems({ problemType: ProblemTypesEnum.ECMPD }),
-        await apiClient.queryProblems({ problemType: ProblemTypesEnum.MCC }),
+        await apiClient.queryActiveProblems({ problemType: ProblemTypesEnum.ECMPD }),
+        await apiClient.queryActiveProblems({ problemType: ProblemTypesEnum.MCC }),
       ]),
     );
 
@@ -44,17 +44,20 @@ const AutofaxProblemsToClose: AzureFunction = async function (context: Context, 
     }
 
     if (!problemIds.length) {
+      context.log.info(`No problems with type ECMPD & MCC to update: ${problems.length}`);
       return;
     }
 
-    // Step 4 : update targeted problems to update problem status to done
-    await apiClient.patchProblemStatus({
-      problemIds,
-      problemStatus: ProblemStatusEnum.DONE,
-      problemStatusReason: ProblemStatusReasonEnum.NO_CALL_REQUIRED,
-    });
+    for (const ids of chunk(problemIds, 500)) {
+      // Step 4 : update targeted problems to update problem status to done
+      await apiClient.patchProblemStatus({
+        problemIds: ids,
+        problemStatus: ProblemStatusEnum.DONE,
+        problemStatusReason: ProblemStatusReasonEnum.NO_CALL_REQUIRED,
+      });
+    }
 
-    context.log.info(`Problem count moved to done: ${problems.length}`);
+    context.log.info(`Problem count with type ECMPD & MCC moved to done: ${problems.length}`);
   } catch (e) {
     context.log.error(
       `Error while executing AutofaxProblemsToClose cron job with lastRunTimeInUTC ${lastRunTimeInUTC}.`,

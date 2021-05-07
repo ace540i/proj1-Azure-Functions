@@ -11,11 +11,11 @@ export const groupProblemIds = async (
   for (const message of queueMessages) {
     const problem: IProblemLogDTO | null = await apiClient.getProblemById(message.id);
 
-    if (problem.problemStatus === ProblemStatusEnum.UPDATE || problem.problemStatus === ProblemStatusEnum.DONE) {
+    if (problem.problemStatus === ProblemStatusEnum.UPDATE) {
       continue;
     }
 
-    const problems = await apiClient.queryProblems({ accessionNumber: problem.accessionNumber });
+    const problems = await apiClient.queryActiveProblems({ accessionNumber: problem.accessionNumber });
 
     if (problems.length === 1) {
       pdfIds.push(problem.id);

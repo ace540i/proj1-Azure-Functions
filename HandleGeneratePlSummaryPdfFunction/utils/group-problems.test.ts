@@ -14,7 +14,7 @@ describe('Method: groupProblemIds()', () => {
 
     const spy = {
       getProblemById: jest.spyOn(apiClient, 'getProblemById').mockResolvedValue(problem123),
-      queryProblems: jest.spyOn(apiClient, 'queryProblems'),
+      queryActiveProblems: jest.spyOn(apiClient, 'queryActiveProblems'),
     };
 
     // Act
@@ -22,7 +22,7 @@ describe('Method: groupProblemIds()', () => {
 
     // Assert
     expect(spy.getProblemById).toHaveBeenCalledWith(123);
-    expect(spy.queryProblems).toHaveBeenCalledTimes(0);
+    expect(spy.queryActiveProblems).toHaveBeenCalledTimes(0);
     expect(pdfIds).toEqual([123]);
     expect(doneIds).toEqual([]);
   });
@@ -38,7 +38,7 @@ describe('Method: groupProblemIds()', () => {
 
     const spy = {
       getProblemById: jest.spyOn(apiClient, 'getProblemById').mockResolvedValue(problem123),
-      queryProblems: jest.spyOn(apiClient, 'queryProblems'),
+      queryActiveProblems: jest.spyOn(apiClient, 'queryActiveProblems'),
     };
 
     // Act
@@ -46,7 +46,7 @@ describe('Method: groupProblemIds()', () => {
 
     // Assert
     expect(spy.getProblemById).toHaveBeenCalledWith(123);
-    expect(spy.queryProblems).toHaveBeenCalledTimes(0);
+    expect(spy.queryActiveProblems).toHaveBeenCalledTimes(0);
     expect(pdfIds).toEqual([]);
     expect(doneIds).toEqual([]);
   });
@@ -63,7 +63,7 @@ describe('Method: groupProblemIds()', () => {
 
     const spy = {
       getProblemById: jest.spyOn(apiClient, 'getProblemById').mockResolvedValue(problem123),
-      queryProblems: jest.spyOn(apiClient, 'queryProblems').mockResolvedValue([problem123]),
+      queryActiveProblems: jest.spyOn(apiClient, 'queryActiveProblems').mockResolvedValue([problem123]),
     };
 
     // Act
@@ -71,7 +71,7 @@ describe('Method: groupProblemIds()', () => {
 
     // Assert
     expect(spy.getProblemById).toHaveBeenCalledWith(123);
-    expect(spy.queryProblems).toHaveBeenCalledWith({ accessionNumber: problem123.accessionNumber });
+    expect(spy.queryActiveProblems).toHaveBeenCalledWith({ accessionNumber: problem123.accessionNumber });
     expect(pdfIds).toEqual([123]);
     expect(doneIds).toEqual([]);
   });
@@ -96,7 +96,7 @@ describe('Method: groupProblemIds()', () => {
 
     const spy = {
       getProblemById: jest.spyOn(apiClient, 'getProblemById').mockResolvedValue(problem123),
-      queryProblems: jest.spyOn(apiClient, 'queryProblems').mockResolvedValue([problem123, problem678]),
+      queryActiveProblems: jest.spyOn(apiClient, 'queryActiveProblems').mockResolvedValue([problem123, problem678]),
     };
 
     // Act
@@ -104,7 +104,7 @@ describe('Method: groupProblemIds()', () => {
 
     // Assert
     expect(spy.getProblemById).toHaveBeenCalledWith(123);
-    expect(spy.queryProblems).toHaveBeenCalledWith({ accessionNumber: problem123.accessionNumber });
+    expect(spy.queryActiveProblems).toHaveBeenCalledWith({ accessionNumber: problem123.accessionNumber });
     expect(pdfIds).toEqual([]);
     expect(doneIds).toEqual([123]);
   });
@@ -128,7 +128,7 @@ describe('Method: groupProblemIds()', () => {
 
     const spy = {
       getProblemById: jest.spyOn(apiClient, 'getProblemById').mockResolvedValue(problem123),
-      queryProblems: jest.spyOn(apiClient, 'queryProblems').mockResolvedValue([problem123, problem678]),
+      queryActiveProblems: jest.spyOn(apiClient, 'queryActiveProblems').mockResolvedValue([problem123, problem678]),
     };
 
     // Act
@@ -136,7 +136,7 @@ describe('Method: groupProblemIds()', () => {
 
     // Assert
     expect(spy.getProblemById).toHaveBeenCalledWith(123);
-    expect(spy.queryProblems).toHaveBeenCalledWith({ accessionNumber: problem123.accessionNumber });
+    expect(spy.queryActiveProblems).toHaveBeenCalledWith({ accessionNumber: problem123.accessionNumber });
     expect(pdfIds).toEqual([123]);
     expect(doneIds).toEqual([]);
   });
