@@ -13,7 +13,7 @@ import * as alertUtils from './utils/alerts';
 import * as callBackTime from './utils/callback-time/compute-callback-time';
 
 process.env.REPORT_SUMMARY_QUEUE = 'report-summary-queue';
-process.env.IMMEDIATE_REPORT_TOPIC = 'sbt-immediate-report';
+process.env.IMMEDIATE_REPORT_QUEUE = 'report-immediate-queue';
 
 describe('Function: Tier Classification', () => {
   const context: Context = ({
@@ -957,6 +957,13 @@ describe('Function: Tier Classification', () => {
     });
 
     it('Should send data to immediate report SB topic', async () => {
+      // given
+      spyApi.getFacilityByHlabNumAndAccountNum.mockResolvedValue({
+        intExtStudy: 'E',
+        hlabNum: 'A101937',
+        facilityNum: '71662',
+        facilityName: 'Facility not on File Account',
+      } as IFacilityDetails);
       spyBus.sendToServiceBusTopic.mockReset();
       spyBus.sendToServiceBusQueue.mockReset();
 
@@ -967,15 +974,18 @@ describe('Function: Tier Classification', () => {
       expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledTimes(1);
       expect(spyBus.sendToServiceBusQueue).toHaveBeenCalledTimes(1);
 
-      expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledWith('sbt-immediate-report', {
+      expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledWith('report-immediate-queue', {
         id: 999,
-        shouldSendFax: true,
+        hlabNum: 'A101937',
       });
 
-      expect(spyBus.sendToServiceBusQueue).toHaveBeenCalledWith('report-summary-queue', { id: 999 });
+      expect(spyBus.sendToServiceBusQueue).toHaveBeenCalledWith('report-summary-queue', {
+        id: 999,
+        hlabNum: 'A101937',
+      });
     });
 
-    it('should NOT send fax if Patient Type = SF', async () => {
+    it('should NOT generate pdf or send fax if Patient Type = SF', async () => {
       // given
 
       spyBus.sendToServiceBusTopic.mockReset();
@@ -986,13 +996,7 @@ describe('Function: Tier Classification', () => {
       await tierClassificationFunction(context, payload as ResultDataDTO[]);
 
       // then
-
-      expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledTimes(1);
-
-      expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledWith('sbt-immediate-report', {
-        id: 999,
-        shouldSendFax: false,
-      });
+      expect(spyBus.sendToServiceBusQueue).toHaveBeenCalledTimes(0);
     });
 
     it('should NOT send data to summary report if alert if logic function returns false', async () => {

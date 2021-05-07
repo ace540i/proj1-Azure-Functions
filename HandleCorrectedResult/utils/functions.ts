@@ -177,10 +177,12 @@ export const createTierZeroAlert = async (
 
   const savedAlert = await pushAlertToPlac(alertPayload);
 
-  await sendToServiceBusTopic(process.env.IMMEDIATE_REPORT_TOPIC, {
-    id: savedAlert.id,
-    shouldSendFax: patientType !== PatientTypeEnum.SF,
-  });
+  if (patientType !== PatientTypeEnum.SF) {
+    await sendToServiceBusTopic(process.env.IMMEDIATE_REPORT_QUEUE, {
+      id: savedAlert.id,
+      hlabNum: savedAlert.hlabFacilityNumber,
+    });
+  }
 
   if (patientType !== PatientTypeEnum.SF) {
     await sendToServiceBusQueue(process.env.REPORT_SUMMARY_QUEUE, {

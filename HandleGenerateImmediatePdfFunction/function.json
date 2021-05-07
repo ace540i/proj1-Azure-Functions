@@ -6,7 +6,9 @@
       "direction": "in",
       "topicName": "sbt-immediate-report",
       "subscriptionName": "sbs-immediate-report",
-      "connection": "AzureWebJobsServiceBus"
+      "connection": "AzureWebJobsServiceBus",
+      "queueName": "report-immediate-queue",
+      "schedule": "0 */5 * * * *"
     }
   ],
   "scriptFile": "../dist/HandleGenerateImmediatePdfFunction/index.js"

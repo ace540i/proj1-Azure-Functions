@@ -1,6 +1,6 @@
 export interface ICreateImmediatePdf {
-  alertId: number;
-  shouldCreateRightFaxJob?: boolean;
+  hlabNum: string;
+  alerts: number[];
 }
 
 export interface ICreateSummaryPdf {

@@ -1,3 +1,4 @@
+import { uniq } from 'lodash';
 import { Context } from '@azure/functions';
 import { ICreatePlPdf, PlType } from '../types';
 import { sendToServiceBusQueue } from '../utils/serviceBus';
@@ -15,20 +16,19 @@ export class PlPdfService {
   }
 
   async generatePdf(context: Context, ids: number[], queue: string, type: PlType): Promise<void> {
-    const pdf: ICreatePlPdf = { ids, template: type };
+    const pdf: ICreatePlPdf = { ids: uniq(ids), template: type };
+
+    if (!pdf.ids.length) {
+      context.log.warn(`No PL (${type}) PDF to create`);
+      return;
+    }
 
     try {
-      if (pdf.ids.length > 0) {
-        pdf.ids = pdf.ids.filter((item, index) => pdf.ids.indexOf(item) === index);
+      context.log.info(`Create PL (${type}) PDF:`, pdf);
 
-        context.log.info(`Create PL (${type}) PDF:`, pdf);
+      await apiClient.generatePlPdf(pdf);
 
-        await apiClient.generatePlPdf(pdf);
-
-        context.log.info(`PL (${type}) PDF was success created`);
-      } else {
-        context.log.warn(`No PL (${type}) PDF to create`);
-      }
+      context.log.info(`PL (${type}) PDF was success created`);
     } catch (e) {
       context.log.error('[ERROR] Unable to generate PDF.', e.message);
 
