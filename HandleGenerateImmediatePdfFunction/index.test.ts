@@ -1,7 +1,6 @@
 import { Context } from '@azure/functions';
 import handleGenerateImmediatePdf from './index';
 import * as apiClient from '../services/api-client';
-import { ICreateImmediatePdf } from '../types';
 import * as serviceBus from '../utils/serviceBus';
 import { RightFax } from '../types/RightFax';
 
@@ -15,9 +14,30 @@ describe('Function: Handle Generate Immediate PDF', () => {
     },
   } as unknown) as Context;
 
-  const spyApi = {
+  const spy = {
+    getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([
+      {
+        hlabNum: 'A100200',
+        id: 123,
+      },
+      {
+        hlabNum: 'A100200',
+        id: 456,
+      },
+      {
+        hlabNum: 'A100200',
+        id: 678,
+      },
+      {
+        hlabNum: 'A123111',
+        id: 111,
+      },
+      {
+        hlabNum: 'A123111',
+        id: 112,
+      },
+    ]),
     generateImmediatePdf: jest.spyOn(apiClient, 'generateImmediatePdf').mockResolvedValue([{}] as RightFax[]),
-    logException: jest.spyOn(apiClient, 'logException').mockResolvedValue(null),
   };
 
   const sbTopicSpy = jest.spyOn(serviceBus, 'sendToServiceBusTopic').mockResolvedValue(null);
@@ -27,32 +47,35 @@ describe('Function: Handle Generate Immediate PDF', () => {
     sbTopicSpy.mockReset();
   });
 
-  it('should call api method with alert ID, template and container name', async () => {
-    const pdf: ICreateImmediatePdf = {
-      alertId: 123,
-    };
+  it('should call api method with alert IDs, template and container name', async () => {
+    // when
+    await handleGenerateImmediatePdf(context);
 
-    await handleGenerateImmediatePdf(context, { id: 123 });
+    // then
+    expect(spy.getQueueMessages).toHaveBeenCalledTimes(1);
+    expect(spy.generateImmediatePdf).toHaveBeenCalledTimes(2);
 
-    expect(spyApi.generateImmediatePdf).toHaveBeenCalledWith(pdf);
+    expect(spy.generateImmediatePdf).toHaveBeenCalledWith(
+      expect.objectContaining({
+        hlabNum: 'A100200',
+        alerts: [123, 456, 678],
+      }),
+    );
+
+    expect(spy.generateImmediatePdf).toHaveBeenCalledWith(
+      expect.objectContaining({
+        hlabNum: 'A123111',
+        alerts: [111, 112],
+      }),
+    );
   });
 
   it('should send rightfax data to service bus', async () => {
     // when
-    await handleGenerateImmediatePdf(context, { id: 123, shouldSendFax: true });
+    await handleGenerateImmediatePdf(context);
 
     // then
-
-    expect(sbTopicSpy).toHaveBeenCalledTimes(1);
+    expect(sbTopicSpy).toHaveBeenCalledTimes(2);
     expect(sbTopicSpy).toHaveBeenCalledWith('sbt-rightfax-job', expect.arrayContaining([expect.anything()]));
-  });
-
-  it('should NOT send rightfax data if boolean is false', async () => {
-    // when
-    await handleGenerateImmediatePdf(context, { id: 123, shouldSendFax: false });
-
-    // then
-
-    expect(sbTopicSpy).not.toHaveBeenCalled();
   });
 });
