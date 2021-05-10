@@ -27,7 +27,7 @@ const HandleGenerateImmediatePdfFunction: AzureFunction = async function (contex
       }
 
       if (pdf.alerts.length > 0) {
-        context.log.info('Create summary PDF:', hlabNum, pdf);
+        context.log.info('Create immediate PDF:', hlabNum, pdf);
         const rightFaxData: RightFax[] = await apiClient.generateImmediatePdf(pdf);
 
         context.log.info('Generation PDF for:', pdf);
