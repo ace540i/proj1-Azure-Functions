@@ -54,6 +54,10 @@ const handleEligibleProblems: AzureFunction = async function (
       context.log.info(`Send problem: ${problem.id} to PL_REPORT_MCC_QUEUE`);
       sendToServiceBusQueue(process.env.PL_REPORT_MCC_QUEUE, { id: problem.id });
     }
+    if (problem.problemType === ProblemTypesEnum.MPD) {
+      context.log.info(`Send problem: ${problem.id} to PL_REPORT_MDP_QUEUE`);
+      sendToServiceBusQueue(process.env.PL_REPORT_MDP_QUEUE, { id: problem.id });
+    }
     if (problem.problemType === ProblemTypesEnum.ECMPD) {
       context.log.info(`Send problem: ${problem.id} to PL_REPORT_ECMPD_QUEUE`);
       sendToServiceBusQueue(process.env.PL_REPORT_ECMPD_QUEUE, { id: problem.id });

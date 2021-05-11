@@ -11,6 +11,10 @@ export const groupProblemIds = async (
   for (const message of queueMessages) {
     const problem: IProblemLogDTO | null = await apiClient.getProblemById(message.id);
 
+    if (!problem) {
+      continue;
+    }
+
     // DDVO validation
     if (problem.problemType !== ProblemTypesEnum.DDOV) {
       pdfIds.push(problem.id);
