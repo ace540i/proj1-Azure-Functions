@@ -8,7 +8,11 @@ export const groupProblemIds = async (queueMessages: { id: number }[]): Promise<
   for (const message of queueMessages) {
     const problem: IProblemLogDTO | null = await apiClient.getProblemById(message.id);
 
-    if (problem.problemStatus === ProblemStatusEnum.UPDATE || problem.problemStatus === ProblemStatusEnum.DONE) {
+    if (
+      !problem ||
+      problem.problemStatus === ProblemStatusEnum.UPDATE ||
+      problem.problemStatus === ProblemStatusEnum.DONE
+    ) {
       continue;
     }
 
