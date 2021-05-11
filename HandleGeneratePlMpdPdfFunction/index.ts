@@ -1,0 +1,17 @@
+import { AzureFunction, Context } from '@azure/functions';
+import { PlType } from '../types';
+import PlPdfService from '../services/PlPdfService';
+import { getQueueMessages } from '../utils/serviceBus';
+import { groupProblemIds } from './utils/group-problems';
+
+const generatePlMpdPdf: AzureFunction = async function (context: Context): Promise<void> {
+  context.log.info('ServiceBus queue trigger function for generate PL MPD PDF');
+  const queue = process.env.PL_REPORT_MPD_QUEUE;
+  const queueMessages = await getQueueMessages<{ id: number }>(queue);
+
+  const { pdfIds } = await groupProblemIds(queueMessages);
+
+  await PlPdfService.generatePdf(context, pdfIds, queue, PlType.MPD);
+};
+
+export default generatePlMpdPdf;
