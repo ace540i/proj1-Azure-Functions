@@ -31,6 +31,9 @@
     "PL_REPORT_MPD_QUEUE": "pl-report-mpd-queue",
     "PL_REPORT_ECMPD_QUEUE": "pl-report-ecmpd-queue",
     "RIGHT_FAX_JOB_REPORT_TOPIC": "sbt-rightfax-job",
-    "RIGHT_FAX_FAILED_TOPIC": "sbt-rightfax-failed"
+    "RIGHT_FAX_FAILED_TOPIC": "sbt-rightfax-failed",
+    "ORDS_BASE_URL": "https://njoracdev02.spectraeastnj.com:8443/ords/hub/dw/",
+    "ORDS_USERNAME": "",
+    "ORDS_PASSWORD": ""
   }
 }
