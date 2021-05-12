@@ -2,7 +2,7 @@ export interface RightFax {
   jobType: 'fax' | 'print';
   destination: string;
   reportFileName: string;
-  container: 'immediate' | 'summary';
+  container: string;
   reportGuid: string;
   triggeredBy: string;
 }
@@ -17,7 +17,7 @@ export interface IRightFaxJob {
   status: string | null;
   triggeredBy: string | null;
   timeCreated: string;
-  source: 'Alert Call' | 'Problem Log';
+  source: 'Alert Call' | 'Problem Log' | 'Cancelled';
 }
 
 export enum RightFaxStatusEnum {
