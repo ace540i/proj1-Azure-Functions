@@ -2,7 +2,7 @@ export interface RightFax {
   jobType: 'fax' | 'print';
   destination: string;
   reportFileName: string;
-  container: 'immediate' | 'summary' | 'cancelled';
+  container: string;
   reportGuid: string;
   triggeredBy: string;
 }
