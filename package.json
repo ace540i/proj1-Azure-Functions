@@ -55,6 +55,7 @@
     "json-rules-engine": "^6.0.0",
     "lodash": "^4.17.19",
     "moment": "^2.29.1",
-    "moment-timezone": "^0.5.33"
+    "moment-timezone": "^0.5.33",
+    "nodemailer": "^6.6.0"
   }
 }
