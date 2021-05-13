@@ -19,10 +19,10 @@ describe('Function: Handle Generate Summary PL PDF', () => {
   it('should call api method with problems ID for create the summary pl report', async () => {
     const pdf: ICreatePlPdf = {
       ids: [123, 456],
-      template: 'pl',
+      template: 'ddov',
     };
 
-    process.env.PL_REPORT_SUMMARY_QUEUE = 'test';
+    process.env.PL_REPORT_DDOV_QUEUE = 'test';
 
     const spy = {
       getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([{ id: 123 }, { id: 456 }]),
@@ -39,14 +39,14 @@ describe('Function: Handle Generate Summary PL PDF', () => {
 
     expect(spy.groupProblemIds).toHaveBeenCalledWith([{ id: 123 }, { id: 456 }]);
     expect(spy.patchProblemStatus).toHaveBeenCalledTimes(0);
-    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [123, 456], 'test', 'pl');
+    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [123, 456], 'test', 'ddov');
     expect(spy.getQueueMessages).toHaveBeenCalled();
     expect(spy.generatePlPdf).toHaveBeenCalledWith(pdf);
     expect(spy.loggerInfo).toBeCalledTimes(3);
   });
 
   it('should resolve problems ID and not generate reports', async () => {
-    process.env.PL_REPORT_SUMMARY_QUEUE = 'test';
+    process.env.PL_REPORT_DDOV_QUEUE = 'test';
 
     const spy = {
       getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([{ id: 123 }, { id: 456 }]),
@@ -69,13 +69,13 @@ describe('Function: Handle Generate Summary PL PDF', () => {
       problemStatusReason: ProblemStatusReasonEnum.ADD_NOTE,
       userNotes: 'System auto-resolved',
     });
-    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', 'pl');
+    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', 'ddov');
     expect(spy.generatePlPdf).toHaveBeenCalledTimes(0);
     expect(spy.loggerInfo).toBeCalledTimes(2);
   });
 
   it('should not call api if no problem is in the queue', async () => {
-    process.env.PL_REPORT_SUMMARY_QUEUE = 'test';
+    process.env.PL_REPORT_DDOV_QUEUE = 'test';
 
     const spy = {
       getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([]),
@@ -91,7 +91,7 @@ describe('Function: Handle Generate Summary PL PDF', () => {
     expect(spy.getQueueMessages).toHaveBeenCalled();
     expect(spy.groupProblemIds).toHaveBeenCalledWith([]);
     expect(spy.patchProblemStatus).toHaveBeenCalledTimes(0);
-    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', 'pl');
+    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', 'ddov');
     expect(spy.loggerInfo).toBeCalledTimes(1);
     expect(spy.loggerWarn).toBeCalledTimes(1);
   });

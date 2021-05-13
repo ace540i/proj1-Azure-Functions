@@ -1,5 +1,5 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { PlType, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
+import { PdfPlType, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
 import PlPdfService from '../services/PlPdfService';
 import { getQueueMessages } from '../utils/serviceBus';
 import * as apiClient from '../services/api-client';
@@ -22,7 +22,7 @@ const generatePlTntPdf: AzureFunction = async function (context: Context): Promi
     });
   }
 
-  await PlPdfService.generatePdf(context, pdfIds, queue, PlType.TNT);
+  await PlPdfService.generatePdf(context, pdfIds, queue, PdfPlType.TNT);
 };
 
 export default generatePlTntPdf;

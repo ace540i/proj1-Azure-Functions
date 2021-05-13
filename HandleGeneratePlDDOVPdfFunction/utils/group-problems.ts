@@ -1,4 +1,4 @@
-import { IProblemLogDTO, ProblemStatusEnum, ProblemTypesEnum } from '../../types';
+import { IProblemLogDTO, ProblemStatusEnum } from '../../types';
 import * as apiClient from '../../services/api-client';
 
 // Rule stated in https://dev.azure.com/SpectraLabs/PLAC/_wiki/wikis/PLAC.wiki/111/Auto-Resolve-Workflow
@@ -12,12 +12,6 @@ export const groupProblemIds = async (
     const problem: IProblemLogDTO | null = await apiClient.getProblemById(message.id);
 
     if (!problem) {
-      continue;
-    }
-
-    // DDVO validation
-    if (problem.problemType !== ProblemTypesEnum.DDOV) {
-      pdfIds.push(problem.id);
       continue;
     }
 
