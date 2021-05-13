@@ -13,8 +13,8 @@ export interface ICreatePlPdf {
   template: string;
 }
 
-export enum PlType {
-  PL = 'pl', // includes DDOV
+export enum PdfPlType {
+  DDOV = 'ddov',
   TNT = 'tnt',
   NCTP = 'nctp',
   NO = 'no',

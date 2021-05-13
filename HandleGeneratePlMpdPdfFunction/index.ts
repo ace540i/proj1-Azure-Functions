@@ -1,5 +1,5 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { PlType } from '../types';
+import { PdfPlType } from '../types';
 import PlPdfService from '../services/PlPdfService';
 import { getQueueMessages } from '../utils/serviceBus';
 import { groupProblemIds } from './utils/group-problems';
@@ -11,7 +11,7 @@ const generatePlMpdPdf: AzureFunction = async function (context: Context): Promi
 
   const { pdfIds } = await groupProblemIds(queueMessages);
 
-  await PlPdfService.generatePdf(context, pdfIds, queue, PlType.MPD);
+  await PlPdfService.generatePdf(context, pdfIds, queue, PdfPlType.MPD);
 };
 
 export default generatePlMpdPdf;

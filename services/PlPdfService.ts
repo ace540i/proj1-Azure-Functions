@@ -1,6 +1,6 @@
 import { uniq } from 'lodash';
 import { Context } from '@azure/functions';
-import { ICreatePlPdf, PlType } from '../types';
+import { ICreatePlPdf, PdfPlType } from '../types';
 import { sendToServiceBusQueue } from '../utils/serviceBus';
 import * as apiClient from './api-client';
 
@@ -15,7 +15,7 @@ export class PlPdfService {
     context.log.warn(`Retry => Queue: ${queue} | PDF:`, pdf);
   }
 
-  async generatePdf(context: Context, ids: number[], queue: string, type: PlType): Promise<void> {
+  async generatePdf(context: Context, ids: number[], queue: string, type: PdfPlType): Promise<void> {
     const pdf: ICreatePlPdf = { ids: uniq(ids), template: type };
 
     if (!pdf.ids.length) {

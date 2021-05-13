@@ -1,5 +1,5 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { PlType } from '../types';
+import { PdfPlType } from '../types';
 import PlPdfService from '../services/PlPdfService';
 import { getQueueMessages } from '../utils/serviceBus';
 
@@ -9,7 +9,7 @@ const generatePlEcmpdPdf: AzureFunction = async function (context: Context): Pro
   const queueMessages = await getQueueMessages<{ id: number }>(queue);
   const ids = queueMessages.map((message) => message.id);
 
-  await PlPdfService.generatePdf(context, ids, queue, PlType.ECMPD);
+  await PlPdfService.generatePdf(context, ids, queue, PdfPlType.ECMPD);
 };
 
 export default generatePlEcmpdPdf;

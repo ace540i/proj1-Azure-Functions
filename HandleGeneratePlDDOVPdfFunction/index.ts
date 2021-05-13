@@ -1,5 +1,5 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { PlType, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
+import { PdfPlType, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
 import PlPdfService from '../services/PlPdfService';
 import { getQueueMessages } from '../utils/serviceBus';
 import * as apiClient from '../services/api-client';
@@ -7,7 +7,7 @@ import { groupProblemIds } from './utils/group-problems';
 
 const generateSummaryPlPdf: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate summary PL PDF');
-  const queue = process.env.PL_REPORT_SUMMARY_QUEUE;
+  const queue = process.env.PL_REPORT_DDOV_QUEUE;
   const queueMessages = await getQueueMessages<{ id: number }>(queue);
 
   const { pdfIds, doneIds } = await groupProblemIds(queueMessages);
@@ -22,7 +22,7 @@ const generateSummaryPlPdf: AzureFunction = async function (context: Context): P
     });
   }
 
-  await PlPdfService.generatePdf(context, pdfIds, queue, PlType.PL);
+  await PlPdfService.generatePdf(context, pdfIds, queue, PdfPlType.DDOV);
 };
 
 export default generateSummaryPlPdf;

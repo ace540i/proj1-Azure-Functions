@@ -7,26 +7,6 @@ describe('Method: groupProblemIds()', () => {
     jest.clearAllMocks();
   });
 
-  it('should add problem to pdfIds if problem type is not DDOV', async () => {
-    // Arrange
-    const queueMessages: { id: number }[] = [{ id: 123 }];
-    const problem123 = { id: 123, problemType: ProblemTypesEnum.EUAC } as IProblemLogDTO;
-
-    const spy = {
-      getProblemById: jest.spyOn(apiClient, 'getProblemById').mockResolvedValue(problem123),
-      queryActiveProblems: jest.spyOn(apiClient, 'queryActiveProblems'),
-    };
-
-    // Act
-    const { pdfIds, doneIds } = await groupProblemIds(queueMessages);
-
-    // Assert
-    expect(spy.getProblemById).toHaveBeenCalledWith(123);
-    expect(spy.queryActiveProblems).toHaveBeenCalledTimes(0);
-    expect(pdfIds).toEqual([123]);
-    expect(doneIds).toEqual([]);
-  });
-
   it('should skip problem if problem statuses have a problem status other than Research', async () => {
     // Arrange
     const queueMessages: { id: number }[] = [{ id: 123 }];
