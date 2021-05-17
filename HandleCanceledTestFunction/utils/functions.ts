@@ -45,8 +45,6 @@ export const discardResultData = async (reason: string, resultData: ResultDataDT
 };
 
 export const loadResultData = async (context: Context, resultData: ResultDataDTO[]): Promise<void> => {
-  // TODO: Confirm that receivingFacility1 maps to hlabNumber
-  // and that receivingFacility2 maps to accountNumber
   const facilityId = resultData[0].hlabNumber;
   const facilityAccountId = resultData[0].accountNumber ? resultData[0].accountNumber : '';
 

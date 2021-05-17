@@ -20,8 +20,6 @@ const handleCorrectedResult: AzureFunction = async function (
   // If no facility found, skip this test
 
   const patientType: number = getPatientTypeValue(groupedResults[0].patientType);
-  // TODO: Confirm that receivingFacility1 maps to hlabNumber
-  // and that receivingFacility2 maps to accountNumber
   const facilityId = groupedResults[0].hlabNumber;
   const facilityAccountId = groupedResults[0].accountNumber ? groupedResults[0].accountNumber : '';
 

@@ -1,6 +1,6 @@
 import { Context } from '@azure/functions';
 import { ResultDataDTO } from '../../types';
-import { fetchNewItemsFromRepository } from '../../services/api-proxy';
+import { fetchNewItemsFromRepository } from '../../services/api-ords';
 import { parseResults } from './parse-results';
 import loadingRules from '../rules/loading-rules.json';
 import { ILoadingRule } from '../types';

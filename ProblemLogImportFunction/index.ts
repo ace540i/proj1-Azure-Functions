@@ -4,7 +4,7 @@ import { IProblemTypeLookup, IProblemHubDataDTO, ProblemTypesValues } from '../t
 import { sendToServiceBusTopic } from '../utils/serviceBus';
 import { fetchAllLookupItems, getLastUpdatedProblem } from '../services/api-client';
 import { enumValueToIndex } from '../utils/enumArray';
-import { fetchNewItemsFromRepository } from '../services/api-proxy';
+import { fetchNewItemsFromRepository } from '../services/api-ords';
 import { getYesterday } from '../utils/dates';
 import { formatStartDateTime } from '../DataImportFunction/utils';
 

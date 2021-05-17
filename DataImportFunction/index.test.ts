@@ -2,7 +2,7 @@ import { Context } from '@azure/functions';
 import dataImporter from './index';
 import * as serviceBus from '../utils/serviceBus';
 import * as parseResults from './utils/parse-results';
-import * as apiProxy from '../services/api-proxy';
+import * as apiProxy from '../services/api-ords';
 import { ResultDataDTO } from '../types';
 
 describe('RR Data Import function', () => {
