@@ -55,7 +55,7 @@ describe('Tier Classification / Utils / Tags', () => {
       const facility = {} as IFacilityDetails;
       const groupedResult = [
         {
-          resultComments: 'Lorem ipsum dolor sit amet.\nCustom Alert.',
+          resultComment: 'Lorem ipsum dolor sit amet.\nCustom Alert.',
         },
       ] as ResultDataDTO[];
 

@@ -72,9 +72,9 @@ describe('HandleCanceledTest / utils / functions', () => {
 
       const resultData = [
         {
-          receivingFacility1: 'A100200',
-          receivingFacility2: 'B200300',
-          orderMethod: 'chem',
+          hlabNumber: 'A100200',
+          accountNumber: 'B200300',
+          testCategory: 'chem',
         },
       ] as ResultDataDTO[];
 
@@ -86,21 +86,21 @@ describe('HandleCanceledTest / utils / functions', () => {
       expect(getFacilityInfo).toBeCalledWith('A100200', 'B200300');
     });
 
-    it('should process whole group if orderMethod is micro', async () => {
+    it('should process whole group if testCategory is micro', async () => {
       // given
 
       const resultData = [
         {
-          testCode: '777E',
-          receivingFacility1: 'A100200',
-          receivingFacility2: 'B200300',
-          orderMethod: 'MICRO',
+          resultTestCode: '777E',
+          hlabNumber: 'A100200',
+          accountNumber: 'B200300',
+          testCategory: 'MICRO',
         },
         {
-          testCode: '777F',
-          receivingFacility1: 'A100200',
-          receivingFacility2: 'B200300',
-          orderMethod: 'MICRO',
+          resultTestCode: '777F',
+          hlabNumber: 'A100200',
+          accountNumber: 'B200300',
+          testCategory: 'MICRO',
         },
       ] as ResultDataDTO[];
 
@@ -112,21 +112,21 @@ describe('HandleCanceledTest / utils / functions', () => {
       expect(processSubGroup).toBeCalledWith(context, resultData, expect.anything());
     });
 
-    it('should split results if orderMethod is not micro', async () => {
+    it('should split results if testCategory is not micro', async () => {
       // given
 
       const resultData = [
         {
-          testCode: '777E',
-          receivingFacility1: 'A100200',
-          receivingFacility2: 'B200300',
-          orderMethod: 'CHEM',
+          resultTestCode: '777E',
+          hlabNumber: 'A100200',
+          accountNumber: 'B200300',
+          testCategory: 'CHEM',
         },
         {
-          testCode: '777F',
-          receivingFacility1: 'A100200',
-          receivingFacility2: 'B200300',
-          orderMethod: 'CHEM',
+          resultTestCode: '777F',
+          hlabNumber: 'A100200',
+          accountNumber: 'B200300',
+          testCategory: 'CHEM',
         },
       ] as ResultDataDTO[];
 
@@ -150,10 +150,10 @@ describe('HandleCanceledTest / utils / functions', () => {
 
     const groupedResults = [
       {
-        testCode: '777E',
-        receivingFacility1: 'A100200',
-        receivingFacility2: 'B200300',
-        orderMethod: 'CHEM',
+        resultTestCode: '777E',
+        hlabNumber: 'A100200',
+        accountNumber: 'B200300',
+        testCategory: 'CHEM',
       },
     ] as ResultDataDTO[];
 
@@ -225,10 +225,10 @@ describe('HandleCanceledTest / utils / functions', () => {
 
       const groupedResults = [
         {
-          testCode: '777E',
-          receivingFacility1: 'A100200',
-          receivingFacility2: 'B200300',
-          orderMethod: 'CHEM',
+          resultTestCode: '777E',
+          hlabNumber: 'A100200',
+          accountNumber: 'B200300',
+          testCategory: 'CHEM',
         },
       ] as ResultDataDTO[];
 
@@ -271,10 +271,10 @@ describe('HandleCanceledTest / utils / functions', () => {
 
       const groupedResults = [
         {
-          testCode: '777E',
-          receivingFacility1: 'A100200',
-          receivingFacility2: 'B200300',
-          orderMethod: 'CHEM',
+          resultTestCode: '777E',
+          hlabNumber: 'A100200',
+          accountNumber: 'B200300',
+          testCategory: 'CHEM',
         },
       ] as ResultDataDTO[];
 

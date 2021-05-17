@@ -7,7 +7,7 @@ describe('Method: parseRules()', () => {
     it('should return result as soon as a rule passes, and ignore other rules', async () => {
       // Given
       const rrResultItem = {
-        textualNumericResult: 'CANCELED',
+        textualResultFull: 'CANCELED',
       };
 
       // When
@@ -22,7 +22,7 @@ describe('Method: parseRules()', () => {
     it('should return `ignore` if result belongs to an ignored facility ', async () => {
       // Given
       const rrResultItem = {
-        textualNumericResult: '',
+        textualResultFull: '',
         receivingFacility1: 'A100200',
       };
 
@@ -38,7 +38,7 @@ describe('Method: parseRules()', () => {
     it('should return `ignore` if result status is in ignore list', async () => {
       // Given
       const rrResultItem = {
-        textualNumericResult: 'Pending',
+        textualResultFull: 'Pending',
         receivingFacility1: 'X123456',
       };
 
@@ -54,7 +54,7 @@ describe('Method: parseRules()', () => {
     it('should return `ignore` if test code is in ignore list', async () => {
       // Given
       const rrResultItem = {
-        textualNumericResult: '',
+        textualResultFull: '',
         receivingFacility1: 'X123456',
         testCode: '108J',
       };
@@ -71,7 +71,7 @@ describe('Method: parseRules()', () => {
     it('should return `ignore` if test code and result name as in ignore list', async () => {
       // Given
       const rrResultItem = {
-        textualNumericResult: '',
+        textualResultFull: '',
         receivingFacility1: 'X123456',
         testCode: '710',
         resultName: 'Bacteria',
@@ -89,7 +89,7 @@ describe('Method: parseRules()', () => {
     it('should return `load` test is not micro', async () => {
       // Given
       const rrResultItem = {
-        textualNumericResult: '',
+        textualResultFull: '',
         receivingFacility1: 'X123456',
         testCode: '110',
         resultName: 'MCH',
@@ -109,7 +109,7 @@ describe('Method: parseRules()', () => {
       // Given
       const rrResultItem = {
         orderMethod: 'MICRO',
-        textualNumericResult: '',
+        textualResultFull: '',
         receivingFacility1: 'X123456',
         testCode: '110',
         resultName: 'Isolate',
@@ -126,7 +126,7 @@ describe('Method: parseRules()', () => {
       // Given
       const rrResultItem = {
         orderMethod: 'MICRO',
-        textualNumericResult: '',
+        textualResultFull: '',
         receivingFacility1: 'X123456',
         testCode: '745M',
         resultName: 'Any Result',
@@ -143,7 +143,7 @@ describe('Method: parseRules()', () => {
       // Given
       const rrResultItem = {
         orderMethod: 'MICRO',
-        textualNumericResult: '',
+        textualResultFull: '',
         receivingFacility1: 'X123456',
         testCode: '770',
         resultName: 'Any Result',
@@ -160,7 +160,7 @@ describe('Method: parseRules()', () => {
       // Given
       const rrResultItem = {
         orderMethod: 'MICRO',
-        textualNumericResult: '',
+        textualResultFull: '',
         receivingFacility1: 'X123456',
         testCode: '750',
         resultName: 'Any Result',

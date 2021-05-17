@@ -10,7 +10,7 @@ describe('Classification Methods', () => {
       // given
 
       const resultData = {
-        textualNumericResult: '2.8',
+        textualResultFull: '2.8',
       };
 
       const rules = testRules.potassiumRules;
@@ -26,7 +26,7 @@ describe('Classification Methods', () => {
       // given
 
       const resultData = {
-        textualNumericResult: '<3.0009',
+        textualResultFull: '<3.0009',
       };
 
       const rules = testRules.potassiumRules;
@@ -42,7 +42,7 @@ describe('Classification Methods', () => {
       // given
 
       const resultData = {
-        textualNumericResult: '>2.1',
+        textualResultFull: '>2.1',
       };
 
       const rules = testRules.potassiumRules;
@@ -58,7 +58,7 @@ describe('Classification Methods', () => {
       // given
 
       const resultData = {
-        textualNumericResult: '7.1',
+        textualResultFull: '7.1',
       };
 
       const rules = testRules.potassiumRules;
@@ -74,7 +74,7 @@ describe('Classification Methods', () => {
       // given
 
       const resultData = {
-        textualNumericResult: '< 7.1',
+        textualResultFull: '< 7.1',
       };
 
       const rules = testRules.potassiumRules;
@@ -90,7 +90,7 @@ describe('Classification Methods', () => {
       // given
 
       const resultData = {
-        textualNumericResult: '>6.9999',
+        textualResultFull: '>6.9999',
       };
 
       const rules = testRules.potassiumRules;
@@ -106,7 +106,7 @@ describe('Classification Methods', () => {
       // given
 
       const resultData = {
-        textualNumericResult: '3.05',
+        textualResultFull: '3.05',
       };
 
       const rules = testRules.potassiumRules;
@@ -122,7 +122,7 @@ describe('Classification Methods', () => {
       // given
 
       const resultData = {
-        textualNumericResult: '<3.2',
+        textualResultFull: '<3.2',
       };
 
       const rules = testRules.potassiumRules;
@@ -138,7 +138,7 @@ describe('Classification Methods', () => {
       // given
 
       const resultData = {
-        textualNumericResult: '>3',
+        textualResultFull: '>3',
       };
 
       const rules = testRules.potassiumRules;
@@ -154,7 +154,7 @@ describe('Classification Methods', () => {
       // given
 
       const resultData = {
-        textualNumericResult: '6.4',
+        textualResultFull: '6.4',
       };
 
       const rules = testRules.potassiumRules;
@@ -170,7 +170,7 @@ describe('Classification Methods', () => {
       // given
 
       const resultData = {
-        textualNumericResult: '<6.4',
+        textualResultFull: '<6.4',
       };
 
       const rules = testRules.potassiumRules;
@@ -186,7 +186,7 @@ describe('Classification Methods', () => {
       // given
 
       const resultData = {
-        textualNumericResult: '> 6.299',
+        textualResultFull: '> 6.299',
       };
 
       const rules = testRules.potassiumRules;
@@ -203,23 +203,23 @@ describe('Classification Methods', () => {
         // given
 
         const resultData = {
-          textualNumericResult: '',
+          textualResultFull: '',
         };
 
         const resultGroup = [
           {
-            testCode: '731T',
-            textualNumericResult: 'Positive',
+            resultTestCode: '731T',
+            textualResultFull: 'Positive',
           },
           {
-            testCode: '731C',
-            textualNumericResult: 'Lorem ipsum dolor sit amet',
+            resultTestCode: '731C',
+            textualResultFull: 'Lorem ipsum dolor sit amet',
           },
           {
-            testCode: '731A',
-            textualNumericResult: 'Positive',
+            resultTestCode: '731A',
+            textualResultFull: 'Positive',
           },
-        ];
+        ] as ResultDataDTO[];
 
         const rules = testRules.rulesFor731;
 
@@ -227,7 +227,7 @@ describe('Classification Methods', () => {
         const output = await getSubtestClassification(
           resultData as ResultDataDTO,
           rules,
-          resultGroup as ResultDataDTO[],
+          resultGroup,
         );
 
         // then
@@ -238,21 +238,21 @@ describe('Classification Methods', () => {
         // given
 
         const resultData = {
-          textualNumericResult: '',
+          textualResultFull: '',
         };
 
         const resultGroup = [
           {
-            testCode: '731T',
-            textualNumericResult: 'Negative',
+            resultTestCode: '731T',
+            textualResultFull: 'Negative',
           },
           {
-            testCode: '731C',
-            textualNumericResult: 'Lorem ipsum dolor sit amet',
+            resultTestCode: '731C',
+            textualResultFull: 'Lorem ipsum dolor sit amet',
           },
           {
-            testCode: '731A',
-            textualNumericResult: 'Positive',
+            resultTestCode: '731A',
+            textualResultFull: 'Positive',
           },
         ];
 
@@ -273,21 +273,21 @@ describe('Classification Methods', () => {
         // given
 
         const resultData = {
-          textualNumericResult: '',
+          textualResultFull: '',
         };
 
         const resultGroup = [
           {
-            testCode: '731T',
-            textualNumericResult: 'Positive',
+            resultTestCode: '731T',
+            textualResultFull: 'Positive',
           },
           {
-            testCode: '731C',
-            textualNumericResult: 'Lorem ipsum dolor sit amet',
+            resultTestCode: '731C',
+            textualResultFull: 'Lorem ipsum dolor sit amet',
           },
           {
-            testCode: '731A',
-            textualNumericResult: 'Negative',
+            resultTestCode: '731A',
+            textualResultFull: 'Negative',
           },
         ];
 
@@ -310,12 +310,12 @@ describe('Classification Methods', () => {
         // given
 
         const resultData = {
-          collectionDateTime: 202102201010,
-          requisitionDob: '200202020000',
-          textualNumericResult: 'Streptococcus agalactiae',
-          compoundTestCode: '767',
-          requisitionGender: 'F',
-          resultName: 'Isolate',
+          collectionDateTime: '202102201010',
+          patientDob: '200202020000',
+          textualResultFull: 'Streptococcus agalactiae',
+          orderTestCode: '767',
+          gender: 'F',
+          resultTestName: 'Isolate',
         };
 
         const resultGroup = [{}];
@@ -337,11 +337,11 @@ describe('Classification Methods', () => {
         // given
 
         const resultData = {
-          resultName: 'Isolate',
-          textualNumericResult: 'Neisseria gonorrhoeae',
-          requisitionGender: 'F',
-          collectionDateTime: 202102201010,
-          requisitionDob: '200202020000',
+          resultTestName: 'Isolate',
+          textualResultFull: 'Neisseria gonorrhoeae',
+          gender: 'F',
+          collectionDateTime: '202102201010',
+          patientDob: '200202020000',
         };
 
         const resultGroup = [{}];
@@ -363,8 +363,8 @@ describe('Classification Methods', () => {
         // given
 
         const resultData = {
-          resultName: 'Isolate',
-          textualNumericResult: 'Methicillin',
+          resultTestName: 'Isolate',
+          textualResultFull: 'Methicillin',
         };
 
         const resultGroup = [{}];
@@ -389,8 +389,8 @@ describe('Classification Methods', () => {
       // given
 
       const resultData = {
-        testCode: '124',
-        compoundTestCode: '124',
+        resultTestCode: '124',
+        orderTestCode: '124',
       };
 
       const tiers: TestResultTiers = {

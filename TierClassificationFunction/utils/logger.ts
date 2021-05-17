@@ -9,19 +9,19 @@ export const logLoadingRulesResults = (
 ): void => {
   for (const group of groupedCanceled) {
     context.log.info(
-      `RequisitionId ${group[0].requisitionId} with Test Code ${group[0].compoundTestCode} is canceled.`,
+      `RequisitionId ${group[0].requisitionId} with Test Code ${group[0].orderTestCode} is canceled.`,
     );
   }
 
   for (const group of groupedEligible) {
     context.log.info(
-      `RequisitionId ${group[0].requisitionId} with Test Code ${group[0].compoundTestCode} is eligible.`,
+      `RequisitionId ${group[0].requisitionId} with Test Code ${group[0].orderTestCode} is eligible.`,
     );
   }
 
   for (const group of groupedNonEligible) {
     context.log.info(
-      `RequisitionId ${group[0].requisitionId} with Test Code ${group[0].compoundTestCode} is non-eligible.`,
+      `RequisitionId ${group[0].requisitionId} with Test Code ${group[0].orderTestCode} is non-eligible.`,
     );
   }
 };
