@@ -4,13 +4,14 @@ import { getCurrentTimeUTC } from '../DataImportFunction/utils';
 
 export const fetchNewItemsFromRepository = async <T>(subRoute: string, fromTime?: string): Promise<T[]> => {
   try {
-    const { data } = await axios.get(`${process.env.PLAC_PROXY_BASEURL}/${subRoute}`, {
+    const { data } = await axios.get(`${process.env.ORDS_BASE_URL}/${subRoute}`, {
       params: {
         startDate: fromTime || undefined,
         endDate: fromTime ? getCurrentTimeUTC() : undefined,
       },
-      headers: {
-        AUTH_API_KEY: process.env.PLAC_PROXY_AUTH_KEY,
+      auth: {
+        username: process.env.ORDS_USERNAME,
+        password: process.env.ORDS_PASSWORD,
       },
     });
 
@@ -20,6 +21,6 @@ export const fetchNewItemsFromRepository = async <T>(subRoute: string, fromTime?
 
     return list as T[];
   } catch (e) {
-    throw new Error(`Hub Proxy for ${subRoute} Error: ${e.message}`);
+    throw new Error(`ORDS Error for ${subRoute}: ${e.message}`);
   }
 };

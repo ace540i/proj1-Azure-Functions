@@ -1,7 +1,7 @@
 import { Context } from '@azure/functions';
 import { omit } from 'lodash';
 import * as apiClient from '../services/api-client';
-import * as apiProxy from '../services/api-proxy';
+import * as apiProxy from '../services/api-ords';
 import * as serviceBus from '../utils/serviceBus';
 import problemLogDataImporter from './index';
 import { IProblemHubDataDTO, IProblemLogDTO, IProblemTypeLookup, IProblemTypeLookupInfo } from '../types';

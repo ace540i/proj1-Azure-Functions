@@ -2,7 +2,7 @@ import { ResultDataDTO } from '../../types';
 import { ILoadingRule } from '../types';
 import { parseRules } from './parse-rules';
 
-export interface ParseResultsOutput {
+export interface ORDSParseResultsOutput {
   canceledTests: ResultDataDTO[];
   eligibleTests: ResultDataDTO[];
   nonEligibleTests: ResultDataDTO[];
@@ -10,7 +10,10 @@ export interface ParseResultsOutput {
   correctedResults: ResultDataDTO[];
 }
 
-export const parseResults = async (results: ResultDataDTO[], rules: ILoadingRule[]): Promise<ParseResultsOutput> => {
+export const parseResults = async (
+  results: ResultDataDTO[],
+  rules: ILoadingRule[],
+): Promise<ORDSParseResultsOutput> => {
   const canceledTests = [];
   const eligibleTests = [];
   const nonEligibleTests = [];
@@ -24,11 +27,10 @@ export const parseResults = async (results: ResultDataDTO[], rules: ILoadingRule
       canceledTests.push(resultItem);
     } else if (action === 'load') {
       // Custom case for 'Corrected' results
-
       if (
         resultItem.resultStatus === 'C' &&
-        resultItem.resultComments &&
-        resultItem.resultComments.toLowerCase().includes('the previously reported result of')
+        resultItem.resultComment &&
+        resultItem.resultComment.toLowerCase().includes('the previously reported result of')
       ) {
         correctedResults.push(resultItem);
       } else {

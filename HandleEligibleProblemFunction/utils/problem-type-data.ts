@@ -1,6 +1,6 @@
 import { uniq, trim } from 'lodash';
 import { ECMPDProblemData, IProblemHubDataDTO, MCCProblemData, MPDProblemData } from '../../types';
-import { fetchNewItemsFromRepository } from '../../services/api-proxy';
+import { fetchNewItemsFromRepository } from '../../services/api-ords';
 
 export const getProblemTypeData = (problem: IProblemHubDataDTO): Promise<string | null> => {
   if (problem.problemTypeCode === 'ECMPD') {

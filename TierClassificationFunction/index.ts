@@ -25,8 +25,8 @@ const tierClassificationFunction: AzureFunction = async function (
   // Step 1: fetch FacilityInfo from PLAC API
   // If no facility found, skip this test
 
-  const facilityId = groupedResults[0].receivingFacility1;
-  const facilityAccountId = groupedResults[0].receivingFacility2 ? groupedResults[0].receivingFacility2 : '';
+  const facilityId = groupedResults[0].hlabNumber;
+  const facilityAccountId = groupedResults[0].accountNumber ? groupedResults[0].accountNumber : '';
 
   let facility;
   let facilityType: number;
@@ -42,7 +42,7 @@ const tierClassificationFunction: AzureFunction = async function (
     throw e;
   }
 
-  if (groupedResults[0].orderMethod && groupedResults[0].orderMethod.toLowerCase() === 'micro') {
+  if (groupedResults[0].testCategory && groupedResults[0].testCategory.toLowerCase() === 'micro') {
     await classifySubGroup(context, groupedResults, facility, facilityType, patientType);
   } else {
     for (const subResult of groupedResults) {
@@ -72,7 +72,7 @@ const classifySubGroup = async (
   // Step 3 : check for corrected flag
 
   for (const subResult of groupedResults) {
-    if (subResult.resultComments && subResult.resultComments.indexOf('The previously reported result of') > -1) {
+    if (subResult.resultComment && subResult.resultComment.indexOf('The previously reported result of') > -1) {
       alertType = AlertTypesEnum.CORRECTED;
     }
   }

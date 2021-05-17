@@ -2,7 +2,7 @@ import { AzureFunction, Context } from '@azure/functions';
 import { groupBy } from 'lodash';
 import { getStartDate, processFacilityGroup } from './utils';
 import { HLabCancelData } from '../types';
-import { fetchNewItemsFromRepository } from '../services/api-proxy';
+import { fetchNewItemsFromRepository } from '../services/api-ords';
 
 const generateCancellationReport: AzureFunction = async function (context: Context): Promise<void> {
   const timeStamp = new Date().toISOString();

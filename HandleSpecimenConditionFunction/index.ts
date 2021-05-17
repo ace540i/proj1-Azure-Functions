@@ -13,12 +13,12 @@ const handleSpecimenCondition: AzureFunction = async function (
 
   const payload: Partial<ISpecimenCondition> = {
     requisitionId: resultData.requisitionId,
-    accessionNumber: resultData.accessionNo,
+    accessionNumber: resultData.accessionNumber,
     patientId: resultData.patientId,
-    orderTestCode: resultData.compoundTestCode,
-    resultTestCode: resultData.testCode,
-    specimenName: resultData.testName,
-    comment: resultData.textualNumericResult,
+    orderTestCode: resultData.orderTestCode,
+    resultTestCode: resultData.resultTestCode,
+    specimenName: resultData.orderTestName,
+    comment: resultData.textualResultFull,
   };
 
   try {

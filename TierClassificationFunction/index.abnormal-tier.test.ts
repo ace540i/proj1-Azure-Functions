@@ -7,7 +7,7 @@ import { IClassificationRule, IEngineRule } from './types';
 import * as rulesHelpers from './utils/classification/rules';
 import * as rulesParser from './utils/classification/rules-parser';
 import * as alertMapper from './utils/mapper-ac-alert';
-import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO, IFacilityDetails } from '../types';
+import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO, IFacilityDetails, ResultDataDTO } from '../types';
 import * as alertUtils from './utils/alerts';
 import * as callBackTime from './utils/callback-time/compute-callback-time';
 
@@ -36,7 +36,7 @@ describe('Function: Abnormal Tier Classification', () => {
   jest.spyOn(callBackTime, 'computeCallbackTime').mockResolvedValue('2020-04-01 10:30:00');
 
   describe('Abnormal Tier Handling', () => {
-    let resultItems = [];
+    let resultItems: ResultDataDTO[] = [];
 
     beforeEach(() => {
       spyApi.getFacilityByHlabNumAndAccountNum.mockResolvedValue({
@@ -66,14 +66,14 @@ describe('Function: Abnormal Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'AA',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -99,14 +99,14 @@ describe('Function: Abnormal Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories\n\nCustom Exception',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories\n\nCustom Exception',
             abnormalFlag: 'AA',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
@@ -131,14 +131,14 @@ describe('Function: Abnormal Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'AA',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
@@ -163,14 +163,14 @@ describe('Function: Abnormal Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'AA',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -196,14 +196,14 @@ describe('Function: Abnormal Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories\n\nCustom Alert',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories\n\nCustom Alert',
             abnormalFlag: 'AA',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
@@ -231,14 +231,14 @@ describe('Function: Abnormal Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'AL',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -264,14 +264,14 @@ describe('Function: Abnormal Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories\n\nCustom Exception',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories\n\nCustom Exception',
             abnormalFlag: 'AL',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
@@ -296,14 +296,14 @@ describe('Function: Abnormal Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'AL',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -328,14 +328,14 @@ describe('Function: Abnormal Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'AL',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -361,14 +361,14 @@ describe('Function: Abnormal Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories\n\nCustom Alert',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories\n\nCustom Alert',
             abnormalFlag: 'AL',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
@@ -396,14 +396,14 @@ describe('Function: Abnormal Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'AH',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -429,14 +429,14 @@ describe('Function: Abnormal Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories\n\nCustom Exception',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories\n\nCustom Exception',
             abnormalFlag: 'AH',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
@@ -461,14 +461,14 @@ describe('Function: Abnormal Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'AH',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -493,14 +493,14 @@ describe('Function: Abnormal Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'AH',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -526,14 +526,14 @@ describe('Function: Abnormal Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories\n\nCustom Alert',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories\n\nCustom Alert',
             abnormalFlag: 'AH',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
@@ -561,14 +561,14 @@ describe('Function: Abnormal Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'EL',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -593,14 +593,14 @@ describe('Function: Abnormal Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'EL',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
@@ -625,14 +625,14 @@ describe('Function: Abnormal Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'EL',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -658,14 +658,14 @@ describe('Function: Abnormal Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories\n\nCustom Alert',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories\n\nCustom Alert',
             abnormalFlag: 'EL',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
@@ -691,14 +691,14 @@ describe('Function: Abnormal Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories\n\nCustom Exception',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories\n\nCustom Exception',
             abnormalFlag: 'EL',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
@@ -726,14 +726,14 @@ describe('Function: Abnormal Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'EH',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -758,14 +758,14 @@ describe('Function: Abnormal Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'EH',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
@@ -790,14 +790,14 @@ describe('Function: Abnormal Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'EH',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -823,14 +823,14 @@ describe('Function: Abnormal Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories\n\nCustom Alert',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories\n\nCustom Alert',
             abnormalFlag: 'EH',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
@@ -856,14 +856,14 @@ describe('Function: Abnormal Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories\n\nCustom Exception',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories\n\nCustom Exception',
             abnormalFlag: 'EH',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 

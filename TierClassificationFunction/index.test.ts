@@ -72,10 +72,10 @@ describe('Function: Tier Classification', () => {
       // given
       const payload = [
         {
-          receivingFacility1: 123,
-          receivingFacility2: '123E',
+          hlabNumber: '123',
+          accountNumber: '123E',
         },
-      ];
+      ] as ResultDataDTO[];
 
       // when
       try {
@@ -86,7 +86,7 @@ describe('Function: Tier Classification', () => {
 
       // then
       expect(spyApi.getFacilityByHlabNumAndAccountNum).toHaveBeenCalledTimes(1);
-      expect(spyApi.getFacilityByHlabNumAndAccountNum).toHaveBeenCalledWith(123, '123E');
+      expect(spyApi.getFacilityByHlabNumAndAccountNum).toHaveBeenCalledWith('123', '123E');
     });
   });
 
@@ -96,11 +96,11 @@ describe('Function: Tier Classification', () => {
 
       const payload = [
         {
-          receivingFacility1: 123,
+          hlabNumber: '123',
           eastWestFlag: 'SE',
           patientType: 'Type2',
         },
-      ];
+      ] as ResultDataDTO[];
 
       spyApi.getFacilityByHlabNumAndAccountNum.mockResolvedValue({
         intExtStudy: 'E',
@@ -136,24 +136,24 @@ describe('Function: Tier Classification', () => {
 
       payload = [
         {
-          receivingFacility1: 123,
+          hlabNumber: '123',
           eastWestFlag: 'SE',
-          testCode: '200C',
+          resultTestCode: '200C',
         },
         {
-          receivingFacility1: 123,
+          hlabNumber: '123',
           eastWestFlag: 'SE',
-          testCode: '200D',
+          resultTestCode: '200D',
         },
         {
-          receivingFacility1: 123,
+          hlabNumber: '123',
           eastWestFlag: 'SE',
-          testCode: '200E',
+          resultTestCode: '200E',
         },
-      ];
+      ] as ResultDataDTO[];
     });
 
-    it('should fetch rules for each subtest with the testCode', async () => {
+    it('should fetch rules for each subtest with the resultTestCode', async () => {
       // given
       spyApi.fetchClassificationRules.mockResolvedValue([]);
 
@@ -222,32 +222,32 @@ describe('Function: Tier Classification', () => {
       expect(classificationSpy).toHaveBeenCalledTimes(3);
     });
 
-    it('should fetch rules for each subtest with the compoundTestCode', async () => {
+    it('should fetch rules for each subtest with the orderTestCode', async () => {
       // given
 
       payload = [
         {
-          receivingFacility1: 123,
+          hlabNumber: '123',
           eastWestFlag: 'SE',
-          compoundTestCode: '750',
-          testCode: '750R',
-          orderMethod: 'MICRO',
+          orderTestCode: '750',
+          resultTestCode: '750R',
+          testCategory: 'MICRO',
         },
         {
-          receivingFacility1: 123,
+          hlabNumber: '123',
           eastWestFlag: 'SE',
-          compoundTestCode: '750',
-          testCode: '750C',
-          orderMethod: 'MICRO',
+          orderTestCode: '750',
+          resultTestCode: '750C',
+          testCategory: 'MICRO',
         },
         {
-          receivingFacility1: 123,
+          hlabNumber: '123',
           eastWestFlag: 'SE',
-          compoundTestCode: '750',
-          testCode: '750E',
-          orderMethod: 'MICRO',
+          orderTestCode: '750',
+          resultTestCode: '750E',
+          testCategory: 'MICRO',
         },
-      ];
+      ] as ResultDataDTO[];
 
       spyApi.fetchClassificationRules.mockReset();
 
@@ -278,11 +278,11 @@ describe('Function: Tier Classification', () => {
 
         const payload = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
+            resultTestCode: '200C',
           },
-        ];
+        ] as ResultDataDTO[];
 
         // when
         await tierClassificationFunction(context, payload);
@@ -336,24 +336,24 @@ describe('Function: Tier Classification', () => {
 
         payload = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'MICRO',
+            resultTestCode: '200C',
+            testCategory: 'MICRO',
           },
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200D',
-            orderMethod: 'MICRO',
+            resultTestCode: '200D',
+            testCategory: 'MICRO',
           },
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200E',
-            orderMethod: 'MICRO',
+            resultTestCode: '200E',
+            testCategory: 'MICRO',
           },
-        ];
+        ] as ResultDataDTO[];
       });
 
       it('should forward data to non-eligible service bus', async () => {
@@ -409,24 +409,24 @@ describe('Function: Tier Classification', () => {
 
       payload = [
         {
-          receivingFacility1: 123,
+          hlabNumber: '123',
           eastWestFlag: 'SE',
-          testCode: '200C',
-          orderMethod: 'MICRO',
+          resultTestCode: '200C',
+          testCategory: 'MICRO',
         },
         {
-          receivingFacility1: 123,
+          hlabNumber: '123',
           eastWestFlag: 'SE',
-          testCode: '200D',
-          orderMethod: 'MICRO',
+          resultTestCode: '200D',
+          testCategory: 'MICRO',
         },
         {
-          receivingFacility1: 123,
+          hlabNumber: '123',
           eastWestFlag: 'SE',
-          testCode: '200E',
-          orderMethod: 'MICRO',
+          resultTestCode: '200E',
+          testCategory: 'MICRO',
         },
-      ];
+      ] as ResultDataDTO[];
     });
 
     it('should create alert with highest tier', async () => {
@@ -513,18 +513,18 @@ describe('Function: Tier Classification', () => {
 
       const resultItems = [
         {
-          receivingFacility1: 123,
+          hlabNumber: '123',
           eastWestFlag: 'SE',
-          testCode: '200C',
-          orderMethod: 'MICRO',
+          resultTestCode: '200C',
+          testCategory: 'MICRO',
         },
         {
-          receivingFacility1: 123,
+          hlabNumber: '123',
           eastWestFlag: 'SE',
-          testCode: '200H',
-          orderMethod: 'MICRO',
+          resultTestCode: '200H',
+          testCategory: 'MICRO',
         },
-      ];
+      ] as ResultDataDTO[];
 
       // when
       await tierClassificationFunction(context, resultItems);
@@ -587,20 +587,20 @@ describe('Function: Tier Classification', () => {
 
         const resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            compoundTestCode: '750',
-            testCode: '750R',
-            orderMethod: 'MICRO',
+            orderTestCode: '750',
+            resultTestCode: '750R',
+            testCategory: 'MICRO',
           },
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            compoundTestCode: '750',
-            testCode: '750D',
-            orderMethod: 'MICRO',
+            orderTestCode: '750',
+            resultTestCode: '750D',
+            testCategory: 'MICRO',
           },
-        ];
+        ] as ResultDataDTO[];
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -653,18 +653,18 @@ describe('Function: Tier Classification', () => {
 
         const resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
           },
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200H',
-            orderMethod: 'HEMA',
+            resultTestCode: '200H',
+            testCategory: 'HEMA',
           },
-        ];
+        ] as ResultDataDTO[];
 
         // when
         await tierClassificationFunction(context, resultItems);
@@ -730,13 +730,13 @@ describe('Function: Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories\n\nCustom Alert',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories\n\nCustom Alert',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -761,13 +761,13 @@ describe('Function: Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories\n\nCustom Alert',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories\n\nCustom Alert',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -795,13 +795,13 @@ describe('Function: Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories\n\nCustom Exception',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories\n\nCustom Exception',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -826,13 +826,13 @@ describe('Function: Tier Classification', () => {
 
         resultItems = [
           {
-            receivingFacility1: 123,
+            hlabNumber: '123',
             eastWestFlag: 'SE',
-            testCode: '200C',
-            orderMethod: 'HEMA',
-            resultComments: 'Test performed at Spectra Laboratories\n\nCustom Exception',
+            resultTestCode: '200C',
+            testCategory: 'HEMA',
+            resultComment: 'Test performed at Spectra Laboratories\n\nCustom Exception',
           },
-        ];
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -879,13 +879,13 @@ describe('Function: Tier Classification', () => {
       // given
       resultItems = [
         {
-          receivingFacility1: 123,
+          hlabNumber: '123',
           eastWestFlag: 'SE',
-          testCode: '200C',
-          orderMethod: 'HEMA',
-          resultComments: 'The previously reported result of 11.9 was corrected to 3.0 on 09/17/20 09:25.',
+          resultTestCode: '200C',
+          testCategory: 'HEMA',
+          resultComment: 'The previously reported result of 11.9 was corrected to 3.0 on 09/17/20 09:25.',
         },
-      ];
+      ] as ResultDataDTO[];
 
       jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(2);
 
@@ -936,24 +936,24 @@ describe('Function: Tier Classification', () => {
 
       payload = [
         {
-          receivingFacility1: 'A123',
+          hlabNumber: 'A123',
           eastWestFlag: 'SE',
-          testCode: '200C',
-          orderMethod: 'MICRO',
+          resultTestCode: '200C',
+          testCategory: 'MICRO',
         },
         {
-          receivingFacility1: 'A123',
+          hlabNumber: 'A123',
           eastWestFlag: 'SE',
-          testCode: '200D',
-          orderMethod: 'MICRO',
+          resultTestCode: '200D',
+          testCategory: 'MICRO',
         },
         {
-          receivingFacility1: 'A123',
+          hlabNumber: 'A123',
           eastWestFlag: 'SE',
-          testCode: '200E',
-          orderMethod: 'MICRO',
+          resultTestCode: '200E',
+          testCategory: 'MICRO',
         },
-      ];
+      ] as ResultDataDTO[];
     });
 
     it('Should send data to immediate report SB topic', async () => {
@@ -1061,12 +1061,12 @@ describe('Function: Tier Classification', () => {
 
       const resultItems = [
         {
-          receivingFacility1: 123,
+          hlabNumber: '123',
           eastWestFlag: 'SE',
-          testCode: '200C',
-          orderMethod: 'HEMA',
+          resultTestCode: '200C',
+          testCategory: 'HEMA',
         },
-      ];
+      ] as ResultDataDTO[];
 
       // when
       await tierClassificationFunction(context, resultItems);

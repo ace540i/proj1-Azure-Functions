@@ -8,8 +8,8 @@ describe('HandleCorrectedResult / utils / exclusions', () => {
 
       const resultGroup = [
         {
-          compoundTestCode: '114',
-          testCode: '114B',
+          orderTestCode: '114',
+          resultTestCode: '114B',
         },
       ] as ResultDataDTO[];
 
@@ -20,14 +20,14 @@ describe('HandleCorrectedResult / utils / exclusions', () => {
       expect(output).toBeTruthy();
     });
 
-    it('should use compoundTestCode for micro tests', () => {
+    it('should use orderTestCode for micro tests', () => {
       // given
 
       const resultGroup = [
         {
-          compoundTestCode: '114B',
-          testCode: 'AABB',
-          orderMethod: 'micro',
+          orderTestCode: '114B',
+          resultTestCode: 'AABB',
+          testCategory: 'micro',
         },
       ] as ResultDataDTO[];
 
@@ -43,8 +43,8 @@ describe('HandleCorrectedResult / utils / exclusions', () => {
 
       const resultGroup = [
         {
-          compoundTestCode: '111',
-          testCode: '111B',
+          orderTestCode: '111',
+          resultTestCode: '111B',
         },
       ] as ResultDataDTO[];
 

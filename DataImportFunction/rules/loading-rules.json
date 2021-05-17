@@ -5,7 +5,7 @@
     "conditions": {
       "any": [
         {
-          "fact": "compoundTestCode",
+          "fact": "orderTestCode",
           "operator": "in",
           "value": [
             "SCGH",
@@ -38,7 +38,7 @@
     "conditions": {
       "all": [
         {
-          "fact": "textualNumericResult",
+          "fact": "textualResultFull",
           "operator": "in",
           "value": ["CANCELLED", "CANCELED"]
         }
@@ -54,7 +54,7 @@
     "conditions": {
       "any": [
         {
-          "fact": "receivingFacility1",
+          "fact": "hlabNumber",
           "operator": "in",
           "value": []
         }
@@ -70,7 +70,7 @@
     "conditions": {
       "any": [
         {
-          "fact": "textualNumericResult",
+          "fact": "textualResultFull",
           "operator": "in",
           "value": ["PENDING", "COMPLETE", "Complete", "Pending"]
         }
@@ -86,7 +86,7 @@
     "conditions": {
       "all": [
         {
-          "fact": "testCode",
+          "fact": "resultTestCode",
           "operator": "in",
           "value": ["107J", "108J"]
         }
@@ -102,12 +102,12 @@
     "conditions": {
       "all": [
         {
-          "fact": "testCode",
+          "fact": "resultTestCode",
           "operator": "in",
           "value": ["710", "712"]
         },
         {
-          "fact": "resultName",
+          "fact": "resultTestName",
           "operator": "in",
           "value": ["Amorphous Sediments", "Appearance", "Bacteria"]
         }
@@ -123,12 +123,12 @@
     "conditions": {
       "all": [
         {
-          "fact": "testCode",
+          "fact": "resultTestCode",
           "operator": "in",
           "value": ["749"]
         },
         {
-          "fact": "resultName",
+          "fact": "resultTestName",
           "operator": "notIn",
           "value": ["WBC"]
         }
@@ -144,7 +144,7 @@
     "conditions": {
       "all": [
         {
-          "fact": "orderMethod",
+          "fact": "testCategory",
           "operator": "notEqual",
           "value": "MICRO"
         }
@@ -160,7 +160,7 @@
     "conditions": {
       "all": [
         {
-          "fact": "resultName",
+          "fact": "resultTestName",
           "operator": "includesOneOf",
           "value": ["Gram Stain", "Isolate", "Comment"]
         }
@@ -176,12 +176,12 @@
     "conditions": {
       "all": [
         {
-          "fact": "compoundTestCode",
+          "fact": "orderTestCode",
           "operator": "in",
           "value": ["754"]
         },
         {
-          "fact": "resultName",
+          "fact": "resultTestName",
           "operator": "includesOneOf",
           "value": ["Culture Result"]
         }
@@ -197,12 +197,12 @@
     "conditions": {
       "all": [
         {
-          "fact": "compoundTestCode",
+          "fact": "orderTestCode",
           "operator": "in",
           "value": ["770"]
         },
         {
-          "fact": "resultName",
+          "fact": "resultTestName",
           "operator": "includesOneOf",
           "value": ["Occult Blood Result"]
         }

@@ -14,9 +14,9 @@ export const computeTags = (facility: IFacilityDetails, groupedResults: ResultDa
 
   if (
     groupedResults[0] &&
-    groupedResults[0].resultComments &&
-    (groupedResults[0].resultComments.indexOf('Custom Exception') > -1 ||
-      groupedResults[0].resultComments.indexOf('Custom Alert') > -1)
+    groupedResults[0].resultComment &&
+    (groupedResults[0].resultComment.indexOf('Custom Exception') > -1 ||
+      groupedResults[0].resultComment.indexOf('Custom Alert') > -1)
   ) {
     tags.push('Custom');
   }
