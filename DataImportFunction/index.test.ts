@@ -30,62 +30,58 @@ describe('RR Data Import function', () => {
     const req1 = {
       requisitionId: 'REQ-111',
       patientId: 'PAT-123',
-      accessionNo: 'ACC-123',
-      compoundTestCode: '124',
-      orderMethod: 'CHEM',
-      testCode: '124',
-      testName: 'Potassium',
-      resultName: 'Potassium',
-      textualNumericResult: 'PENDING',
-      receivingFacility1: 'A100443',
-      etl: null,
+      accessionNumber: 'ACC-123',
+      orderTestCode: '124',
+      testCategory: 'CHEM',
+      resultTestCode: '124',
+      orderTestName: 'Potassium',
+      resultTestName: 'Potassium',
+      textualResultFull: 'PENDING',
+      hlabNumber: 'A100443',
       resultStatus: 'F',
-    };
+    } as ResultDataDTO;
 
     const req2 = {
       requisitionId: 'REQ-222',
       patientId: 'PAT-123',
-      accessionNo: 'ACC-123',
-      compoundTestCode: '124',
-      orderMethod: 'CHEM',
-      testCode: '124',
-      testName: 'Potassium',
-      resultName: 'Potassium',
-      textualNumericResult: 'PENDING',
-      receivingFacility1: 'A100443',
-      etl: null,
+      accessionNumber: 'ACC-123',
+      orderTestCode: '124',
+      testCategory: 'CHEM',
+      resultTestCode: '124',
+      orderTestName: 'Potassium',
+      resultTestName: 'Potassium',
+      textualResultFull: 'PENDING',
+      hlabNumber: 'A100443',
       resultStatus: 'X',
-    };
+    } as ResultDataDTO;
 
     const req3 = {
       requisitionId: 'REQ-333',
       patientId: 'PAT-234',
-      accessionNo: 'ACC-123',
-      compoundTestCode: '124',
-      orderMethod: 'CHEM',
-      testCode: '124',
-      testName: 'Potassium',
-      resultName: 'Potassium',
-      textualNumericResult: 'PENDING',
-      receivingFacility1: 'A100443',
-      etl: null,
+      accessionNumber: 'ACC-123',
+      orderTestCode: '124',
+      testCategory: 'CHEM',
+      resultTestCode: '124',
+      orderTestName: 'Potassium',
+      resultTestName: 'Potassium',
+      textualResultFull: 'PENDING',
+      hlabNumber: 'A100443',
       resultStatus: 'C',
-    };
+    } as ResultDataDTO;
 
     const req4 = {
       requisitionId: 'REQ-333',
       patientId: 'PAT-234',
-      accessionNo: 'ACC-123',
-      compoundTestCode: '124',
-      orderMethod: 'CHEM',
-      testCode: '124',
-      testName: 'Potassium',
-      resultName: 'Potassium',
-      textualNumericResult: 'PENDING',
-      receivingFacility1: 'A100443',
-      etl: 'non null value',
+      accessionNumber: 'ACC-123',
+      orderTestCode: '124',
+      testCategory: 'CHEM',
+      resultTestCode: '124',
+      orderTestName: 'Potassium',
+      resultTestName: 'Potassium',
+      textualResultFull: 'PENDING',
+      hlabNumber: 'A100443',
       resultStatus: 'F',
-    };
+    } as ResultDataDTO;
 
     proxySpy.fetchNewItemsFromRepository.mockReset().mockResolvedValue([req1, req2, req3, req4]);
 
@@ -138,24 +134,24 @@ describe('RR Data Import function', () => {
       {
         requisitionId: 'REQ-54321',
         patientId: 'PAT-234',
-        accessionNo: 'ACC-123',
-        compoundTestCode: '124',
-        orderMethod: 'CHEM',
-        testCode: '124',
+        accessionNumber: 'ACC-123',
+        orderTestCode: '124',
+        testCategory: 'CHEM',
+        resultTestCode: '124',
         resultStatus: 'C',
       },
-    ]);
+    ] as ResultDataDTO[]);
 
     expect(busSpy).toHaveBeenCalledWith('sbt-corrected-result', [
       {
         requisitionId: 'REQ-54321',
         patientId: 'PAT-2134',
-        accessionNo: 'ACC-456',
-        compoundTestCode: '125',
-        orderMethod: 'CHEM',
-        testCode: '125',
+        accessionNumber: 'ACC-456',
+        orderTestCode: '125',
+        testCategory: 'CHEM',
+        resultTestCode: '125',
         resultStatus: 'C',
       },
-    ]);
+    ] as ResultDataDTO[]);
   });
 });

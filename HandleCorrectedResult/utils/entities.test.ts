@@ -42,7 +42,7 @@ describe('HandleCorrectedResult / utils / entities', () => {
       const nonMicroItem = {
         ...rrItem,
         orderMethod: 'HEMA',
-        compoundTestCode: '200',
+        orderTestCode: '200',
         testCode: '200C',
       };
 

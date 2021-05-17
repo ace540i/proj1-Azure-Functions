@@ -74,7 +74,7 @@ describe('Method: parseRules()', () => {
         textualResultFull: '',
         receivingFacility1: 'X123456',
         testCode: '710',
-        resultName: 'Bacteria',
+        resultTestName: 'Bacteria',
       };
 
       // When
@@ -92,7 +92,7 @@ describe('Method: parseRules()', () => {
         textualResultFull: '',
         receivingFacility1: 'X123456',
         testCode: '110',
-        resultName: 'MCH',
+        resultTestName: 'MCH',
         orderMethod: 'HEMA',
       };
 
@@ -112,7 +112,7 @@ describe('Method: parseRules()', () => {
         textualResultFull: '',
         receivingFacility1: 'X123456',
         testCode: '110',
-        resultName: 'Isolate',
+        resultTestName: 'Isolate',
       };
 
       // When
@@ -129,7 +129,7 @@ describe('Method: parseRules()', () => {
         textualResultFull: '',
         receivingFacility1: 'X123456',
         testCode: '745M',
-        resultName: 'Any Result',
+        resultTestName: 'Any Result',
       };
 
       // When
@@ -146,7 +146,7 @@ describe('Method: parseRules()', () => {
         textualResultFull: '',
         receivingFacility1: 'X123456',
         testCode: '770',
-        resultName: 'Any Result',
+        resultTestName: 'Any Result',
       };
 
       // When
@@ -163,7 +163,7 @@ describe('Method: parseRules()', () => {
         textualResultFull: '',
         receivingFacility1: 'X123456',
         testCode: '750',
-        resultName: 'Any Result',
+        resultTestName: 'Any Result',
       };
 
       // When

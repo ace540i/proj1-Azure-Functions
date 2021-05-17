@@ -5,12 +5,12 @@ export const potassiumRules: IEngineRule[] = [
     conditions: {
       any: [
         {
-          fact: 'textualNumericResult',
+          fact: 'textualResultFull',
           operator: 'lessThan',
           value: '3.0',
         },
         {
-          fact: 'textualNumericResult',
+          fact: 'textualResultFull',
           operator: 'greaterThan',
           value: '7.0',
         },
@@ -24,12 +24,12 @@ export const potassiumRules: IEngineRule[] = [
     conditions: {
       any: [
         {
-          fact: 'textualNumericResult',
+          fact: 'textualResultFull',
           operator: 'lessThan',
           value: '3.2',
         },
         {
-          fact: 'textualNumericResult',
+          fact: 'textualResultFull',
           operator: 'greaterThan',
           value: '6.3',
         },
@@ -50,7 +50,7 @@ export const rulesFor731: IEngineRule[] = [
           params: {
             testCode: '731T',
           },
-          path: 'textualNumericResult',
+          path: 'textualResultFull',
           operator: 'includes',
           value: 'Positive',
         },
@@ -59,7 +59,7 @@ export const rulesFor731: IEngineRule[] = [
           params: {
             testCode: '731A',
           },
-          path: 'textualNumericResult',
+          path: 'textualResultFull',
           operator: 'includes',
           value: 'Positive',
         },
@@ -78,17 +78,17 @@ export const rulesFor767T4: IEngineRule[] = [
         {
           all: [
             {
-              fact: 'resultName',
+              fact: 'resultTestName',
               operator: 'includes',
               value: 'Isolate',
             },
             {
-              fact: 'textualNumericResult',
+              fact: 'textualResultFull',
               operator: 'includes',
               value: 'Neisseria gonorrhoeae',
             },
             {
-              fact: 'textualNumericResult',
+              fact: 'textualResultFull',
               operator: 'doesNotIncludeOneOf',
               value: ['Negative', 'No ', 'not'],
             },
@@ -107,12 +107,12 @@ export const rulesFor767T4: IEngineRule[] = [
               value: 55,
             },
             {
-              fact: 'textualNumericResult',
+              fact: 'textualResultFull',
               operator: 'includes',
               value: 'Streptococcus agalactiae',
             },
             {
-              fact: 'requisitionGender',
+              fact: 'gender',
               operator: 'includes',
               value: 'F',
             },
@@ -131,17 +131,17 @@ export const rulesFor767T3: IEngineRule[] = [
     conditions: {
       all: [
         {
-          fact: 'resultName',
+          fact: 'resultTestName',
           operator: 'includesOneOf',
           value: ['Gram Stain', 'Isolate'],
         },
         {
-          fact: 'textualNumericResult',
+          fact: 'textualResultFull',
           operator: 'doesNotIncludeOneOf',
           value: ['No '],
         },
         {
-          fact: 'textualNumericResult',
+          fact: 'textualResultFull',
           operator: 'includesOneOf',
           value: ['Methicillin', 'Vancomycin'],
         },

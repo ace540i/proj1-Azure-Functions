@@ -68,42 +68,36 @@ const testRules = [
 
 const testItems: ResultDataDTO[] = [
   {
-    setid: 1,
     textualResultFull: 'CANCELLED',
     orderTestCode: '123',
     resultTestCode: '123',
     testCategory: 'CHEM',
   },
   {
-    setid: 2,
     orderTestCode: '151R',
     resultTestCode: '151R',
     textualResultFull: 'abc',
     testCategory: 'CHEM',
   },
   {
-    setid: 3,
     textualResultFull: 'CANCELLED',
     orderTestCode: '456',
     resultTestCode: '456',
     testCategory: 'CHEM',
   },
   {
-    setid: 4,
     orderTestCode: '888',
     resultTestCode: '888R',
     textualResultFull: 'abc',
     testCategory: 'CHEM',
   },
   {
-    setid: 4,
     orderTestCode: '889',
     resultTestCode: '889R',
     textualResultFull: 'abc',
     testCategory: 'CHEM',
   },
   {
-    setid: 1,
     orderTestCode: 'SCSHM',
     resultTestCode: 'SC2',
     orderTestName: 'Slight Hemolysis',
@@ -154,7 +148,6 @@ describe('Method: parseResults()', () => {
     expect(result.correctedResults.length).toBe(2);
 
     expect(result.nonEligibleTests[0]).toEqual({
-      setid: 2,
       orderTestCode: '151R',
       resultTestCode: '151R',
       textualResultFull: 'abc',
@@ -162,7 +155,6 @@ describe('Method: parseResults()', () => {
     });
 
     expect(result.specimenConditions[0]).toEqual({
-      setid: 1,
       orderTestCode: 'SCSHM',
       resultTestCode: 'SC2',
       orderTestName: 'Slight Hemolysis',
@@ -173,7 +165,6 @@ describe('Method: parseResults()', () => {
 
     expect(result.correctedResults).toEqual([
       {
-        setid: 4,
         patientId: '123',
         orderTestCode: '888',
         resultTestCode: '888R',
@@ -183,7 +174,6 @@ describe('Method: parseResults()', () => {
         resultComment: 'The previously reported result of ...',
       },
       {
-        setid: 4,
         patientId: '123',
         orderTestCode: '889',
         resultTestCode: '889R',

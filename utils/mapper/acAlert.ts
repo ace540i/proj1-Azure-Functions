@@ -15,7 +15,7 @@ export const mappingACAlert: MapperObject = {
   patientName: 'patientName',
   patientType: (data: Record<string, any>): number => enumValueToIndex(PatientTypeValues, data.patientType),
   patientPhone: (): string => '', // We leave it blank intentionally for now
-  patientGender: (data: Record<string, any>): number => enumValueToIndex(GenderValues, data.requisitionGender),
+  patientGender: (data: Record<string, any>): number => enumValueToIndex(GenderValues, data.gender),
   patientDOB: 'requisitionDob',
   patientSSN: 'requisitionSsn',
   patientMRN: 'mrn',
