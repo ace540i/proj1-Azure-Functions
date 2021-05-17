@@ -176,5 +176,5 @@ export const shouldBeIncludedInSummaryReport = (alert: IAlertDTO, patientType: n
   }
 
   // Ignore tier 3 and 4 for COVID results
-  return !(alert.orderTestCode === '8410' && (alert.tier === 3 || alert.tier === 4));
+  return !(alert.orderTestCode === '8410' && [3, 4].includes(alert.tier));
 };
