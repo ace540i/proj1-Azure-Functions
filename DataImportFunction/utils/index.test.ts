@@ -71,7 +71,7 @@ describe('Utils', () => {
         const output = await getStartDateTime();
 
         // then
-        expect(output).toBe('1/12/2021 10:15:13AM');
+        expect(output).toBe('1/12/2021 10:15:13.000AM');
       });
     });
 
@@ -90,7 +90,7 @@ describe('Utils', () => {
         const output = await getStartDateTime();
 
         // then
-        expect(output).toBe('4/1/2021 02:25:11PM');
+        expect(output).toBe('4/1/2021 02:25:11.000PM');
       });
     });
 
@@ -112,7 +112,7 @@ describe('Utils', () => {
         const output = await getStartDateTime();
 
         // then
-        expect(output).toBe('1/12/2021 10:15:13AM');
+        expect(output).toBe('1/12/2021 10:15:13.000AM');
       });
 
       it('should return lastUpdatedTime from non-eligible if most recent', async () => {
@@ -132,7 +132,7 @@ describe('Utils', () => {
         const output = await getStartDateTime();
 
         // then
-        expect(output).toBe('4/1/2021 02:25:11PM');
+        expect(output).toBe('4/1/2021 02:25:11.000PM');
       });
     });
 
