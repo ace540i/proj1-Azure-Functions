@@ -48,7 +48,7 @@ export const rulesFor731: IEngineRule[] = [
         {
           fact: 'resultGroupItem',
           params: {
-            testCode: '731T',
+            resultTestCode: '731T',
           },
           path: 'textualResultFull',
           operator: 'includes',
@@ -57,7 +57,7 @@ export const rulesFor731: IEngineRule[] = [
         {
           fact: 'resultGroupItem',
           params: {
-            testCode: '731A',
+            resultTestCode: '731A',
           },
           path: 'textualResultFull',
           operator: 'includes',

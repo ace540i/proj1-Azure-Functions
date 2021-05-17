@@ -42,12 +42,12 @@ const customFacts: Record<string, DynamicFactCallback> = {
   },
 
   patientAge: async (params, almanac) => {
-    const requisitionDob: string = await almanac.factValue('requisitionDob');
+    const patientDob: string = await almanac.factValue('patientDob');
     const collectionDateTime: number = await almanac.factValue('collectionDateTime');
 
     const age =
-      requisitionDob && collectionDateTime
-        ? moment(collectionDateTime, 'YYYYMMDDhhmm').diff(moment(requisitionDob, 'YYYYMMDDhhmm'), 'years')
+      patientDob && collectionDateTime
+        ? moment(collectionDateTime, 'YYYYMMDDhhmm').diff(moment(patientDob, 'YYYYMMDDhhmm'), 'years')
         : -1;
     return age;
   },

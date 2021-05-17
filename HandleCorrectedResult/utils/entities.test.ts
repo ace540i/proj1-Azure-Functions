@@ -41,10 +41,10 @@ describe('HandleCorrectedResult / utils / entities', () => {
 
       const nonMicroItem = {
         ...rrItem,
-        orderMethod: 'HEMA',
+        testCategory: 'HEMA',
         orderTestCode: '200',
-        testCode: '200C',
-      };
+        resultTestCode: '200C',
+      } as ResultDataDTO;
 
       // when
       await getExistingAlert(nonMicroItem);
