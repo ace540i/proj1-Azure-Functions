@@ -23,7 +23,8 @@ export const mappingACAlert: MapperObject = {
   orderTestCode: 'orderTestCode',
   orderTestName: 'orderTestName',
   orderMethod: 'testCategory',
-  accessionStatus: (data: Record<string, any>): number => enumValueToIndex(ResultStatusValues, data.accessionLevelStatus),
+  accessionStatus: (data: Record<string, any>): number =>
+    enumValueToIndex(ResultStatusValues, data.accessionLevelStatus),
   requisitionStatus: (data: Record<string, any>): number =>
     enumValueToIndex(ResultStatusValues, data.requisitionStatus),
   labLocation: (data: Record<string, any>): number => enumValueToIndex(LocationValues, data.eastWestFlag),

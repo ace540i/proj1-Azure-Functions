@@ -10,7 +10,10 @@ export interface ORDSParseResultsOutput {
   correctedResults: ResultDataDTO[];
 }
 
-export const parseResults = async (results: ResultDataDTO[], rules: ILoadingRule[]): Promise<ORDSParseResultsOutput> => {
+export const parseResults = async (
+  results: ResultDataDTO[],
+  rules: ILoadingRule[],
+): Promise<ORDSParseResultsOutput> => {
   const canceledTests = [];
   const eligibleTests = [];
   const nonEligibleTests = [];
@@ -24,7 +27,11 @@ export const parseResults = async (results: ResultDataDTO[], rules: ILoadingRule
       canceledTests.push(resultItem);
     } else if (action === 'load') {
       // Custom case for 'Corrected' results
-      if (resultItem.resultStatus === 'C' && resultItem.resultComment && resultItem.resultComment.toLowerCase().includes('the previously reported result of')) {
+      if (
+        resultItem.resultStatus === 'C' &&
+        resultItem.resultComment &&
+        resultItem.resultComment.toLowerCase().includes('the previously reported result of')
+      ) {
         correctedResults.push(resultItem);
       } else {
         eligibleTests.push(resultItem);

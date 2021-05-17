@@ -73,7 +73,7 @@ describe('Function: Abnormal Tier Classification', () => {
             resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'AA',
           },
-        ] as ResultDataDTO[];;
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -106,7 +106,7 @@ describe('Function: Abnormal Tier Classification', () => {
             resultComment: 'Test performed at Spectra Laboratories\n\nCustom Exception',
             abnormalFlag: 'AA',
           },
-        ] as ResultDataDTO[];;
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
@@ -138,7 +138,7 @@ describe('Function: Abnormal Tier Classification', () => {
             resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'AA',
           },
-        ] as ResultDataDTO[];;
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
@@ -170,7 +170,7 @@ describe('Function: Abnormal Tier Classification', () => {
             resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'AA',
           },
-        ] as ResultDataDTO[];;
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -203,7 +203,7 @@ describe('Function: Abnormal Tier Classification', () => {
             resultComment: 'Test performed at Spectra Laboratories\n\nCustom Alert',
             abnormalFlag: 'AA',
           },
-        ] as ResultDataDTO[];;
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
@@ -238,7 +238,7 @@ describe('Function: Abnormal Tier Classification', () => {
             resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'AL',
           },
-        ] as ResultDataDTO[];;
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -271,7 +271,7 @@ describe('Function: Abnormal Tier Classification', () => {
             resultComment: 'Test performed at Spectra Laboratories\n\nCustom Exception',
             abnormalFlag: 'AL',
           },
-        ] as ResultDataDTO[];;
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
@@ -303,7 +303,7 @@ describe('Function: Abnormal Tier Classification', () => {
             resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'AL',
           },
-        ] as ResultDataDTO[];;
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -335,7 +335,7 @@ describe('Function: Abnormal Tier Classification', () => {
             resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'AL',
           },
-        ] as ResultDataDTO[];;
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -368,7 +368,7 @@ describe('Function: Abnormal Tier Classification', () => {
             resultComment: 'Test performed at Spectra Laboratories\n\nCustom Alert',
             abnormalFlag: 'AL',
           },
-        ] as ResultDataDTO[];;
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
@@ -403,7 +403,7 @@ describe('Function: Abnormal Tier Classification', () => {
             resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'AH',
           },
-        ] as ResultDataDTO[];;
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -436,7 +436,7 @@ describe('Function: Abnormal Tier Classification', () => {
             resultComment: 'Test performed at Spectra Laboratories\n\nCustom Exception',
             abnormalFlag: 'AH',
           },
-        ] as ResultDataDTO[];;
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
@@ -468,7 +468,7 @@ describe('Function: Abnormal Tier Classification', () => {
             resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'AH',
           },
-        ] as ResultDataDTO[];;
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -500,7 +500,7 @@ describe('Function: Abnormal Tier Classification', () => {
             resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'AH',
           },
-        ] as ResultDataDTO[];;
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -533,7 +533,7 @@ describe('Function: Abnormal Tier Classification', () => {
             resultComment: 'Test performed at Spectra Laboratories\n\nCustom Alert',
             abnormalFlag: 'AH',
           },
-        ] as ResultDataDTO[];;
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
@@ -568,7 +568,7 @@ describe('Function: Abnormal Tier Classification', () => {
             resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'EL',
           },
-        ] as ResultDataDTO[];;
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -600,7 +600,7 @@ describe('Function: Abnormal Tier Classification', () => {
             resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'EL',
           },
-        ] as ResultDataDTO[];;
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
@@ -632,7 +632,7 @@ describe('Function: Abnormal Tier Classification', () => {
             resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'EL',
           },
-        ] as ResultDataDTO[];;
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -665,7 +665,7 @@ describe('Function: Abnormal Tier Classification', () => {
             resultComment: 'Test performed at Spectra Laboratories\n\nCustom Alert',
             abnormalFlag: 'EL',
           },
-        ] as ResultDataDTO[];;
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
@@ -698,7 +698,7 @@ describe('Function: Abnormal Tier Classification', () => {
             resultComment: 'Test performed at Spectra Laboratories\n\nCustom Exception',
             abnormalFlag: 'EL',
           },
-        ] as ResultDataDTO[];;
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
@@ -733,7 +733,7 @@ describe('Function: Abnormal Tier Classification', () => {
             resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'EH',
           },
-        ] as ResultDataDTO[];;
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -765,7 +765,7 @@ describe('Function: Abnormal Tier Classification', () => {
             resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'EH',
           },
-        ] as ResultDataDTO[];;
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 
@@ -797,7 +797,7 @@ describe('Function: Abnormal Tier Classification', () => {
             resultComment: 'Test performed at Spectra Laboratories',
             abnormalFlag: 'EH',
           },
-        ] as ResultDataDTO[];;
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(computedTier);
 
@@ -863,7 +863,7 @@ describe('Function: Abnormal Tier Classification', () => {
             resultComment: 'Test performed at Spectra Laboratories\n\nCustom Exception',
             abnormalFlag: 'EH',
           },
-        ] as ResultDataDTO[];;
+        ] as ResultDataDTO[];
 
         jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValue(normalTier);
 

@@ -224,11 +224,7 @@ describe('Classification Methods', () => {
         const rules = testRules.rulesFor731;
 
         // when
-        const output = await getSubtestClassification(
-          resultData as ResultDataDTO,
-          rules,
-          resultGroup,
-        );
+        const output = await getSubtestClassification(resultData as ResultDataDTO, rules, resultGroup);
 
         // then
         expect(output).toBe(2);

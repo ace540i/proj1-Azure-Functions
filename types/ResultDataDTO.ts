@@ -1,9 +1,8 @@
-
 /**
  * Item from Oracle Result Repository through ORDS
  */
 export interface ResultDataDTO {
-  alertCallDataPk: number; 
+  alertCallDataPk: number;
   requisitionId: string;
   accessionNumber: string;
   accountNumber: string;

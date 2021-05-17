@@ -12,7 +12,7 @@ export const fetchNewItemsFromRepository = async <T>(subRoute: string, fromTime?
       auth: {
         username: process.env.ORDS_USERNAME,
         password: process.env.ORDS_PASSWORD,
-      }
+      },
     });
 
     const list = map(data, (item) => {
@@ -23,4 +23,4 @@ export const fetchNewItemsFromRepository = async <T>(subRoute: string, fromTime?
   } catch (e) {
     throw new Error(`ORDS Error for ${subRoute}: ${e.message}`);
   }
-}
+};

@@ -8,15 +8,11 @@ export const logLoadingRulesResults = (
   groupedNonEligible: GroupedResultData,
 ): void => {
   for (const group of groupedCanceled) {
-    context.log.info(
-      `RequisitionId ${group[0].requisitionId} with Test Code ${group[0].orderTestCode} is canceled.`,
-    );
+    context.log.info(`RequisitionId ${group[0].requisitionId} with Test Code ${group[0].orderTestCode} is canceled.`);
   }
 
   for (const group of groupedEligible) {
-    context.log.info(
-      `RequisitionId ${group[0].requisitionId} with Test Code ${group[0].orderTestCode} is eligible.`,
-    );
+    context.log.info(`RequisitionId ${group[0].requisitionId} with Test Code ${group[0].orderTestCode} is eligible.`);
   }
 
   for (const group of groupedNonEligible) {
