@@ -156,7 +156,7 @@ export const createTierZeroAlert = async (
   let alertType = AlertTypesEnum.NORMAL;
 
   for (const subResult of groupedResults) {
-    if (subResult.resultComments && subResult.resultComments.indexOf('The previously reported result of') > -1) {
+    if (subResult.resultComment && subResult.resultComment.indexOf('The previously reported result of') > -1) {
       alertType = AlertTypesEnum.CORRECTED;
     }
   }

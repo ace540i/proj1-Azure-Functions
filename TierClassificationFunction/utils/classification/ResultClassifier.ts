@@ -120,26 +120,26 @@ export default class ResultClassifier {
       if (abnormalTiersByFlag[resultItem.abnormalFlag] > 0) {
         this.abnormalTier = abnormalTiersByFlag[resultItem.abnormalFlag];
         this.pushReasoningStep(
-          `Subtest ${resultItem.testCode} has ${resultItem.abnormalFlag} abnormal flag: assigning Abnormal Tier ${this.abnormalTier}`,
+          `Subtest ${resultItem.resultTestCode} has ${resultItem.abnormalFlag} abnormal flag: assigning Abnormal Tier ${this.abnormalTier}`,
         );
       }
     }
   }
 
   protected evaluateCustomTier(resultItem: ResultDataDTO): void {
-    const resultComments = resultItem.resultComments ? resultItem.resultComments.toLowerCase() : null;
+    const resultComment = resultItem.resultComment ? resultItem.resultComment.toLowerCase() : null;
 
-    if (resultComments && resultComments.indexOf('custom alert') > -1) {
+    if (resultComment && resultComment.indexOf('custom alert') > -1) {
       this.customTier = 2;
       this.pushReasoningStep(
-        `Subtest ${resultItem.testCode} marked as Custom Alert: assigning Custom Tier ${this.customTier}.`,
+        `Subtest ${resultItem.resultTestCode} marked as Custom Alert: assigning Custom Tier ${this.customTier}.`,
       );
     }
 
-    if (resultComments && resultComments.indexOf('custom exception') > -1) {
+    if (resultComment && resultComment.indexOf('custom exception') > -1) {
       this.customTier = 3;
       this.pushReasoningStep(
-        `Subtest ${resultItem.testCode} marked as Custom Exception: assigning Custom Tier ${this.customTier}.`,
+        `Subtest ${resultItem.resultTestCode} marked as Custom Exception: assigning Custom Tier ${this.customTier}.`,
       );
     }
   }
@@ -156,9 +156,9 @@ export default class ResultClassifier {
 
     if (tier > 0) {
       this.computedTier = tier;
-      this.pushReasoningStep(`Subtest ${resultItem.testCode} has Computed Tier ${tier}.`);
+      this.pushReasoningStep(`Subtest ${resultItem.resultTestCode} has Computed Tier ${tier}.`);
     } else {
-      this.pushReasoningStep(`Subtest ${resultItem.testCode} does not have Computed Tier.`);
+      this.pushReasoningStep(`Subtest ${resultItem.resultTestCode} does not have Computed Tier.`);
     }
   }
 
@@ -174,7 +174,7 @@ export default class ResultClassifier {
 
     if (tier > 0) {
       this.exceptionTier = tier;
-      this.pushReasoningStep(`Subtest ${resultItem.testCode} has Tier ${tier} from exception rules.`);
+      this.pushReasoningStep(`Subtest ${resultItem.resultTestCode} has Tier ${tier} from exception rules.`);
     }
   }
 
@@ -196,19 +196,19 @@ export default class ResultClassifier {
     let dbRules: IClassificationRule[] = await apiClient.fetchClassificationRules(
       facilityType,
       patientType,
-      resultItem.compoundTestCode,
+      resultItem.orderTestCode,
       'T',
     );
 
     if (!dbRules || (dbRules && dbRules.length === 0)) {
-      dbRules = await apiClient.fetchClassificationRules(facilityType, patientType, resultItem.testCode, 'A');
+      dbRules = await apiClient.fetchClassificationRules(facilityType, patientType, resultItem.resultTestCode, 'A');
     }
 
     const engineRules: IEngineRule[] = [];
 
     if (Array.isArray(dbRules) && dbRules.length > 0) {
       this.pushReasoningStep(
-        `Evaluating subtest ${resultItem.testCode} with rules: ${dbRules
+        `Evaluating subtest ${resultItem.resultTestCode} with rules: ${dbRules
           .map((rule) => `${rule.id} (tier ${rule.tier})`)
           .join(', ')}.`,
       );
@@ -233,19 +233,19 @@ export default class ResultClassifier {
     let dbRules: IClassificationRule[] = await apiClient.fetchExceptionRules(
       facilityType,
       patientType,
-      resultItem.compoundTestCode,
+      resultItem.orderTestCode,
       'T',
     );
 
     if (!dbRules || (dbRules && dbRules.length === 0)) {
-      dbRules = await apiClient.fetchExceptionRules(facilityType, patientType, resultItem.testCode, 'A');
+      dbRules = await apiClient.fetchExceptionRules(facilityType, patientType, resultItem.resultTestCode, 'A');
     }
 
     const engineRules: IEngineRule[] = [];
 
     if (Array.isArray(dbRules) && dbRules.length > 0) {
       this.pushReasoningStep(
-        `Evaluating subtest ${resultItem.testCode} with exception rules: ${dbRules
+        `Evaluating subtest ${resultItem.resultTestCode} with exception rules: ${dbRules
           .map((rule) => `${rule.id} (tier ${rule.tier})`)
           .join(', ')}.`,
       );

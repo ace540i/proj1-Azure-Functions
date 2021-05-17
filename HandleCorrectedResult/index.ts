@@ -20,8 +20,10 @@ const handleCorrectedResult: AzureFunction = async function (
   // If no facility found, skip this test
 
   const patientType: number = getPatientTypeValue(groupedResults[0].patientType);
-  const facilityId = groupedResults[0].receivingFacility1;
-  const facilityAccountId = groupedResults[0].receivingFacility2 ? groupedResults[0].receivingFacility2 : '';
+  // TODO: Confirm that receivingFacility1 maps to hlabNumber
+  // and that receivingFacility2 maps to accountNumber
+  const facilityId = groupedResults[0].hlabNumber;
+  const facilityAccountId = groupedResults[0].accountNumber ? groupedResults[0].accountNumber : '';
 
   let facilityInfo: IFacilityInfoResponse | null = null;
 
@@ -32,7 +34,7 @@ const handleCorrectedResult: AzureFunction = async function (
     return;
   }
 
-  if (groupedResults[0].orderMethod && groupedResults[0].orderMethod.toLowerCase() === 'micro') {
+  if (groupedResults[0].testCategory && groupedResults[0].testCategory.toLowerCase() === 'micro') {
     if (isTestCodeExcluded(groupedResults)) {
       await discardSubGroup(groupedResults);
       return;
