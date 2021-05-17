@@ -55,7 +55,7 @@ export const createOrUpdateAlert = async (
 ): Promise<IAlertDTO> => {
   let existingAlert: IAlertDTO | null;
 
-  // Note: for now, we'll group only if orderMthod is 'micro'. Special cases could be implemented later
+  // Note: for now, we'll group only if orderMethod is 'micro'. Special cases could be implemented later
   if (alert.orderMethod.toLowerCase() === 'micro') {
     existingAlert = await apiClient.getExistingAlert(alert);
   } else {
@@ -176,9 +176,5 @@ export const shouldBeIncludedInSummaryReport = (alert: IAlertDTO, patientType: n
   }
 
   // Ignore tier 3 and 4 for COVID results
-  if (alert.orderTestCode === '8410' && (alert.tier === 3 || alert.tier === 4)) {
-    return false;
-  }
-
-  return true;
+  return !(alert.orderTestCode === '8410' && [3, 4].includes(alert.tier));
 };
