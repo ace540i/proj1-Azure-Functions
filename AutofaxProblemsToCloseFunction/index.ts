@@ -34,7 +34,7 @@ const AutofaxProblemsToClose: AzureFunction = async function (context: Context, 
       const now = moment.utc().toISOString();
       const timeCreated = moment(problem.timeCreated, 'YYYY-MM-DD HH:mm:ss Z');
 
-      // Step 2 : check if problems was created more than 5 days ago
+      // Step 2 : check if problems were created less than 5 days ago
       if (Math.abs(timeCreated.diff(now, 'days')) < 5) {
         continue;
       }
