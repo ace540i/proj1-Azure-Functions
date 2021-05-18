@@ -84,7 +84,7 @@ describe('Function: Autofax Problem Send to Done', () => {
       problemType: ProblemTypesEnum.MCC,
       problemStatus: ProblemStatusEnum.CALL,
       id: 5,
-      timeCreated: moment.utc().subtract(5, 'days').format(DATE_FORMAT),
+      timeCreated: moment.utc().subtract(4, 'days').format(DATE_FORMAT),
     } as IProblemLogDTO;
 
     const ecmpdProblems: IProblemLogDTO[] = [noneEligibleProblem, expiredProblem1, expiredProblem2];
