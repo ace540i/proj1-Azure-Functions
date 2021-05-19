@@ -30,6 +30,7 @@
     "PL_REPORT_MCC_QUEUE": "pl-report-mcc-queue",
     "PL_REPORT_MPD_QUEUE": "pl-report-mpd-queue",
     "PL_REPORT_ECMPD_QUEUE": "pl-report-ecmpd-queue",
+    "FACILITY_MISSING_PRINT_FAX_QUEUE": "facility-missing-print-fax-queue",
     "RIGHT_FAX_JOB_REPORT_TOPIC": "sbt-rightfax-job",
     "RIGHT_FAX_FAILED_TOPIC": "sbt-rightfax-failed"
   }

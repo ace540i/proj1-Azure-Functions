@@ -15,7 +15,7 @@ describe('Function: Handle Failed Right Fax Jobs', () => {
     jest.clearAllMocks();
   });
 
-  it('should call email api if no pending right fax entries are found', async () => {
+  it('should not call email api if no pending right fax entries are found', async () => {
     // given
     const spyGetPendingRightFaxJobs = jest.spyOn(api, 'getPendingRightFaxJobs').mockResolvedValue([]);
     const spyEmailRightFaxJobs = jest.spyOn(api, 'emailRightFaxJobs');
