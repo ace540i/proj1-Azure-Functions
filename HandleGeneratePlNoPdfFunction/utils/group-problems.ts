@@ -19,7 +19,7 @@ export const groupProblemIds = async (
       continue;
     }
 
-    const problems = await apiClient.queryActiveProblems({ requisitionId: problem.requisitionId });
+    const problems = await apiClient.queryActiveProblems({ accessionNumber: problem.accessionNumber });
 
     if (problems.length === 1) {
       pdfIds.push(problem.id);
