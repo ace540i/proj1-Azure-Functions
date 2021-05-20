@@ -10,7 +10,7 @@ import { logLoadingRulesResults } from '../../TierClassificationFunction/utils/l
 
 export const pullAndProcessDataFromRR = async (
   context: Context,
-  proxyRoute: string,
+  ordsRoute: string,
   startDate: string,
   type: 'covid' | 'non-covid',
 ): Promise<void> => {
@@ -18,9 +18,9 @@ export const pullAndProcessDataFromRR = async (
   let results: ResultDataDTO[] = [];
   try {
     context.log.info('Fetching items updated after: ', startDate);
-    results = await fetchNewItemsFromRepository<ResultDataDTO>(proxyRoute, startDate);
+    results = await fetchNewItemsFromRepository<ResultDataDTO>(ordsRoute, startDate);
   } catch (e) {
-    context.log.error(`Error while fetching problem from RR proxy server with startDate ${startDate}.`);
+    context.log.error(`Error while fetching problem from ORDS with startDate ${startDate}.`);
     context.log.error(e.message);
     throw e;
   }
