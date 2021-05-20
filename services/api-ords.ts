@@ -4,7 +4,8 @@ import { getCurrentTimeUTC } from '../DataImportFunction/utils';
 
 export const fetchNewItemsFromRepository = async <T>(subRoute: string, fromTime?: string): Promise<T[]> => {
   try {
-    const { data } = await axios.get(`${process.env.ORDS_BASE_URL}/${subRoute}`, {
+    // TODO: implement long polling
+    const { data } = await axios.get(`${process.env.ORDS_BASE_URL}/${subRoute}?limit=1000`, {
       params: {
         startDate: fromTime || undefined,
         endDate: fromTime ? getCurrentTimeUTC() : undefined,
