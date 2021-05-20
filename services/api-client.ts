@@ -136,6 +136,15 @@ export const getFacilityByHlabNumAndAccountNum = async (
   }
 };
 
+export const emailMissingFacilityPrintFaxNumbers = async (hlabNums: string[]): Promise<{ status: 'success' }> => {
+  try {
+    const { data } = await httpClient.post('/api/v1/facilities/email/missing-print-fax', { hlabNums });
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
 /**
  * Fetch Tier classification rules by,
  * 1) facility type

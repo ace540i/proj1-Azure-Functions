@@ -29,7 +29,7 @@ const handleFailedRightFaxJobs: AzureFunction = async function (context: Context
 
     try {
       await apiClient.logException({
-        process: 'HandleRightFaxJobStatus',
+        process: 'HandleFailedRightFaxJobs',
         errorText: 'An exception occurred while getting/emailing the rightFax jobs',
         errorData: {
           message: e.message,
