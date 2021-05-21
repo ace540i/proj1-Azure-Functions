@@ -2,7 +2,7 @@ import { Context } from '@azure/functions';
 import { mock } from 'jest-mock-extended';
 import generatePlEcmpdPdf from './index';
 import * as apiClient from '../services/api-client';
-import { ICreatePlPdf } from '../types';
+import { ICreatePlPdf, ProblemReportEnum } from '../types';
 import * as serviceBus from '../utils/serviceBus';
 import PlPdfService from '../services/PlPdfService';
 
@@ -18,7 +18,7 @@ describe('Function: Handle Generate PL ECMPD PDF', () => {
   it('should call api method with problems ID for create the pl ECMPD report', async () => {
     const pdf: ICreatePlPdf = {
       ids: [123, 456],
-      template: 'ecmpd',
+      type: ProblemReportEnum.ECMPD,
     };
 
     process.env.PL_REPORT_ECMPD_QUEUE = 'test';
@@ -32,7 +32,7 @@ describe('Function: Handle Generate PL ECMPD PDF', () => {
 
     await generatePlEcmpdPdf(context);
 
-    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [123, 456], 'test', 'ecmpd');
+    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [123, 456], 'test', ProblemReportEnum.ECMPD);
     expect(spy.getQueueMessages).toHaveBeenCalled();
     expect(spy.generatePlPdf).toHaveBeenCalledWith(pdf);
     expect(spy.loggerInfo).toBeCalledTimes(3);
@@ -51,7 +51,7 @@ describe('Function: Handle Generate PL ECMPD PDF', () => {
     await generatePlEcmpdPdf(context);
 
     expect(spy.getQueueMessages).toHaveBeenCalled();
-    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', 'ecmpd');
+    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.ECMPD);
     expect(spy.loggerInfo).toBeCalledTimes(1);
     expect(spy.loggerWarn).toBeCalledTimes(1);
   });

@@ -2,7 +2,7 @@ import { Context } from '@azure/functions';
 import { mock } from 'jest-mock-extended';
 import generatePlMccPdf from './index';
 import * as apiClient from '../services/api-client';
-import { ICreatePlPdf } from '../types';
+import { ICreatePlPdf, ProblemReportEnum } from '../types';
 import * as serviceBus from '../utils/serviceBus';
 import PlPdfService from '../services/PlPdfService';
 
@@ -18,7 +18,7 @@ describe('Function: Handle Generate PL MCC PDF', () => {
   it('should call api method with problems ID for create the pl mcc report', async () => {
     const pdf: ICreatePlPdf = {
       ids: [123, 456],
-      template: 'mcc',
+      type: ProblemReportEnum.MCC,
     };
 
     process.env.PL_REPORT_MCC_QUEUE = 'test';
@@ -32,7 +32,7 @@ describe('Function: Handle Generate PL MCC PDF', () => {
 
     await generatePlMccPdf(context);
 
-    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [123, 456], 'test', 'mcc');
+    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [123, 456], 'test', ProblemReportEnum.MCC);
     expect(spy.getQueueMessages).toHaveBeenCalled();
     expect(spy.generatePlPdf).toHaveBeenCalledWith(pdf);
     expect(spy.loggerInfo).toBeCalledTimes(3);
@@ -51,7 +51,7 @@ describe('Function: Handle Generate PL MCC PDF', () => {
     await generatePlMccPdf(context);
 
     expect(spy.getQueueMessages).toHaveBeenCalled();
-    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', 'mcc');
+    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.MCC);
     expect(spy.loggerInfo).toBeCalledTimes(1);
     expect(spy.loggerWarn).toBeCalledTimes(1);
   });

@@ -10,15 +10,15 @@ export interface ICreateSummaryPdf {
 
 export interface ICreatePlPdf {
   ids: number[];
-  template: string;
+  type: ProblemReportEnum;
 }
 
-export enum PdfPlType {
-  DDOV = 'ddov',
-  TNT = 'tnt',
-  NCTP = 'nctp',
-  NO = 'no',
-  MCC = 'mcc',
-  ECMPD = 'ecmpd',
-  MPD = 'mpd',
+export enum ProblemReportEnum {
+  DDOV = 0,
+  TNT = 1,
+  NCTP = 2,
+  NO = 3,
+  MCC = 4,
+  ECMPD = 5,
+  MPD = 6,
 }

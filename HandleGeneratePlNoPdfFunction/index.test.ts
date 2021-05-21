@@ -3,7 +3,7 @@ import { mock } from 'jest-mock-extended';
 import generatePlNoPdf from './index';
 import * as apiClient from '../services/api-client';
 import * as groupProblems from './utils/group-problems';
-import { ICreatePlPdf, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
+import { ICreatePlPdf, ProblemReportEnum, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
 import * as serviceBus from '../utils/serviceBus';
 import PlPdfService from '../services/PlPdfService';
 
@@ -19,7 +19,7 @@ describe('Function: Handle Generate PL NO Problem PDF', () => {
   it('should call api method with problems ID for create the pl NO Problem report', async () => {
     const pdf: ICreatePlPdf = {
       ids: [123, 456],
-      template: 'no',
+      type: ProblemReportEnum.NO,
     };
 
     process.env.PL_REPORT_NO_QUEUE = 'test';
@@ -39,7 +39,7 @@ describe('Function: Handle Generate PL NO Problem PDF', () => {
 
     expect(spy.groupProblemIds).toHaveBeenCalledWith([{ id: 123 }, { id: 456 }]);
     expect(spy.patchProblemStatus).toHaveBeenCalledTimes(0);
-    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [123, 456], 'test', 'no');
+    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [123, 456], 'test', ProblemReportEnum.NO);
     expect(spy.getQueueMessages).toHaveBeenCalled();
     expect(spy.generatePlPdf).toHaveBeenCalledWith(pdf);
     expect(spy.loggerInfo).toBeCalledTimes(3);
@@ -70,7 +70,7 @@ describe('Function: Handle Generate PL NO Problem PDF', () => {
       userNotes: 'System auto-updated',
       department: 2,
     });
-    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', 'no');
+    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.NO);
     expect(spy.generatePlPdf).toHaveBeenCalledTimes(0);
     expect(spy.loggerInfo).toBeCalledTimes(2);
   });
@@ -92,7 +92,7 @@ describe('Function: Handle Generate PL NO Problem PDF', () => {
     expect(spy.getQueueMessages).toHaveBeenCalled();
     expect(spy.groupProblemIds).toHaveBeenCalledWith([]);
     expect(spy.patchProblemStatus).toHaveBeenCalledTimes(0);
-    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', 'no');
+    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.NO);
     expect(spy.loggerInfo).toBeCalledTimes(1);
     expect(spy.loggerWarn).toBeCalledTimes(1);
   });
