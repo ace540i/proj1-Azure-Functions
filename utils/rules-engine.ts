@@ -47,7 +47,7 @@ const customFacts: Record<string, DynamicFactCallback> = {
 
     const age =
       patientDob && collectionDateTime
-        ? moment(collectionDateTime, 'YYYYMMDDhhmm').diff(moment(patientDob, 'YYYYMMDDhhmm'), 'years')
+        ? moment(collectionDateTime).diff(moment(patientDob), 'years')
         : -1;
     return age;
   },
