@@ -12,7 +12,7 @@ const generateCancellationReport: AzureFunction = async function (context: Conte
   context.log.info('Fetching cancellation data using start date: ', startDate);
 
   const hlabCancelDataItems: HLabCancelData[] = await fetchNewItemsFromRepository<HLabCancelData>(
-    'problems/data/cancel',
+    'hlab_cancel_data',
     startDate,
   );
 
