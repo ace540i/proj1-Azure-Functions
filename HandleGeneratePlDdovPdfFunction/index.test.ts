@@ -3,7 +3,7 @@ import { mock } from 'jest-mock-extended';
 import handleGenerateSummaryPlPdf from './index';
 import * as apiClient from '../services/api-client';
 import * as groupProblems from './utils/group-problems';
-import { ICreatePlPdf, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
+import { ICreatePlPdf, ProblemReportEnum, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
 import * as serviceBus from '../utils/serviceBus';
 import PlPdfService from '../services/PlPdfService';
 
@@ -19,7 +19,7 @@ describe('Function: Handle Generate Summary PL PDF', () => {
   it('should call api method with problems ID for create the summary pl report', async () => {
     const pdf: ICreatePlPdf = {
       ids: [123, 456],
-      template: 'ddov',
+      template: ProblemReportEnum.DDOV,
     };
 
     process.env.PL_REPORT_DDOV_QUEUE = 'test';
@@ -39,7 +39,7 @@ describe('Function: Handle Generate Summary PL PDF', () => {
 
     expect(spy.groupProblemIds).toHaveBeenCalledWith([{ id: 123 }, { id: 456 }]);
     expect(spy.patchProblemStatus).toHaveBeenCalledTimes(0);
-    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [123, 456], 'test', 'ddov');
+    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [123, 456], 'test', ProblemReportEnum.DDOV);
     expect(spy.getQueueMessages).toHaveBeenCalled();
     expect(spy.generatePlPdf).toHaveBeenCalledWith(pdf);
     expect(spy.loggerInfo).toBeCalledTimes(3);
@@ -69,7 +69,7 @@ describe('Function: Handle Generate Summary PL PDF', () => {
       problemStatusReason: ProblemStatusReasonEnum.ADD_NOTE,
       userNotes: 'System auto-resolved',
     });
-    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', 'ddov');
+    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.DDOV);
     expect(spy.generatePlPdf).toHaveBeenCalledTimes(0);
     expect(spy.loggerInfo).toBeCalledTimes(2);
   });
@@ -91,7 +91,7 @@ describe('Function: Handle Generate Summary PL PDF', () => {
     expect(spy.getQueueMessages).toHaveBeenCalled();
     expect(spy.groupProblemIds).toHaveBeenCalledWith([]);
     expect(spy.patchProblemStatus).toHaveBeenCalledTimes(0);
-    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', 'ddov');
+    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.DDOV);
     expect(spy.loggerInfo).toBeCalledTimes(1);
     expect(spy.loggerWarn).toBeCalledTimes(1);
   });
