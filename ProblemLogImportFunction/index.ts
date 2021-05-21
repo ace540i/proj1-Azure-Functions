@@ -21,7 +21,7 @@ const problemLogDataImporter: AzureFunction = async function (context: Context):
     context.log.info('Fetching items updated after: ', computedStartTime);
     problems = await fetchNewItemsFromRepository<IProblemHubDataDTO>('problem_log_data', computedStartTime);
   } catch (e) {
-    context.log.error(`Error while fetching problem from ORDSr.`);
+    context.log.error(`Error while fetching problem from ORDS.`);
     context.log.error(e.message);
     throw e;
   }
