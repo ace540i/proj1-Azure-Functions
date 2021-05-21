@@ -19,7 +19,7 @@ describe('Function: Handle Generate PL NO Problem PDF', () => {
   it('should call api method with problems ID for create the pl NO Problem report', async () => {
     const pdf: ICreatePlPdf = {
       ids: [123, 456],
-      template: ProblemReportEnum.NO,
+      type: ProblemReportEnum.NO,
     };
 
     process.env.PL_REPORT_NO_QUEUE = 'test';

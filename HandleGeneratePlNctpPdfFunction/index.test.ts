@@ -19,7 +19,7 @@ describe('Function: Handle Generate PL NCTP PDF', () => {
   it('should call api method with problems ID for create the pl nctp report', async () => {
     const pdf: ICreatePlPdf = {
       ids: [123, 456],
-      template: ProblemReportEnum.NCTP,
+      type: ProblemReportEnum.NCTP,
     };
 
     process.env.PL_REPORT_NCTP_QUEUE = 'test';

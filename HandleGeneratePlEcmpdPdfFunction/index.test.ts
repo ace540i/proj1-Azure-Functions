@@ -18,7 +18,7 @@ describe('Function: Handle Generate PL ECMPD PDF', () => {
   it('should call api method with problems ID for create the pl ECMPD report', async () => {
     const pdf: ICreatePlPdf = {
       ids: [123, 456],
-      template: ProblemReportEnum.ECMPD,
+      type: ProblemReportEnum.ECMPD,
     };
 
     process.env.PL_REPORT_ECMPD_QUEUE = 'test';

@@ -19,7 +19,7 @@ describe('Function: Handle Generate PL MPD PDF', () => {
   it('should call api method with problems ID for create the pl mpd report', async () => {
     const pdf: ICreatePlPdf = {
       ids: [123, 456],
-      template: ProblemReportEnum.MPD,
+      type: ProblemReportEnum.MPD,
     };
 
     process.env.PL_REPORT_MPD_QUEUE = 'test';

@@ -18,7 +18,7 @@ describe('Function: Handle Generate PL MCC PDF', () => {
   it('should call api method with problems ID for create the pl mcc report', async () => {
     const pdf: ICreatePlPdf = {
       ids: [123, 456],
-      template: ProblemReportEnum.MCC,
+      type: ProblemReportEnum.MCC,
     };
 
     process.env.PL_REPORT_MCC_QUEUE = 'test';

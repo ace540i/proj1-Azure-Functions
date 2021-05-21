@@ -19,7 +19,7 @@ describe('Function: Handle Generate Summary PL PDF', () => {
   it('should call api method with problems ID for create the summary pl report', async () => {
     const pdf: ICreatePlPdf = {
       ids: [123, 456],
-      template: ProblemReportEnum.DDOV,
+      type: ProblemReportEnum.DDOV,
     };
 
     process.env.PL_REPORT_DDOV_QUEUE = 'test';

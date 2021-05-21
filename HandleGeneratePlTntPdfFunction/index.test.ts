@@ -19,7 +19,7 @@ describe('Function: Handle Generate PL TNT PDF', () => {
   it('should call api method with alerts ID for create the pl tnt report', async () => {
     const pdf: ICreatePlPdf = {
       ids: [123, 456],
-      template: ProblemReportEnum.TNT,
+      type: ProblemReportEnum.TNT,
     };
 
     process.env.PL_REPORT_TNT_QUEUE = 'test';
