@@ -43,5 +43,5 @@ export const getMostRecentDate = (dateTime1: string | undefined, dateTime2: stri
 };
 
 export const formatStartDateTime = (dateTime: string): string => {
-  return moment(dateTime).tz('UTC').format('M/D/YYYY hh:mm:ssA');
+  return moment(dateTime).tz('UTC').format('M/D/YYYY hh:mm:ss.SSSA');
 };

@@ -26,9 +26,13 @@ export class PlPdfService {
     try {
       context.log.info(`Create PL (${type}) PDF:`, pdf);
 
-      await apiClient.generatePlPdf(pdf);
+      const status = await apiClient.generatePlPdf(pdf);
 
-      context.log.info(`PL (${type}) PDF was success created`);
+      if (status) {
+        context.log.info(`PL (${type}) PDF was success created`);
+      } else {
+        context.log.warn(`No PL (${type}) PDF to create`);
+      }
     } catch (e) {
       context.log.error('[ERROR] Unable to generate PDF.', e.message);
 

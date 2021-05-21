@@ -20,7 +20,7 @@ describe('handleRightFaxJobStatus function', () => {
     });
 
     it('Should do nothing if no job on PLAC API was found', async () => {
-      const spyGetRightFaxJobs = jest.spyOn(api, 'getRightFaxJobs').mockResolvedValue([]);
+      const spyGetRightFaxJobs = jest.spyOn(api, 'getActiveRightFaxJobs').mockResolvedValue([]);
       const spyLoggerInfo = jest.spyOn(context.log, 'info');
 
       await handleRightFaxJobStatus(context);
@@ -30,7 +30,7 @@ describe('handleRightFaxJobStatus function', () => {
     });
 
     it("Should display warning if the job on PLAC API haven't got jobIdentifier", async () => {
-      const spyGetRightFaxJobs = jest.spyOn(api, 'getRightFaxJobs').mockResolvedValue([{}] as any);
+      const spyGetRightFaxJobs = jest.spyOn(api, 'getActiveRightFaxJobs').mockResolvedValue([{}] as any);
       const spyLoggerInfo = jest.spyOn(context.log, 'info');
       const spyLoggerWarn = jest.spyOn(context.log, 'warn');
 
@@ -43,7 +43,7 @@ describe('handleRightFaxJobStatus function', () => {
 
     it('Should display warning if the job was not found on RightFax API', async () => {
       const spyGetRightFaxJobs = jest
-        .spyOn(api, 'getRightFaxJobs')
+        .spyOn(api, 'getActiveRightFaxJobs')
         .mockResolvedValue([{ jobIdentifier: 'test' }] as any);
       const spyGetRightFaxStatus = jest.spyOn(api, 'getRightFaxStatus').mockResolvedValue({ Items: [] } as any);
       const spyLoggerInfo = jest.spyOn(context.log, 'info');
@@ -59,7 +59,7 @@ describe('handleRightFaxJobStatus function', () => {
 
     it('Should display warning if the status was not changed', async () => {
       const spyGetRightFaxJobs = jest
-        .spyOn(api, 'getRightFaxJobs')
+        .spyOn(api, 'getActiveRightFaxJobs')
         .mockResolvedValue([{ jobIdentifier: 'test', status: 'none' }] as any);
       const spyGetRightFaxStatus = jest
         .spyOn(api, 'getRightFaxStatus')
@@ -77,7 +77,7 @@ describe('handleRightFaxJobStatus function', () => {
 
     it('Should update the job status on PLAC API if the status have been changed on RightFax API', async () => {
       const spyGetRightFaxJobs = jest
-        .spyOn(api, 'getRightFaxJobs')
+        .spyOn(api, 'getActiveRightFaxJobs')
         .mockResolvedValue([{ id: 'testId', jobIdentifier: 'test', status: 'none' }] as any);
       const spyGetRightFaxStatus = jest
         .spyOn(api, 'getRightFaxStatus')
@@ -95,7 +95,7 @@ describe('handleRightFaxJobStatus function', () => {
 
     it('should send to service bus if job has failed', async () => {
       // given
-      jest.spyOn(api, 'getRightFaxJobs').mockResolvedValue([
+      jest.spyOn(api, 'getActiveRightFaxJobs').mockResolvedValue([
         {
           id: 'testId',
           jobIdentifier: 'test',

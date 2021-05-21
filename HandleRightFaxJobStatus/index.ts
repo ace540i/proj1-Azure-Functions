@@ -1,7 +1,7 @@
 import { AzureFunction, Context } from '@azure/functions';
 import moment from 'moment-timezone';
 import * as apiClient from '../services/api-client';
-import { getRightFaxJobs, getRightFaxStatus, updateRightFaxJobStatus } from '../services/api-client';
+import { getActiveRightFaxJobs, getRightFaxStatus, updateRightFaxJobStatus } from '../services/api-client';
 import { IRightFax, IRightFaxItem, IRightFaxJob, RightFaxStatusEnum } from '../types/RightFax';
 import { sendToServiceBusTopic } from '../utils/serviceBus';
 
@@ -9,7 +9,7 @@ const handleRightFaxJobStatus: AzureFunction = async function (context: Context)
   try {
     context.log.info('Start job: ', moment().utc().seconds(0).milliseconds(0).format('M/D/YYYY hh:mm:ssA'));
 
-    const jobs: IRightFaxJob[] = await getRightFaxJobs();
+    const jobs: IRightFaxJob[] = await getActiveRightFaxJobs();
 
     context.log.info(`Get ${jobs.length} active jobs...`);
 

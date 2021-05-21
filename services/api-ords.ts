@@ -1,6 +1,5 @@
 import axios from 'axios';
 import { camelCase, map, mapKeys, flatten } from 'lodash';
-import { getCurrentTimeUTC } from '../DataImportFunction/utils';
 import { ORDSResponse } from '../types/ORDSResponse';
 
 export const fetchNewItemsFromRepository = async <T>(subRoute: string, fromTime?: string): Promise<T[]> => {
@@ -20,7 +19,6 @@ export const getAllPages = async (subRoute: string, fromTime?: string) => {
   const config = {
     params: {
       startDate: fromTime || undefined,
-      endDate: fromTime ? getCurrentTimeUTC() : undefined,
     },
     auth: {
       username: process.env.ORDS_USERNAME,
