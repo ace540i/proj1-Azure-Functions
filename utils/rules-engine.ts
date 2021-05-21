@@ -35,19 +35,19 @@ const customOperators: Record<string, IRuleEngineOperator> = {
 };
 
 const customFacts: Record<string, DynamicFactCallback> = {
-  resultGroupItem: async (params, almanac) => {
+  resultGroupItem: async (params: ResultDataDTO, almanac) => {
     const resultGroup = await almanac.factValue<ResultDataDTO[]>('resultGroup');
 
-    return params.testCode && resultGroup ? find(resultGroup, { testCode: params.testCode }) : {};
+    return params.resultTestCode && resultGroup ? find(resultGroup, { resultTestCode: params.resultTestCode }) : {};
   },
 
   patientAge: async (params, almanac) => {
-    const requisitionDob: string = await almanac.factValue('requisitionDob');
+    const patientDob: string = await almanac.factValue('patientDob');
     const collectionDateTime: number = await almanac.factValue('collectionDateTime');
 
     const age =
-      requisitionDob && collectionDateTime
-        ? moment(collectionDateTime, 'YYYYMMDDhhmm').diff(moment(requisitionDob, 'YYYYMMDDhhmm'), 'years')
+      patientDob && collectionDateTime
+        ? moment(collectionDateTime).diff(moment(patientDob), 'years')
         : -1;
     return age;
   },

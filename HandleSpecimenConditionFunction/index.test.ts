@@ -24,12 +24,12 @@ describe('Function: Handle Specimen Condition', () => {
     // given
     const resultData = {
       requisitionId: 'REQ123',
-      accessionNo: 'ACC456',
+      accessionNumber: 'ACC456',
       patientId: 'PAT888',
-      compoundTestCode: 'SCIS',
-      testCode: 'SC7',
-      testName: 'Some test',
-      textualNumericResult: 'Some comment',
+      orderTestCode: 'SCIS',
+      resultTestCode: 'SC7',
+      orderTestName: 'Some test',
+      textualResultFull: 'Some comment',
     } as ResultDataDTO;
 
     // when
@@ -57,12 +57,12 @@ describe('Function: Handle Specimen Condition', () => {
 
       resultData = {
         requisitionId: 'REQ123',
-        accessionNo: 'ACC456',
+        accessionNumber: 'ACC456',
         patientId: 'PAT888',
-        compoundTestCode: 'SCIS',
-        testCode: 'SC7',
-        testName: 'Some test',
-        textualNumericResult: 'Some comment',
+        orderTestCode: 'SCIS',
+        resultTestCode: 'SC7',
+        orderTestName: 'Some test',
+        textualResultFull: 'Some comment',
       } as ResultDataDTO;
     });
 

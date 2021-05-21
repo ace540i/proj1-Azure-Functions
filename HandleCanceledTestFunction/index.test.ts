@@ -7,14 +7,14 @@ import { ResultDataDTO } from '../types';
 const testItem = {
   requisitionId: '00001FS',
   patientId: '8000044444',
-  accessionNo: '700111ZZZ',
-  compoundTestCode: '762',
-  testCode: '762D',
-  testName: 'Culture, Stool',
-  resultName: 'LEVOFLOXACIN',
-  textualNumericResult: '<=1',
-  orderMethod: 'HEMO',
-};
+  accessionNumber: '700111ZZZ',
+  orderTestCode: '762',
+  resultTestCode: '762D',
+  orderTestName: 'Culture, Stool',
+  resultTestName: 'LEVOFLOXACIN',
+  textualResultFull: '<=1',
+  testCategory: 'HEMO',
+} as ResultDataDTO;
 
 const testItems = [testItem];
 

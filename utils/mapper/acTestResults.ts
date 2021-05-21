@@ -3,14 +3,14 @@ import { enumValueToIndex } from '../enumArray';
 import { ResultTypeValues, AbnormalFlagValues, ResultStatusValues } from '../../types';
 
 export const mappingACTestResults: MapperObject = {
-  performingLabId: 'performingLabId',
-  resultTestCode: 'testCode',
-  resultTestName: 'resultName',
+  performingLabId: 'performingLab',
+  resultTestCode: 'resultTestCode',
+  resultTestName: 'resultTestName',
   resultStatus: (data: Record<string, any>): number => enumValueToIndex(ResultStatusValues, data.resultStatus),
-  result: 'textualNumericResult',
+  result: 'textualResultFull',
   resultType: (data: Record<string, any>): number => enumValueToIndex(ResultTypeValues, data.valueType),
-  resultComments: 'resultComments',
-  units: 'units',
+  resultComments: 'resultComment',
+  units: 'unitOfMeasure',
   referenceRange: 'referenceRange',
   abnormalFlag: (data: Record<string, any>): number => enumValueToIndex(AbnormalFlagValues, data.abnormalFlag),
   reportNotes: (data: Record<string, any>): string => (data.reportNotes ? data.reportNotes : ''),

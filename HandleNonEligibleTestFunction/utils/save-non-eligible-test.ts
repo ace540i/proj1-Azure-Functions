@@ -18,13 +18,13 @@ export const saveNonEligibleTest = async (
 
     const nonEligibleTest: INonEligibleTest = {
       requisitionId: nonEligibleMessage.resultData[0].requisitionId,
-      accessionNo: nonEligibleMessage.resultData[0].accessionNo,
-      receivingFacility1: nonEligibleMessage.resultData[0].receivingFacility1,
+      accessionNo: nonEligibleMessage.resultData[0].accessionNumber,
+      receivingFacility1: nonEligibleMessage.resultData[0].hlabNumber,
       patientId: nonEligibleMessage.resultData[0].patientId,
-      compoundTestCode: nonEligibleMessage.resultData[0].compoundTestCode,
+      compoundTestCode: nonEligibleMessage.resultData[0].orderTestCode,
       rrEntityJson: JSON.stringify(nonEligibleMessage.resultData),
       rejectionReason: nonEligibleMessage.reason,
-      lastUpdatedTime: getUTCDateByLocationTimezone(itemsSortedByUpdateTime[0].lastUpdateTime, 'SE').toISOString(),
+      lastUpdatedTime: getUTCDateByLocationTimezone(itemsSortedByUpdateTime[0].lastUpdatedDate, 'SE').toISOString(),
     };
 
     let result = await apiClient.searchNonEligibleTest(nonEligibleTest);

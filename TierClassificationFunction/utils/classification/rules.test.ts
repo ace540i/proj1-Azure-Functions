@@ -68,7 +68,7 @@ describe('Tier Classification Utils - Rules', () => {
           conditions: {
             any: [
               {
-                fact: 'textualNumericResult',
+                fact: 'textualResultFull',
                 operator: 'lessThan',
                 value: '3.0',
               },
@@ -87,7 +87,7 @@ describe('Tier Classification Utils - Rules', () => {
         conditions: {
           any: [
             {
-              fact: 'textualNumericResult',
+              fact: 'textualResultFull',
               operator: 'lessThan',
               value: '3.0',
             },

@@ -5,7 +5,7 @@
     "conditions": {
       "all": [
         {
-          "fact": "textualNumericResult",
+          "fact": "textualResultFull",
           "operator": "in",
           "value": ["CANCELLED", "CANCELED"]
         }
@@ -37,7 +37,7 @@
     "conditions": {
       "any": [
         {
-          "fact": "textualNumericResult",
+          "fact": "textualResultFull",
           "operator": "in",
           "value": ["PENDING", "COMPLETE", "Complete", "Pending"]
         }
@@ -74,7 +74,7 @@
           "value": ["710", "712"]
         },
         {
-          "fact": "resultName",
+          "fact": "resultTestName",
           "operator": "in",
           "value": ["Amorphous Sediments", "Appearance", "Bacteria"]
         }
@@ -95,7 +95,7 @@
           "value": ["749"]
         },
         {
-          "fact": "resultName",
+          "fact": "resultTestName",
           "operator": "notIn",
           "value": ["WBC"]
         }
@@ -127,12 +127,12 @@
     "conditions": {
       "any": [
         {
-          "fact": "resultName",
+          "fact": "resultTestName",
           "operator": "in",
           "value": ["Gram Stain", "Comment"]
         },
         {
-          "fact": "resultName",
+          "fact": "resultTestName",
           "operator": "startsWith",
           "value": "Isolate"
         }
@@ -153,7 +153,7 @@
           "value": ["745M"]
         },
         {
-          "fact": "resultName",
+          "fact": "resultTestName",
           "operator": "notIn",
           "value": ["Culture Result"]
         }
@@ -174,7 +174,7 @@
           "value": ["770"]
         },
         {
-          "fact": "resultName",
+          "fact": "resultTestName",
           "operator": "notIn",
           "value": ["Occult Blood Result"]
         }

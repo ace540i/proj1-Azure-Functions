@@ -13,11 +13,11 @@ describe('HandleCorrectedResult / utils / entities', () => {
   describe('Method: getExistingAlert()', () => {
     const rrItem = {
       requisitionId: 'REQ-111',
-      accessionNo: 'ACC-111',
+      accessionNumber: 'ACC-111',
       patientId: 'PAT-321',
-      receivingFacility1: 'FAC-987',
-      compoundTestCode: '404',
-      orderMethod: 'MICRO',
+      hlabNumber: 'FAC-987',
+      orderTestCode: '404',
+      testCategory: 'MICRO',
     } as ResultDataDTO;
 
     it('should call the API with expected parameters - MICRO case', async () => {
@@ -41,10 +41,10 @@ describe('HandleCorrectedResult / utils / entities', () => {
 
       const nonMicroItem = {
         ...rrItem,
-        orderMethod: 'HEMA',
-        compoundTestCode: '200',
-        testCode: '200C',
-      };
+        testCategory: 'HEMA',
+        orderTestCode: '200',
+        resultTestCode: '200C',
+      } as ResultDataDTO;
 
       // when
       await getExistingAlert(nonMicroItem);

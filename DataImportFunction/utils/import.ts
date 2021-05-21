@@ -1,6 +1,6 @@
 import { Context } from '@azure/functions';
 import { ResultDataDTO } from '../../types';
-import { fetchNewItemsFromRepository } from '../../services/api-proxy';
+import { fetchNewItemsFromRepository } from '../../services/api-ords';
 import { parseResults } from './parse-results';
 import loadingRules from '../rules/loading-rules.json';
 import { ILoadingRule } from '../types';
@@ -10,7 +10,7 @@ import { logLoadingRulesResults } from '../../TierClassificationFunction/utils/l
 
 export const pullAndProcessDataFromRR = async (
   context: Context,
-  proxyRoute: string,
+  ordsRoute: string,
   startDate: string,
   type: 'covid' | 'non-covid',
 ): Promise<void> => {
@@ -18,13 +18,9 @@ export const pullAndProcessDataFromRR = async (
   let results: ResultDataDTO[] = [];
   try {
     context.log.info('Fetching items updated after: ', startDate);
-    results = await fetchNewItemsFromRepository<ResultDataDTO>(proxyRoute, startDate);
-
-    results = results.filter((result) => {
-      return result.etl === null;
-    });
+    results = await fetchNewItemsFromRepository<ResultDataDTO>(ordsRoute, startDate);
   } catch (e) {
-    context.log.error(`Error while fetching problem from RR proxy server with startDate ${startDate}.`);
+    context.log.error(`Error while fetching problem from ORDS with startDate ${startDate}.`);
     context.log.error(e.message);
     throw e;
   }
@@ -32,7 +28,7 @@ export const pullAndProcessDataFromRR = async (
   context.log.info('Found following number of test results: ', results.length);
 
   for (const result of results) {
-    context.log.info(`Fetched requisitionId ${result.requisitionId} with order test code ${result.compoundTestCode}`);
+    context.log.info(`Fetched requisitionId ${result.requisitionId} with order test code ${result.orderTestCode}`);
   }
 
   // Step 2 : apply rules to get lists of cancelled, eligible,non-eligible tests and specimen conditions

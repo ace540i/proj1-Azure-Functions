@@ -5,19 +5,19 @@ import { getRulesEngine } from '../../../utils/rules-engine';
 import { TestResultTiers } from './types';
 
 export const handleResultsWithOperator = (subResult: ResultDataDTO): ResultDataDTO => {
-  let textualNumericResult: string = subResult.textualNumericResult;
+  let textualResultFull: string = subResult.textualResultFull;
 
-  if (subResult.textualNumericResult.indexOf('>') > -1) {
-    textualNumericResult = String(Number(trim(textualNumericResult, '>< ')) + 0.001);
+  if (subResult.textualResultFull.indexOf('>') > -1) {
+    textualResultFull = String(Number(trim(textualResultFull, '>< ')) + 0.001);
   }
 
-  if (subResult.textualNumericResult.indexOf('<') > -1) {
-    textualNumericResult = String(Number(trim(textualNumericResult, '>< ')) - 0.001);
+  if (subResult.textualResultFull.indexOf('<') > -1) {
+    textualResultFull = String(Number(trim(textualResultFull, '>< ')) - 0.001);
   }
 
   return {
     ...subResult,
-    textualNumericResult,
+    textualResultFull,
   };
 };
 

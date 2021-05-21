@@ -255,9 +255,9 @@ const excludedTestCodes: string[] = [
 
 export const isTestCodeExcluded = (groupedResults: ResultDataDTO[]): boolean => {
   const testCode =
-    groupedResults[0].orderMethod && groupedResults[0].orderMethod.toLowerCase() === 'micro'
-      ? groupedResults[0].compoundTestCode
-      : groupedResults[0].testCode;
+    groupedResults[0].testCategory && groupedResults[0].testCategory.toLowerCase() === 'micro'
+      ? groupedResults[0].orderTestCode
+      : groupedResults[0].resultTestCode;
 
   return excludedTestCodes.includes(testCode);
 };

@@ -45,8 +45,8 @@ export const discardResultData = async (reason: string, resultData: ResultDataDT
 };
 
 export const loadResultData = async (context: Context, resultData: ResultDataDTO[]): Promise<void> => {
-  const facilityId = resultData[0].receivingFacility1;
-  const facilityAccountId = resultData[0].receivingFacility2 ? resultData[0].receivingFacility2 : '';
+  const facilityId = resultData[0].hlabNumber;
+  const facilityAccountId = resultData[0].accountNumber ? resultData[0].accountNumber : '';
 
   let facilityInfo: IFacilityInfoResponse | null = null;
 
@@ -57,7 +57,7 @@ export const loadResultData = async (context: Context, resultData: ResultDataDTO
     return;
   }
 
-  if (resultData[0].orderMethod && resultData[0].orderMethod.toLowerCase() === 'micro') {
+  if (resultData[0].testCategory && resultData[0].testCategory.toLowerCase() === 'micro') {
     await processSubGroup(context, resultData, facilityInfo.facility);
   } else {
     for (const subResult of resultData) {

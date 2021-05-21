@@ -1,6 +1,6 @@
 import { uniq, trim } from 'lodash';
 import { ECMPDProblemData, IProblemHubDataDTO, MCCProblemData, MPDProblemData } from '../../types';
-import { fetchNewItemsFromRepository } from '../../services/api-proxy';
+import { fetchNewItemsFromRepository } from '../../services/api-ords';
 
 export const getProblemTypeData = (problem: IProblemHubDataDTO): Promise<string | null> => {
   if (problem.problemTypeCode === 'ECMPD') {
@@ -19,7 +19,7 @@ export const getProblemTypeData = (problem: IProblemHubDataDTO): Promise<string 
 export const getDataForECMPD = async (problem: IProblemHubDataDTO): Promise<string> => {
   const codes: string[] = getECMPDCodes(problem.testComment);
   const problemCodeItems: ECMPDProblemData[] = await fetchNewItemsFromRepository<ECMPDProblemData>(
-    'problems/codes/ecmpd',
+    'problem_log_ecmpd_codes',
   );
   const filteredItems =
     problemCodeItems && problemCodeItems.length
@@ -34,7 +34,7 @@ export const getDataForECMPD = async (problem: IProblemHubDataDTO): Promise<stri
 };
 
 export const getDataForMPD = async (problem: IProblemHubDataDTO): Promise<string> => {
-  const mdpDataItems: MPDProblemData[] = await fetchNewItemsFromRepository<MPDProblemData>('problems/data/mpd');
+  const mdpDataItems: MPDProblemData[] = await fetchNewItemsFromRepository<MPDProblemData>('problem_log_mpd_data');
   const filteredItems =
     mdpDataItems && mdpDataItems.length
       ? mdpDataItems.filter((item) => item.problemLogDataFk === problem.problemLogDataPk)
@@ -47,7 +47,7 @@ export const getDataForMPD = async (problem: IProblemHubDataDTO): Promise<string
 };
 
 export const getDataForMCC = async (problem: IProblemHubDataDTO): Promise<string> => {
-  const mccDataItems: MCCProblemData[] = await fetchNewItemsFromRepository<MCCProblemData>('problems/codes/mcc');
+  const mccDataItems: MCCProblemData[] = await fetchNewItemsFromRepository<MCCProblemData>('problem_log_mcc_codes');
   const preFilteredItems =
     mccDataItems && mccDataItems.length ? mccDataItems.filter((item) => item.testcd === problem.orderTestCode) : [];
   const missingCodes = getMCCMissingCodes(problem.problemTypeComment);

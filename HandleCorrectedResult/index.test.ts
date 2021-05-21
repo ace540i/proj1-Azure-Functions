@@ -128,10 +128,10 @@ describe('HandleCorrectedResult', () => {
         group = [
           {
             requisitionId: 'REQ-123',
-            receivingFacility1: 'A100200',
-            receivingFacility2: '12019E',
+            hlabNumber: 'A100200',
+            accountNumber: '12019E',
             eastWestFlag: 'SE',
-            textualNumericResult: '2.3',
+            textualResultFull: '2.3',
           },
         ] as ResultDataDTO[];
       });
@@ -145,25 +145,25 @@ describe('HandleCorrectedResult', () => {
         expect(getFacilityInfo).toHaveBeenCalledWith('A100200', '12019E');
       });
 
-      it('should classify the whole group of orderMethod is micro', async () => {
+      it('should classify the whole group of testCategory is micro', async () => {
         group = [
           {
             requisitionId: 'REQ-123',
-            receivingFacility1: 'A100200',
+            hlabNumber: 'A100200',
             eastWestFlag: 'SE',
-            textualNumericResult: '2.3',
-            compoundTestCode: '777',
-            testCode: '777E',
-            orderMethod: 'MICRO',
+            textualResultFull: '2.3',
+            orderTestCode: '777',
+            resultTestCode: '777E',
+            testCategory: 'MICRO',
           },
           {
             requisitionId: 'REQ-123',
-            receivingFacility1: 'A100200',
+            hlabNumber: 'A100200',
             eastWestFlag: 'SE',
-            textualNumericResult: '2.3',
-            compoundTestCode: '777',
-            testCode: '777C',
-            orderMethod: 'MICRO',
+            textualResultFull: '2.3',
+            orderTestCode: '777',
+            resultTestCode: '777C',
+            testCategory: 'MICRO',
           },
         ] as ResultDataDTO[];
 
@@ -176,27 +176,27 @@ describe('HandleCorrectedResult', () => {
         expect(processSubGroup).toHaveBeenCalledWith(context, group, expect.objectContaining({ hlabNum: '123' }), 2, 0);
       });
 
-      it('should split results if orderMethod is not micro', async () => {
+      it('should split results if testCategory is not micro', async () => {
         // given
 
         group = [
           {
             requisitionId: 'REQ-123',
-            receivingFacility1: 'A100200',
+            hlabNumber: 'A100200',
             eastWestFlag: 'SE',
-            textualNumericResult: '2.3',
-            compoundTestCode: '777',
-            testCode: '777E',
-            orderMethod: 'CHEM',
+            textualResultFull: '2.3',
+            orderTestCode: '777',
+            resultTestCode: '777E',
+            testCategory: 'CHEM',
           },
           {
             requisitionId: 'REQ-123',
-            receivingFacility1: 'A100200',
+            hlabNumber: 'A100200',
             eastWestFlag: 'SE',
-            textualNumericResult: '2.3',
-            compoundTestCode: '777',
-            testCode: '777C',
-            orderMethod: 'CHEM',
+            textualResultFull: '2.3',
+            orderTestCode: '777',
+            resultTestCode: '777C',
+            testCategory: 'CHEM',
           },
         ] as ResultDataDTO[];
 
@@ -232,12 +232,12 @@ describe('HandleCorrectedResult', () => {
     const subGroup = [
       {
         requisitionId: 'REQ-444',
-        receivingFacility1: 'A100200',
+        hlabNumber: 'A100200',
         eastWestFlag: 'SE',
-        textualNumericResult: '2.3',
-        compoundTestCode: '777',
-        testCode: '777E',
-        orderMethod: 'CHEM',
+        textualResultFull: '2.3',
+        orderTestCode: '777',
+        resultTestCode: '777E',
+        testCategory: 'CHEM',
       } as ResultDataDTO,
     ];
 
@@ -330,21 +330,21 @@ describe('HandleCorrectedResult', () => {
     const subGroup = [
       {
         requisitionId: 'REQ-123',
-        receivingFacility1: 'A100200',
+        hlabNumber: 'A100200',
         eastWestFlag: 'SE',
-        textualNumericResult: '2.3',
-        compoundTestCode: '777',
-        testCode: '777E',
-        orderMethod: 'MICRO',
+        textualResultFull: '2.3',
+        orderTestCode: '777',
+        resultTestCode: '777E',
+        testCategory: 'MICRO',
       },
       {
         requisitionId: 'REQ-123',
-        receivingFacility1: 'A100200',
+        hlabNumber: 'A100200',
         eastWestFlag: 'SE',
-        textualNumericResult: '2.3',
-        compoundTestCode: '777',
-        testCode: '777C',
-        orderMethod: 'MICRO',
+        textualResultFull: '2.3',
+        orderTestCode: '777',
+        resultTestCode: '777C',
+        testCategory: 'MICRO',
       },
     ] as ResultDataDTO[];
 
