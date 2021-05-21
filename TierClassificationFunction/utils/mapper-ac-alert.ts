@@ -18,23 +18,12 @@ export const mapToACTestResult = (itemsDTO: ResultDataDTO[]): IACTestResult[] =>
       lastUpdateTime: getUTCDateByLocationTimezone(item.lastUpdatedDate, 'SE').toISOString(),
       timeCreated: getUTCDateByLocationTimezone(item.createdDate, 'SE').toISOString(),
       // TODO update format to ISO format when table format will be updated
-      specimenReceivedDateTime: parseInt(
-        getUTCDateByLocationTimezone(item.specimenReceivedDateTime, item.eastWestFlag)?.format(
-          'YYYYMMDDHHmm',
-        ),
-        10,
-      ),
-      // TODO update format to ISO format when table format will be updated
-      collectionDateTime: parseInt(
-        getUTCDateByLocationTimezone(item.collectionDateTime, item.eastWestFlag)?.format(
-          'YYYYMMDDHHmm',
-        ),
-        10,
-      ),
-      releaseDateTime: getUTCDateByLocationTimezone(
-        item.releaseDateTime,
+      specimenReceivedDateTime: getUTCDateByLocationTimezone(
+        item.specimenReceivedDateTime,
         item.eastWestFlag,
       )?.toISOString(),
+      collectionDateTime: getUTCDateByLocationTimezone(item.collectionDateTime, item.eastWestFlag).toISOString(),
+      releaseDateTime: getUTCDateByLocationTimezone(item.releaseDateTime, item.eastWestFlag)?.toISOString(),
     });
   }
 
