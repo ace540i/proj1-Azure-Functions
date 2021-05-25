@@ -19,7 +19,7 @@ export const alert: ICreateAlertDTO = {
   patientName: 'WTEST211387, CAPRI',
   patientType: 2,
   patientGender: 2,
-  patientDOB: '194812130000',
+  patientDOB: '1948-12-13T00:00.000Z',
   patientSSN: '000211387',
   patientMRN: '6300143997',
   patientPhone: '',

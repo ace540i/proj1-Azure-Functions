@@ -2,7 +2,6 @@ import { orderBy } from 'lodash';
 import { INonEligibleMessage } from '../../types';
 import * as apiClient from '../../services/api-client';
 import { INonEligibleTest } from '../../types/INonEligibleTest';
-import { getUTCDateByLocationTimezone } from '../../utils/location-date-tz';
 
 /**
  * Persist all non eligible test records into NonEligibleTests table with valid rejection reason.
@@ -24,7 +23,7 @@ export const saveNonEligibleTest = async (
       compoundTestCode: nonEligibleMessage.resultData[0].orderTestCode,
       rrEntityJson: JSON.stringify(nonEligibleMessage.resultData),
       rejectionReason: nonEligibleMessage.reason,
-      lastUpdatedTime: getUTCDateByLocationTimezone(itemsSortedByUpdateTime[0].lastUpdatedDate, 'SE').toISOString(),
+      lastUpdatedTime: itemsSortedByUpdateTime[0].lastUpdatedDate,
     };
 
     let result = await apiClient.searchNonEligibleTest(nonEligibleTest);

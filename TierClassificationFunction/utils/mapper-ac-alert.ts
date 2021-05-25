@@ -1,6 +1,5 @@
 import { IACTestResult, IAlertDataWithResults, ResultDataDTO } from '../../types';
 import { mapToObject, mappingACAlert, mappingACTestResults } from '../../utils/mapper';
-import { getUTCDateByLocationTimezone } from '../../utils/location-date-tz';
 
 const mapToACAlert = (itemDTO: ResultDataDTO): IAlertDataWithResults =>
   mapToObject<IAlertDataWithResults>(mappingACAlert, itemDTO);
@@ -10,20 +9,7 @@ export const mapToACTestResult = (itemsDTO: ResultDataDTO[]): IACTestResult[] =>
 
   for (const item of itemsDTO) {
     testResults.push({
-      ...mapToObject<Omit<IACTestResult, 'specimenReceivedDateTime' | 'collectionDateTime' | 'releaseDateTime'>>(
-        mappingACTestResults,
-        item,
-      ),
-      // Note: lastUpdateTime & creationTime are always in America/New_York time
-      lastUpdateTime: getUTCDateByLocationTimezone(item.lastUpdatedDate, 'SE').toISOString(),
-      timeCreated: getUTCDateByLocationTimezone(item.createdDate, 'SE').toISOString(),
-      // TODO update format to ISO format when table format will be updated
-      specimenReceivedDateTime: getUTCDateByLocationTimezone(
-        item.specimenReceivedDateTime,
-        item.eastWestFlag,
-      )?.toISOString(),
-      collectionDateTime: getUTCDateByLocationTimezone(item.collectionDateTime, item.eastWestFlag).toISOString(),
-      releaseDateTime: getUTCDateByLocationTimezone(item.releaseDateTime, item.eastWestFlag)?.toISOString(),
+      ...mapToObject<IACTestResult>(mappingACTestResults, item),
     });
   }
 

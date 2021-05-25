@@ -306,8 +306,8 @@ describe('Classification Methods', () => {
         // given
 
         const resultData = {
-          collectionDateTime: '202102201010',
-          patientDob: '200202020000',
+          collectionDateTime: '2021-02-20T10:10:00.000Z',
+          patientDob: '2002-02-02T00:00:00.000Z',
           textualResultFull: 'Streptococcus agalactiae',
           orderTestCode: '767',
           gender: 'F',
@@ -336,8 +336,8 @@ describe('Classification Methods', () => {
           resultTestName: 'Isolate',
           textualResultFull: 'Neisseria gonorrhoeae',
           gender: 'F',
-          collectionDateTime: '202102201010',
-          patientDob: '200202020000',
+          collectionDateTime: '2021-02-20T10:10.000Z',
+          patientDob: '2002-02-02T00:00.000Z',
         };
 
         const resultGroup = [{}];
