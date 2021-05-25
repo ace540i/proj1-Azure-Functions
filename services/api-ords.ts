@@ -31,7 +31,8 @@ const getAxiosInstance = () => {
   
   let instance: AxiosInstance;
 
-  if (process.env.ORDS_VERIFY_CERTIFICATE === 'false') {
+  const allowSelfSignedCertificate = [false, 'false'].includes(process.env.ORDS_VERIFY_CERTIFICATE);
+  if (allowSelfSignedCertificate) {
     // TODO: IMPORTANT !!
     // The lines below disable the https certificate verification
     // disable this for prod by setting `ORDS_VERIFY_CERTIFICATE` to `true`
