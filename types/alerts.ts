@@ -66,8 +66,8 @@ export interface IACTestResult {
   referenceRange: string;
   abnormalFlag: number;
   reportNotes: string;
-  specimenReceivedDateTime: number;
-  collectionDateTime: number;
+  specimenReceivedDateTime: string;
+  collectionDateTime: string;
   releaseDateTime: string;
   lastUpdateTime: string;
   timeCreated: string;

@@ -34,7 +34,7 @@ export const mapToCancellationReportData = (
     medicalDirector: location === 'W' ? 'Dr. C. O. Burdick, MD' : 'Suresh Gupta, MD',
     facilityAddress: location === 'W' ? '525 Sycamore Drive, Milpitas, CA 95035' : '8 King Rd, Rockleigh, NJ 07647',
     facilityPhoneNumber: location === 'W' ? '1-800-433-3773' : '1-800-522-4662',
-    printTime: moment().tz('America/New_York').format('M/D/YYYY hh:mm:ssA'),
+    printTime: moment().tz('America/New_York').format('M/D/YYYY hh:mm:ss A z'),
     items: mapReportItems(cancelDataItems),
   };
 };

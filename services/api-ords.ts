@@ -27,8 +27,8 @@ const getAxiosInstance = () => {
   const auth = {
     username: process.env.ORDS_USERNAME,
     password: process.env.ORDS_PASSWORD,
-  }
-  
+  };
+
   let instance: AxiosInstance;
 
   const allowSelfSignedCertificate = [false, 'false'].includes(process.env.ORDS_VERIFY_CERTIFICATE);
@@ -50,7 +50,7 @@ const getAxiosInstance = () => {
     });
   }
   return instance;
-}
+};
 
 export const getAllPages = async (subRoute: string, fromTime?: string) => {
   const axiosInstance = getAxiosInstance();
@@ -68,7 +68,7 @@ export const getAllPages = async (subRoute: string, fromTime?: string) => {
     response = await axiosInstance.get(url, { params });
     items.push(response.data.items);
     offset += limit;
-  } while (response.data.hasMore)
+  } while (response.data.hasMore);
 
   return flatten(items);
-}
+};
