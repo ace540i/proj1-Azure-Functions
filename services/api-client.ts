@@ -232,13 +232,9 @@ export const getExistingAlertForResultCode = async (
 
 export const getUnReportedHCVAlerts = async (): Promise<IAlertDTO[] | null> => {
   try {
-    const { data } = await httpClient.get(`/api/v1/alerts/hcv/search`, {});
+    const { data } = await httpClient.get(`/api/v1/alerts/hcv/search`);
     return data;
   } catch (e) {
-    if (e.response && e.response.status === 404) {
-      return null;
-    }
-
     throw new Error(`PLAC API Error: ${e.message}`);
   }
 };
