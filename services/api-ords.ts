@@ -1,4 +1,5 @@
-import axios from 'axios';
+import axios, { AxiosInstance } from 'axios';
+import https from 'https';
 import { camelCase, map, mapKeys, flatten } from 'lodash';
 import { ORDSResponse } from '../types/ORDSResponse';
 
@@ -15,15 +16,46 @@ export const fetchNewItemsFromRepository = async <T>(subRoute: string, fromTime?
   }
 };
 
+const getAxiosInstance = () => {
+  // Headers used by defualt by postman that slightly increase the performance
+  const headers: Record<string, string> = {
+    'Accept-Encoding': 'gzip, deflate, br',
+    'Content-Encoding': 'gzip',
+    'Transfer-Encoding': 'chunked',
+  };
+
+  const auth = {
+    username: process.env.ORDS_USERNAME,
+    password: process.env.ORDS_PASSWORD,
+  }
+  
+  let instance: AxiosInstance;
+
+  const allowSelfSignedCertificate = [false, 'false'].includes(process.env.ORDS_VERIFY_CERTIFICATE);
+  if (allowSelfSignedCertificate) {
+    // TODO: IMPORTANT !!
+    // The lines below disable the https certificate verification
+    // disable this for prod by setting `ORDS_VERIFY_CERTIFICATE` to `true`
+    instance = axios.create({
+      httpsAgent: new https.Agent({
+        rejectUnauthorized: false,
+      }),
+      auth,
+      headers,
+    });
+  } else {
+    instance = axios.create({
+      auth,
+      headers,
+    });
+  }
+  return instance;
+}
+
 export const getAllPages = async (subRoute: string, fromTime?: string) => {
-  const config = {
-    params: {
-      startDate: fromTime || undefined,
-    },
-    auth: {
-      username: process.env.ORDS_USERNAME,
-      password: process.env.ORDS_PASSWORD,
-    }
+  const axiosInstance = getAxiosInstance();
+  const params = {
+    startDate: fromTime || undefined,
   };
 
   let response: { data: ORDSResponse };
@@ -33,7 +65,7 @@ export const getAllPages = async (subRoute: string, fromTime?: string) => {
   let url = '';
   do {
     url = `${process.env.ORDS_BASE_URL}/${subRoute}?limit=${limit}&offset=${offset}`;
-    response = await axios.get(url, config);
+    response = await axiosInstance.get(url, { params });
     items.push(response.data.items);
     offset += limit;
   } while (response.data.hasMore)
