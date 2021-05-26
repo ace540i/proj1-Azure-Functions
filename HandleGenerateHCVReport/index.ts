@@ -1,5 +1,5 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { groupBy } from 'lodash';
+import { groupBy, uniq } from 'lodash';
 import * as apiClient from '../services/api-client';
 import { IAlertDTO, ICreateSummaryPdf } from '../types';
 
@@ -7,7 +7,7 @@ const generateHCVReport: AzureFunction = async function (context: Context): Prom
   const timeStamp = new Date().toISOString();
   context.log('Executing function GenerateHCVReport at:', timeStamp);
 
-  const alerts: IAlertDTO[] = await apiClient.getUnReportedHCVAlerts();
+  const alerts: { id: number; hlabFacilituNumber: string }[] = await apiClient.getUnReportedHCVAlerts();
 
   if (!alerts || !alerts.length) {
     context.log.info('No HCV alerts found to report');
@@ -18,25 +18,21 @@ const generateHCVReport: AzureFunction = async function (context: Context): Prom
 
   context.log.info(`Fetched ${alerts.length} items in ${Object.keys(hcvAlertsByFacility).length} HCV alerts.`);
 
-  for (const hlabNum in hcvAlertsByFacility) {
+  Object.entries(hcvAlertsByFacility).forEach(async (entry) => {
+    const [hlabNum, values] = entry;
+
     const pdf: ICreateSummaryPdf = {
       hlabNum,
-      alerts: [],
+      alerts: uniq(values.map(({ id }) => id)),
     };
 
-    for (const message of hcvAlertsByFacility[hlabNum]) {
-      if (!pdf.alerts.includes(message.id)) {
-        pdf.alerts.push(message.id);
-      }
-    }
-
-    if (pdf.alerts.length > 0) {
-      context.log.info('Create HCV summary PDF:', hlabNum, pdf);
-      await apiClient.generateHCVPdf(pdf);
+    if (!pdf.alerts.length) {
+      context.log.info('No HCV Summary PDF to create');
     } else {
-      context.log.info('No PDF to create');
+      context.log.info('Create HCV Summary PDF:', hlabNum, pdf);
+      await apiClient.generateHCVPdf(pdf);
     }
-  }
+  });
 };
 
 export default generateHCVReport;

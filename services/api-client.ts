@@ -230,9 +230,9 @@ export const getExistingAlertForResultCode = async (
   }
 };
 
-export const getUnReportedHCVAlerts = async (): Promise<IAlertDTO[] | null> => {
+export const getUnReportedHCVAlerts = async (): Promise<{ id: number; hlabFacilituNumber }[] | null> => {
   try {
-    const { data } = await httpClient.get(`/api/v1/alerts/hcv/search`);
+    const { data } = await httpClient.get('/api/v1/alerts/hcv/search');
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
@@ -573,7 +573,7 @@ export const generateSummaryPdf = async (pdf: ICreateSummaryPdf): Promise<boolea
 
 export const generateHCVPdf = async (pdf: ICreateSummaryPdf): Promise<boolean> => {
   try {
-    const { data } = await httpClient.post(`/api/v1/alerts/pdf/hcv`, pdf);
+    const { data } = await httpClient.post('/api/v1/alerts/pdf/hcv', pdf);
     return data.status === 'success';
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
