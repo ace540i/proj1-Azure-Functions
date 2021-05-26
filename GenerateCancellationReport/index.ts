@@ -14,6 +14,7 @@ const generateCancellationReport: AzureFunction = async function (context: Conte
   const hlabCancelDataItems: HLabCancelData[] = await fetchNewItemsFromRepository<HLabCancelData>(
     'hlab_cancel_data',
     startDate,
+    context,
   );
 
   if (!hlabCancelDataItems || !hlabCancelDataItems.length) {

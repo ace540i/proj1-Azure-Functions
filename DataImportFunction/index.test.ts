@@ -15,19 +15,15 @@ describe('RR Data Import function', () => {
 
   const busSpy = jest.spyOn(serviceBus, 'sendToServiceBusTopic').mockResolvedValue(null);
 
-  const parseResultSpy = jest.spyOn(parseResults, 'parseResults');
-
-  const proxySpy = {
-    fetchNewItemsFromRepository: jest.spyOn(apiProxy, 'fetchNewItemsFromRepository').mockResolvedValue([]),
-  };
-
   process.env.NON_ELIGIBLE_TEST_TOPIC = 'sbt-noneligible-test';
   process.env.CORRECTED_RESULT_TOPIC = 'sbt-corrected-result';
 
-  it('should send corrected results to appropriate topic', async () => {
+  it(' should send corrected results to appropriate topic', async () => {
     // given
 
     busSpy.mockReset();
+    jest.spyOn(parseResults, 'parseResults');
+    jest.spyOn(apiProxy, 'fetchNewItemsFromRepository').mockResolvedValue([]);
     jest.spyOn(parseResults, 'parseResults').mockResolvedValue({
       canceledTests: [],
       eligibleTests: [],

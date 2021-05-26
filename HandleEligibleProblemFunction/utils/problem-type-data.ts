@@ -1,25 +1,28 @@
 import { uniq, trim } from 'lodash';
+import { Context } from '@azure/functions';
 import { ECMPDProblemData, IProblemHubDataDTO, MCCProblemData, MPDProblemData } from '../../types';
 import { fetchNewItemsFromRepository } from '../../services/api-ords';
 
-export const getProblemTypeData = (problem: IProblemHubDataDTO): Promise<string | null> => {
+export const getProblemTypeData = (problem: IProblemHubDataDTO, context: Context): Promise<string | null> => {
   if (problem.problemTypeCode === 'ECMPD') {
-    return getDataForECMPD(problem);
+    return getDataForECMPD(problem, context);
   }
   if (problem.problemTypeCode === 'MPD') {
-    return getDataForMPD(problem);
+    return getDataForMPD(problem, context);
   }
   if (problem.problemTypeCode === 'MCC') {
-    return getDataForMCC(problem);
+    return getDataForMCC(problem, context);
   }
 
   return null;
 };
 
-export const getDataForECMPD = async (problem: IProblemHubDataDTO): Promise<string> => {
+const getDataForECMPD = async (problem: IProblemHubDataDTO, context: Context): Promise<string> => {
   const codes: string[] = getECMPDCodes(problem.testComment);
   const problemCodeItems: ECMPDProblemData[] = await fetchNewItemsFromRepository<ECMPDProblemData>(
     'problem_log_ecmpd_codes',
+    undefined,
+    context,
   );
   const filteredItems =
     problemCodeItems && problemCodeItems.length
@@ -33,8 +36,12 @@ export const getDataForECMPD = async (problem: IProblemHubDataDTO): Promise<stri
   });
 };
 
-export const getDataForMPD = async (problem: IProblemHubDataDTO): Promise<string> => {
-  const mdpDataItems: MPDProblemData[] = await fetchNewItemsFromRepository<MPDProblemData>('problem_log_mpd_data');
+const getDataForMPD = async (problem: IProblemHubDataDTO, context: Context): Promise<string> => {
+  const mdpDataItems: MPDProblemData[] = await fetchNewItemsFromRepository<MPDProblemData>(
+    'problem_log_mpd_data',
+    undefined,
+    context,
+  );
   const filteredItems =
     mdpDataItems && mdpDataItems.length
       ? mdpDataItems.filter((item) => item.problemLogDataFk === problem.problemLogDataPk)
@@ -46,8 +53,12 @@ export const getDataForMPD = async (problem: IProblemHubDataDTO): Promise<string
   });
 };
 
-export const getDataForMCC = async (problem: IProblemHubDataDTO): Promise<string> => {
-  const mccDataItems: MCCProblemData[] = await fetchNewItemsFromRepository<MCCProblemData>('problem_log_mcc_codes');
+const getDataForMCC = async (problem: IProblemHubDataDTO, context: Context): Promise<string> => {
+  const mccDataItems: MCCProblemData[] = await fetchNewItemsFromRepository<MCCProblemData>(
+    'problem_log_mcc_codes',
+    undefined,
+    context,
+  );
   const preFilteredItems =
     mccDataItems && mccDataItems.length ? mccDataItems.filter((item) => item.testcd === problem.orderTestCode) : [];
   const missingCodes = getMCCMissingCodes(problem.problemTypeComment);

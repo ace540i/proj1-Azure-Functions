@@ -1,11 +1,16 @@
 import axios, { AxiosInstance } from 'axios';
 import https from 'https';
+import { Context } from '@azure/functions';
 import { camelCase, map, mapKeys, flatten } from 'lodash';
-import { ORDSResponse } from '../types/ORDSResponse';
+import { ORDSResponse } from '../types';
 
-export const fetchNewItemsFromRepository = async <T>(subRoute: string, fromTime?: string): Promise<T[]> => {
+export const fetchNewItemsFromRepository = async <T>(
+  subRoute: string,
+  fromTime: string | undefined,
+  context: Context,
+): Promise<T[]> => {
   try {
-    const items = await getAllPages(subRoute, fromTime);
+    const items = await getAllPages(context, subRoute, fromTime);
     const list = map(items, (item) => {
       return mapKeys(item, (value, key) => camelCase(key.toLowerCase()));
     });
@@ -52,7 +57,7 @@ const getAxiosInstance = () => {
   return instance;
 };
 
-export const getAllPages = async (subRoute: string, fromTime?: string) => {
+const getAllPages = async (context: Context, subRoute: string, fromTime?: string) => {
   const axiosInstance = getAxiosInstance();
   const params = {
     startDate: fromTime || undefined,
@@ -64,10 +69,13 @@ export const getAllPages = async (subRoute: string, fromTime?: string) => {
   let offset = 0;
   let url = '';
   do {
+    context.log.info('Fetching items from ORDS with offset: ', offset);
     url = `${process.env.ORDS_BASE_URL}/${subRoute}?limit=${limit}&offset=${offset}`;
     response = await axiosInstance.get(url, { params });
     items.push(response.data.items);
     offset += limit;
+    context.log.info('Populating items with count of: ', items.length);
+    context.log.info('hasMore?: ', response.data.hasMore);
   } while (response.data.hasMore);
 
   return flatten(items);
