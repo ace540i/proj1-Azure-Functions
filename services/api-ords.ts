@@ -1,4 +1,5 @@
 import axios, { AxiosInstance } from 'axios';
+import moment from 'moment-timezone';
 import https from 'https';
 import { Context } from '@azure/functions';
 import { camelCase, map, mapKeys, flatten } from 'lodash';
@@ -10,10 +11,13 @@ export const fetchNewItemsFromRepository = async <T>(
   context: Context,
 ): Promise<T[]> => {
   try {
-    const items = await getAllPages(context, subRoute, fromTime);
+    context.log.info('Starting ORDS fetch at:', moment().format('M/D/YYYY hh:mm:ssA'));
+    const items = await getAllPages(subRoute, fromTime);
     const list = map(items, (item) => {
       return mapKeys(item, (value, key) => camelCase(key.toLowerCase()));
     });
+    context.log.info('Finished ORDS fetch at:', moment().format('M/D/YYYY hh:mm:ssA'));
+    context.log.info(`Fetched ${items.length} number of records:`);
 
     return list as T[];
   } catch (e) {
@@ -22,7 +26,7 @@ export const fetchNewItemsFromRepository = async <T>(
 };
 
 const getAxiosInstance = () => {
-  // Headers used by defualt by postman that slightly increase the performance
+  // Headers used by default by postman that slightly increase the performance
   const headers: Record<string, string> = {
     'Accept-Encoding': 'gzip, deflate, br',
     'Content-Encoding': 'gzip',
@@ -57,7 +61,7 @@ const getAxiosInstance = () => {
   return instance;
 };
 
-const getAllPages = async (context: Context, subRoute: string, fromTime?: string) => {
+const getAllPages = async (subRoute: string, fromTime?: string) => {
   const axiosInstance = getAxiosInstance();
   const params = {
     startDate: fromTime || undefined,
@@ -69,13 +73,10 @@ const getAllPages = async (context: Context, subRoute: string, fromTime?: string
   let offset = 0;
   let url = '';
   do {
-    context.log.info('Fetching items from ORDS with offset: ', offset);
     url = `${process.env.ORDS_BASE_URL}/${subRoute}?limit=${limit}&offset=${offset}`;
     response = await axiosInstance.get(url, { params });
     items.push(response.data.items);
     offset += limit;
-    context.log.info('Populating items with count of: ', items.length);
-    context.log.info('hasMore?: ', response.data.hasMore);
   } while (response.data.hasMore);
 
   return flatten(items);
