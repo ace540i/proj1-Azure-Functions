@@ -230,7 +230,7 @@ export const getExistingAlertForResultCode = async (
   }
 };
 
-export const getUnReportedHCVAlerts = async (): Promise<{ id: number; hlabFacilituNumber }[] | null> => {
+export const getUnReportedHCVAlerts = async (): Promise<{ id: number; hlabFacilituNumber: string }[]> => {
   try {
     const { data } = await httpClient.get('/api/v1/alerts/hcv/search');
     return data;
