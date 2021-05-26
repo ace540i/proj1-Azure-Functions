@@ -19,7 +19,7 @@ const problemLogDataImporter: AzureFunction = async function (context: Context):
     const computedStartTime = !problem ? getYesterday() : formatStartDateTime(problem.hubLastUpdateTime);
 
     context.log.info('Fetching items updated after: ', computedStartTime);
-    problems = await fetchNewItemsFromRepository<IProblemHubDataDTO>('problem_log_data', computedStartTime, context);
+    problems = await fetchNewItemsFromRepository<IProblemHubDataDTO>({ subRoute: 'problem_log_data', fromTime: computedStartTime, context});
   } catch (e) {
     context.log.error(`Error while fetching problem from ORDS.`);
     context.log.error(e.message);

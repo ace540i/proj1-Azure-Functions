@@ -8,14 +8,17 @@ const generateCancellationReport: AzureFunction = async function (context: Conte
   const timeStamp = new Date().toISOString();
   context.log.info('Executing function GenerateCancellationReport at:', timeStamp);
 
-  const startDate = getStartDate();
-  context.log.info('Fetching cancellation data using start date: ', startDate);
+  const fromTime = getStartDate();
+  context.log.info('Fetching cancellation data using start date: ', fromTime);
 
-  const hlabCancelDataItems: HLabCancelData[] = await fetchNewItemsFromRepository<HLabCancelData>(
-    'hlab_cancel_data',
-    startDate,
+  const hlabCancelDataItems: HLabCancelData[] = await fetchNewItemsFromRepository<HLabCancelData>({
+    subRoute: 'hlab_cancel_data',
+    fromTime,
     context,
-  );
+    queryParams: JSON.stringify({
+      queue_name: { $eq: 'RPT' }
+    })
+  });
 
   if (!hlabCancelDataItems || !hlabCancelDataItems.length) {
     context.log.info('No item found.');
