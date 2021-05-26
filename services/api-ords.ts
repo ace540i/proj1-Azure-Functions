@@ -18,7 +18,7 @@ export interface FetchParams {
 }
 
 export const fetchNewItemsFromRepository = async <T>(params: FetchParams): Promise<T[]> => {
-  const { subRoute } = params;
+  const { subRoute, context } = params;
   try {
     context.log.info('Starting ORDS fetch at:', moment().format('M/D/YYYY hh:mm:ssA'));
     const items = await getAllPages(params);
