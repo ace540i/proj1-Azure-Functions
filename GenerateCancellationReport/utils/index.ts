@@ -48,12 +48,14 @@ export const mapReportItems = (cancelDataItems: HLabCancelData[]): CancellationR
     const testResults: CancellationReportGroupItem[] = [];
 
     for (const cancelDataItem of itemsByPatientId[patientId]) {
-      testResults.push({
-        orderTestName: cancelDataItem.orderTestName,
-        collectionDate: moment(cancelDataItem.collectionDateTime).format('M/D/YYYY'),
-        receivedDate: moment(cancelDataItem.establishedDateTime).format('M/D/YYYY'),
-        cancellationReason: cancelDataItem.condname,
-      });
+      if (isRelevantCanceledReason(cancelDataItem)) {
+        testResults.push({
+          orderTestName: cancelDataItem.orderTestName,
+          collectionDate: moment(cancelDataItem.collectionDateTime).format('M/D/YYYY'),
+          receivedDate: moment(cancelDataItem.establishedDateTime).format('M/D/YYYY'),
+          cancellationReason: cancelDataItem.condname,
+        });
+      }
     }
 
     groups.push({
@@ -66,3 +68,9 @@ export const mapReportItems = (cancelDataItems: HLabCancelData[]): CancellationR
 
   return groups;
 };
+
+export const isRelevantCanceledReason = (cancelDataItem: HLabCancelData): boolean => {
+  const { condname } = cancelDataItem;
+  const reg = /(^canceled by|^test[s]? canceled)/;
+  return !reg.test(condname.toLowerCase());
+}
