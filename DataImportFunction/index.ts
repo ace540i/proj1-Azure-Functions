@@ -8,7 +8,7 @@ const dataImporter: AzureFunction = async function (context: Context): Promise<v
 
   const computedStartTime = await getStartDateTime();
 
-  await pullAndProcessDataFromRR(context, 'alert_call_data', computedStartTime, 'non-covid');
+  await pullAndProcessDataFromRR('alert_call_data', computedStartTime, 'non-covid', context);
 };
 
 export default dataImporter;

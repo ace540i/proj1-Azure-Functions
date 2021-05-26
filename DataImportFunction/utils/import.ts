@@ -9,16 +9,16 @@ import { sendBatchToServiceBus, sendCanceledToServiceBus } from '../../utils/ser
 import { logLoadingRulesResults } from '../../TierClassificationFunction/utils/logger';
 
 export const pullAndProcessDataFromRR = async (
-  context: Context,
   ordsRoute: string,
   startDate: string,
   type: 'covid' | 'non-covid',
+  context: Context,
 ): Promise<void> => {
   // First step: get last updated items from RR
   let results: ResultDataDTO[] = [];
   try {
     context.log.info('Fetching items updated after: ', startDate);
-    results = await fetchNewItemsFromRepository<ResultDataDTO>(ordsRoute, startDate);
+    results = await fetchNewItemsFromRepository<ResultDataDTO>(ordsRoute, startDate, context);
   } catch (e) {
     context.log.error(`Error while fetching problem from ORDS with startDate ${startDate}.`);
     context.log.error(e.message);

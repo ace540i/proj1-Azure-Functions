@@ -32,7 +32,7 @@ const handleEligibleProblems: AzureFunction = async function (
     // Step 2: push problem to PLAC database
     const problem: IProblemLogDTO = await createOrUpdateProblem({
       ...payload,
-      problemTypeDataJson: await getProblemTypeData(problemItem),
+      problemTypeDataJson: await getProblemTypeData(problemItem, context),
     });
 
     if (problem.problemType === ProblemTypesEnum.DDOV) {
