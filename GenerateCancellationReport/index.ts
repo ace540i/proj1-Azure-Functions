@@ -13,7 +13,6 @@ const generateCancellationReport: AzureFunction = async function (context: Conte
 
   await processNewItemsFromRepository<HLabCancelData>({
     subRoute: 'hlab_cancel_data',
-    fromTime,
     context,
     callback: sendToServiceBusCallback,
     queryParams: JSON.stringify({

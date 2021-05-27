@@ -1,5 +1,4 @@
 import { Context } from '@azure/functions';
-import { partial } from 'lodash';
 import { ResultDataDTO } from '../../types';
 import { processNewItemsFromRepository } from '../../services/api-ords';
 import { parseResults } from './parse-results';
@@ -20,7 +19,6 @@ export const pullAndProcessDataFromRR = async (
 
     await processNewItemsFromRepository<ResultDataDTO>({
       subRoute: ordsRoute,
-      fromTime: startDate,
       context,
       callback: (results, context) => sendToServiceBusCallback(results, context, type),
       queryParams: JSON.stringify({
