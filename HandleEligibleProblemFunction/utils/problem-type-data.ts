@@ -19,11 +19,10 @@ export const getProblemTypeData = (problem: IProblemHubDataDTO, context: Context
 
 const getDataForECMPD = async (problem: IProblemHubDataDTO, context: Context): Promise<string> => {
   const codes: string[] = getECMPDCodes(problem.testComment);
-  const problemCodeItems: ECMPDProblemData[] = await fetchNewItemsFromRepository<ECMPDProblemData>(
-    'problem_log_ecmpd_codes',
-    undefined,
+  const problemCodeItems: ECMPDProblemData[] = await fetchNewItemsFromRepository<ECMPDProblemData>({
+    subRoute: 'problem_log_ecmpd_codes',
     context,
-  );
+  });
   const filteredItems =
     problemCodeItems && problemCodeItems.length
       ? problemCodeItems.filter((item) => codes.includes(item.paneltestcd))
@@ -37,11 +36,10 @@ const getDataForECMPD = async (problem: IProblemHubDataDTO, context: Context): P
 };
 
 const getDataForMPD = async (problem: IProblemHubDataDTO, context: Context): Promise<string> => {
-  const mdpDataItems: MPDProblemData[] = await fetchNewItemsFromRepository<MPDProblemData>(
-    'problem_log_mpd_data',
-    undefined,
+  const mdpDataItems: MPDProblemData[] = await fetchNewItemsFromRepository<MPDProblemData>({
+    subRoute: 'problem_log_mpd_data',
     context,
-  );
+  });
   const filteredItems =
     mdpDataItems && mdpDataItems.length
       ? mdpDataItems.filter((item) => item.problemLogDataFk === problem.problemLogDataPk)
@@ -54,11 +52,10 @@ const getDataForMPD = async (problem: IProblemHubDataDTO, context: Context): Pro
 };
 
 const getDataForMCC = async (problem: IProblemHubDataDTO, context: Context): Promise<string> => {
-  const mccDataItems: MCCProblemData[] = await fetchNewItemsFromRepository<MCCProblemData>(
-    'problem_log_mcc_codes',
-    undefined,
+  const mccDataItems: MCCProblemData[] = await fetchNewItemsFromRepository<MCCProblemData>({
+    subRoute: 'problem_log_mcc_codes',
     context,
-  );
+  });
   const preFilteredItems =
     mccDataItems && mccDataItems.length ? mccDataItems.filter((item) => item.testcd === problem.orderTestCode) : [];
   const missingCodes = getMCCMissingCodes(problem.problemTypeComment);
