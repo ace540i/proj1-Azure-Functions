@@ -20,6 +20,7 @@ export const getSubtractedDateTimeUTC = (frequencyInHours?: number): string => {
     .subtract(frequencyInHours, 'hours')
     .startOf('day')
     .utc()
+    .hours(0)
     .seconds(0)
     .milliseconds(0)
     .format('M/D/YYYY hh:mm:ss.SSSA');
