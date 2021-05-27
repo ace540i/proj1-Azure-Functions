@@ -20,12 +20,12 @@ export interface FetchParams {
 export const fetchNewItemsFromRepository = async <T>(params: FetchParams): Promise<T[]> => {
   const { subRoute, context } = params;
   try {
-    context.log.info('Starting ORDS fetch at:', moment().format('M/D/YYYY hh:mm:ssA'));
+    context.log.info('Starting ORDS fetch at:', moment().toISOString());
     const items = await getAllPages(params);
     const list = map(items, (item) => {
       return mapKeys(item, (value, key) => camelCase(key.toLowerCase()));
     });
-    context.log.info('Finished ORDS fetch at:', moment().format('M/D/YYYY hh:mm:ssA'));
+    context.log.info('Finished ORDS fetch at:', moment().toISOString());
     context.log.info(`Fetched ${items.length} number of records:`);
 
     return list as T[];
@@ -71,7 +71,7 @@ const getAxiosInstance = () => {
 };
 
 const getAllPages = async (params: FetchParams) => {
-  const { subRoute, fromTime, queryParams } = params;
+  const { subRoute, queryParams } = params;
   const axiosInstance = getAxiosInstance();
   const items = [];
   const limit = 1000;
@@ -82,11 +82,7 @@ const getAllPages = async (params: FetchParams) => {
   let response: { data: ORDSResponse };
   do {
     url = `${process.env.ORDS_BASE_URL}/${subRoute}?limit=${limit}&offset=${offset}${q}`;
-    response = await axiosInstance.get(url, {
-      params: {
-        startDate: fromTime,
-      },
-    });
+    response = await axiosInstance.get(url);
     items.push(response.data.items);
     offset += limit;
   } while (response.data.hasMore);
