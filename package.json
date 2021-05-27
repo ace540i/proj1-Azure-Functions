@@ -12,7 +12,7 @@
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "lint": "eslint . --ext .ts",
-    "lint:fix": "eslint '*/**/*.{js,ts,tsx}' --quiet --fix",
+    "lint:fix": "eslint . --ext .ts --quiet --fix",
     "verify:types": "tsc --noEmit",
     "verify": "npm-run-all verify:types lint"
   },
@@ -40,7 +40,7 @@
   },
   "husky": {
     "hooks": {
-      "pre-commit": "npm run verify:types & lint-staged"
+      "pre-commit": "npm run verify:types && lint-staged"
     }
   },
   "lint-staged": {

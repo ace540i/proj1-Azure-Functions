@@ -16,8 +16,8 @@ const generateCancellationReport: AzureFunction = async function (context: Conte
     fromTime,
     context,
     queryParams: JSON.stringify({
-      queue_name: { $eq: 'RPT' }
-    })
+      queue_name: { $eq: 'RPT' },
+    }),
   });
 
   if (!hlabCancelDataItems || !hlabCancelDataItems.length) {

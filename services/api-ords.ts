@@ -71,12 +71,13 @@ const getAxiosInstance = () => {
 };
 
 const getAllPages = async (params: FetchParams) => {
-  const { context, subRoute, fromTime, queryParams } = params;
+  const { subRoute, fromTime, queryParams } = params;
   const axiosInstance = getAxiosInstance();
   const items = [];
   const limit = 1000;
   const q = queryParams ? `&${qs.stringify({ q: queryParams })}` : '';
   let offset = 0;
+
   let url = '';
   let response: { data: ORDSResponse };
   do {
@@ -84,7 +85,7 @@ const getAllPages = async (params: FetchParams) => {
     response = await axiosInstance.get(url, {
       params: {
         startDate: fromTime,
-      }
+      },
     });
     items.push(response.data.items);
     offset += limit;
