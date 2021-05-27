@@ -20,6 +20,10 @@ export const getSubtractedDateTimeUTC = (frequencyInHours?: number): string => {
 };
 
 export const getStartDateTime = async (): Promise<string> => {
+  const hubFetchStartHour = Number(process.env.HUB_FETCH_START_HOUR);
+  const defaultDate =
+    hubFetchStartHour && !isNaN(hubFetchStartHour) ? getSubtractedDateTimeUTC(hubFetchStartHour) : getYesterday();
+
   try {
     const [latestTestResult, latestNonEligible] = await Promise.all([
       getLastUpdatedTestResult(),
@@ -27,8 +31,7 @@ export const getStartDateTime = async (): Promise<string> => {
     ]);
 
     if (!latestTestResult && !latestNonEligible) {
-      const hubFetchStartHour = Number(process.env.HUB_FETCH_START_HOUR);
-      return !isNaN(hubFetchStartHour) ? getSubtractedDateTimeUTC(hubFetchStartHour) : getYesterday();
+      return defaultDate;
     }
 
     return formatStartDateTime(
@@ -38,7 +41,7 @@ export const getStartDateTime = async (): Promise<string> => {
       ),
     );
   } catch (e) {
-    return getYesterday();
+    return defaultDate;
   }
 };
 

@@ -15,7 +15,7 @@ describe('Utils', () => {
       const result = getYesterday();
 
       // then
-      expect(result).toBe('8/4/2020 12:00:00AM');
+      expect(result).toBe('8/4/2020 12:00:00.000AM');
     });
   });
 });
