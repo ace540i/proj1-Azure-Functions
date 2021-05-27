@@ -47,7 +47,7 @@ describe('Function: Problem Log Import', () => {
   jest.mock('process');
 
   const spyApi = {
-    fetchNewItemsFromRepository: jest.spyOn(apiProxy, 'processNewItemsFromRepository'),
+    processNewItemsFromRepository: jest.spyOn(apiProxy, 'processNewItemsFromRepository'),
     fetchAllLookupItems: jest.spyOn(apiClient, 'fetchAllLookupItems'),
     getLastUpdatedProblem: jest.spyOn(apiClient, 'getLastUpdatedProblem'),
   };
@@ -57,7 +57,7 @@ describe('Function: Problem Log Import', () => {
   };
 
   beforeEach(() => {
-    spyApi.fetchNewItemsFromRepository.mockReset();
+    spyApi.processNewItemsFromRepository.mockReset();
     spyApi.fetchAllLookupItems.mockReset();
     spyApi.getLastUpdatedProblem.mockReset();
     spyBus.sendToServiceBusTopic.mockReset();
@@ -67,7 +67,7 @@ describe('Function: Problem Log Import', () => {
     it('should send it to eligible service bus', async () => {
       // given
       process.env.ELIGIBLE_PROBLEM_TOPIC = 'sbt-eligible-problem';
-      spyApi.fetchNewItemsFromRepository.mockResolvedValue([problemItem]);
+      spyApi.processNewItemsFromRepository.mockResolvedValue([problemItem]);
       spyApi.fetchAllLookupItems.mockResolvedValue([lookup]);
       spyApi.getLastUpdatedProblem.mockResolvedValue({} as IProblemLogDTO);
       const lookupItem: IProblemTypeLookupInfo = omit(lookup, 'id', 'problemType', 'problemTypeName');
@@ -91,7 +91,7 @@ describe('Function: Problem Log Import', () => {
       it('should send it to non eligible service bus', async () => {
         // given
         process.env.NON_ELIGIBLE_PROBLEM_TOPIC = 'sbt-noneligible-problem';
-        spyApi.fetchNewItemsFromRepository.mockResolvedValue([{ ...problemItem, problemTypeCode: 'BAD_CODE' }]);
+        spyApi.processNewItemsFromRepository.mockResolvedValue([{ ...problemItem, problemTypeCode: 'BAD_CODE' }]);
         spyApi.fetchAllLookupItems.mockResolvedValue([lookup]);
         spyApi.getLastUpdatedProblem.mockResolvedValue({} as IProblemLogDTO);
 
