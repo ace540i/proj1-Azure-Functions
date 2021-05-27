@@ -16,7 +16,13 @@ export const getDateTimeUTC = (date: string): string => {
 };
 
 export const getSubtractedDateTimeUTC = (frequencyInHours?: number): string => {
-  return moment().subtract(frequencyInHours, 'hours').utc().seconds(0).milliseconds(0).format('M/D/YYYY hh:mm:ss.SSSA');
+  return moment()
+    .subtract(frequencyInHours, 'hours')
+    .startOf('day')
+    .utc()
+    .seconds(0)
+    .milliseconds(0)
+    .format('M/D/YYYY hh:mm:ss.SSSA');
 };
 
 export const getStartDateTime = async (): Promise<string> => {

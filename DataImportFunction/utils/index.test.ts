@@ -89,7 +89,7 @@ describe('Utils', () => {
       const result = getSubtractedDateTimeUTC(frequency);
 
       // then
-      expect(result).toBe('8/5/2020 07:02:00.000PM');
+      expect(result).toBe('8/5/2020 04:00:00.000AM');
     });
     it('should return formatted and current UTC date given frequency hours', () => {
       // given
@@ -99,7 +99,7 @@ describe('Utils', () => {
       const result = getSubtractedDateTimeUTC(frequency);
 
       // then
-      expect(result).toBe('8/3/2020 07:02:00.000PM');
+      expect(result).toBe('8/3/2020 04:00:00.000AM');
     });
   });
 
@@ -194,7 +194,7 @@ describe('Utils', () => {
       const output = await getStartDateTime();
 
       // then
-      expect(output).toBe('8/3/2020 07:02:00.000PM');
+      expect(output).toBe('8/3/2020 04:00:00.000AM');
     });
 
     it('should return yesterday if user defined start date is not defined and no valid date found', async () => {
