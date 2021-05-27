@@ -5,7 +5,7 @@ import { IRightFaxJob } from '../types/RightFax';
 import { emailRightFaxJobs, getPendingRightFaxJobs } from '../services/api-client';
 
 const handleFailedRightFaxJobs: AzureFunction = async function (context: Context): Promise<void> {
-  context.log.info('Start job: ', moment().utc().seconds(0).milliseconds(0).format('M/D/YYYY hh:mm:ssA'));
+  context.log.info('Start job: ', moment().utc().seconds(0).milliseconds(0).toISOString());
 
   try {
     // get all pending right fax jobs for the last two days

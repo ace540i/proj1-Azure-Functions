@@ -18,7 +18,13 @@ export const pullAndProcessDataFromRR = async (
   let results: ResultDataDTO[] = [];
   try {
     context.log.info('Fetching items updated after: ', startDate);
-    results = await fetchNewItemsFromRepository<ResultDataDTO>({ subRoute: ordsRoute, fromTime: startDate, context });
+    results = await fetchNewItemsFromRepository<ResultDataDTO>({
+      subRoute: ordsRoute,
+      context,
+      queryParams: JSON.stringify({
+        last_updated_date: { $gte: { $date: startDate } },
+      }),
+    });
   } catch (e) {
     context.log.error(`Error while fetching data from ORDS with startDate ${startDate}.`);
     context.log.error(e.message);

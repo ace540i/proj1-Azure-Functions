@@ -1,6 +1,6 @@
 import { AzureFunction, Context } from '@azure/functions';
 import moment from 'moment-timezone';
-import { getLastRunTimeUTC } from '../DataImportFunction/utils';
+import { getLastRunTimeISO } from '../DataImportFunction/utils';
 import { ILockedFacilityDTO } from '../types';
 import * as apiClient from '../services/api-client';
 
@@ -10,7 +10,7 @@ const lockedFacilitiesCleanUp: AzureFunction = async function (context: Context,
 
   const userDefinedStartTime = context.bindingData && context.bindingData.myTimer ? context.bindingData.myTimer : null;
   const lastRunTime = myTimer && myTimer.scheduleStatus ? myTimer.scheduleStatus.last : null;
-  const lastRunTimeInUTC = getLastRunTimeUTC(userDefinedStartTime || lastRunTime);
+  const lastRunTimeInUTC = getLastRunTimeISO(userDefinedStartTime || lastRunTime);
 
   try {
     context.log.info('Fetching items updated after: ', lastRunTimeInUTC);

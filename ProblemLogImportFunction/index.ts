@@ -5,8 +5,8 @@ import { sendToServiceBusTopic } from '../utils/serviceBus';
 import { fetchAllLookupItems, getLastUpdatedProblem } from '../services/api-client';
 import { enumValueToIndex } from '../utils/enumArray';
 import { fetchNewItemsFromRepository } from '../services/api-ords';
-import { getYesterday } from '../utils/dates';
-import { formatStartDateTime } from '../DataImportFunction/utils';
+import { getYesterdayISO } from '../utils/dates';
+import { formatStartDateTimeISO } from '../DataImportFunction/utils';
 
 const problemLogDataImporter: AzureFunction = async function (context: Context): Promise<void> {
   const timeStamp = new Date().toISOString();
@@ -16,13 +16,15 @@ const problemLogDataImporter: AzureFunction = async function (context: Context):
   let problems: IProblemHubDataDTO[] = [];
   try {
     const problem = await getLastUpdatedProblem();
-    const computedStartTime = !problem ? getYesterday() : formatStartDateTime(problem.hubLastUpdateTime);
+    const computedStartTime = !problem ? getYesterdayISO() : formatStartDateTimeISO(problem.hubLastUpdateTime);
 
     context.log.info('Fetching items updated after: ', computedStartTime);
     problems = await fetchNewItemsFromRepository<IProblemHubDataDTO>({
       subRoute: 'problem_log_data',
-      fromTime: computedStartTime,
       context,
+      queryParams: JSON.stringify({
+        last_updated_date: { $gte: { $date: computedStartTime } },
+      }),
     });
   } catch (e) {
     context.log.error(`Error while fetching problem from ORDS.`);

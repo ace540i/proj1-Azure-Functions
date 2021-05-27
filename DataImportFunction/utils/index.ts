@@ -1,21 +1,21 @@
 import moment from 'moment-timezone';
 import { getLastUpdatedTestResult, getLastUpdatedNonEligibleTest } from '../../services/api-client';
-import { getYesterday } from '../../utils/dates';
+import { getYesterdayISO } from '../../utils/dates';
 
-export const getLastRunTimeUTC = (lastExecutionTime: string | null, frequencyInMinutes = 5): string => {
+export const getLastRunTimeISO = (lastExecutionTime: string | null, frequencyInMinutes = 5): string => {
   const m = lastExecutionTime ? moment(lastExecutionTime) : moment().subtract(frequencyInMinutes, 'minutes');
-  return m.utc().seconds(0).milliseconds(0).format('M/D/YYYY hh:mm:ss.SSSA');
+  return m.utc().seconds(0).milliseconds(0).toISOString();
 };
 
-export const getCurrentTimeUTC = (): string => {
-  return moment().utc().seconds(0).milliseconds(0).format('M/D/YYYY hh:mm:ss.SSSA');
+export const getCurrentTimeISO = (): string => {
+  return moment().utc().seconds(0).milliseconds(0).toISOString();
 };
 
-export const getDateTimeUTC = (date: string): string => {
-  return moment(date).utc().seconds(0).milliseconds(0).format('M/D/YYYY hh:mm:ss.SSSA');
+export const getDateTimeISO = (date: string): string => {
+  return moment(date).utc().seconds(0).milliseconds(0).toISOString();
 };
 
-export const getSubtractedDateTimeUTC = (frequencyInHours?: number): string => {
+export const getSubtractedDateTimeISO = (frequencyInHours?: number): string => {
   return moment()
     .subtract(frequencyInHours, 'hours')
     .startOf('day')
@@ -23,13 +23,13 @@ export const getSubtractedDateTimeUTC = (frequencyInHours?: number): string => {
     .hours(0)
     .seconds(0)
     .milliseconds(0)
-    .format('M/D/YYYY hh:mm:ss.SSSA');
+    .toISOString();
 };
 
 export const getStartDateTime = async (): Promise<string> => {
   const hubFetchStartHour = Number(process.env.HUB_FETCH_START_HOUR);
   const defaultDate =
-    hubFetchStartHour && !isNaN(hubFetchStartHour) ? getSubtractedDateTimeUTC(hubFetchStartHour) : getYesterday();
+    hubFetchStartHour && !isNaN(hubFetchStartHour) ? getSubtractedDateTimeISO(hubFetchStartHour) : getYesterdayISO();
 
   try {
     const [latestTestResult, latestNonEligible] = await Promise.all([
@@ -41,7 +41,7 @@ export const getStartDateTime = async (): Promise<string> => {
       return defaultDate;
     }
 
-    return formatStartDateTime(
+    return formatStartDateTimeISO(
       getMostRecentDate(
         latestTestResult ? latestTestResult.lastUpdateTime : undefined,
         latestNonEligible ? latestNonEligible.lastUpdatedTime : undefined,
@@ -61,6 +61,6 @@ export const getMostRecentDate = (dateTime1: string | undefined, dateTime2: stri
   });
 };
 
-export const formatStartDateTime = (dateTime: string): string => {
-  return moment(dateTime).tz('UTC').format('M/D/YYYY hh:mm:ss.SSSA');
+export const formatStartDateTimeISO = (dateTime: string): string => {
+  return moment(dateTime).tz('UTC').toISOString();
 };

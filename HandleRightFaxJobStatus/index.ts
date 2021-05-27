@@ -7,7 +7,7 @@ import { sendToServiceBusTopic } from '../utils/serviceBus';
 
 const handleRightFaxJobStatus: AzureFunction = async function (context: Context): Promise<void> {
   try {
-    context.log.info('Start job: ', moment().utc().seconds(0).milliseconds(0).format('M/D/YYYY hh:mm:ssA'));
+    context.log.info('Start job: ', moment().utc().seconds(0).milliseconds(0).toISOString());
 
     const jobs: IRightFaxJob[] = await getActiveRightFaxJobs();
 
@@ -42,7 +42,7 @@ const handleRightFaxJobStatus: AzureFunction = async function (context: Context)
       }
     }
 
-    context.log.info('Finish job: ', moment().utc().seconds(0).milliseconds(0).format('M/D/YYYY hh:mm:ssA'));
+    context.log.info('Finish job: ', moment().utc().seconds(0).milliseconds(0).toISOString());
   } catch (e) {
     context.log.error('[ERROR] Unable to run the rightFax job status update.', e.message);
 

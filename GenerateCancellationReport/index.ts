@@ -17,6 +17,7 @@ const generateCancellationReport: AzureFunction = async function (context: Conte
     context,
     queryParams: JSON.stringify({
       queue_name: { $eq: 'RPT' },
+      last_updated_date: { $gte: { $date: fromTime } },
     }),
   });
 
