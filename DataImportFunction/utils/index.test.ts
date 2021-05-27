@@ -1,10 +1,4 @@
-import {
-  getCurrentTimeUTC,
-  getSubtractedDateTimeUTC,
-  getLastRunTimeUTC,
-  getStartDateTime,
-  getDateTimeUTC,
-} from './index';
+import { getCurrentTimeUTC, getSubtractedDateTimeUTC, getLastRunTimeUTC, getStartDateTime } from './index';
 import * as apiClient from '../../services/api-client';
 import { ISavedTestResult } from '../../types';
 import { INonEligibleTest } from '../../types/INonEligibleTest';
@@ -64,19 +58,6 @@ describe('Utils', () => {
 
       // then
       expect(result).toBe('8/5/2020 07:02:00.000PM');
-    });
-  });
-
-  describe('Method: getDateTimeUTC()', () => {
-    it('should return formatted and UTC current converted date', () => {
-      // give
-      const date = '2020-01-01';
-
-      // when
-      const result = getDateTimeUTC(date);
-
-      // then
-      expect(result).toBe('1/1/2020 05:00:00.000AM');
     });
   });
 
