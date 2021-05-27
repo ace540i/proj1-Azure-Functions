@@ -17,19 +17,19 @@ describe('Function: Handle Generate HCV PDF', () => {
     const facAlerts = [
       {
         id: 8643,
-        hlabFacilituNumber: 'A100443',
+        hlabFacilityNumber: 'A100443',
       },
       {
         id: 9465,
-        hlabFacilituNumber: 'A100443',
+        hlabFacilityNumber: 'A100443',
       },
       {
         id: 9466,
-        hlabFacilituNumber: 'A100444',
+        hlabFacilityNumber: 'A100444',
       },
       {
         id: 9467,
-        hlabFacilituNumber: 'A100444',
+        hlabFacilityNumber: 'A100444',
       },
     ];
 

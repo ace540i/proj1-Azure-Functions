@@ -7,14 +7,14 @@ const generateHCVReport: AzureFunction = async function (context: Context): Prom
   const timeStamp = new Date().toISOString();
   context.log('Executing function GenerateHCVReport at:', timeStamp);
 
-  const alerts: { id: number; hlabFacilituNumber: string }[] = await apiClient.getUnReportedHCVAlerts();
+  const alerts: { id: number; hlabFacilityNumber: string }[] = await apiClient.getUnReportedHCVAlerts();
 
   if (!alerts || !alerts.length) {
     context.log.info('No HCV alerts found to report');
     return;
   }
 
-  const hcvAlertsByFacility = groupBy(alerts, 'hlabFacilituNumber');
+  const hcvAlertsByFacility = groupBy(alerts, 'hlabFacilityNumber');
 
   context.log.info(`Fetched ${alerts.length} items in ${Object.keys(hcvAlertsByFacility).length} HCV alerts.`);
 
