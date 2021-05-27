@@ -14,7 +14,7 @@ const generateHCVReport: AzureFunction = async function (context: Context): Prom
     return;
   }
 
-  const hcvAlertsByFacility = groupBy(alerts, 'hlabNumber');
+  const hcvAlertsByFacility = groupBy(alerts, 'hlabFacilituNumber');
 
   context.log.info(`Fetched ${alerts.length} items in ${Object.keys(hcvAlertsByFacility).length} HCV alerts.`);
 

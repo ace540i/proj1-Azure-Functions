@@ -13,7 +13,7 @@ describe('Function: Handle Generate HCV PDF', () => {
     jest.clearAllMocks();
   });
 
-  it('should call api method with HCV Alerts for creating HCV report', async () => {
+  it('should call api method generateHCVPdf twice for HCV Alerts for creating HCV report', async () => {
     const facAlerts = [
       {
         id: 8643,
@@ -27,18 +27,42 @@ describe('Function: Handle Generate HCV PDF', () => {
         id: 9466,
         hlabFacilituNumber: 'A100444',
       },
+      {
+        id: 9467,
+        hlabFacilituNumber: 'A100444',
+      },
     ];
 
+    // given
     const spy = {
       getUnReportedHCVAlerts: jest.spyOn(apiClient, 'getUnReportedHCVAlerts').mockResolvedValue(facAlerts),
       generateHCVPdf: jest.spyOn(apiClient, 'generateHCVPdf'),
       loggerInfo: jest.spyOn(context.log, 'info'),
     };
 
+    // when
     await generateHCVReport(context);
 
     // then
     expect(spy.getUnReportedHCVAlerts).toHaveBeenCalledTimes(1);
-    expect(spy.generateHCVPdf).toHaveBeenCalledTimes(1);
+    expect(spy.generateHCVPdf).toHaveBeenCalledTimes(2);
+  });
+
+  it('should not call api method generateHCVPdf for  HCV Alerts for creating HCV report', async () => {
+    const facAlerts = [];
+
+    // given
+    const spy = {
+      getUnReportedHCVAlerts: jest.spyOn(apiClient, 'getUnReportedHCVAlerts').mockResolvedValue(facAlerts),
+      generateHCVPdf: jest.spyOn(apiClient, 'generateHCVPdf'),
+      loggerInfo: jest.spyOn(context.log, 'info'),
+    };
+
+    // when
+    await generateHCVReport(context);
+
+    // then
+    expect(spy.getUnReportedHCVAlerts).toHaveBeenCalledTimes(1);
+    expect(spy.generateHCVPdf).toHaveBeenCalledTimes(0);
   });
 });
