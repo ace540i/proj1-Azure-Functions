@@ -6,7 +6,9 @@ import { getQueueMessages } from '../utils/serviceBus';
 
 const handleMissingFacilityPrintFaxNumbers: AzureFunction = async function (context: Context): Promise<void> {
   try {
-    context.log.info('ServiceBus queue trigger function for generate PL NO Problem PDF');
+    context.log.info(
+      'ServiceBus queue trigger function for sending email for Facilities with missing print and fax numbers',
+    );
 
     const queueMessages = await getQueueMessages<{ hlabNum: string }>(process.env.FACILITY_MISSING_PRINT_FAX_QUEUE);
 
