@@ -20,7 +20,7 @@ export const pullAndProcessDataFromRR = async (
     context.log.info('Fetching items updated after: ', startDate);
     results = await fetchNewItemsFromRepository<ResultDataDTO>(ordsRoute, startDate, context);
   } catch (e) {
-    context.log.error(`Error while fetching problem from ORDS with startDate ${startDate}.`);
+    context.log.error(`Error while fetching data from ORDS with startDate ${startDate}.`);
     context.log.error(e.message);
     throw e;
   }
