@@ -13,7 +13,9 @@ jest.mock('moment-timezone', () => {
 
 const mockApi = {
   getLastUpdatedTestResult: jest.spyOn(apiClient, 'getLastUpdatedTestResult').mockResolvedValue({} as ISavedTestResult),
-  getLatestNonEligibleTest: jest.spyOn(apiClient, 'getLatestNonEligibleTest').mockResolvedValue({} as INonEligibleTest),
+  getLastUpdatedNonEligibleTest: jest
+    .spyOn(apiClient, 'getLastUpdatedNonEligibleTest')
+    .mockResolvedValue({} as INonEligibleTest),
 };
 
 describe('Utils', () => {
@@ -65,7 +67,7 @@ describe('Utils', () => {
           lastUpdateTime: '2021-01-12T10:15:13.000Z',
         } as ISavedTestResult);
 
-        mockApi.getLatestNonEligibleTest.mockReset().mockResolvedValue(null);
+        mockApi.getLastUpdatedNonEligibleTest.mockReset().mockResolvedValue(null);
 
         // when
         const output = await getStartDateTime();
@@ -81,7 +83,7 @@ describe('Utils', () => {
 
         mockApi.getLastUpdatedTestResult.mockReset().mockResolvedValue(null);
 
-        mockApi.getLatestNonEligibleTest.mockReset().mockResolvedValue(({
+        mockApi.getLastUpdatedNonEligibleTest.mockReset().mockResolvedValue(({
           id: 345,
           lastUpdatedTime: '2021-04-01T14:25:11.000Z',
         } as unknown) as INonEligibleTest);
@@ -103,7 +105,7 @@ describe('Utils', () => {
           lastUpdateTime: '2021-01-12T10:15:13.000Z',
         } as ISavedTestResult);
 
-        mockApi.getLatestNonEligibleTest.mockReset().mockResolvedValue(({
+        mockApi.getLastUpdatedNonEligibleTest.mockReset().mockResolvedValue(({
           id: 345,
           lastUpdatedTime: '2021-01-11T14:25:11.000Z',
         } as unknown) as INonEligibleTest);
@@ -123,7 +125,7 @@ describe('Utils', () => {
           lastUpdateTime: '2021-01-12T10:15:13.000Z',
         } as ISavedTestResult);
 
-        mockApi.getLatestNonEligibleTest.mockReset().mockResolvedValue(({
+        mockApi.getLastUpdatedNonEligibleTest.mockReset().mockResolvedValue(({
           id: 345,
           lastUpdatedTime: '2021-04-01T14:25:11.000Z',
         } as unknown) as INonEligibleTest);
@@ -139,7 +141,7 @@ describe('Utils', () => {
     it('should return yesterday if no valid date found', async () => {
       // given
       mockApi.getLastUpdatedTestResult.mockReset().mockRejectedValue(null);
-      mockApi.getLatestNonEligibleTest.mockReset().mockRejectedValue(null);
+      mockApi.getLastUpdatedNonEligibleTest.mockReset().mockRejectedValue(null);
 
       // when
       const output = await getStartDateTime();

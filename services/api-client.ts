@@ -322,9 +322,9 @@ export const getLastUpdatedTestResult = async (): Promise<ISavedTestResult | nul
   }
 };
 
-export const getLatestNonEligibleTest = async (): Promise<INonEligibleTest | null> => {
+export const getLastUpdatedNonEligibleTest = async (): Promise<INonEligibleTest | null> => {
   try {
-    const { data } = await httpClient.get('/api/v1/non-eligible-tests/latest');
+    const { data } = await httpClient.get('/api/v1/non-eligible-tests/last-updated');
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
