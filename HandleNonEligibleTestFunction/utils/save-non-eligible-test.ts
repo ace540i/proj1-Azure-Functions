@@ -1,3 +1,4 @@
+import moment from 'moment-timezone';
 import { orderBy } from 'lodash';
 import { INonEligibleMessage } from '../../types';
 import * as apiClient from '../../services/api-client';
@@ -10,10 +11,12 @@ import { INonEligibleTest } from '../../types/INonEligibleTest';
 export const saveNonEligibleTest = async (
   nonEligibleMessage: INonEligibleMessage,
 ): Promise<Record<string, unknown>> => {
-  try {
-    if (nonEligibleMessage.resultData.length === 0) throw new Error('ResultData is empty');
+  if (!nonEligibleMessage.resultData.length) {
+    throw new Error('ResultData is empty');
+  }
 
-    const itemsSortedByUpdateTime = orderBy(nonEligibleMessage.resultData, ['lastUpdateTime'], ['desc']);
+  try {
+    const [lastUpdatedItem] = orderBy(nonEligibleMessage.resultData, ['lastUpdateTime'], ['desc']);
 
     const nonEligibleTest: INonEligibleTest = {
       requisitionId: nonEligibleMessage.resultData[0].requisitionId,
@@ -23,7 +26,8 @@ export const saveNonEligibleTest = async (
       compoundTestCode: nonEligibleMessage.resultData[0].orderTestCode,
       rrEntityJson: JSON.stringify(nonEligibleMessage.resultData),
       rejectionReason: nonEligibleMessage.reason,
-      lastUpdatedTime: itemsSortedByUpdateTime[0].lastUpdatedDate,
+      lastUpdatedTime: moment.utc(lastUpdatedItem.lastUpdatedDate).toISOString(),
+      timeCreated: moment.utc(lastUpdatedItem.createdBy).toISOString(),
     };
 
     let result = await apiClient.searchNonEligibleTest(nonEligibleTest);

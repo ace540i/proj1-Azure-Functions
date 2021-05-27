@@ -1,5 +1,5 @@
 import moment from 'moment-timezone';
-import { getLastUpdatedTestResult, getLatestNonEligibleTest } from '../../services/api-client';
+import { getLastUpdatedTestResult, getLastUpdatedNonEligibleTest } from '../../services/api-client';
 import { getYesterday } from '../../utils/dates';
 
 export const getLastRunTimeUTC = (lastExecutionTime: string | null, frequencyInMinutes = 5): string => {
@@ -15,7 +15,7 @@ export const getStartDateTime = async (): Promise<string> => {
   try {
     const [latestTestResult, latestNonEligible] = await Promise.all([
       getLastUpdatedTestResult(),
-      getLatestNonEligibleTest(),
+      getLastUpdatedNonEligibleTest(),
     ]);
 
     if (!latestTestResult && !latestNonEligible) {
