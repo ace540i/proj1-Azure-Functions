@@ -15,7 +15,11 @@ export const getDateTimeUTC = (date: string): string => {
   return moment(date).utc().seconds(0).milliseconds(0).format('M/D/YYYY hh:mm:ss.SSSA');
 };
 
-export const getStartDateTime = async (defaultDateTime?: string): Promise<string> => {
+export const getSubtractedDateTimeUTC = (frequencyInHours?: number): string => {
+  return moment().subtract(frequencyInHours, 'hours').utc().seconds(0).milliseconds(0).format('M/D/YYYY hh:mm:ss.SSSA');
+};
+
+export const getStartDateTime = async (): Promise<string> => {
   try {
     const [latestTestResult, latestNonEligible] = await Promise.all([
       getLastUpdatedTestResult(),
@@ -23,7 +27,8 @@ export const getStartDateTime = async (defaultDateTime?: string): Promise<string
     ]);
 
     if (!latestTestResult && !latestNonEligible) {
-      return defaultDateTime || getYesterday();
+      const hubFetchStartHour = Number(process.env.HUB_FETCH_START_HOUR);
+      return !isNaN(hubFetchStartHour) ? getSubtractedDateTimeUTC(hubFetchStartHour) : getYesterday();
     }
 
     return formatStartDateTime(

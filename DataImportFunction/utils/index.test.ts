@@ -1,4 +1,10 @@
-import { getCurrentTimeUTC, getLastRunTimeUTC, getStartDateTime } from './index';
+import {
+  getCurrentTimeUTC,
+  getSubtractedDateTimeUTC,
+  getLastRunTimeUTC,
+  getStartDateTime,
+  getDateTimeUTC,
+} from './index';
 import * as apiClient from '../../services/api-client';
 import { ISavedTestResult } from '../../types';
 import { INonEligibleTest } from '../../types/INonEligibleTest';
@@ -48,12 +54,48 @@ describe('Utils', () => {
   });
 
   describe('Method: getCurrentTimeUTC()', () => {
-    it('should return formatted and UTC converted date', () => {
+    it('should return formatted and UTC current converted date', () => {
       // when
       const result = getCurrentTimeUTC();
 
       // then
       expect(result).toBe('8/5/2020 07:02:00PM');
+    });
+  });
+
+  describe('Method: getDateTimeUTC()', () => {
+    it('should return formatted and UTC current converted date', () => {
+      // give
+      const date = '2020-01-01';
+
+      // when
+      const result = getDateTimeUTC(date);
+
+      // then
+      expect(result).toBe('1/1/2020 00:00:00.000PM');
+    });
+  });
+
+  describe('Method: getSubtractedDateTimeUTC()', () => {
+    it('should return formatted and current UTC date given frequency hours', () => {
+      // given
+      const frequency = undefined;
+
+      // when
+      const result = getSubtractedDateTimeUTC(frequency);
+
+      // then
+      expect(result).toBe('2020-08-05T15:02:37.123-04:00');
+    });
+    it('should return formatted and current UTC date given frequency hours', () => {
+      // given
+      const frequency = 48;
+
+      // when
+      const result = getSubtractedDateTimeUTC(frequency);
+
+      // then
+      expect(result).toBe('2020-08-05T15:02:37.123-04:00');
     });
   });
 
@@ -138,7 +180,20 @@ describe('Utils', () => {
       });
     });
 
-    it('should return yesterday if no valid date found', async () => {
+    it('should return ENV defined start date if property is defined and no valid date found', async () => {
+      // given
+      process.env.HUB_FETCH_START_HOUR = '48';
+      mockApi.getLastUpdatedTestResult.mockReset().mockRejectedValue(null);
+      mockApi.getLastUpdatedNonEligibleTest.mockReset().mockRejectedValue(null);
+
+      // when
+      const output = await getSubtractedDateTimeUTC();
+
+      // then
+      expect(output).toBe('8/4/2020 12:00:00AM');
+    });
+
+    it('should return yesterday if user defined start date is not defined and no valid date found', async () => {
       // given
       mockApi.getLastUpdatedTestResult.mockReset().mockRejectedValue(null);
       mockApi.getLastUpdatedNonEligibleTest.mockReset().mockRejectedValue(null);

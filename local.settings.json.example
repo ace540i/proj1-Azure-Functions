@@ -37,5 +37,6 @@
     "ORDS_VERIFY_CERTIFICATE": true,
     "ORDS_USERNAME": "",
     "ORDS_PASSWORD": ""
+    "HUB_FETCH_START_HOUR": ""
   }
 }
