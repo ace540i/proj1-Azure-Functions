@@ -188,7 +188,7 @@ describe('Utils', () => {
       const output = await getStartDateTime();
 
       // then
-      expect(output).toBe('2020-08-04T04:00:00.000Z');
+      expect(output).toBe('2020-08-04T00:00:00.000Z');
     });
   });
 });
