@@ -1,4 +1,4 @@
-import { getYesterday } from './dates';
+import { getYesterdayISO } from './dates';
 
 jest.mock('moment-timezone', () => {
   return (input) => {
@@ -9,13 +9,13 @@ jest.mock('moment-timezone', () => {
 });
 
 describe('Utils', () => {
-  describe('Method: getYesterday()', () => {
+  describe('Method: getYesterdayISO()', () => {
     it("should return formatted yesterday's date", () => {
       // when
-      const result = getYesterday();
+      const result = getYesterdayISO();
 
       // then
-      expect(result).toBe('8/4/2020 12:00:00.000AM');
+      expect(result).toBe('2020-08-04T04:00:00.000Z');
     });
   });
 });

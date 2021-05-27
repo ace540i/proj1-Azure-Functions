@@ -1,4 +1,4 @@
-import { getCurrentTimeUTC, getSubtractedDateTimeUTC, getLastRunTimeUTC, getStartDateTime } from './index';
+import { getCurrentTimeISO, getSubtractedDateTimeISO, getLastRunTimeISO, getStartDateTime } from './index';
 import * as apiClient from '../../services/api-client';
 import { ISavedTestResult } from '../../types';
 import { INonEligibleTest } from '../../types/INonEligibleTest';
@@ -23,64 +23,64 @@ describe('Utils', () => {
     jest.clearAllMocks();
   });
 
-  describe('Method: getLastRunTimeUTC()', () => {
+  describe('Method: getLastRunTimeISO()', () => {
     describe('When last execution time is provided', () => {
-      it('should return UTC converted date', () => {
+      it('should return ISO converted date', () => {
         // given
         const lastExecTime = '2020-08-05T14:45:41.926364-04:00';
 
         // when
-        const result = getLastRunTimeUTC(lastExecTime);
+        const result = getLastRunTimeISO(lastExecTime);
 
         // then
-        expect(result).toBe('8/5/2020 06:45:00.000PM');
+        expect(result).toBe('2020-08-05T18:45:00.000Z');
       });
     });
 
     describe('When last execution time is NOT provided', () => {
-      it('should return computed UTC time, based on frequency', () => {
+      it('should return computed ISO time, based on frequency', () => {
         // given
         const frequency = 5;
 
         // when
-        const result = getLastRunTimeUTC(null, frequency);
+        const result = getLastRunTimeISO(null, frequency);
 
         // then
-        expect(result).toBe('8/5/2020 06:57:00.000PM');
+        expect(result).toBe('2020-08-05T18:57:00.000Z');
       });
     });
   });
 
-  describe('Method: getCurrentTimeUTC()', () => {
-    it('should return formatted and UTC current converted date', () => {
+  describe('Method: getCurrentTimeISO()', () => {
+    it('should return formatted and ISO current converted date', () => {
       // when
-      const result = getCurrentTimeUTC();
+      const result = getCurrentTimeISO();
 
       // then
-      expect(result).toBe('8/5/2020 07:02:00.000PM');
+      expect(result).toBe('2020-08-05T19:02:00.000Z');
     });
   });
 
-  describe('Method: getSubtractedDateTimeUTC()', () => {
-    it('should return formatted and current UTC date given frequency hours', () => {
+  describe('Method: getSubtractedDateTimeISO()', () => {
+    it('should return formatted and current ISO date given frequency hours', () => {
       // given
       const frequency = undefined;
 
       // when
-      const result = getSubtractedDateTimeUTC(frequency);
+      const result = getSubtractedDateTimeISO(frequency);
 
       // then
-      expect(result).toBe('8/5/2020 12:00:00.000AM');
+      expect(result).toBe('2020-08-05T00:00:00.000Z');
     });
-    it('should return formatted and current UTC date given frequency hours', () => {
+    it('should return formatted and current ISO date given frequency hours', () => {
       // given
       const frequency = 48;
 
       // when
-      const result = getSubtractedDateTimeUTC(frequency);
+      const result = getSubtractedDateTimeISO(frequency);
 
       // then
-      expect(result).toBe('8/3/2020 12:00:00.000AM');
+      expect(result).toBe('2020-08-03T00:00:00.000Z');
     });
   });
 
@@ -100,7 +100,7 @@ describe('Utils', () => {
         const output = await getStartDateTime();
 
         // then
-        expect(output).toBe('1/12/2021 10:15:13.000AM');
+        expect(output).toBe('2021-01-12T10:15:13.000Z');
       });
     });
 
@@ -119,7 +119,7 @@ describe('Utils', () => {
         const output = await getStartDateTime();
 
         // then
-        expect(output).toBe('4/1/2021 02:25:11.000PM');
+        expect(output).toBe('2021-04-01T14:25:11.000Z');
       });
     });
 
@@ -141,7 +141,7 @@ describe('Utils', () => {
         const output = await getStartDateTime();
 
         // then
-        expect(output).toBe('1/12/2021 10:15:13.000AM');
+        expect(output).toBe('2021-01-12T10:15:13.000Z');
       });
 
       it('should return lastUpdatedTime from non-eligible if most recent', async () => {
@@ -161,7 +161,7 @@ describe('Utils', () => {
         const output = await getStartDateTime();
 
         // then
-        expect(output).toBe('4/1/2021 02:25:11.000PM');
+        expect(output).toBe('2021-04-01T14:25:11.000Z');
       });
     });
 
@@ -175,7 +175,7 @@ describe('Utils', () => {
       const output = await getStartDateTime();
 
       // then
-      expect(output).toBe('8/3/2020 12:00:00.000AM');
+      expect(output).toBe('2020-08-03T00:00:00.000Z');
     });
 
     it('should return yesterday if user defined start date is not defined and no valid date found', async () => {
@@ -188,7 +188,7 @@ describe('Utils', () => {
       const output = await getStartDateTime();
 
       // then
-      expect(output).toBe('8/4/2020 12:00:00.000AM');
+      expect(output).toBe('2020-08-04T04:00:00.000Z');
     });
   });
 });

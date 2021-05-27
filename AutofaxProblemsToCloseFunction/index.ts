@@ -1,7 +1,7 @@
 import { AzureFunction, Context } from '@azure/functions';
 import moment from 'moment-timezone';
 import { chunk, flatten } from 'lodash';
-import { getLastRunTimeUTC } from '../DataImportFunction/utils';
+import { getLastRunTimeISO } from '../DataImportFunction/utils';
 import { IProblemLogDTO, ProblemStatusEnum, ProblemStatusReasonEnum, ProblemTypesEnum } from '../types';
 import * as apiClient from '../services/api-client';
 
@@ -11,7 +11,7 @@ const AutofaxProblemsToClose: AzureFunction = async function (context: Context, 
 
   const userDefinedStartTime = context.bindingData && context.bindingData.myTimer ? context.bindingData.myTimer : null;
   const lastRunTime = myTimer && myTimer.scheduleStatus ? myTimer.scheduleStatus.last : null;
-  const lastRunTimeInUTC = getLastRunTimeUTC(userDefinedStartTime || lastRunTime);
+  const lastRunTimeInUTC = getLastRunTimeISO(userDefinedStartTime || lastRunTime);
 
   try {
     context.log.info('Fetching items updated after: ', lastRunTimeInUTC);
@@ -32,7 +32,7 @@ const AutofaxProblemsToClose: AzureFunction = async function (context: Context, 
       }
 
       const now = moment.utc().toISOString();
-      const timeCreated = moment(problem.timeCreated, 'YYYY-MM-DD HH:mm:ss Z');
+      const timeCreated = moment(problem.timeCreated);
 
       // Step 2 : check if problems were created less than 5 days ago
       if (Math.abs(timeCreated.diff(now, 'days')) < 5) {

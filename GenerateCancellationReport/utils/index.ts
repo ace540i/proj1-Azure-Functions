@@ -6,7 +6,7 @@ import { HLabCancelData, IFacilityDetails } from '../../types';
 import { CancellationReportGroup, CancellationReportGroupItem, PdfCancellationReportData } from '../types';
 
 export const getStartDate = (): string => {
-  return moment.utc().subtract('1', 'day').format('M/D/YYYY hh:mm:ssA');
+  return moment.utc().subtract('1', 'day').toISOString();
 };
 
 export const processFacilityGroup = async (context: Context, cancelDataItems: HLabCancelData[]): Promise<void> => {
