@@ -23,7 +23,7 @@ describe('RR Data Import function', () => {
 
     busSpy.mockReset();
     jest.spyOn(parseResults, 'parseResults');
-    jest.spyOn(apiProxy, 'fetchNewItemsFromRepository').mockResolvedValue([]);
+    jest.spyOn(apiProxy, 'processNewItemsFromRepository').mockResolvedValue([]);
     jest.spyOn(parseResults, 'parseResults').mockResolvedValue({
       canceledTests: [],
       eligibleTests: [],

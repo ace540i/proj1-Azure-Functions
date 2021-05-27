@@ -1,6 +1,7 @@
 import { Context } from '@azure/functions';
+import { partial } from 'lodash';
 import { ResultDataDTO } from '../../types';
-import { fetchNewItemsFromRepository } from '../../services/api-ords';
+import { processNewItemsFromRepository } from '../../services/api-ords';
 import { parseResults } from './parse-results';
 import loadingRules from '../rules/loading-rules.json';
 import { ILoadingRule } from '../types';
@@ -14,13 +15,14 @@ export const pullAndProcessDataFromRR = async (
   type: 'covid' | 'non-covid',
   context: Context,
 ): Promise<void> => {
-  // First step: get last updated items from RR
-  let results: ResultDataDTO[] = [];
   try {
     context.log.info('Fetching items updated after: ', startDate);
-    results = await fetchNewItemsFromRepository<ResultDataDTO>({
+
+    await processNewItemsFromRepository<ResultDataDTO>({
       subRoute: ordsRoute,
+      fromTime: startDate,
       context,
+      callback: (results, context) => sendToServiceBusCallback(results, context, type),
       queryParams: JSON.stringify({
         last_updated_date: { $gte: { $date: startDate } },
       }),
@@ -30,7 +32,13 @@ export const pullAndProcessDataFromRR = async (
     context.log.error(e.message);
     throw e;
   }
+};
 
+const sendToServiceBusCallback = async (
+  results: ResultDataDTO[],
+  context: Context,
+  type: 'covid' | 'non-covid',
+): Promise<void> => {
   context.log.info('Found following number of test results: ', results.length);
 
   for (const result of results) {

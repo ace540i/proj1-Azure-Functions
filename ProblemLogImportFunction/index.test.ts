@@ -47,7 +47,7 @@ describe('Function: Problem Log Import', () => {
   jest.mock('process');
 
   const spyApi = {
-    fetchNewItemsFromRepository: jest.spyOn(apiProxy, 'fetchNewItemsFromRepository'),
+    fetchNewItemsFromRepository: jest.spyOn(apiProxy, 'processNewItemsFromRepository'),
     fetchAllLookupItems: jest.spyOn(apiClient, 'fetchAllLookupItems'),
     getLastUpdatedProblem: jest.spyOn(apiClient, 'getLastUpdatedProblem'),
   };

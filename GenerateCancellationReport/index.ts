@@ -2,7 +2,7 @@ import { AzureFunction, Context } from '@azure/functions';
 import { groupBy } from 'lodash';
 import { getStartDate, processFacilityGroup } from './utils';
 import { HLabCancelData } from '../types';
-import { fetchNewItemsFromRepository } from '../services/api-ords';
+import { processNewItemsFromRepository } from '../services/api-ords';
 
 const generateCancellationReport: AzureFunction = async function (context: Context): Promise<void> {
   const timeStamp = new Date().toISOString();
@@ -11,16 +11,19 @@ const generateCancellationReport: AzureFunction = async function (context: Conte
   const fromTime = getStartDate();
   context.log.info('Fetching cancellation data using start date: ', fromTime);
 
-  const hlabCancelDataItems: HLabCancelData[] = await fetchNewItemsFromRepository<HLabCancelData>({
+  await processNewItemsFromRepository<HLabCancelData>({
     subRoute: 'hlab_cancel_data',
     fromTime,
     context,
+    callback: sendToServiceBusCallback,
     queryParams: JSON.stringify({
       queue_name: { $eq: 'RPT' },
       last_updated_date: { $gte: { $date: fromTime } },
     }),
   });
+};
 
+const sendToServiceBusCallback = async (hlabCancelDataItems: HLabCancelData[], context: Context): Promise<void> => {
   if (!hlabCancelDataItems || !hlabCancelDataItems.length) {
     context.log.info('No item found.');
     return;
