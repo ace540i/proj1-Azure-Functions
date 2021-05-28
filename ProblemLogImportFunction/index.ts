@@ -5,7 +5,7 @@ import { sendToServiceBusTopic } from '../utils/serviceBus';
 import { fetchAllLookupItems, getLastUpdatedProblem } from '../services/api-client';
 import { enumValueToIndex } from '../utils/enumArray';
 import { fetchNewItemsFromRepository } from '../services/api-ords';
-import { getYesterdayISO } from '../utils/dates';
+import { getHubDefaultDateISO } from '../utils/dates';
 import { formatStartDateTimeISO } from '../DataImportFunction/utils';
 
 const problemLogDataImporter: AzureFunction = async function (context: Context): Promise<void> {
@@ -16,7 +16,7 @@ const problemLogDataImporter: AzureFunction = async function (context: Context):
   let problems: IProblemHubDataDTO[] = [];
   try {
     const problem = await getLastUpdatedProblem();
-    const computedStartTime = !problem ? getYesterdayISO() : formatStartDateTimeISO(problem.hubLastUpdateTime);
+    const computedStartTime = !problem ? getHubDefaultDateISO() : formatStartDateTimeISO(problem.hubLastUpdateTime);
 
     context.log.info('Fetching items updated after: ', computedStartTime);
     problems = await fetchNewItemsFromRepository<IProblemHubDataDTO>({

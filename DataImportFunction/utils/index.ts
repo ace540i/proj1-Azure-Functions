@@ -1,6 +1,6 @@
 import moment from 'moment-timezone';
 import { getLastUpdatedTestResult, getLastUpdatedNonEligibleTest } from '../../services/api-client';
-import { getYesterdayISO } from '../../utils/dates';
+import { getHubDefaultDateISO } from '../../utils/dates';
 
 export const getLastRunTimeISO = (lastExecutionTime: string | null, frequencyInMinutes = 5): string => {
   const m = lastExecutionTime ? moment(lastExecutionTime) : moment().subtract(frequencyInMinutes, 'minutes');
@@ -27,10 +27,6 @@ export const getSubtractedDateTimeISO = (frequencyInHours?: number): string => {
 };
 
 export const getStartDateTime = async (): Promise<string> => {
-  const hubFetchStartHour = Number(process.env.HUB_FETCH_START_HOUR);
-  const defaultDate =
-    hubFetchStartHour && !isNaN(hubFetchStartHour) ? getSubtractedDateTimeISO(hubFetchStartHour) : getYesterdayISO();
-
   try {
     const [latestTestResult, latestNonEligible] = await Promise.all([
       getLastUpdatedTestResult(),
@@ -38,7 +34,7 @@ export const getStartDateTime = async (): Promise<string> => {
     ]);
 
     if (!latestTestResult && !latestNonEligible) {
-      return defaultDate;
+      return getHubDefaultDateISO();
     }
 
     return formatStartDateTimeISO(
@@ -48,7 +44,7 @@ export const getStartDateTime = async (): Promise<string> => {
       ),
     );
   } catch (e) {
-    return defaultDate;
+    return getHubDefaultDateISO();
   }
 };
 
