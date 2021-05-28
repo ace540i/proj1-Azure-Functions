@@ -85,7 +85,7 @@ const getAllItems = async <T extends Dictionary<any>>(params: FetchParams<T>, co
     response = await axiosInstance.get(url);
 
     const items = map(response.data.items, (item) => {
-      return mapKeys(item, (value, key) => camelCase(key));
+      return mapKeys(item, (_, key) => camelCase(key.toLowerCase()));
     }) as T[];
 
     if (callback) {

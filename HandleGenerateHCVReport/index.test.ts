@@ -1,7 +1,6 @@
 import { Context } from '@azure/functions';
 import { mock } from 'jest-mock-extended';
 import * as apiClient from '../services/api-client';
-import { ICreateSummaryPdf } from '../types';
 import generateHCVReport from './index';
 
 describe('Function: Handle Generate HCV PDF', () => {
