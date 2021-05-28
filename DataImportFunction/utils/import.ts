@@ -32,7 +32,7 @@ export const pullAndProcessDataFromRR = async (
   }
 };
 
-const sendToServiceBusCallback = async (
+export const sendToServiceBusCallback = async (
   results: ResultDataDTO[],
   context: Context,
   type: 'covid' | 'non-covid',

@@ -2,7 +2,8 @@ import { Context } from '@azure/functions';
 import dataImporter from './index';
 import * as serviceBus from '../utils/serviceBus';
 import * as parseResults from './utils/parse-results';
-import * as apiProxy from '../services/api-ords';
+import * as apiOrds from '../services/api-ords';
+import * as utils from './utils';
 import { ResultDataDTO } from '../types';
 
 describe('RR Data Import function', () => {
@@ -13,17 +14,22 @@ describe('RR Data Import function', () => {
     },
   } as unknown) as Context;
 
+  const mockApi = {
+    getStartDateTime: jest.spyOn(utils, 'getStartDateTime').mockResolvedValue('2020-01-01T12:00:00.000Z'),
+  };
+
   const busSpy = jest.spyOn(serviceBus, 'sendToServiceBusTopic').mockResolvedValue(null);
 
   process.env.NON_ELIGIBLE_TEST_TOPIC = 'sbt-noneligible-test';
   process.env.CORRECTED_RESULT_TOPIC = 'sbt-corrected-result';
 
-  it(' should send corrected results to appropriate topic', async () => {
+  it('should send corrected results to appropriate topic', async () => {
     // given
-
     busSpy.mockReset();
-    jest.spyOn(parseResults, 'parseResults');
-    jest.spyOn(apiProxy, 'processNewItemsFromRepository').mockResolvedValue([]);
+    const mock: any = {
+      get: () => Promise.resolve({ data: { items: [], hasMore: false } }),
+    };
+    jest.spyOn(apiOrds, 'getAxiosInstance').mockReturnValue(mock);
     jest.spyOn(parseResults, 'parseResults').mockResolvedValue({
       canceledTests: [],
       eligibleTests: [],
@@ -56,6 +62,7 @@ describe('RR Data Import function', () => {
 
     // then
 
+    expect(mockApi.getStartDateTime).toHaveBeenCalled();
     expect(busSpy).toHaveBeenCalledWith('sbt-corrected-result', [
       {
         requisitionId: 'REQ-54321',

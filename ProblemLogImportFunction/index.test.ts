@@ -1,8 +1,8 @@
 import { Context } from '@azure/functions';
 import { omit } from 'lodash';
 import * as apiClient from '../services/api-client';
-import * as apiProxy from '../services/api-ords';
 import * as serviceBus from '../utils/serviceBus';
+import * as apiOrds from '../services/api-ords';
 import problemLogDataImporter from './index';
 import { IProblemHubDataDTO, IProblemLogDTO, IProblemTypeLookup, IProblemTypeLookupInfo } from '../types';
 
@@ -47,7 +47,6 @@ describe('Function: Problem Log Import', () => {
   jest.mock('process');
 
   const spyApi = {
-    processNewItemsFromRepository: jest.spyOn(apiProxy, 'processNewItemsFromRepository'),
     fetchAllLookupItems: jest.spyOn(apiClient, 'fetchAllLookupItems'),
     getLastUpdatedProblem: jest.spyOn(apiClient, 'getLastUpdatedProblem'),
   };
@@ -56,18 +55,25 @@ describe('Function: Problem Log Import', () => {
     sendToServiceBusTopic: jest.spyOn(serviceBus, 'sendToServiceBusTopic').mockResolvedValue(null),
   };
 
+  const spyOrds = {
+    getAxiosInstance: jest.spyOn(apiOrds, 'getAxiosInstance'),
+  };
+
   beforeEach(() => {
-    spyApi.processNewItemsFromRepository.mockReset();
     spyApi.fetchAllLookupItems.mockReset();
     spyApi.getLastUpdatedProblem.mockReset();
     spyBus.sendToServiceBusTopic.mockReset();
+    spyOrds.getAxiosInstance.mockReset();
   });
 
   describe('If problem is eligible', () => {
     it('should send it to eligible service bus', async () => {
       // given
       process.env.ELIGIBLE_PROBLEM_TOPIC = 'sbt-eligible-problem';
-      spyApi.processNewItemsFromRepository.mockResolvedValue([problemItem]);
+      const mock: any = {
+        get: () => Promise.resolve({ data: { items: [problemItem], hasMore: false } }),
+      };
+      spyOrds.getAxiosInstance.mockReturnValue(mock);
       spyApi.fetchAllLookupItems.mockResolvedValue([lookup]);
       spyApi.getLastUpdatedProblem.mockResolvedValue({} as IProblemLogDTO);
       const lookupItem: IProblemTypeLookupInfo = omit(lookup, 'id', 'problemType', 'problemTypeName');
@@ -80,6 +86,7 @@ describe('Function: Problem Log Import', () => {
       await problemLogDataImporter(context, payload);
 
       // then
+      expect(spyOrds.getAxiosInstance).toHaveBeenCalledTimes(1);
       expect(spyApi.fetchAllLookupItems).toHaveBeenCalledTimes(1);
       expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledTimes(1);
       expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledWith('sbt-eligible-problem', {
@@ -91,7 +98,11 @@ describe('Function: Problem Log Import', () => {
       it('should send it to non eligible service bus', async () => {
         // given
         process.env.NON_ELIGIBLE_PROBLEM_TOPIC = 'sbt-noneligible-problem';
-        spyApi.processNewItemsFromRepository.mockResolvedValue([{ ...problemItem, problemTypeCode: 'BAD_CODE' }]);
+        const mock: any = {
+          get: () =>
+            Promise.resolve({ data: { items: [{ ...problemItem, problemTypeCode: 'BAD_CODE' }], hasMore: false } }),
+        };
+        jest.spyOn(apiOrds, 'getAxiosInstance').mockReturnValue(mock);
         spyApi.fetchAllLookupItems.mockResolvedValue([lookup]);
         spyApi.getLastUpdatedProblem.mockResolvedValue({} as IProblemLogDTO);
 
@@ -103,6 +114,7 @@ describe('Function: Problem Log Import', () => {
         await problemLogDataImporter(context, payload);
 
         // then
+        expect(spyOrds.getAxiosInstance).toHaveBeenCalledTimes(1);
         expect(spyApi.fetchAllLookupItems).toHaveBeenCalledTimes(1);
         expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledTimes(1);
         expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledWith('sbt-noneligible-problem', {

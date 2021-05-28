@@ -33,7 +33,7 @@ export const processNewItemsFromRepository = async <T>(params: FetchParams<T>): 
   }
 };
 
-const getAxiosInstance = () => {
+export const getAxiosInstance = (): AxiosInstance => {
   // Headers used by default by postman that slightly increase the performance
   const headers: Record<string, string> = {
     'Accept-Encoding': 'gzip, deflate, br',
@@ -85,7 +85,7 @@ const getAllItems = async <T extends Dictionary<any>>(params: FetchParams<T>, co
     response = await axiosInstance.get(url);
 
     const items = map(response.data.items, (item) => {
-      return mapKeys(item, (value, key) => camelCase(key.toLowerCase()));
+      return mapKeys(item, (value, key) => camelCase(key));
     }) as T[];
 
     if (callback) {
