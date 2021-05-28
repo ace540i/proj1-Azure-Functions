@@ -35,7 +35,7 @@ describe('Function: Handle Generate HCV PDF', () => {
     // given
     const spy = {
       getUnReportedHCVAlerts: jest.spyOn(apiClient, 'getUnReportedHCVAlerts').mockResolvedValue(facAlerts),
-      generateHCVPdf: jest.spyOn(apiClient, 'generateHCVPdf'),
+      generateHCVPdf: jest.spyOn(apiClient, 'generateHCVPdf').mockResolvedValue(true),
       loggerInfo: jest.spyOn(context.log, 'info'),
     };
 
