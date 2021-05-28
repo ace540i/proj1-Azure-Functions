@@ -3,38 +3,37 @@ import moment from 'moment-timezone';
 import https from 'https';
 import qs from 'querystring';
 import { Context } from '@azure/functions';
-import { camelCase, map, mapKeys, flatten } from 'lodash';
+import { camelCase, map, mapKeys, Dictionary } from 'lodash';
 import { ORDSResponse } from '../types';
 
 /**
  * @interface FetchParams
  * @prop {string?} queryParams - Must be a stringified JSON Object
+ * @prop {object?} callback - Defines an callback function which is triggered on every ORDS iterations
  */
-export interface FetchParams {
+export interface FetchParams<T> {
   subRoute: string;
-  fromTime?: string;
-  queryParams?: string;
   context: Context;
+  queryParams?: string;
+  callback?: (items: T[], context: Context) => Promise<void>;
 }
 
-export const fetchNewItemsFromRepository = async <T>(params: FetchParams): Promise<T[]> => {
+export const processNewItemsFromRepository = async <T>(params: FetchParams<T>): Promise<T[]> => {
   const { subRoute, context } = params;
   try {
     context.log.info('Starting ORDS fetch at:', moment().toISOString());
-    const items = await getAllPages(params);
-    const list = map(items, (item) => {
-      return mapKeys(item, (value, key) => camelCase(key.toLowerCase()));
-    });
-    context.log.info('Finished ORDS fetch at:', moment().toISOString());
-    context.log.info(`Fetched ${items.length} number of records:`);
+    const list = await getAllItems(params, context);
+    context.log.info(`Fetched total of ${list.length} number of records`);
+    context.log.info('Finished ORDS fetch at:', moment().format('M/D/YYYY hh:mm:ssA'));
 
-    return list as T[];
+    // still return the full list of items in case the `callback` object is not provided
+    return list;
   } catch (e) {
     throw new Error(`ORDS Error for ${subRoute}: ${e.message}`);
   }
 };
 
-const getAxiosInstance = () => {
+export const getAxiosInstance = (): AxiosInstance => {
   // Headers used by default by postman that slightly increase the performance
   const headers: Record<string, string> = {
     'Accept-Encoding': 'gzip, deflate, br',
@@ -70,10 +69,10 @@ const getAxiosInstance = () => {
   return instance;
 };
 
-const getAllPages = async (params: FetchParams) => {
-  const { subRoute, queryParams } = params;
+const getAllItems = async <T extends Dictionary<any>>(params: FetchParams<T>, context: Context): Promise<T[]> => {
+  const { subRoute, callback, queryParams } = params;
   const axiosInstance = getAxiosInstance();
-  const items = [];
+  let finalList: T[] = [];
   const limit = 1000;
   const q = queryParams ? `&${qs.stringify({ q: queryParams })}` : '';
   let offset = 0;
@@ -82,10 +81,25 @@ const getAllPages = async (params: FetchParams) => {
   let response: { data: ORDSResponse };
   do {
     url = `${process.env.ORDS_BASE_URL}/${subRoute}?limit=${limit}&offset=${offset}${q}`;
+
     response = await axiosInstance.get(url);
-    items.push(response.data.items);
+
+    const items = map(response.data.items, (item) => {
+      return mapKeys(item, (_, key) => camelCase(key.toLowerCase()));
+    }) as T[];
+
+    if (callback) {
+      context.log.info(`Fetched ${items.length} number of records`);
+      context.log.info(`Executing import function...`);
+
+      await callback(items, context);
+
+      context.log.info(`Continuing ORDS fetch at:', moment().format('M/D/YYYY hh:mm:ssA`);
+    }
+
     offset += limit;
+    finalList = [...finalList, ...items];
   } while (response.data.hasMore);
 
-  return flatten(items);
+  return finalList;
 };

@@ -1,7 +1,7 @@
 import { AzureFunction, Context } from '@azure/functions';
 import { groupBy, uniq } from 'lodash';
 import * as apiClient from '../services/api-client';
-import { IAlertDTO, ICreateSummaryPdf } from '../types';
+import { ICreateSummaryPdf } from '../types';
 
 const generateHCVReport: AzureFunction = async function (context: Context): Promise<void> {
   const timeStamp = new Date().toISOString();
@@ -18,7 +18,7 @@ const generateHCVReport: AzureFunction = async function (context: Context): Prom
 
   context.log.info(`Fetched ${alerts.length} items in ${Object.keys(hcvAlertsByFacility).length} HCV alerts.`);
 
-  Object.entries(hcvAlertsByFacility).forEach(async (entry) => {
+  for (const entry of Object.entries(hcvAlertsByFacility)) {
     const [hlabNum, values] = entry;
 
     const pdf: ICreateSummaryPdf = {
@@ -28,11 +28,12 @@ const generateHCVReport: AzureFunction = async function (context: Context): Prom
 
     if (!pdf.alerts.length) {
       context.log.info('No HCV Summary PDF to create');
-    } else {
-      context.log.info('Create HCV Summary PDF:', hlabNum, pdf);
-      await apiClient.generateHCVPdf(pdf);
+      continue;
     }
-  });
+
+    context.log.info('Create HCV Summary PDF:', hlabNum, pdf);
+    await apiClient.generateHCVPdf(pdf);
+  }
 };
 
 export default generateHCVReport;

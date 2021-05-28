@@ -1,32 +1,75 @@
 import { Context } from '@azure/functions';
 import { omit } from 'lodash';
 import * as apiClient from '../services/api-client';
-import * as apiProxy from '../services/api-ords';
 import * as serviceBus from '../utils/serviceBus';
+import * as apiOrds from '../services/api-ords';
 import problemLogDataImporter from './index';
 import { IProblemHubDataDTO, IProblemLogDTO, IProblemTypeLookup, IProblemTypeLookupInfo } from '../types';
 
 describe('Function: Problem Log Import', () => {
-  const problemItem = {
+  const problemItem: IProblemHubDataDTO = {
     requisitionId: '03110XM',
     accessionNumber: '600300999',
     patientId: '8000011111',
-    patientName: 'John Doe',
+    patientName: 'DOE, JOHN',
     modalityCode: 'HE',
     patientType: 'ES',
     problemTypeCode: 'DDOV',
     problemTypeName: 'Problem Name',
     orderTestCode: '200',
     orderTestName: 'Culture, Blood-2nd Set',
-    testComment: 'No',
+    testComment: 'NO',
     hlabFacilityNum: 'B121737',
     labLocation: 'E',
     problemTypeComment: 'Lavender',
     collectionDate: '2018-09-11T00:00:00',
-    problemStartDate: '2018-09-11T14:12:27',
+    problemStartDate: '2018-09-11T14:12:27.000Z',
     enteredBy: 'Johanne Doe',
-    lastUpdatedDate: '2020-11-13T14:52:26.865427',
-  } as IProblemHubDataDTO;
+    lastUpdatedDate: '2020-11-13T01:00:00.000Z',
+    labFk: 5,
+    hmptQueueType: null,
+    createdBy: 'test',
+    createdDate: '2020-11-30T00:00:00.000Z',
+    historicalComment: null,
+    lastUpdatedBy: 'test',
+    patientDob: null,
+    problemLogDataPk: 54953,
+    zom149: null,
+    sessionId: 1234567,
+    sourceLabSystem: 'HLAB',
+  };
+
+  const problemFromOrdsItem: Record<string, string | number | boolean> = {
+    problem_log_data_pk: 54953,
+    requisition_id: '03110XM',
+    accession_number: '600300999',
+    hlab_facility_num: 'B121737',
+    collection_date: '2018-09-11T00:00:00',
+    patient_id: '8000011111',
+    patient_dob: null,
+    patient_name: 'DOE, JOHN',
+    patient_type: 'ES',
+    modality_code: 'HE',
+    order_test_code: '200',
+    order_test_name: 'Culture, Blood-2nd Set',
+    problem_type_code: 'DDOV',
+    problem_type_name: 'Problem Name',
+    problem_start_date: '2018-09-11T14:12:27.000Z',
+    entered_by: 'Johanne Doe',
+    problem_type_comment: 'Lavender',
+    test_comment: 'NO',
+    historical_comment: null,
+    hmpt_queue_type: null,
+    lab_fk: 5,
+    lab_location: 'E',
+    zom149: null,
+    source_lab_system: 'HLAB',
+    session_id: 1234567,
+    created_date: '2020-11-30T00:00:00.000Z',
+    created_by: 'test',
+    last_updated_date: '2020-11-13T01:00:00.000Z',
+    last_updated_by: 'test',
+  };
 
   const lookup: IProblemTypeLookup = {
     id: 1,
@@ -47,7 +90,6 @@ describe('Function: Problem Log Import', () => {
   jest.mock('process');
 
   const spyApi = {
-    fetchNewItemsFromRepository: jest.spyOn(apiProxy, 'fetchNewItemsFromRepository'),
     fetchAllLookupItems: jest.spyOn(apiClient, 'fetchAllLookupItems'),
     getLastUpdatedProblem: jest.spyOn(apiClient, 'getLastUpdatedProblem'),
   };
@@ -56,18 +98,25 @@ describe('Function: Problem Log Import', () => {
     sendToServiceBusTopic: jest.spyOn(serviceBus, 'sendToServiceBusTopic').mockResolvedValue(null),
   };
 
+  const spyOrds = {
+    getAxiosInstance: jest.spyOn(apiOrds, 'getAxiosInstance'),
+  };
+
   beforeEach(() => {
-    spyApi.fetchNewItemsFromRepository.mockReset();
     spyApi.fetchAllLookupItems.mockReset();
     spyApi.getLastUpdatedProblem.mockReset();
     spyBus.sendToServiceBusTopic.mockReset();
+    spyOrds.getAxiosInstance.mockReset();
   });
 
   describe('If problem is eligible', () => {
     it('should send it to eligible service bus', async () => {
       // given
       process.env.ELIGIBLE_PROBLEM_TOPIC = 'sbt-eligible-problem';
-      spyApi.fetchNewItemsFromRepository.mockResolvedValue([problemItem]);
+      const mock: any = {
+        get: () => Promise.resolve({ data: { items: [problemFromOrdsItem], hasMore: false } }),
+      };
+      spyOrds.getAxiosInstance.mockReturnValue(mock);
       spyApi.fetchAllLookupItems.mockResolvedValue([lookup]);
       spyApi.getLastUpdatedProblem.mockResolvedValue({} as IProblemLogDTO);
       const lookupItem: IProblemTypeLookupInfo = omit(lookup, 'id', 'problemType', 'problemTypeName');
@@ -80,6 +129,7 @@ describe('Function: Problem Log Import', () => {
       await problemLogDataImporter(context, payload);
 
       // then
+      expect(spyOrds.getAxiosInstance).toHaveBeenCalledTimes(1);
       expect(spyApi.fetchAllLookupItems).toHaveBeenCalledTimes(1);
       expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledTimes(1);
       expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledWith('sbt-eligible-problem', {
@@ -91,7 +141,13 @@ describe('Function: Problem Log Import', () => {
       it('should send it to non eligible service bus', async () => {
         // given
         process.env.NON_ELIGIBLE_PROBLEM_TOPIC = 'sbt-noneligible-problem';
-        spyApi.fetchNewItemsFromRepository.mockResolvedValue([{ ...problemItem, problemTypeCode: 'BAD_CODE' }]);
+        const mock: any = {
+          get: () =>
+            Promise.resolve({
+              data: { items: [{ ...problemFromOrdsItem, problem_type_code: 'BAD_CODE' }], hasMore: false },
+            }),
+        };
+        jest.spyOn(apiOrds, 'getAxiosInstance').mockReturnValue(mock);
         spyApi.fetchAllLookupItems.mockResolvedValue([lookup]);
         spyApi.getLastUpdatedProblem.mockResolvedValue({} as IProblemLogDTO);
 
@@ -103,6 +159,7 @@ describe('Function: Problem Log Import', () => {
         await problemLogDataImporter(context, payload);
 
         // then
+        expect(spyOrds.getAxiosInstance).toHaveBeenCalledTimes(1);
         expect(spyApi.fetchAllLookupItems).toHaveBeenCalledTimes(1);
         expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledTimes(1);
         expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledWith('sbt-noneligible-problem', {

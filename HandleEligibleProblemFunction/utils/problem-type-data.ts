@@ -1,7 +1,7 @@
 import { uniq, trim } from 'lodash';
 import { Context } from '@azure/functions';
 import { ECMPDProblemData, IProblemHubDataDTO, MCCProblemData, MPDProblemData } from '../../types';
-import { fetchNewItemsFromRepository } from '../../services/api-ords';
+import { processNewItemsFromRepository } from '../../services/api-ords';
 
 export const getProblemTypeData = (problem: IProblemHubDataDTO, context: Context): Promise<string | null> => {
   if (problem.problemTypeCode === 'ECMPD') {
@@ -19,7 +19,7 @@ export const getProblemTypeData = (problem: IProblemHubDataDTO, context: Context
 
 const getDataForECMPD = async (problem: IProblemHubDataDTO, context: Context): Promise<string> => {
   const codes: string[] = getECMPDCodes(problem.testComment);
-  const problemCodeItems: ECMPDProblemData[] = await fetchNewItemsFromRepository<ECMPDProblemData>({
+  const problemCodeItems: ECMPDProblemData[] = await processNewItemsFromRepository<ECMPDProblemData>({
     subRoute: 'problem_log_ecmpd_codes',
     context,
   });
@@ -36,7 +36,7 @@ const getDataForECMPD = async (problem: IProblemHubDataDTO, context: Context): P
 };
 
 const getDataForMPD = async (problem: IProblemHubDataDTO, context: Context): Promise<string> => {
-  const mdpDataItems: MPDProblemData[] = await fetchNewItemsFromRepository<MPDProblemData>({
+  const mdpDataItems: MPDProblemData[] = await processNewItemsFromRepository<MPDProblemData>({
     subRoute: 'problem_log_mpd_data',
     context,
   });
@@ -52,7 +52,7 @@ const getDataForMPD = async (problem: IProblemHubDataDTO, context: Context): Pro
 };
 
 const getDataForMCC = async (problem: IProblemHubDataDTO, context: Context): Promise<string> => {
-  const mccDataItems: MCCProblemData[] = await fetchNewItemsFromRepository<MCCProblemData>({
+  const mccDataItems: MCCProblemData[] = await processNewItemsFromRepository<MCCProblemData>({
     subRoute: 'problem_log_mcc_codes',
     context,
   });
