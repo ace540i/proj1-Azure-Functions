@@ -8,7 +8,7 @@ import { groupResults } from './group-results';
 import { sendBatchToServiceBus, sendCanceledToServiceBus } from '../../utils/serviceBus';
 import { logLoadingRulesResults } from '../../TierClassificationFunction/utils/logger';
 
-export const pullAndProcessDataFromRR = async (
+export const pullAndProcessDataFromORDS = async (
   ordsRoute: string,
   startDate: string,
   type: 'covid' | 'non-covid',

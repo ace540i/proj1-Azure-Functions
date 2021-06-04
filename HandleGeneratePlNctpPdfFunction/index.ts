@@ -10,7 +10,7 @@ const generatePlNctpPdf: AzureFunction = async function (context: Context): Prom
   const queue = process.env.PL_REPORT_NCTP_QUEUE;
   const queueMessages = await getQueueMessages<{ id: number }>(queue);
 
-  const { pdfIds, doneIds } = await groupProblemIds(queueMessages);
+  const { pdfIds, doneIds } = await groupProblemIds(context, queueMessages);
 
   if (doneIds.length > 0) {
     context.log.info('Move problems to done status (will not be included in report)', doneIds);

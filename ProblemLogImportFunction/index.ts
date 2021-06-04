@@ -1,5 +1,5 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { IProblemHubDataDTO } from '../types';
+import { IProblemHubDataDTO, ORDSRouteEnum } from '../types';
 import { getLastUpdatedProblem } from '../services/api-client';
 import { processNewItemsFromRepository } from '../services/api-ords';
 import { getHubDefaultDateISO } from '../utils/dates';
@@ -18,7 +18,7 @@ const problemLogDataImporter: AzureFunction = async function (context: Context):
     // Step 1 : get last updated items from RR oracle DB
 
     await processNewItemsFromRepository<IProblemHubDataDTO>({
-      subRoute: 'problem_log_data',
+      subRoute: ORDSRouteEnum.PROBLEM_LOG_DATA,
       callback: sendToServiceBusCallback,
       context,
       queryParams: JSON.stringify({

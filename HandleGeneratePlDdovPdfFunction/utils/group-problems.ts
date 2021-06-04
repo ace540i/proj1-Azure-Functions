@@ -1,8 +1,11 @@
-import { IProblemLogDTO, ProblemStatusEnum } from '../../types';
+import { Context } from '@azure/functions';
+import { IProblemLogDTO, ORDSRouteEnum, ProblemStatusEnum, IProblemDetailsDataDTO } from '../../types';
 import * as apiClient from '../../services/api-client';
+import { processNewItemsFromRepository } from '../../services/api-ords';
 
 // Rule stated in https://dev.azure.com/SpectraLabs/PLAC/_wiki/wikis/PLAC.wiki/111/Auto-Resolve-Workflow
 export const groupProblemIds = async (
+  context: Context,
   queueMessages: { id: number }[],
 ): Promise<{ pdfIds: number[]; doneIds: number[] }> => {
   const pdfIds: number[] = [];
@@ -19,14 +22,23 @@ export const groupProblemIds = async (
       continue;
     }
 
-    const problems = await apiClient.queryActiveProblems({ accessionNumber: problem.accessionNumber });
+    const problems: IProblemDetailsDataDTO[] = await processNewItemsFromRepository<IProblemDetailsDataDTO>({
+      subRoute: ORDSRouteEnum.PROBLEM_LOG_ORDER_DETAILS,
+      context,
+      queryParams: JSON.stringify({
+        requisition_id: problem.requisitionId,
+        accession_number: problem.accessionNumber,
+      }),
+    });
 
     if (problems.length === 1) {
       pdfIds.push(problem.id);
       continue;
     }
 
-    const shouldMoveToDoneStatus = problems.some((p) => p.collectionDateTime !== problem.collectionDateTime);
+    const shouldMoveToDoneStatus = problems.some(
+      (problemDetail) => problemDetail.collectionDateTime !== problem.collectionDateTime,
+    );
 
     if (shouldMoveToDoneStatus) {
       doneIds.push(problem.id);

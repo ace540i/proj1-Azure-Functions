@@ -37,7 +37,7 @@ describe('Function: Handle Generate PL NO Problem PDF', () => {
 
     await generatePlNoPdf(context);
 
-    expect(spy.groupProblemIds).toHaveBeenCalledWith([{ id: 123 }, { id: 456 }]);
+    expect(spy.groupProblemIds).toHaveBeenCalledWith(context, [{ id: 123 }, { id: 456 }]);
     expect(spy.patchProblemStatus).toHaveBeenCalledTimes(0);
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [123, 456], 'test', ProblemReportEnum.NO);
     expect(spy.getQueueMessages).toHaveBeenCalled();
@@ -62,7 +62,7 @@ describe('Function: Handle Generate PL NO Problem PDF', () => {
     await generatePlNoPdf(context);
 
     expect(spy.getQueueMessages).toHaveBeenCalled();
-    expect(spy.groupProblemIds).toHaveBeenCalledWith([{ id: 123 }, { id: 456 }]);
+    expect(spy.groupProblemIds).toHaveBeenCalledWith(context, [{ id: 123 }, { id: 456 }]);
     expect(spy.patchProblemStatus).toHaveBeenCalledWith({
       problemIds: [123, 456],
       problemStatus: ProblemStatusEnum.UPDATE,
@@ -90,7 +90,7 @@ describe('Function: Handle Generate PL NO Problem PDF', () => {
     await generatePlNoPdf(context);
 
     expect(spy.getQueueMessages).toHaveBeenCalled();
-    expect(spy.groupProblemIds).toHaveBeenCalledWith([]);
+    expect(spy.groupProblemIds).toHaveBeenCalledWith(context, []);
     expect(spy.patchProblemStatus).toHaveBeenCalledTimes(0);
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.NO);
     expect(spy.loggerInfo).toBeCalledTimes(1);

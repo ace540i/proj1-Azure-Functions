@@ -38,7 +38,7 @@ describe('Function: Handle Generate PL TNT PDF', () => {
     await generatePlTntPdf(context);
 
     expect(spy.getQueueMessages).toHaveBeenCalled();
-    expect(spy.groupProblemIds).toHaveBeenCalledWith([{ id: 123 }, { id: 456 }]);
+    expect(spy.groupProblemIds).toHaveBeenCalledWith(context, [{ id: 123 }, { id: 456 }]);
     expect(spy.patchProblemStatus).toHaveBeenCalledTimes(0);
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [123, 456], 'test', ProblemReportEnum.TNT);
     expect(spy.generatePlPdf).toHaveBeenCalledWith(pdf);
@@ -62,7 +62,7 @@ describe('Function: Handle Generate PL TNT PDF', () => {
     await generatePlTntPdf(context);
 
     expect(spy.getQueueMessages).toHaveBeenCalled();
-    expect(spy.groupProblemIds).toHaveBeenCalledWith([{ id: 123 }, { id: 456 }]);
+    expect(spy.groupProblemIds).toHaveBeenCalledWith(context, [{ id: 123 }, { id: 456 }]);
     expect(spy.patchProblemStatus).toHaveBeenCalledWith({
       problemIds: [123, 456],
       problemStatus: ProblemStatusEnum.DONE,
@@ -89,7 +89,7 @@ describe('Function: Handle Generate PL TNT PDF', () => {
     await generatePlTntPdf(context);
 
     expect(spy.getQueueMessages).toHaveBeenCalled();
-    expect(spy.groupProblemIds).toHaveBeenCalledWith([]);
+    expect(spy.groupProblemIds).toHaveBeenCalledWith(context, []);
     expect(spy.patchProblemStatus).toHaveBeenCalledTimes(0);
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.TNT);
     expect(spy.loggerInfo).toBeCalledTimes(1);

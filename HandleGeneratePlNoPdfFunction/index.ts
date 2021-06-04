@@ -10,7 +10,7 @@ const generatePlNoPdf: AzureFunction = async function (context: Context): Promis
   const queue = process.env.PL_REPORT_NO_QUEUE;
   const queueMessages = await getQueueMessages<{ id: number }>(queue);
 
-  const { pdfIds, updateIds } = await groupProblemIds(queueMessages);
+  const { pdfIds, updateIds } = await groupProblemIds(context, queueMessages);
 
   if (updateIds.length > 0) {
     context.log.info('Move problems to update status (will not be included in report)', updateIds);
