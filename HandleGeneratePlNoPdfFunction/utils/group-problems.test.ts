@@ -2,8 +2,7 @@ import { Context } from '@azure/functions';
 import * as apiClient from '../../services/api-client';
 import * as apiOrds from '../../services/api-ords';
 import { groupProblemIds } from './group-problems';
-import { IProblemLogDTO, ProblemStatusEnum } from '../../types';
-import { IProblemDetailsDataDTO } from '../../types/IProblemDetailsDataDTO';
+import { IProblemLogDTO, ProblemStatusEnum, IProblemDetailsDataDTO } from '../../types';
 
 describe('Method: groupProblemIds()', () => {
   const context: Context = ({

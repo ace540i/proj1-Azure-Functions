@@ -1,9 +1,7 @@
 import { Context } from '@azure/functions';
-import { IProblemLogDTO, ProblemStatusEnum } from '../../types';
+import { IProblemLogDTO, ProblemStatusEnum, ORDSRouteEnum, IProblemDetailsDataDTO } from '../../types';
 import * as apiClient from '../../services/api-client';
-import { IProblemDetailsDataDTO } from '../../types/IProblemDetailsDataDTO';
 import { processNewItemsFromRepository } from '../../services/api-ords';
-import { ORDSRouteEnum } from '../../types';
 
 // Rule stated in https://dev.azure.com/SpectraLabs/PLAC/_wiki/wikis/PLAC.wiki/111/Auto-Resolve-Workflow
 export const groupProblemIds = async (

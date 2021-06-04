@@ -1,7 +1,6 @@
 import { Context } from '@azure/functions';
-import { IProblemLogDTO, ORDSRouteEnum, ProblemStatusEnum } from '../../types';
+import { IProblemLogDTO, ORDSRouteEnum, ProblemStatusEnum, IProblemDetailsDataDTO } from '../../types';
 import * as apiClient from '../../services/api-client';
-import { IProblemDetailsDataDTO } from '../../types/IProblemDetailsDataDTO';
 import { processNewItemsFromRepository } from '../../services/api-ords';
 
 const prefixList = ['54', '24', '17', '27', '37', '57', '67', '77', '64'];

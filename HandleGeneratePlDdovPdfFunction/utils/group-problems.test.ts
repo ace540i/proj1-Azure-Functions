@@ -1,15 +1,16 @@
 import { Context } from '@azure/functions';
-import { mock } from 'jest-mock-extended';
 import * as apiClient from '../../services/api-client';
-import { groupProblemIds } from './group-problems';
-import { IProblemLogDTO, ProblemStatusEnum, ProblemTypesEnum } from '../../types';
 import * as apiOrds from '../../services/api-ords';
-import { IProblemDetailsDataDTO } from '../../types/IProblemDetailsDataDTO';
+import { groupProblemIds } from './group-problems';
+import { IProblemLogDTO, ProblemStatusEnum, ProblemTypesEnum, IProblemDetailsDataDTO } from '../../types';
 
 describe('Method: groupProblemIds()', () => {
-  const context = mock<Context>();
-  context.log.warn = jest.fn();
-  context.log.info = jest.fn();
+  const context: Context = ({
+    log: {
+      info: jest.fn(),
+      error: jest.fn(),
+    },
+  } as unknown) as Context;
 
   afterEach(() => {
     jest.clearAllMocks();
