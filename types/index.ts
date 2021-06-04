@@ -27,3 +27,4 @@ export * from './ResultStatusEnum';
 export * from './ResultDataDTO';
 export * from './Pdf';
 export * from './ORDSResponse';
+export * from './ORDSRouteEnum';

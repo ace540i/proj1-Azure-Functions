@@ -1,10 +1,14 @@
-import { IProblemLogDTO, ProblemStatusEnum } from '../../types';
+import { Context } from '@azure/functions';
+import { IProblemLogDTO, ORDSRouteEnum, ProblemStatusEnum } from '../../types';
 import * as apiClient from '../../services/api-client';
+import { IProblemDetailsDataDTO } from '../../types/IProblemDetailsDataDTO';
+import { processNewItemsFromRepository } from '../../services/api-ords';
 
 const prefixList = ['54', '24', '17', '27', '37', '57', '67', '77', '64'];
 
 // Rule stated in https://dev.azure.com/SpectraLabs/PLAC/_wiki/wikis/PLAC.wiki/111/Auto-Resolve-Workflow
 export const groupProblemIds = async (
+  context: Context,
   queueMessages: { id: number }[],
 ): Promise<{ pdfIds: number[]; doneIds: number[] }> => {
   const pdfIds: number[] = [];
@@ -28,7 +32,14 @@ export const groupProblemIds = async (
       continue;
     }
 
-    const problems = await apiClient.queryActiveProblems({ accessionNumber: problem.accessionNumber });
+    const problems: IProblemDetailsDataDTO[] = await processNewItemsFromRepository<IProblemDetailsDataDTO>({
+      subRoute: ORDSRouteEnum.PROBLEM_LOG_ORDER_DETAILS,
+      context,
+      queryParams: JSON.stringify({
+        requisition_id: problem.requisitionId,
+        accession_number: problem.accessionNumber,
+      }),
+    });
 
     if (problems.length === 1) {
       pdfIds.push(problem.id);
@@ -36,7 +47,7 @@ export const groupProblemIds = async (
     }
 
     const shouldBeMoveToDoneStatus = problems.some(
-      (p) => p.id !== problem.id && p.orderTestCode?.toLowerCase() !== 'tnt' && p?.orderTestCode.toLowerCase() !== 'cs',
+      (p) => p.orderTestCode?.toLowerCase() !== 'tnt' && p?.orderTestCode.toLowerCase() !== 'cs',
     );
 
     if (shouldBeMoveToDoneStatus) {

@@ -1,6 +1,7 @@
 import { AzureFunction, Context } from '@azure/functions';
 import { getStartDateTime } from './utils';
-import { pullAndProcessDataFromRR } from './utils/import';
+import { pullAndProcessDataFromORDS } from './utils/import';
+import { ORDSRouteEnum } from '../types';
 
 const dataImporter: AzureFunction = async function (context: Context): Promise<void> {
   const timeStamp = new Date().toISOString();
@@ -8,7 +9,7 @@ const dataImporter: AzureFunction = async function (context: Context): Promise<v
 
   const computedStartTime = await getStartDateTime();
 
-  await pullAndProcessDataFromRR('alert_call_data', computedStartTime, 'non-covid', context);
+  await pullAndProcessDataFromORDS(ORDSRouteEnum.ALERT_CALL_DATA, computedStartTime, 'non-covid', context);
 };
 
 export default dataImporter;
