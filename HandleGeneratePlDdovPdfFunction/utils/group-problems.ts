@@ -1,5 +1,5 @@
 import { Context } from '@azure/functions';
-import { IProblemLogDTO, ORDSRouteEnum, ProblemStatusEnum, IProblemDetailsDataDTO } from '../../types';
+import { IProblemLogDTO, ProblemStatusEnum, IProblemDetailsDataDTO } from '../../types';
 import * as apiClient from '../../services/api-client';
 import { processNewItemsFromRepository } from '../../services/api-ords';
 
@@ -23,7 +23,7 @@ export const groupProblemIds = async (
     }
 
     const problems: IProblemDetailsDataDTO[] = await processNewItemsFromRepository<IProblemDetailsDataDTO>({
-      subRoute: ORDSRouteEnum.PROBLEM_LOG_ORDER_DETAILS,
+      subRoute: process.env.ORDS_PROBLEM_LOG_ORDER_DETAILS_ENDPOINT,
       context,
       queryParams: JSON.stringify({
         requisition_id: problem.requisitionId,
