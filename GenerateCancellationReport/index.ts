@@ -1,7 +1,7 @@
 import { AzureFunction, Context } from '@azure/functions';
 import { groupBy } from 'lodash';
 import { getStartDate, processFacilityGroup } from './utils';
-import { HLabCancelData, ORDSRouteEnum } from '../types';
+import { HLabCancelData } from '../types';
 import { processNewItemsFromRepository } from '../services/api-ords';
 
 const generateCancellationReport: AzureFunction = async function (context: Context): Promise<void> {
@@ -12,7 +12,7 @@ const generateCancellationReport: AzureFunction = async function (context: Conte
   context.log.info('Fetching cancellation data using start date: ', fromTime);
 
   await processNewItemsFromRepository<HLabCancelData>({
-    subRoute: ORDSRouteEnum.HLAB_CANCEL_DATA,
+    subRoute: process.env.ORDS_HLAB_CANCEL_DATA_ENDPOINT,
     context,
     callback: sendToServiceBusCallback,
     queryParams: JSON.stringify({

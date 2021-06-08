@@ -36,7 +36,14 @@
     "ORDS_BASE_URL": "https://njoracdev02.spectraeastnj.com:8443/ords/hub/dw/",
     "ORDS_VERIFY_CERTIFICATE": true,
     "ORDS_USERNAME": "",
-    "ORDS_PASSWORD": ""
+    "ORDS_PASSWORD": "",
+    "ORDS_ALERT_CALL_DATA_ENDPOINT": "alert_call_data",
+    "ORDS_HLAB_CANCEL_DATA_ENDPOINT": "hlab_cancel_data",
+    "ORDS_PROBLEM_LOG_DATA_ENDPOINT": "problem_log_data",
+    "ORDS_PROBLEM_LOG_ORDER_DETAILS_ENDPOINT": "problem_log_order_detail",
+    "ORDS_PROBLEM_LOG_ECMPD_CODES_ENDPOINT": "problem_log_ecmpd_codes",
+    "ORDS_PROBLEM_LOG_MPD_DATA_ENDPOINT": "problem_log_mpd_data",
+    "ORDS_PROBLEM_LOG_MCC_CODES_ENDPOINT": "problem_log_mcc_codes",
     "HUB_FETCH_START_HOUR": ""
   }
 }
