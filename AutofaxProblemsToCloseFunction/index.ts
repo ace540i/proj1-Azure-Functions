@@ -48,16 +48,21 @@ const AutofaxProblemsToClose: AzureFunction = async function (context: Context, 
       return;
     }
 
+    let savedProblems: IProblemLogDTO[] = [];
     for (const ids of chunk(problemIds, 500)) {
       // Step 4 : update targeted problems to update problem status to done
-      await apiClient.patchProblemStatus({
+      const list = await apiClient.patchProblemStatus({
         problemIds: ids,
         problemStatus: ProblemStatusEnum.DONE,
         problemStatusReason: ProblemStatusReasonEnum.NO_CALL_REQUIRED,
       });
+
+      savedProblems = [...savedProblems, ...list];
     }
 
-    context.log.info(`Problem count with type ECMPD & MCC moved to done: ${problems.length}`);
+    context.log.info(
+      `Problem count with type ECMPD & MCC moved to done: ${savedProblems.map((problem) => problem.id)}`,
+    );
   } catch (e) {
     context.log.error(
       `Error while executing AutofaxProblemsToClose cron job with lastRunTimeInUTC ${lastRunTimeInUTC}.`,
