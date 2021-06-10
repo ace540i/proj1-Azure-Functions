@@ -17,3 +17,40 @@ export const getFacilityInfo = async (facilityId: string, hlabAccountNum = ''): 
     throw new Error(`Can not fetch facility info for ID: ${facilityId}`);
   }
 };
+
+export type LocationName = 'E' | 'W' | 'S' | 'east' | 'west' | 'south';
+type LocationMacroInformation = {
+  director: string;
+  address: string;
+  phoneNumber: string;
+};
+
+export const getLocationMacroInformation = (locationName: LocationName): LocationMacroInformation => {
+  if (locationName.toLowerCase()[0] === 'e') {
+    return facilityMacroInformation.east;
+  }
+  if (locationName.toLowerCase()[0] === 'w') {
+    return facilityMacroInformation.west;
+  }
+  if (locationName.toLowerCase()[0] === 's') {
+    return facilityMacroInformation.south;
+  }
+};
+
+export const facilityMacroInformation: Record<'east' | 'west' | 'south', LocationMacroInformation> = {
+  east: {
+    director: 'Suresh Gupta, MD',
+    address: '8 King Rd, Rockleigh, NJ 07647',
+    phoneNumber: '1-800-522-4662',
+  },
+  west: {
+    director: 'Claude Burdick, MD',
+    address: '525 Sycamore Drive, Milpitas, CA 95035',
+    phoneNumber: '1-800-433-3773',
+  },
+  south: {
+    director: 'Alex Ryder, MD',
+    address: '',
+    phoneNumber: '',
+  },
+};

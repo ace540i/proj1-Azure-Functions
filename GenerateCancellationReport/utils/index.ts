@@ -3,6 +3,7 @@ import { groupBy } from 'lodash';
 import moment from 'moment-timezone';
 import * as apiClient from '../../services/api-client';
 import { HLabCancelData, IFacilityDetails } from '../../types';
+import { getLocationMacroInformation, LocationName } from '../../utils/facilities';
 import { CancellationReportGroup, CancellationReportGroupItem, PdfCancellationReportData } from '../types';
 
 export const getStartDate = (): string => {
@@ -27,13 +28,14 @@ export const mapToCancellationReportData = (
   cancelDataItems: HLabCancelData[],
   location: string,
 ): PdfCancellationReportData => {
+  const locationInformation = getLocationMacroInformation(location as LocationName);
   return {
     hlabNumber: cancelDataItems[0].hlabNumber,
     facilityNumber: cancelDataItems[0].fmcNumber,
     facilityName: cancelDataItems[0].facilityName,
-    medicalDirector: location === 'W' ? 'Dr. C. O. Burdick, MD' : 'Suresh Gupta, MD',
-    facilityAddress: location === 'W' ? '525 Sycamore Drive, Milpitas, CA 95035' : '8 King Rd, Rockleigh, NJ 07647',
-    facilityPhoneNumber: location === 'W' ? '1-800-433-3773' : '1-800-522-4662',
+    medicalDirector: locationInformation.director,
+    facilityAddress: locationInformation.address,
+    facilityPhoneNumber: locationInformation.phoneNumber,
     printTime: moment().tz('America/New_York').format('M/D/YYYY hh:mm:ss A z'),
     items: mapReportItems(cancelDataItems),
   };
