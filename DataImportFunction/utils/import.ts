@@ -66,11 +66,9 @@ export const sendToServiceBusCallback = async (
 
   // Step 4 : send all tests to Azure Service Bus, starting with eligible tests
 
-  await Promise.all([
-    sendBatchToServiceBus(groupedEligibleTests, process.env.TIER_CLASSIFICATION_TOPIC),
-    sendBatchToServiceBus(groupedNonEligibleTests, process.env.NON_ELIGIBLE_TEST_TOPIC),
-    sendCanceledToServiceBus(groupedCanceledTests, type),
-    sendBatchToServiceBus(specimenConditions, process.env.SPECIMEN_CONDITION_TOPIC),
-    sendBatchToServiceBus(groupedCorrectedResults, process.env.CORRECTED_RESULT_TOPIC),
-  ]);
+  await sendBatchToServiceBus(groupedEligibleTests, process.env.TIER_CLASSIFICATION_TOPIC);
+  await sendBatchToServiceBus(groupedNonEligibleTests, process.env.NON_ELIGIBLE_TEST_TOPIC);
+  await sendCanceledToServiceBus(groupedCanceledTests, type);
+  await sendBatchToServiceBus(specimenConditions, process.env.SPECIMEN_CONDITION_TOPIC);
+  await sendBatchToServiceBus(groupedCorrectedResults, process.env.CORRECTED_RESULT_TOPIC);
 };
