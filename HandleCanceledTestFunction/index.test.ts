@@ -136,15 +136,18 @@ describe('HandleCanceledTest', () => {
   });
 
   describe('If corrected cancellation', () => {
-    it('should load if reportable, not canceled by client and not canceled by facility', async () => {
+    it('should load if reportable, not canceled by client and not canceled by facility with covid and regular items', async () => {
       // given
       jest.spyOn(functions, 'isCancellationReasonReportable').mockReturnValue(true);
+      const covidTestItem = { ...testItem, resultTestCode: 'RZ83' } as ResultDataDTO;
 
       // when
-
       await handleCanceledTest(context, {
-        ...message,
         resultData: [
+          {
+            ...covidTestItem,
+            orderControlReason: 'Some good reason',
+          },
           {
             ...testItem,
             orderControlReason: 'Some good reason',
@@ -153,7 +156,7 @@ describe('HandleCanceledTest', () => {
       });
 
       // then
-      expect(loadResultData).toHaveBeenCalledTimes(1);
+      expect(loadResultData).toHaveBeenCalledTimes(2);
       expect(discardResultData).not.toHaveBeenCalled();
     });
 

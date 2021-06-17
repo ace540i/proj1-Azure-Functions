@@ -1,5 +1,5 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { toLower } from 'lodash';
+import { toLower, partition } from 'lodash';
 import { CanceledTestMessage } from './types';
 import { discardResultData, isCancellationReasonReportable, loadResultData } from './utils/functions';
 import { isTestCodeExcluded } from '../HandleCorrectedResult/utils/exclusions';
@@ -24,8 +24,19 @@ const handleCanceledTest: AzureFunction = async function (
     isCancellationReasonReportable(orderControlReason) &&
     !toLower(orderControlReason).includes('test(s) canceled per facility')
   ) {
-    if (!isStraightCancellation && !toLower(orderControlReason).includes('canceled by client')) {
-      await loadResultData(context, resultData);
+    // partition result data for covid (resultTestCode = `RZ83`) and non-covid results
+    const [covidResults, regularResults] = partition(resultData, (result) => result.resultTestCode === 'RZ83');
+
+    if (covidResults.length > 0) {
+      await loadResultData(context, covidResults);
+    }
+
+    if (
+      regularResults.length > 0 &&
+      !isStraightCancellation &&
+      !toLower(orderControlReason).includes('canceled by client')
+    ) {
+      await loadResultData(context, regularResults);
       return;
     }
   }
