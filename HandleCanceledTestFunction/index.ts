@@ -10,7 +10,7 @@ const handleCanceledTest: AzureFunction = async function (
 ): Promise<void> {
   context.log.info('ServiceBus topic trigger HandleCanceledTestFunction', message);
 
-  const { resultData, type } = message;
+  const { resultData } = message;
 
   if (isTestCodeExcluded(resultData)) {
     await discardResultData('Test code of canceled test is in ignore list.', resultData);
@@ -24,11 +24,6 @@ const handleCanceledTest: AzureFunction = async function (
     isCancellationReasonReportable(orderControlReason) &&
     !toLower(orderControlReason).includes('test(s) canceled per facility')
   ) {
-    if (type === 'covid') {
-      await loadResultData(context, resultData);
-      return;
-    }
-
     if (!isStraightCancellation && !toLower(orderControlReason).includes('canceled by client')) {
       await loadResultData(context, resultData);
       return;
