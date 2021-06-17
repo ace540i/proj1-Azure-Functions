@@ -11,7 +11,6 @@ import { logLoadingRulesResults } from '../../TierClassificationFunction/utils/l
 export const pullAndProcessDataFromORDS = async (
   ordsRoute: string,
   startDate: string,
-  type: 'covid' | 'non-covid',
   context: Context,
 ): Promise<void> => {
   try {
@@ -20,7 +19,7 @@ export const pullAndProcessDataFromORDS = async (
     await processNewItemsFromRepository<ResultDataDTO>({
       subRoute: ordsRoute,
       context,
-      callback: (results, context) => sendToServiceBusCallback(results, context, type),
+      callback: (results, context) => sendToServiceBusCallback(results, context),
       queryParams: JSON.stringify({
         last_updated_date: { $gte: { $date: startDate } },
       }),
@@ -32,11 +31,7 @@ export const pullAndProcessDataFromORDS = async (
   }
 };
 
-export const sendToServiceBusCallback = async (
-  results: ResultDataDTO[],
-  context: Context,
-  type: 'covid' | 'non-covid',
-): Promise<void> => {
+export const sendToServiceBusCallback = async (results: ResultDataDTO[], context: Context): Promise<void> => {
   context.log.info('Found following number of test results: ', results.length);
 
   for (const result of results) {
@@ -66,9 +61,11 @@ export const sendToServiceBusCallback = async (
 
   // Step 4 : send all tests to Azure Service Bus, starting with eligible tests
 
-  await sendBatchToServiceBus(groupedEligibleTests, process.env.TIER_CLASSIFICATION_TOPIC);
-  await sendBatchToServiceBus(groupedNonEligibleTests, process.env.NON_ELIGIBLE_TEST_TOPIC);
-  await sendCanceledToServiceBus(groupedCanceledTests, type);
-  await sendBatchToServiceBus(specimenConditions, process.env.SPECIMEN_CONDITION_TOPIC);
-  await sendBatchToServiceBus(groupedCorrectedResults, process.env.CORRECTED_RESULT_TOPIC);
+  await Promise.all([
+    sendBatchToServiceBus(groupedEligibleTests, process.env.TIER_CLASSIFICATION_TOPIC),
+    sendBatchToServiceBus(groupedNonEligibleTests, process.env.NON_ELIGIBLE_TEST_TOPIC),
+    sendCanceledToServiceBus(groupedCanceledTests),
+    sendBatchToServiceBus(specimenConditions, process.env.SPECIMEN_CONDITION_TOPIC),
+    sendBatchToServiceBus(groupedCorrectedResults, process.env.CORRECTED_RESULT_TOPIC),
+  ]);
 };

@@ -1,5 +1,5 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { toLower } from 'lodash';
+import { toLower, partition } from 'lodash';
 import { CanceledTestMessage } from './types';
 import { discardResultData, isCancellationReasonReportable, loadResultData } from './utils/functions';
 import { isTestCodeExcluded } from '../HandleCorrectedResult/utils/exclusions';
@@ -10,7 +10,7 @@ const handleCanceledTest: AzureFunction = async function (
 ): Promise<void> {
   context.log.info('ServiceBus topic trigger HandleCanceledTestFunction', message);
 
-  const { resultData, type } = message;
+  const { resultData } = message;
 
   if (isTestCodeExcluded(resultData)) {
     await discardResultData('Test code of canceled test is in ignore list.', resultData);
@@ -24,13 +24,19 @@ const handleCanceledTest: AzureFunction = async function (
     isCancellationReasonReportable(orderControlReason) &&
     !toLower(orderControlReason).includes('test(s) canceled per facility')
   ) {
-    if (type === 'covid') {
-      await loadResultData(context, resultData);
-      return;
+    // partition result data for covid (resultTestCode = `RZ83`) and non-covid results
+    const [covidResults, regularResults] = partition(resultData, (result) => result.resultTestCode === 'RZ83');
+
+    if (covidResults.length > 0) {
+      await loadResultData(context, covidResults);
     }
 
-    if (!isStraightCancellation && !toLower(orderControlReason).includes('canceled by client')) {
-      await loadResultData(context, resultData);
+    if (
+      regularResults.length > 0 &&
+      !isStraightCancellation &&
+      !toLower(orderControlReason).includes('canceled by client')
+    ) {
+      await loadResultData(context, regularResults);
       return;
     }
   }

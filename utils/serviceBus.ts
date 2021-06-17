@@ -93,20 +93,10 @@ export const sendBatchToServiceBus = async (
   return Promise.all(promises);
 };
 
-export const sendCanceledToServiceBus = async (
-  groupedResults: GroupedResultData | ResultDataDTO[],
-  type: 'covid' | 'non-covid',
-): Promise<void[]> => {
-  const promises = [];
-
-  for (const group of groupedResults) {
-    promises.push(
-      sendToServiceBusTopic(process.env.CANCELED_TEST_TOPIC, {
-        type,
-        resultData: group,
-      }),
-    );
-  }
-
-  return Promise.all(promises);
+export const sendCanceledToServiceBus = async (groupedResults: GroupedResultData): Promise<void[]> => {
+  return Promise.all(
+    groupedResults.map((group) => {
+      sendToServiceBusTopic(process.env.CANCELED_TEST_TOPIC, { resultData: group });
+    }),
+  );
 };
