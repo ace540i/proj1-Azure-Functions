@@ -7,9 +7,12 @@ import { processNewItemsFromRepository } from '../../services/api-ords';
 export const groupProblemIds = async (
   context: Context,
   queueMessages: { id: number }[],
-): Promise<{ pdfIds: number[]; doneIds: number[] }> => {
+): Promise<{
+  pdfIds: number[];
+  doneProblems: { id: number; oldCollectionDateTime: string; newCollectionDateTime: string }[];
+}> => {
   const pdfIds: number[] = [];
-  const doneIds: number[] = [];
+  const doneProblems: { id: number; oldCollectionDateTime: string; newCollectionDateTime: string }[] = [];
 
   for (const message of queueMessages) {
     const problem: IProblemLogDTO | null = await apiClient.getProblemById(message.id);
@@ -36,17 +39,21 @@ export const groupProblemIds = async (
       continue;
     }
 
-    const shouldMoveToDoneStatus = problems.some(
+    const foundOrdsProblem = problems.find(
       (problemDetail) => problemDetail.collectionDateTime !== problem.collectionDateTime,
     );
 
-    if (shouldMoveToDoneStatus) {
-      doneIds.push(problem.id);
+    if (foundOrdsProblem) {
+      doneProblems.push({
+        id: problem.id,
+        oldCollectionDateTime: problem.collectionDateTime,
+        newCollectionDateTime: foundOrdsProblem.collectionDateTime,
+      });
       continue;
     }
 
     pdfIds.push(problem.id);
   }
 
-  return { pdfIds, doneIds };
+  return { pdfIds, doneProblems };
 };
