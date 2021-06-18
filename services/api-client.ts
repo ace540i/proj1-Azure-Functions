@@ -665,16 +665,13 @@ export const getHubDataImportParamByType = async (
 };
 
 export const patchHubDataImportParamLastUpdatedDate = async (
-  importDataType: HubDataImportParamsEnum,
+  type: HubDataImportParamsEnum,
   payload: {
     lastUpdatedDate: string;
   },
 ): Promise<IHubDataImportParamDTO> => {
   try {
-    const { data } = await httpClient.patch(
-      `/api/v1/hub-data-import-params/types/${importDataType}/last-updated-time`,
-      payload,
-    );
+    const { data } = await httpClient.patch(`/api/v1/hub-data-import-params/types/${type}/last-updated-time`, payload);
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
