@@ -22,9 +22,9 @@ const generatePlDdovPdf: AzureFunction = async function (context: Context): Prom
         problemStatusReason: ProblemStatusReasonEnum.ADD_NOTE,
         userNotes: `DDOV DOS Changed oldDOS=${moment
           .utc(problem.oldCollectionDateTime)
-          .format('YYYY-MM-DD HH:mm:ss Z')}, newDOS=${moment
+          .format('YYYY-MM-DD HH:mm:ss z')}, newDOS=${moment
           .utc(problem.newCollectionDateTime)
-          .format('YYYY-MM-DD HH:mm:ss Z')}`,
+          .format('YYYY-MM-DD HH:mm:ss z')}`,
       });
     }
   }
