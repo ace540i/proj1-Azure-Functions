@@ -68,10 +68,16 @@ describe('Function: Handle Generate Summary PL PDF', () => {
     expect(spy.getQueueMessages).toHaveBeenCalled();
     expect(spy.groupProblemIds).toHaveBeenCalledWith(context, [{ id: 123 }, { id: 456 }]);
     expect(spy.patchProblemStatus).toHaveBeenCalledWith({
-      problemIds: [123, 456],
+      problemIds: [123],
       problemStatus: ProblemStatusEnum.DONE,
       problemStatusReason: ProblemStatusReasonEnum.ADD_NOTE,
-      userNotes: 'System auto-resolved',
+      userNotes: 'DDOV DOS Changed oldDOS=2020-01-01T00:00:00, newDOS=2020-01-02T00:00:00',
+    });
+    expect(spy.patchProblemStatus).toHaveBeenCalledWith({
+      problemIds: [456],
+      problemStatus: ProblemStatusEnum.DONE,
+      problemStatusReason: ProblemStatusReasonEnum.ADD_NOTE,
+      userNotes: 'DDOV DOS Changed oldDOS=2020-01-01T00:00:00, newDOS=2020-01-02T00:00:00',
     });
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.DDOV);
     expect(spy.generatePlPdf).toHaveBeenCalledTimes(0);

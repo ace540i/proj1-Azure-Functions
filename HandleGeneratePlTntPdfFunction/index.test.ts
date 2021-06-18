@@ -67,7 +67,7 @@ describe('Function: Handle Generate PL TNT PDF', () => {
       problemIds: [123, 456],
       problemStatus: ProblemStatusEnum.DONE,
       problemStatusReason: ProblemStatusReasonEnum.ADD_NOTE,
-      userNotes: 'System auto-resolved',
+      userNotes: 'TNT Add-On Received in Hlab',
     });
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.TNT);
     expect(spy.generatePlPdf).toHaveBeenCalledTimes(0);

@@ -69,13 +69,10 @@ describe('Method: groupProblemIds()', () => {
     // Arrange
     const queueMessages: { id: number }[] = [{ id: 123 }];
     const problem123 = { id: 123, requisitionId: '123req', accessionNumber: 'XXacc' } as IProblemLogDTO;
-    const problemDetails = { requisitionId: '123req', accessionNumber: '45acc' } as IProblemDetailsDataDTO;
 
     const spy = {
       getProblemById: jest.spyOn(apiClient, 'getProblemById').mockResolvedValue(problem123),
-      processNewItemsFromRepository: jest
-        .spyOn(apiOrds, 'processNewItemsFromRepository')
-        .mockResolvedValue([problemDetails]),
+      processNewItemsFromRepository: jest.spyOn(apiOrds, 'processNewItemsFromRepository').mockResolvedValue([]),
     };
 
     // Act

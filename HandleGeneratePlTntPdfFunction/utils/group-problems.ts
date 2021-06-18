@@ -46,7 +46,7 @@ export const groupProblemIds = async (
     }
 
     const shouldBeMoveToDoneStatus = problems.some(
-      (p) => p.orderTestCode?.toLowerCase() !== 'tnt' && p?.orderTestCode.toLowerCase() !== 'cs',
+      (p) => p.orderTestCode?.toLowerCase() !== 'tnt' && p.orderTestCode?.toLowerCase() !== 'cs',
     );
 
     if (shouldBeMoveToDoneStatus) {

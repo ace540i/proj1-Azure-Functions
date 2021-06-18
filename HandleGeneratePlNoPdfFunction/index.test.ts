@@ -67,7 +67,7 @@ describe('Function: Handle Generate PL NO Problem PDF', () => {
       problemIds: [123, 456],
       problemStatus: ProblemStatusEnum.UPDATE,
       problemStatusReason: ProblemStatusReasonEnum.ADD_NOTE,
-      userNotes: 'System auto-updated',
+      userNotes: 'NO Entered in Hlab',
       department: 2,
     });
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.NO);
