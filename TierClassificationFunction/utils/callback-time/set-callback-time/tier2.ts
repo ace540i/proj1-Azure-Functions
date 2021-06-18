@@ -11,7 +11,7 @@ export default (
   const closeCurrentTime = closeTime ? formatToCurrentDateTime(currentUTCTime, closeTime, facility.timeZone) : null;
 
   if (closeCurrentTime) {
-    return isBeforeCloseTime(currentUTCTime, closeCurrentTime) ? currentSpectraCloseTime : closeCurrentTime;
+    return isBeforeCloseTime(currentUTCTime, closeCurrentTime) ? closeCurrentTime : currentSpectraCloseTime;
   }
 
   return isBeforeCloseTime(currentUTCTime, currentSpectraCloseTime) ? currentSpectraCloseTime : nextSpectraCloseTime;
