@@ -31,7 +31,7 @@ export const groupProblemIds = async (
       }),
     });
 
-    if (problems.length === 1) {
+    if (!problems.length) {
       pdfIds.push(problem.id);
       continue;
     }

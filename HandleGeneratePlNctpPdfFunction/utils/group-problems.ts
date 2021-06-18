@@ -28,10 +28,11 @@ export const groupProblemIds = async (
       queryParams: JSON.stringify({
         requisition_id: problem.requisitionId,
         accession_number: problem.accessionNumber,
+        order_test_code: problem.orderTestCode,
       }),
     });
 
-    if (problems.length === 1) {
+    if (!problems.length) {
       pdfIds.push(problem.id);
       continue;
     }
