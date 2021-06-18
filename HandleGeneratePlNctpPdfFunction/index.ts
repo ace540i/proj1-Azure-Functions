@@ -18,7 +18,7 @@ const generatePlNctpPdf: AzureFunction = async function (context: Context): Prom
       problemIds: doneIds,
       problemStatus: ProblemStatusEnum.DONE,
       problemStatusReason: ProblemStatusReasonEnum.ADD_NOTE,
-      userNotes: 'System auto-resolved',
+      userNotes: 'NCTP SysResolved as Entered in Hlab',
     });
   }
 

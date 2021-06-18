@@ -6,7 +6,7 @@ import * as apiClient from '../services/api-client';
 import { groupProblemIds } from './utils/group-problems';
 
 const generatePlDdovPdf: AzureFunction = async function (context: Context): Promise<void> {
-  context.log.info('ServiceBus queue trigger function for generate summary PL PDF');
+  context.log.info('ServiceBus queue trigger function for generate summary DDOV PDF');
   const queue = process.env.PL_REPORT_DDOV_QUEUE;
   const queueMessages = await getQueueMessages<{ id: number }>(queue);
 
@@ -18,7 +18,7 @@ const generatePlDdovPdf: AzureFunction = async function (context: Context): Prom
       problemIds: doneIds,
       problemStatus: ProblemStatusEnum.DONE,
       problemStatusReason: ProblemStatusReasonEnum.ADD_NOTE,
-      userNotes: 'System auto-resolved',
+      userNotes: 'DDOV DOS Changed',
     });
   }
 
