@@ -22,6 +22,7 @@ import {
   ProblemStatusReasonEnum,
   ProblemTypesEnum,
   ICreatePlPdf,
+  HubDataImportParamsEnum,
 } from '../types';
 import { IClassificationRule } from '../TierClassificationFunction/types';
 import { ISpecimenCondition } from '../types/ISpecimenCondition';
@@ -29,6 +30,7 @@ import { INonEligibleTest } from '../types/INonEligibleTest';
 import { IApplicationException } from '../types/IApplicationException';
 import { IRightFax, IRightFaxJob, RightFax } from '../types/RightFax';
 import { PdfCancellationReportData } from '../GenerateCancellationReport/types';
+import { IHubDataImportParamDTO } from '../types';
 
 const baseUrl = trimEnd(process.env.API_BASE_URL, '/');
 const rightFaxBaseUrl = trimEnd(process.env.RIGHT_FAX_API_BASE_URL, '/');
@@ -645,6 +647,34 @@ export const fetchCSOperatingHours = async (date?: string): Promise<IOperatingHo
 export const generateCancellationReport = async (payload: PdfCancellationReportData): Promise<Record<string, any>> => {
   try {
     const { data } = await httpClient.post('/api/v1/cancellation-reports/pdf', payload);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const getHubDataImportParamByType = async (
+  type: HubDataImportParamsEnum,
+): Promise<IHubDataImportParamDTO | null> => {
+  try {
+    const { data } = await httpClient.get(`/api/v1/hub-data-import-params/types/${type}`);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const patchHubDataImportParamLastUpdatedDate = async (
+  importDataType: HubDataImportParamsEnum,
+  payload: {
+    lastUpdatedDate: string;
+  },
+): Promise<IHubDataImportParamDTO> => {
+  try {
+    const { data } = await httpClient.patch(
+      `/api/v1/hub-data-import-params/types/${importDataType}/last-updated-time`,
+      payload,
+    );
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);

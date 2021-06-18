@@ -4,7 +4,7 @@ import * as apiClient from '../services/api-client';
 import * as serviceBus from '../utils/serviceBus';
 import * as apiOrds from '../services/api-ords';
 import problemLogDataImporter from './index';
-import { IProblemHubDataDTO, IProblemLogDTO, IProblemTypeLookup, IProblemTypeLookupInfo } from '../types';
+import { IProblemHubDataDTO, IProblemTypeLookup, IProblemTypeLookupInfo } from '../types';
 
 describe('Function: Problem Log Import', () => {
   const problemItem: IProblemHubDataDTO = {
@@ -91,7 +91,8 @@ describe('Function: Problem Log Import', () => {
 
   const spyApi = {
     fetchAllLookupItems: jest.spyOn(apiClient, 'fetchAllLookupItems'),
-    getLastUpdatedProblem: jest.spyOn(apiClient, 'getLastUpdatedProblem'),
+    getHubDataImportParamByType: jest.spyOn(apiClient, 'getHubDataImportParamByType'),
+    patchHubDataImportParamLastUpdatedDate: jest.spyOn(apiClient, 'patchHubDataImportParamLastUpdatedDate'),
   };
 
   const spyBus = {
@@ -104,7 +105,7 @@ describe('Function: Problem Log Import', () => {
 
   beforeEach(() => {
     spyApi.fetchAllLookupItems.mockReset();
-    spyApi.getLastUpdatedProblem.mockReset();
+    spyApi.getHubDataImportParamByType.mockReset();
     spyBus.sendToServiceBusTopic.mockReset();
     spyOrds.getAxiosInstance.mockReset();
   });
@@ -118,7 +119,8 @@ describe('Function: Problem Log Import', () => {
       };
       spyOrds.getAxiosInstance.mockReturnValue(mock);
       spyApi.fetchAllLookupItems.mockResolvedValue([lookup]);
-      spyApi.getLastUpdatedProblem.mockResolvedValue({} as IProblemLogDTO);
+      spyApi.getHubDataImportParamByType.mockResolvedValue(null);
+      spyApi.patchHubDataImportParamLastUpdatedDate.mockResolvedValue(null);
       const lookupItem: IProblemTypeLookupInfo = omit(lookup, 'id', 'problemType', 'problemTypeName');
 
       const payload = {
@@ -148,8 +150,9 @@ describe('Function: Problem Log Import', () => {
             }),
         };
         jest.spyOn(apiOrds, 'getAxiosInstance').mockReturnValue(mock);
+        spyApi.getHubDataImportParamByType.mockResolvedValue(null);
+        spyApi.patchHubDataImportParamLastUpdatedDate.mockResolvedValue(null);
         spyApi.fetchAllLookupItems.mockResolvedValue([lookup]);
-        spyApi.getLastUpdatedProblem.mockResolvedValue({} as IProblemLogDTO);
 
         const payload = {
           input: '9/10/2020',

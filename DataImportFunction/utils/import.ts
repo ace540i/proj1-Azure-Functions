@@ -1,5 +1,5 @@
 import { Context } from '@azure/functions';
-import { ResultDataDTO } from '../../types';
+import { HubDataImportParamsEnum, ResultDataDTO } from '../../types';
 import { processNewItemsFromRepository } from '../../services/api-ords';
 import { parseResults } from './parse-results';
 import loadingRules from '../rules/loading-rules.json';
@@ -10,6 +10,7 @@ import { logLoadingRulesResults } from '../../TierClassificationFunction/utils/l
 
 export const pullAndProcessDataFromORDS = async (
   ordsRoute: string,
+  importDataType: HubDataImportParamsEnum,
   startDate: string,
   context: Context,
 ): Promise<void> => {
@@ -23,6 +24,7 @@ export const pullAndProcessDataFromORDS = async (
       queryParams: JSON.stringify({
         last_updated_date: { $gte: { $date: startDate } },
       }),
+      importDataType,
     });
   } catch (e) {
     context.log.error(`Error while fetching data from ORDS with startDate ${startDate}.`);
