@@ -31,13 +31,13 @@ describe('Method: groupProblemIds()', () => {
     };
 
     // Act
-    const { pdfIds, doneIds } = await groupProblemIds(context, queueMessages);
+    const { pdfIds, doneProblems } = await groupProblemIds(context, queueMessages);
 
     // Assert
     expect(spy.getProblemById).toHaveBeenCalledWith(123);
     expect(spy.processNewItemsFromRepository).toHaveBeenCalledTimes(0);
     expect(pdfIds).toEqual([]);
-    expect(doneIds).toEqual([]);
+    expect(doneProblems).toEqual([]);
   });
 
   it('should add problem to pdfIds array if there are no other same acc# in the PLAC db', async () => {
@@ -61,7 +61,7 @@ describe('Method: groupProblemIds()', () => {
     };
 
     // Act
-    const { pdfIds, doneIds } = await groupProblemIds(context, queueMessages);
+    const { pdfIds, doneProblems } = await groupProblemIds(context, queueMessages);
 
     // Assert
     expect(spy.getProblemById).toHaveBeenCalledWith(123);
@@ -71,10 +71,10 @@ describe('Method: groupProblemIds()', () => {
       }),
     );
     expect(pdfIds).toEqual([123]);
-    expect(doneIds).toEqual([]);
+    expect(doneProblems).toEqual([]);
   });
 
-  it('should add problem to doneIds array if multiple problems with same acc# have different collectionDateTime', async () => {
+  it('should add problem to doneProblems array if multiple problems with same acc# have different collectionDateTime', async () => {
     // Arrange
     const queueMessages: { id: number }[] = [{ id: 123 }];
     const problem123 = {
@@ -105,7 +105,7 @@ describe('Method: groupProblemIds()', () => {
     };
 
     // Act
-    const { pdfIds, doneIds } = await groupProblemIds(context, queueMessages);
+    const { pdfIds, doneProblems } = await groupProblemIds(context, queueMessages);
 
     // Assert
     expect(spy.getProblemById).toHaveBeenCalledWith(123);
@@ -115,9 +115,15 @@ describe('Method: groupProblemIds()', () => {
       }),
     );
     expect(pdfIds).toEqual([]);
-    expect(doneIds).toEqual([123]);
+    expect(doneProblems).toEqual([
+      {
+        id: 123,
+        oldCollectionDateTime: problem123.collectionDateTime,
+        newCollectionDateTime: problemDetails1.collectionDateTime,
+      },
+    ]);
   });
-  it('should add problem to doneIds array if multiple problems with same acc# have same collectionDateTime', async () => {
+  it('should add problem to doneProblems array if multiple problems with same acc# have same collectionDateTime', async () => {
     // Arrange
     const queueMessages: { id: number }[] = [{ id: 123 }];
     const problem123 = {
@@ -148,7 +154,7 @@ describe('Method: groupProblemIds()', () => {
     };
 
     // Act
-    const { pdfIds, doneIds } = await groupProblemIds(context, queueMessages);
+    const { pdfIds, doneProblems } = await groupProblemIds(context, queueMessages);
 
     // Assert
     expect(spy.getProblemById).toHaveBeenCalledWith(123);
@@ -158,6 +164,6 @@ describe('Method: groupProblemIds()', () => {
       }),
     );
     expect(pdfIds).toEqual([123]);
-    expect(doneIds).toEqual([]);
+    expect(doneProblems).toEqual([]);
   });
 });

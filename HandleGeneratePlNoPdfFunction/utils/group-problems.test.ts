@@ -49,13 +49,10 @@ describe('Method: groupProblemIds()', () => {
       accessionNumber: '123acc',
       problemStatus: ProblemStatusEnum.CALL,
     } as IProblemLogDTO;
-    const problemDetails = { requisitionId: '123req', accessionNumber: '123acc' } as IProblemDetailsDataDTO;
 
     const spy = {
       getProblemById: jest.spyOn(apiClient, 'getProblemById').mockResolvedValue(problem123),
-      processNewItemsFromRepository: jest
-        .spyOn(apiOrds, 'processNewItemsFromRepository')
-        .mockResolvedValue([problemDetails]),
+      processNewItemsFromRepository: jest.spyOn(apiOrds, 'processNewItemsFromRepository').mockResolvedValue([]),
     };
 
     // Act

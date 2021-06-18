@@ -67,7 +67,7 @@ describe('Function: Handle Generate PL NCTP PDF', () => {
       problemIds: [123, 456],
       problemStatus: ProblemStatusEnum.DONE,
       problemStatusReason: ProblemStatusReasonEnum.ADD_NOTE,
-      userNotes: 'System auto-resolved',
+      userNotes: 'NCTP SysResolved as Entered in Hlab',
     });
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.NCTP);
     expect(spy.generatePlPdf).toHaveBeenCalledTimes(0);

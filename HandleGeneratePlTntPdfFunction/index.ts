@@ -18,7 +18,7 @@ const generatePlTntPdf: AzureFunction = async function (context: Context): Promi
       problemIds: doneIds,
       problemStatus: ProblemStatusEnum.DONE,
       problemStatusReason: ProblemStatusReasonEnum.ADD_NOTE,
-      userNotes: 'System auto-resolved',
+      userNotes: 'TNT Add-On Received in Hlab',
     });
   }
 

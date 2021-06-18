@@ -40,13 +40,13 @@ export const groupProblemIds = async (
       }),
     });
 
-    if (problems.length === 1) {
+    if (!problems.length) {
       pdfIds.push(problem.id);
       continue;
     }
 
     const shouldBeMoveToDoneStatus = problems.some(
-      (p) => p.orderTestCode?.toLowerCase() !== 'tnt' && p?.orderTestCode.toLowerCase() !== 'cs',
+      (p) => p.orderTestCode?.toLowerCase() !== 'tnt' && p.orderTestCode?.toLowerCase() !== 'cs',
     );
 
     if (shouldBeMoveToDoneStatus) {

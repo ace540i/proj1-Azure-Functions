@@ -18,7 +18,7 @@ const generatePlNoPdf: AzureFunction = async function (context: Context): Promis
       problemIds: updateIds,
       problemStatus: ProblemStatusEnum.UPDATE,
       problemStatusReason: ProblemStatusReasonEnum.ADD_NOTE,
-      userNotes: 'System auto-updated',
+      userNotes: 'NO Entered in Hlab',
       department: 2, // Lab department
     });
   }
