@@ -3,7 +3,7 @@ import dataImporter from './index';
 import * as serviceBus from '../utils/serviceBus';
 import * as parseResults from './utils/parse-results';
 import * as apiOrds from '../services/api-ords';
-import * as utils from './utils';
+import * as utils from '../utils/dates';
 import { ResultDataDTO } from '../types';
 
 describe('RR Data Import function', () => {
@@ -15,7 +15,7 @@ describe('RR Data Import function', () => {
   } as unknown) as Context;
 
   const mockApi = {
-    getStartDateTime: jest.spyOn(utils, 'getStartDateTime').mockResolvedValue('2020-01-01T12:00:00.000Z'),
+    getImportStartDateTime: jest.spyOn(utils, 'getImportStartDateTime').mockResolvedValue('2020-01-01T12:00:00.000Z'),
   };
 
   const busSpy = jest.spyOn(serviceBus, 'sendToServiceBusTopic').mockResolvedValue(null);
@@ -62,7 +62,7 @@ describe('RR Data Import function', () => {
 
     // then
 
-    expect(mockApi.getStartDateTime).toHaveBeenCalled();
+    expect(mockApi.getImportStartDateTime).toHaveBeenCalled();
     expect(busSpy).toHaveBeenCalledWith('sbt-corrected-result', [
       {
         requisitionId: 'REQ-54321',

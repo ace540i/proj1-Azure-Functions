@@ -6,10 +6,6 @@ import { HLabCancelData, IFacilityDetails } from '../../types';
 import { getLocationMacroInformation, LocationName } from '../../utils/facilities';
 import { CancellationReportGroup, CancellationReportGroupItem, PdfCancellationReportData } from '../types';
 
-export const getStartDate = (): string => {
-  return moment.utc().subtract('1', 'day').toISOString();
-};
-
 export const processFacilityGroup = async (context: Context, cancelDataItems: HLabCancelData[]): Promise<void> => {
   const hlabNumber = cancelDataItems[0].hlabNumber;
   const facility: IFacilityDetails = await apiClient.fetchActiveFacilityByHlabNum(cancelDataItems[0].hlabNumber);

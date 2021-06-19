@@ -1,6 +1,8 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { getDateTimeISO, getStartDateTime } from './utils';
+import { getDateTimeISO } from './utils';
 import { pullAndProcessDataFromORDS } from './utils/import';
+import { getImportStartDateTime } from '../utils/dates';
+import { HubDataImportParamsEnum } from '../types';
 
 const dataImporter: AzureFunction = async function (context: Context): Promise<void> {
   const timeStamp = new Date().toISOString();
@@ -8,11 +10,16 @@ const dataImporter: AzureFunction = async function (context: Context): Promise<v
 
   const userDefinedStartTime =
     context.bindingData && context.bindingData.myTimer ? getDateTimeISO(context.bindingData.myTimer) : null;
-  const computedStartTime = await getStartDateTime();
+  const computedStartTime = await getImportStartDateTime(HubDataImportParamsEnum.AlertCall);
 
   const startDate = userDefinedStartTime || computedStartTime;
 
-  await pullAndProcessDataFromORDS(process.env.ORDS_ALERT_CALL_DATA_ENDPOINT, startDate, context);
+  await pullAndProcessDataFromORDS(
+    process.env.ORDS_ALERT_CALL_DATA_ENDPOINT,
+    HubDataImportParamsEnum.AlertCall,
+    startDate,
+    context,
+  );
 };
 
 export default dataImporter;

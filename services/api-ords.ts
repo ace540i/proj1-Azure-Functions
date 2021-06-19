@@ -3,19 +3,22 @@ import moment from 'moment-timezone';
 import https from 'https';
 import qs from 'querystring';
 import { Context } from '@azure/functions';
-import { camelCase, map, mapKeys, Dictionary } from 'lodash';
-import { ORDSResponse } from '../types';
+import { camelCase, map, mapKeys, Dictionary, orderBy } from 'lodash';
+import { HubDataImportParamsEnum, ORDSResponse } from '../types';
+import { patchHubDataImportParamLastUpdatedDate } from './api-client';
 
 /**
  * @interface FetchParams
  * @prop {string?} queryParams - Must be a stringified JSON Object
- * @prop {object?} callback - Defines an callback function which is triggered on every ORDS iterations
+ * @prop {object?} callback - Defines a callback function which is triggered on every ORDS iterations
+ * @prop {enum?} hubDataImportParam - Defines the enum to be used in order to update the last_updated_date
  */
 export interface FetchParams<T> {
   subRoute: string;
   context: Context;
   queryParams?: string;
   callback?: (items: T[], context: Context) => Promise<void>;
+  importDataType?: HubDataImportParamsEnum;
 }
 
 export const processNewItemsFromRepository = async <T>(params: FetchParams<T>): Promise<T[]> => {
@@ -70,7 +73,7 @@ export const getAxiosInstance = (): AxiosInstance => {
 };
 
 const getAllItems = async <T extends Dictionary<any>>(params: FetchParams<T>, context: Context): Promise<T[]> => {
-  const { subRoute, callback, queryParams } = params;
+  const { subRoute, callback, queryParams, importDataType } = params;
   const axiosInstance = getAxiosInstance();
   let finalList: T[] = [];
   const limit = 1000;
@@ -97,6 +100,15 @@ const getAllItems = async <T extends Dictionary<any>>(params: FetchParams<T>, co
     offset += limit;
     finalList = [...finalList, ...items];
   } while (response.data.hasMore);
+
+  if (importDataType && finalList.length > 0) {
+    const [latestResult] = orderBy(finalList, ['lastUpdatedDate'], ['desc']);
+
+    context.log.info(`Updating last updated time value in HubDataImportParams ${latestResult.lastUpdatedDate}`);
+    await patchHubDataImportParamLastUpdatedDate(importDataType, {
+      lastUpdatedDate: latestResult.lastUpdatedDate,
+    });
+  }
 
   return finalList;
 };
