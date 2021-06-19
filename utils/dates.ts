@@ -10,7 +10,7 @@ export const getImportStartDateTime = async (type: HubDataImportParamsEnum): Pro
       return getHubDefaultDateISO();
     }
 
-    return formatStartDateTimeISO(moment.utc(hubDataImportParam.lastUpdatedDate).subtract(1, 'minute').format());
+    return formatStartDateTimeISO(moment.utc(hubDataImportParam.lastUpdatedDate).subtract(1, 'minutes').format());
   } catch (e) {
     return getHubDefaultDateISO();
   }
