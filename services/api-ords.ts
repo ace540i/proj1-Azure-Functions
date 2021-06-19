@@ -3,7 +3,7 @@ import moment from 'moment-timezone';
 import https from 'https';
 import qs from 'querystring';
 import { Context } from '@azure/functions';
-import { camelCase, map, mapKeys, Dictionary, sortBy } from 'lodash';
+import { camelCase, map, mapKeys, Dictionary, orderBy } from 'lodash';
 import { HubDataImportParamsEnum, ORDSResponse } from '../types';
 import { patchHubDataImportParamLastUpdatedDate } from './api-client';
 
@@ -102,7 +102,7 @@ const getAllItems = async <T extends Dictionary<any>>(params: FetchParams<T>, co
   } while (response.data.hasMore);
 
   if (importDataType && finalList.length > 0) {
-    const [latestResult] = sortBy(finalList, 'lastUpdatedDate', 'desc');
+    const [latestResult] = orderBy(finalList, ['lastUpdatedDate'], ['desc']);
 
     context.log.info(`Updating last updated time value in HubDataImportParams ${latestResult.lastUpdatedDate}`);
     await patchHubDataImportParamLastUpdatedDate(importDataType, {
