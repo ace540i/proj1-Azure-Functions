@@ -9,7 +9,7 @@ const problemLogDataImporter: AzureFunction = async function (context: Context):
   context.log.info('Executing function DataImport at:', timeStamp);
 
   try {
-    const computedStartTime = getImportStartDateTime(HubDataImportParamsEnum.ProblemLog);
+    const computedStartTime = await getImportStartDateTime(HubDataImportParamsEnum.ProblemLog);
 
     context.log.info('Fetching items updated after: ', computedStartTime);
     // Step 1 : get last updated items from RR oracle DB
