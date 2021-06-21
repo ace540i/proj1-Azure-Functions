@@ -13,6 +13,10 @@ const HandleGenerateSummaryPdfFunction: AzureFunction = async function (context:
       process.env.REPORT_SUMMARY_QUEUE,
     );
 
+    if (!queueMessages.length) {
+      context.log.info('No queue messages for summary PDF creation');
+    }
+
     const messagesByFacility: GroupedSummaryQueueMessages = groupBy(queueMessages, 'hlabNum');
 
     for (const hlabNum in messagesByFacility) {

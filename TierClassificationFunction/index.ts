@@ -116,6 +116,7 @@ const classifySubGroup = async (
     const savedAlert = await pushAlertToPlac(alert);
 
     if (patientType !== PatientTypeEnum.SF) {
+      context.log.info(`Send alert: ${savedAlert.id} to IMMEDIATE_REPORT_QUEUE`);
       sendToServiceBusTopic(process.env.IMMEDIATE_REPORT_QUEUE, {
         id: savedAlert.id,
         hlabNum: facility.hlabNum,
@@ -123,6 +124,7 @@ const classifySubGroup = async (
     }
 
     if (shouldBeIncludedInSummaryReport(savedAlert, patientType)) {
+      context.log.info(`Send alert: ${savedAlert.id} to REPORT_SUMMARY_QUEUE`);
       sendToServiceBusQueue(process.env.REPORT_SUMMARY_QUEUE, {
         id: savedAlert.id,
         hlabNum: facility.hlabNum,
