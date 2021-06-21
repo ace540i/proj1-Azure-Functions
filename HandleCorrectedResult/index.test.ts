@@ -30,7 +30,7 @@ jest.mock('../TierClassificationFunction/utils/classification/ResultGroupClassif
 });
 
 process.env.NON_ELIGIBLE_TEST_TOPIC = 'sbt-noneligible-test';
-process.env.TIER_CLASSIFICATION_TOPIC = 'sbt-eligible-test';
+process.env.TIER_CLASSIFICATION_TOPIC = 'sbt-eligible-test-partitioned';
 
 describe('HandleCorrectedResult', () => {
   const context: Context = ({
@@ -41,7 +41,7 @@ describe('HandleCorrectedResult', () => {
   } as unknown) as Context;
 
   process.env.NON_ELIGIBLE_TEST_TOPIC = 'sbt-noneligible-test';
-  process.env.TIER_CLASSIFICATION_TOPIC = 'sbt-eligible-test';
+  process.env.TIER_CLASSIFICATION_TOPIC = 'sbt-eligible-test-partitioned';
 
   const sendToServiceBusTopic = jest.spyOn(serviceBus, 'sendToServiceBusTopic').mockResolvedValue(null);
   const isTestCodeExcluded = jest.spyOn(exclusions, 'isTestCodeExcluded').mockReturnValue(false);
@@ -287,7 +287,7 @@ describe('HandleCorrectedResult', () => {
 
         // then
         expect(sendToServiceBusTopic).toHaveBeenCalledTimes(1);
-        expect(sendToServiceBusTopic).toHaveBeenCalledWith('sbt-eligible-test', subGroup);
+        expect(sendToServiceBusTopic).toHaveBeenCalledWith('sbt-eligible-test-partitioned', subGroup);
       });
     });
 

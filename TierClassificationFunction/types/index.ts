@@ -1,4 +1,5 @@
 import { TopLevelCondition } from 'json-rules-engine';
+import { ResultDataDTO } from '../../types';
 
 export interface IClassificationRule {
   id: number;
@@ -57,3 +58,7 @@ export enum PatientTypeEnum {
 }
 
 export const HOUSE_PROBLEM_ACCOUNT = '71662';
+
+export interface PartitionKeyCB {
+  (data: ResultDataDTO): string;
+}

@@ -7,6 +7,7 @@ import { ILoadingRule } from '../types';
 import { groupResults } from './group-results';
 import { sendBatchToServiceBus, sendCanceledToServiceBus } from '../../utils/serviceBus';
 import { logLoadingRulesResults } from '../../TierClassificationFunction/utils/logger';
+import { tierClassificationPartitionKeyCB } from '../../TierClassificationFunction/utils/partitionKey';
 
 export const pullAndProcessDataFromORDS = async (
   ordsRoute: string,
@@ -64,7 +65,11 @@ export const sendToServiceBusCallback = async (results: ResultDataDTO[], context
   // Step 4 : send all tests to Azure Service Bus, starting with eligible tests
 
   await Promise.all([
-    sendBatchToServiceBus(groupedEligibleTests, process.env.TIER_CLASSIFICATION_TOPIC),
+    sendBatchToServiceBus(
+      groupedEligibleTests,
+      process.env.TIER_CLASSIFICATION_TOPIC,
+      tierClassificationPartitionKeyCB,
+    ),
     sendBatchToServiceBus(groupedNonEligibleTests, process.env.NON_ELIGIBLE_TEST_TOPIC),
     sendCanceledToServiceBus(groupedCanceledTests),
     sendBatchToServiceBus(specimenConditions, process.env.SPECIMEN_CONDITION_TOPIC),
