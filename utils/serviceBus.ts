@@ -16,7 +16,7 @@ export const sendToServiceBusTopic = async (
       body,
     };
     if (partitionKeyCB) {
-      payload.partitionKey = partitionKeyCB(Array.isArray(body) ? body[0] : body);
+      payload.partitionKey = partitionKeyCB((Array.isArray(body) ? body[0] : body) as ResultDataDTO);
     }
     await sender.send(payload);
 
@@ -42,7 +42,7 @@ export const sendToServiceBusQueue = async (
       body,
     };
     if (partitionKeyCB) {
-      payload.partitionKey = partitionKeyCB(body);
+      payload.partitionKey = partitionKeyCB(body as ResultDataDTO);
     }
     await sender.send(payload);
 
