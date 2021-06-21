@@ -12,6 +12,10 @@ const HandleGenerateImmediatePdfFunction: AzureFunction = async function (contex
   try {
     const queueMessages: GenerateImmediateReportMessage[] = await getQueueMessages(process.env.IMMEDIATE_REPORT_QUEUE);
 
+    if (!queueMessages.length) {
+      context.log.info('No queue messages for immediate PDF creation');
+    }
+
     const messagesByFacility: GroupedImmediateQueueMessages = groupBy(queueMessages, 'hlabNum');
 
     for (const hlabNum in messagesByFacility) {
