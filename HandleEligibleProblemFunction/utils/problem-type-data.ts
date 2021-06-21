@@ -2,6 +2,7 @@ import { uniq, trim } from 'lodash';
 import { Context } from '@azure/functions';
 import { ECMPDProblemData, IProblemHubDataDTO, MCCProblemData, MPDProblemData } from '../../types';
 import { processNewItemsFromRepository } from '../../services/api-ords';
+import { getECMPDCodes, getMCCMissingCodes } from '../../utils/problems';
 
 export const getProblemTypeData = (problem: IProblemHubDataDTO, context: Context): Promise<string | null> => {
   if (problem.problemTypeCode === 'ECMPD') {
@@ -65,20 +66,4 @@ const getDataForMCC = async (problem: IProblemHubDataDTO, context: Context): Pro
   return JSON.stringify({
     resultname: resultNames,
   });
-};
-
-export const getECMPDCodes = (testComment: string): string[] => {
-  if (!testComment || !testComment.length) {
-    return [];
-  }
-
-  return testComment.replace('eCube:', '').split(',');
-};
-
-export const getMCCMissingCodes = (testComment: string): string[] => {
-  if (!testComment || !testComment.length) {
-    return [];
-  }
-
-  return trim(testComment.replace('MCC Missing codes are ', ''), ', ').split(',');
 };

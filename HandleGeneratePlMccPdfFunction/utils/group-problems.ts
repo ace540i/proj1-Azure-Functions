@@ -2,7 +2,7 @@ import { Context } from '@azure/functions';
 import { IProblemDetailsDataDTO, IProblemLogDTO, ProblemStatusEnum } from '../../types';
 import * as apiClient from '../../services/api-client';
 import { processNewItemsFromRepository } from '../../services/api-ords';
-import { getMCCMissingCodes } from '../../HandleEligibleProblemFunction/utils/problem-type-data';
+import { getMCCMissingCodes } from '../../utils/problems';
 
 // Rule in user story 1189
 export const groupProblemIds = async (
