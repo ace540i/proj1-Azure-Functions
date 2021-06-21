@@ -9,7 +9,7 @@ const generateCancellationReport: AzureFunction = async function (context: Conte
   const timeStamp = new Date().toISOString();
   context.log.info('Executing function GenerateCancellationReport at:', timeStamp);
 
-  const startTime = getImportStartDateTime(HubDataImportParamsEnum.Cancellations);
+  const startTime = await getImportStartDateTime(HubDataImportParamsEnum.Cancellations);
   context.log.info('Fetching cancellation data using start date: ', startTime);
 
   await processNewItemsFromRepository<HLabCancelData>({
