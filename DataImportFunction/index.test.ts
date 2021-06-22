@@ -30,40 +30,7 @@ describe('RR Data Import function', () => {
       get: () => Promise.resolve({ data: { items: [], hasMore: false } }),
     };
     jest.spyOn(apiOrds, 'getAxiosInstance').mockReturnValue(mock);
-    jest.spyOn(parseResults, 'parseResults').mockResolvedValue({
-      canceledTests: [],
-      eligibleTests: [],
-      nonEligibleTests: [],
-      specimenConditions: [],
-      correctedResults: [
-        {
-          requisitionId: 'REQ-54321',
-          patientId: 'PAT-234',
-          accessionNumber: 'ACC-123',
-          orderTestCode: '124',
-          testCategory: 'CHEM',
-          resultTestCode: '124',
-          resultStatus: 'C',
-        },
-        {
-          requisitionId: 'REQ-54321',
-          patientId: 'PAT-2134',
-          accessionNumber: 'ACC-456',
-          orderTestCode: '125',
-          testCategory: 'CHEM',
-          resultTestCode: '125',
-          resultStatus: 'C',
-        },
-      ] as ResultDataDTO[],
-    });
-
-    // when
-    await dataImporter(context);
-
-    // then
-
-    expect(mockApi.getImportStartDateTime).toHaveBeenCalled();
-    expect(busSpy).toHaveBeenCalledWith('sbt-corrected-result', [
+    const correctedResults = [
       {
         requisitionId: 'REQ-54321',
         patientId: 'PAT-234',
@@ -73,9 +40,6 @@ describe('RR Data Import function', () => {
         resultTestCode: '124',
         resultStatus: 'C',
       },
-    ] as ResultDataDTO[]);
-
-    expect(busSpy).toHaveBeenCalledWith('sbt-corrected-result', [
       {
         requisitionId: 'REQ-54321',
         patientId: 'PAT-2134',
@@ -85,6 +49,22 @@ describe('RR Data Import function', () => {
         resultTestCode: '125',
         resultStatus: 'C',
       },
-    ] as ResultDataDTO[]);
+    ] as ResultDataDTO[];
+    jest.spyOn(parseResults, 'parseResults').mockResolvedValue({
+      canceledTests: [],
+      eligibleTests: [],
+      nonEligibleTests: [],
+      specimenConditions: [],
+      correctedResults,
+    });
+
+    // when
+    await dataImporter(context);
+
+    // then
+    expect(mockApi.getImportStartDateTime).toHaveBeenCalled();
+    expect(busSpy).toHaveBeenCalledTimes(2);
+    expect(busSpy).toHaveBeenNthCalledWith(1, 'sbt-corrected-result', [correctedResults[0]], undefined);
+    expect(busSpy).toHaveBeenNthCalledWith(2, 'sbt-corrected-result', [correctedResults[1]], undefined);
   });
 });

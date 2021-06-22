@@ -1,16 +1,24 @@
-import { ReceiveMode, ServiceBusClient } from '@azure/service-bus';
+import { ReceiveMode, SendableMessageInfo, ServiceBusClient } from '@azure/service-bus';
+import { PartitionKeyCB } from '../TierClassificationFunction/types';
 import { GroupedResultData, ResultDataDTO } from '../types';
 
 export const sendToServiceBusTopic = async (
   topic: string,
   body: Record<string, any> | Record<string, any>[],
+  partitionKeyCB?: PartitionKeyCB,
 ): Promise<void> => {
   const sbClient = ServiceBusClient.createFromConnectionString(process.env['AzureWebJobsServiceBus']);
   const topicClient = sbClient.createTopicClient(topic);
   const sender = topicClient.createSender();
 
   try {
-    await sender.send({ body });
+    const payload: SendableMessageInfo = {
+      body,
+    };
+    if (partitionKeyCB) {
+      payload.partitionKey = partitionKeyCB((Array.isArray(body) ? body[0] : body) as ResultDataDTO);
+    }
+    await sender.send(payload);
 
     await topicClient.close();
   } catch (err) {
@@ -20,13 +28,23 @@ export const sendToServiceBusTopic = async (
   }
 };
 
-export const sendToServiceBusQueue = async (queue: string, body: Record<string, any>): Promise<void> => {
+export const sendToServiceBusQueue = async (
+  queue: string,
+  body: Record<string, any>,
+  partitionKeyCB?: PartitionKeyCB,
+): Promise<void> => {
   const sbClient = ServiceBusClient.createFromConnectionString(process.env['AzureWebJobsServiceBus']);
   const queueClient = sbClient.createQueueClient(queue);
   const sender = queueClient.createSender();
 
   try {
-    await sender.send({ body });
+    const payload: SendableMessageInfo = {
+      body,
+    };
+    if (partitionKeyCB) {
+      payload.partitionKey = partitionKeyCB(body as ResultDataDTO);
+    }
+    await sender.send(payload);
 
     await queueClient.close();
   } catch (err) {
@@ -74,19 +92,24 @@ export const getQueueMessages = async <T = any>(queue: string, maxMessage = 10):
 export const sendBatchToServiceBus = async (
   groupedResults: GroupedResultData | ResultDataDTO[],
   topic: string,
+  partitionKeyCB?: PartitionKeyCB,
 ): Promise<void[]> => {
   const promises = [];
 
   for (const group of groupedResults) {
     if (topic === process.env.NON_ELIGIBLE_TEST_TOPIC) {
       promises.push(
-        sendToServiceBusTopic(topic, {
-          reason: 'No loading rule for this test',
-          resultData: group,
-        }),
+        sendToServiceBusTopic(
+          topic,
+          {
+            reason: 'No loading rule for this test',
+            resultData: group,
+          },
+          partitionKeyCB,
+        ),
       );
     } else {
-      promises.push(sendToServiceBusTopic(topic, group));
+      promises.push(sendToServiceBusTopic(topic, group, partitionKeyCB));
     }
   }
 
