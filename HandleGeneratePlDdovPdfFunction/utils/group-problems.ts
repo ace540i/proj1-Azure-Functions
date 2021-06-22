@@ -1,4 +1,5 @@
 import { Context } from '@azure/functions';
+import moment from 'moment';
 import { IProblemLogDTO, ProblemStatusEnum, IProblemDetailsDataDTO } from '../../types';
 import * as apiClient from '../../services/api-client';
 import { processNewItemsFromRepository } from '../../services/api-ords';
@@ -39,9 +40,13 @@ export const groupProblemIds = async (
       continue;
     }
 
-    const foundOrdsProblem = problems.find(
-      (problemDetail) => problemDetail.collectionDateTime !== problem.collectionDateTime,
-    );
+    const existingProblemMoment = getRoundedMomentDate(problem.collectionDateTime);
+
+    const foundOrdsProblem = problems.find((problemDetail) => {
+      const problemDetailsMoment = getRoundedMomentDate(problemDetail.collectionDateTime);
+
+      return !problemDetailsMoment?.isSame(existingProblemMoment);
+    });
 
     if (foundOrdsProblem) {
       doneProblems.push({
@@ -56,4 +61,12 @@ export const groupProblemIds = async (
   }
 
   return { pdfIds, doneProblems };
+};
+
+const getRoundedMomentDate = (date: string | undefined): moment.Moment | undefined => {
+  if (!date) {
+    return;
+  }
+
+  return moment.utc(date).seconds(0).milliseconds(0);
 };

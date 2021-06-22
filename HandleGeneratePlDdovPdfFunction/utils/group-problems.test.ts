@@ -51,13 +51,9 @@ describe('Method: groupProblemIds()', () => {
       problemType: ProblemTypesEnum.DDOV,
     } as IProblemLogDTO;
 
-    const problemDetails = { requisitionId: '123req', accessionNumber: '45acc' } as IProblemDetailsDataDTO;
-
     const spy = {
       getProblemById: jest.spyOn(apiClient, 'getProblemById').mockResolvedValue(problem123),
-      processNewItemsFromRepository: jest
-        .spyOn(apiOrds, 'processNewItemsFromRepository')
-        .mockResolvedValue([problemDetails]),
+      processNewItemsFromRepository: jest.spyOn(apiOrds, 'processNewItemsFromRepository').mockResolvedValue([]),
     };
 
     // Act
@@ -89,12 +85,12 @@ describe('Method: groupProblemIds()', () => {
     const problemDetails2 = {
       requisitionId: '123req',
       accessionNumber: '45acc',
-      collectionDateTime: '2020-01-01T00:00:00',
+      collectionDateTime: '2020-01-01T00:00:00.000Z',
     } as IProblemDetailsDataDTO;
     const problemDetails1 = {
       requisitionId: '123req',
       accessionNumber: '45acc',
-      collectionDateTime: '2018-09-11T14:12:27',
+      collectionDateTime: '2018-09-11T14:12:27.000Z',
     } as IProblemDetailsDataDTO;
 
     const spy = {
@@ -130,7 +126,7 @@ describe('Method: groupProblemIds()', () => {
       id: 123,
       requisitionId: '123req',
       accessionNumber: '45acc',
-      collectionDateTime: '2020-01-01T00:00:00',
+      collectionDateTime: '2020-01-01T00:00:10.345Z',
       problemType: ProblemTypesEnum.DDOV,
       problemStatus: ProblemStatusEnum.RESEARCH,
     } as IProblemLogDTO;
@@ -138,12 +134,12 @@ describe('Method: groupProblemIds()', () => {
     const problemDetails2 = {
       requisitionId: '123req',
       accessionNumber: '45acc',
-      collectionDateTime: '2020-01-01T00:00:00',
+      collectionDateTime: '2020-01-01T00:00:00.000Z',
     } as IProblemDetailsDataDTO;
     const problemDetails1 = {
       requisitionId: '123req',
       accessionNumber: '45acc',
-      collectionDateTime: '2020-01-01T00:00:00',
+      collectionDateTime: '2020-01-01T00:00:00.000Z',
     } as IProblemDetailsDataDTO;
 
     const spy = {
