@@ -2,8 +2,9 @@ import { Context } from '@azure/functions';
 import { mock } from 'jest-mock-extended';
 import generatePlMccPdf from './index';
 import * as apiClient from '../services/api-client';
-import { ICreatePlPdf, ProblemReportEnum } from '../types';
 import * as serviceBus from '../utils/serviceBus';
+import * as groupProblems from './utils/group-problems';
+import { ICreatePlPdf, ProblemReportEnum, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
 import PlPdfService from '../services/PlPdfService';
 
 describe('Function: Handle Generate PL MCC PDF', () => {
@@ -26,6 +27,10 @@ describe('Function: Handle Generate PL MCC PDF', () => {
     const spy = {
       getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([{ id: 123 }, { id: 456 }]),
       generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
+      groupProblemIds: jest
+        .spyOn(groupProblems, 'groupProblemIds')
+        .mockResolvedValue({ pdfIds: [123, 456], doneIds: [] }),
+      patchProblemStatus: jest.spyOn(apiClient, 'patchProblemStatus').mockResolvedValue([]),
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
       loggerInfo: jest.spyOn(context.log, 'info'),
     };
@@ -34,8 +39,39 @@ describe('Function: Handle Generate PL MCC PDF', () => {
 
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [123, 456], 'test', ProblemReportEnum.MCC);
     expect(spy.getQueueMessages).toHaveBeenCalled();
+    expect(spy.groupProblemIds).toHaveBeenCalledWith(context, [{ id: 123 }, { id: 456 }]);
+    expect(spy.patchProblemStatus).toHaveBeenCalledTimes(0);
     expect(spy.generatePlPdf).toHaveBeenCalledWith(pdf);
     expect(spy.loggerInfo).toBeCalledTimes(3);
+  });
+
+  it('should resolve problems ID and not generate reports', async () => {
+    process.env.PL_REPORT_MCC_QUEUE = 'test';
+
+    const spy = {
+      getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([{ id: 123 }, { id: 456 }]),
+      generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
+      groupProblemIds: jest
+        .spyOn(groupProblems, 'groupProblemIds')
+        .mockResolvedValue({ pdfIds: [], doneIds: [123, 456] }),
+      patchProblemStatus: jest.spyOn(apiClient, 'patchProblemStatus').mockResolvedValue([]),
+      PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
+      loggerInfo: jest.spyOn(context.log, 'info'),
+    };
+
+    await generatePlMccPdf(context);
+
+    expect(spy.getQueueMessages).toHaveBeenCalled();
+    expect(spy.groupProblemIds).toHaveBeenCalledWith(context, [{ id: 123 }, { id: 456 }]);
+    expect(spy.patchProblemStatus).toHaveBeenCalledWith({
+      problemIds: [123, 456],
+      problemStatus: ProblemStatusEnum.DONE,
+      problemStatusReason: ProblemStatusReasonEnum.ADD_NOTE,
+      userNotes: 'MCC SysResolved as Entered in Hlab',
+    });
+    expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.MCC);
+    expect(spy.generatePlPdf).toHaveBeenCalledTimes(0);
+    expect(spy.loggerInfo).toBeCalledTimes(2);
   });
 
   it('should not call api if no problem is in the queue', async () => {
@@ -44,6 +80,8 @@ describe('Function: Handle Generate PL MCC PDF', () => {
     const spy = {
       getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([]),
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
+      groupProblemIds: jest.spyOn(groupProblems, 'groupProblemIds').mockResolvedValue({ pdfIds: [], doneIds: [] }),
+      patchProblemStatus: jest.spyOn(apiClient, 'patchProblemStatus').mockResolvedValue([]),
       loggerInfo: jest.spyOn(context.log, 'info'),
       loggerWarn: jest.spyOn(context.log, 'warn'),
     };
@@ -52,6 +90,8 @@ describe('Function: Handle Generate PL MCC PDF', () => {
 
     expect(spy.getQueueMessages).toHaveBeenCalled();
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.MCC);
+    expect(spy.groupProblemIds).toHaveBeenCalledWith(context, []);
+    expect(spy.patchProblemStatus).toHaveBeenCalledTimes(0);
     expect(spy.loggerInfo).toBeCalledTimes(1);
     expect(spy.loggerWarn).toBeCalledTimes(1);
   });

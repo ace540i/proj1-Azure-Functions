@@ -1,15 +1,28 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { ProblemReportEnum } from '../types';
+import { ProblemReportEnum, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
 import PlPdfService from '../services/PlPdfService';
 import { getQueueMessages } from '../utils/serviceBus';
+import { groupProblemIds } from './utils/group-problems';
+import * as apiClient from '../services/api-client';
 
 const generatePlMccPdf: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate PL MCC PDF');
   const queue = process.env.PL_REPORT_MCC_QUEUE;
   const queueMessages = await getQueueMessages<{ id: number }>(queue);
-  const ids = queueMessages.map((message) => message.id);
 
-  await PlPdfService.generatePdf(context, ids, queue, ProblemReportEnum.MCC);
+  const { pdfIds, doneIds } = await groupProblemIds(context, queueMessages);
+
+  if (doneIds.length > 0) {
+    context.log.info('Move problems to done status (will not be included in report)', doneIds);
+    await apiClient.patchProblemStatus({
+      problemIds: doneIds,
+      problemStatus: ProblemStatusEnum.DONE,
+      problemStatusReason: ProblemStatusReasonEnum.ADD_NOTE,
+      userNotes: 'MCC SysResolved as Entered in Hlab',
+    });
+  }
+
+  await PlPdfService.generatePdf(context, pdfIds, queue, ProblemReportEnum.MCC);
 };
 
 export default generatePlMccPdf;

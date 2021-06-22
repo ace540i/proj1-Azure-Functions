@@ -1,6 +1,6 @@
-import { getECMPDCodes, getMCCMissingCodes } from './problem-type-data';
+import { getECMPDCodes, getMCCMissingCodes } from './problems';
 
-describe('HandleEligibleProblem / utils / ProblemTypeData', () => {
+describe('Utils', () => {
   describe('Method: getECMPDCodes', () => {
     it('should extract codes from comment string', () => {
       // given

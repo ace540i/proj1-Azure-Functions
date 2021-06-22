@@ -16,7 +16,7 @@ describe('Method: groupProblemIds()', () => {
     jest.clearAllMocks();
   });
 
-  it('should skip problem ids if problem statuses are are already in Update or Done status', async () => {
+  it('should skip problem ids if problem statuses are already in Update or Done status', async () => {
     // Arrange
     const queueMessages: { id: number }[] = [{ id: 123 }, { id: 456 }];
     const problem123 = { id: 123, problemStatus: ProblemStatusEnum.UPDATE } as IProblemLogDTO;
