@@ -54,10 +54,12 @@ const mapReportItems = (cancelDataItems: HLabCancelData[]): CancellationReportGr
       });
     }
 
+    const [mainPatient] = itemsByPatientId[patientId];
+
     groups.push({
-      requisitionId: itemsByPatientId[patientId][0].requisitionId,
-      doctor: itemsByPatientId[patientId][0].refpname,
-      patientName: itemsByPatientId[patientId][0].patientName,
+      requisitionId: mainPatient.requisitionId,
+      doctor: mainPatient.refpname,
+      patientName: mainPatient.patientName,
       testResults,
     });
   }
