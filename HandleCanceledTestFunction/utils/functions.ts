@@ -1,5 +1,4 @@
 import { Context } from '@azure/functions';
-import { uniq } from 'lodash';
 import {
   AlertTypesEnum,
   IACTestResult,
@@ -132,14 +131,14 @@ export const updateExistingAlert = async (
   const newStatus = QueueStatusEnum.CALL;
   const testResults = mapToACTestResult(groupedResults);
 
-  const newTags: string[] = getCorrectedTag(testResults);
+  const newTags: string[] = existingAlert.tags.includes('Corrected') ? [] : getCorrectedTag(testResults);
 
   const alert: IAlertDTO = {
     ...existingAlert,
     tier: 0,
     queueStatus: newStatus,
     callBackByTime: newCallbackTime,
-    tags: uniq([...existingAlert.tags, ...newTags]),
+    tags: [...existingAlert.tags, ...newTags],
     classificationReason: 'Reportable cancellation, updated as Tier 0.',
     alertType: existingAlert.alertType,
   };
