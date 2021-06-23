@@ -131,6 +131,7 @@ export const updateExistingAlert = async (
   const newCallbackTime = await computeCallbackTime(2, 1, facility);
   const newStatus = QueueStatusEnum.CALL;
   const testResults = mapToACTestResult(groupedResults);
+
   const newTags: string[] = getCorrectedTag(testResults);
 
   const alert: IAlertDTO = {
@@ -167,7 +168,7 @@ const getCorrectedTag = (testResults: IACTestResult[]): string[] => {
     return [];
   }
 
-  return testResults.some((testResult) => testResult.resultComments?.toLowerCase().includes('release value'))
+  return testResults.some((testResult) => testResult.resultComments?.toLowerCase().includes('released value'))
     ? ['Corrected']
     : [];
 };

@@ -246,6 +246,38 @@ describe('HandleCanceledTest / utils / functions', () => {
         }),
       );
     });
+
+    it('should add Corrected tag to new alert', async () => {
+      // given
+
+      pushAlertToPlac.mockReset();
+
+      const facility = {
+        hlabNum: 'A100200',
+      } as IFacilityDetails;
+
+      const groupedResults = [
+        {
+          resultTestCode: '777E',
+          hlabNumber: 'A100200',
+          accountNumber: 'B200300',
+          testCategory: 'CHEM',
+          resultComment: 'The released value of 15 was canceled on 01/01/01 00:00.',
+        },
+      ] as ResultDataDTO[];
+
+      // when
+      await functions.createTierZeroAlert(groupedResults, facility);
+
+      // then
+
+      expect(pushAlertToPlac).toBeCalledTimes(1);
+      expect(pushAlertToPlac).toBeCalledWith(
+        expect.objectContaining({
+          tags: ['Corrected'],
+        }),
+      );
+    });
   });
 
   describe('Method: updateExistingAlert()', () => {
@@ -304,5 +336,43 @@ describe('HandleCanceledTest / utils / functions', () => {
         }),
       );
     });
+  });
+
+  it('should add Corrected tag to existing alert', async () => {
+    // given
+
+    const existingAlert = {
+      id: 123,
+      tags: [],
+    } as IAlertDTO;
+
+    updateAlert.mockReset();
+
+    const facility = {
+      hlabNum: 'A100200',
+    } as IFacilityDetails;
+
+    const groupedResults = [
+      {
+        resultTestCode: '777E',
+        hlabNumber: 'A100200',
+        accountNumber: 'B200300',
+        testCategory: 'CHEM',
+        resultComment: 'The released value of 15 was canceled on 01/01/01 00:00.',
+      },
+    ] as ResultDataDTO[];
+
+    // when
+    await functions.updateExistingAlert(existingAlert, groupedResults, facility);
+
+    // then
+
+    expect(updateAlert).toBeCalledTimes(1);
+    expect(updateAlert).toBeCalledWith(
+      123,
+      expect.objectContaining({
+        tags: ['Corrected'],
+      }),
+    );
   });
 });
