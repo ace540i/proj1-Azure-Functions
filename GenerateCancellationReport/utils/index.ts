@@ -20,7 +20,7 @@ export const processFacilityGroup = async (context: Context, cancelDataItems: HL
   await apiClient.generateCancellationReport(reportPayload);
 };
 
-export const mapToCancellationReportData = (
+const mapToCancellationReportData = (
   cancelDataItems: HLabCancelData[],
   location: string,
 ): PdfCancellationReportData => {
@@ -37,7 +37,7 @@ export const mapToCancellationReportData = (
   };
 };
 
-export const mapReportItems = (cancelDataItems: HLabCancelData[]): CancellationReportGroup[] => {
+const mapReportItems = (cancelDataItems: HLabCancelData[]): CancellationReportGroup[] => {
   const groups: CancellationReportGroup[] = [];
 
   const itemsByPatientId = groupBy(cancelDataItems, 'patientId');
@@ -48,16 +48,18 @@ export const mapReportItems = (cancelDataItems: HLabCancelData[]): CancellationR
     for (const cancelDataItem of itemsByPatientId[patientId]) {
       testResults.push({
         orderTestName: cancelDataItem.orderTestName,
-        collectionDate: moment(cancelDataItem.collectionDateTime).format('M/D/YYYY'),
-        receivedDate: moment(cancelDataItem.establishedDateTime).format('M/D/YYYY'),
+        collectionDate: moment.utc(cancelDataItem.collectionDateTime).format('M/D/YYYY'),
+        receivedDate: moment.utc(cancelDataItem.establishedDateTime).format('M/D/YYYY'),
         cancellationReason: cancelDataItem.condname,
       });
     }
 
+    const [mainPatient] = itemsByPatientId[patientId];
+
     groups.push({
-      requisitionId: cancelDataItems[0].requisitionId,
-      doctor: cancelDataItems[0].refpname,
-      patientName: cancelDataItems[0].patientName,
+      requisitionId: mainPatient.requisitionId,
+      doctor: mainPatient.refpname,
+      patientName: mainPatient.patientName,
       testResults,
     });
   }
