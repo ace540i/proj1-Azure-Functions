@@ -1,6 +1,7 @@
 import { Context } from '@azure/functions';
 import {
   AlertTypesEnum,
+  IACTestResult,
   IAlertDataWithResults,
   IAlertDTO,
   IFacilityDetails,
@@ -100,11 +101,13 @@ export const createTierZeroAlert = async (
   facility: IFacilityDetails,
 ): Promise<void> => {
   const alertType = AlertTypesEnum.NORMAL;
+  const alert = createAlertObjectFromResultItem(groupedResults);
+  const tags: string[] = getCorrectedTag(alert.testResults);
 
   const alertPayload: IAlertDataWithResults = {
-    ...createAlertObjectFromResultItem(groupedResults),
+    ...alert,
     tier: 0,
-    tags: [],
+    tags,
     alertType,
     classificationReason: 'Reportable cancellation, classified as Tier 0.',
     // Note: Reportable cancelled result is always considered as AKI for callback time calculation
@@ -126,13 +129,16 @@ export const updateExistingAlert = async (
   // Note: Corrected result is always considered as AKI for callback time calculation
   const newCallbackTime = await computeCallbackTime(2, 1, facility);
   const newStatus = QueueStatusEnum.CALL;
+  const testResults = mapToACTestResult(groupedResults);
+
+  const newTags: string[] = existingAlert.tags.includes('Corrected') ? [] : getCorrectedTag(testResults);
 
   const alert: IAlertDTO = {
     ...existingAlert,
     tier: 0,
     queueStatus: newStatus,
     callBackByTime: newCallbackTime,
-    tags: [...existingAlert.tags],
+    tags: [...existingAlert.tags, ...newTags],
     classificationReason: 'Reportable cancellation, updated as Tier 0.',
     alertType: existingAlert.alertType,
   };
@@ -151,9 +157,17 @@ export const updateExistingAlert = async (
     });
   }
 
-  const testResults = mapToACTestResult(groupedResults);
-
   for (const testResult of testResults) {
     await createOrUpdateTestResult(alert.id, testResult);
   }
+};
+
+const getCorrectedTag = (testResults: IACTestResult[]): string[] => {
+  if (!testResults?.length) {
+    return [];
+  }
+
+  return testResults.some((testResult) => testResult.resultComments?.toLowerCase().includes('the released value of'))
+    ? ['Corrected']
+    : [];
 };

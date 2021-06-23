@@ -1,5 +1,4 @@
-import { IFacilityDetails } from '../../types/IFacilityDetails';
-import { ResultDataDTO } from '../../types';
+import { IFacilityDetails, ResultDataDTO } from '../../types';
 
 export const computeTags = (facility: IFacilityDetails, groupedResults: ResultDataDTO[]): string[] => {
   const tags = [];
