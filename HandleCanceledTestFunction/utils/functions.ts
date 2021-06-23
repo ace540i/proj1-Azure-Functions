@@ -167,7 +167,7 @@ const getCorrectedTag = (testResults: IACTestResult[]): string[] => {
     return [];
   }
 
-  return testResults.some((testResult) => testResult.resultComments?.toLowerCase().includes('released value'))
+  return testResults.some((testResult) => testResult.resultComments?.toLowerCase().includes('the released value of'))
     ? ['Corrected']
     : [];
 };
