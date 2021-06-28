@@ -48,6 +48,20 @@ export const sendToServiceBusCallback = async (results: ResultDataDTO[], context
     loadingRules as ILoadingRule[],
   );
 
+  context.log.info('Found following number of canceled results: ', canceledTests.length);
+  context.log.info('Found following number of eligible results: ', eligibleTests.length);
+  context.log.info('Found following number of non-eligible results: ', nonEligibleTests.length);
+  context.log.info('Found following number of corrected results: ', correctedResults.length);
+  context.log.info('Found following number of specimen condition results: ', specimenConditions.length);
+  context.log.info(
+    'Found total number of results: ',
+    canceledTests.length +
+      eligibleTests.length +
+      nonEligibleTests.length +
+      correctedResults.length +
+      specimenConditions.length,
+  );
+
   // Step 3 : group micro test results together
 
   const groupedCanceledTests = groupResults(canceledTests);
@@ -55,10 +69,10 @@ export const sendToServiceBusCallback = async (results: ResultDataDTO[], context
   const groupedNonEligibleTests = groupResults(nonEligibleTests);
   const groupedCorrectedResults = groupResults(correctedResults);
 
-  context.log.info('Found following number of canceled results: ', groupedCanceledTests.length);
-  context.log.info('Found following number of eligible results: ', groupedEligibleTests.length);
-  context.log.info('Found following number of non-eligible results: ', groupedNonEligibleTests.length);
-  context.log.info('Found following number of corrected results: ', groupedCorrectedResults.length);
+  context.log.info('Found following number of canceled group results: ', groupedCanceledTests.length);
+  context.log.info('Found following number of eligible group results: ', groupedEligibleTests.length);
+  context.log.info('Found following number of non-eligible group results: ', groupedNonEligibleTests.length);
+  context.log.info('Found following number of corrected group results: ', groupedCorrectedResults.length);
 
   logLoadingRulesResults(context, groupedCanceledTests, groupedEligibleTests, groupedNonEligibleTests);
 
