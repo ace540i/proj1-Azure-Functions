@@ -53,8 +53,8 @@ describe('Function: Handle Generate Summary PL PDF', () => {
       groupProblemIds: jest.spyOn(groupProblems, 'groupProblemIds').mockResolvedValue({
         pdfIds: [],
         doneProblems: [
-          { id: 123, newCollectionDateTime: '2020-01-02T00:00:00', oldCollectionDateTime: '2020-01-01T00:00:00' },
-          { id: 456, newCollectionDateTime: '2020-01-02T00:00:00', oldCollectionDateTime: '2020-01-01T00:00:00' },
+          { id: 123, newDate: '2020-01-02T00:00:00.000Z' },
+          { id: 456, newDate: '2020-01-02T00:00:00.000Z' },
         ],
       }),
       patchProblemStatus: jest.spyOn(apiClient, 'patchProblemStatus').mockResolvedValue([]),
@@ -71,13 +71,13 @@ describe('Function: Handle Generate Summary PL PDF', () => {
       problemIds: [123],
       problemStatus: ProblemStatusEnum.DONE,
       problemStatusReason: ProblemStatusReasonEnum.ADD_NOTE,
-      userNotes: 'DDOV DOS Changed oldDOS=2020-01-01 00:00:00 UTC, newDOS=2020-01-02 00:00:00 UTC',
+      userNotes: '2020-01-02T00:00:00.000Z',
     });
     expect(spy.patchProblemStatus).toHaveBeenCalledWith({
       problemIds: [456],
       problemStatus: ProblemStatusEnum.DONE,
       problemStatusReason: ProblemStatusReasonEnum.ADD_NOTE,
-      userNotes: 'DDOV DOS Changed oldDOS=2020-01-01 00:00:00 UTC, newDOS=2020-01-02 00:00:00 UTC',
+      userNotes: '2020-01-02T00:00:00.000Z',
     });
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.DDOV);
     expect(spy.generatePlPdf).toHaveBeenCalledTimes(0);

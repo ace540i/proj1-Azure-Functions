@@ -114,8 +114,7 @@ describe('Method: groupProblemIds()', () => {
     expect(doneProblems).toEqual([
       {
         id: 123,
-        oldCollectionDateTime: problem123.collectionDateTime,
-        newCollectionDateTime: problemDetails1.collectionDateTime,
+        newDate: problemDetails1.collectionDateTime,
       },
     ]);
   });
