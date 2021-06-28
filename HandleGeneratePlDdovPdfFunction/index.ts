@@ -1,5 +1,4 @@
 import { AzureFunction, Context } from '@azure/functions';
-import moment from 'moment';
 import { ProblemReportEnum, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
 import PlPdfService from '../services/PlPdfService';
 import { getQueueMessages } from '../utils/serviceBus';
@@ -20,11 +19,7 @@ const generatePlDdovPdf: AzureFunction = async function (context: Context): Prom
         problemIds: [problem.id],
         problemStatus: ProblemStatusEnum.DONE,
         problemStatusReason: ProblemStatusReasonEnum.ADD_NOTE,
-        userNotes: `DDOV DOS Changed oldDOS=${moment
-          .utc(problem.oldCollectionDateTime)
-          .format('YYYY-MM-DD HH:mm:ss z')}, newDOS=${moment
-          .utc(problem.newCollectionDateTime)
-          .format('YYYY-MM-DD HH:mm:ss z')}`,
+        userNotes: problem.newDate,
       });
     }
   }

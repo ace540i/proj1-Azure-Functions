@@ -1,4 +1,5 @@
 import { Context } from '@azure/functions';
+import { uniqBy } from 'lodash';
 import moment from 'moment';
 import { IProblemLogDTO, ProblemStatusEnum, IProblemDetailsDataDTO } from '../../types';
 import * as apiClient from '../../services/api-client';
@@ -10,12 +11,13 @@ export const groupProblemIds = async (
   queueMessages: { id: number }[],
 ): Promise<{
   pdfIds: number[];
-  doneProblems: { id: number; oldCollectionDateTime: string; newCollectionDateTime: string }[];
+  doneProblems: { id: number; newDate: string }[];
 }> => {
+  const messages: { id: number }[] = uniqBy(queueMessages, 'id');
   const pdfIds: number[] = [];
-  const doneProblems: { id: number; oldCollectionDateTime: string; newCollectionDateTime: string }[] = [];
+  const doneProblems: { id: number; newDate: string }[] = [];
 
-  for (const message of queueMessages) {
+  for (const message of messages) {
     const problem: IProblemLogDTO | null = await apiClient.getProblemById(message.id);
 
     if (!problem) {
@@ -51,8 +53,7 @@ export const groupProblemIds = async (
     if (foundOrdsProblem) {
       doneProblems.push({
         id: problem.id,
-        oldCollectionDateTime: problem.collectionDateTime,
-        newCollectionDateTime: foundOrdsProblem.collectionDateTime,
+        newDate: moment.utc(foundOrdsProblem.collectionDateTime).toISOString(),
       });
       continue;
     }
