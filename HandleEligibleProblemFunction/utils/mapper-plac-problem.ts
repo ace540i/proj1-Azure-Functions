@@ -1,5 +1,4 @@
-import { IFacilityDetails } from '../../types/IFacilityDetails';
-import { ICreateProblemLogDTO, IProblemTypeLookupInfo, IProblemHubDataDTO } from '../../types';
+import { ICreateProblemLogDTO, IFacilityDetails, IProblemTypeLookupInfo, IProblemHubDataDTO } from '../../types';
 import { mapToObject } from '../../utils/mapper';
 import { mappingProblem } from '../../utils/mapper/problem';
 
