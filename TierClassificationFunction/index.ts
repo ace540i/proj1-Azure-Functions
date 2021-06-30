@@ -114,8 +114,9 @@ const classifySubGroup = async (
 
   try {
     const savedAlert = await pushAlertToPlac(alert);
+    const hasValidTiers = savedAlert.tier === 1 || savedAlert.tier === 2;
 
-    if (patientType !== PatientTypeEnum.SF && (savedAlert.tier === 1 || savedAlert.tier === 2)) {
+    if (patientType !== PatientTypeEnum.SF && hasValidTiers) {
       context.log.info(`Send alert: ${savedAlert.id} to IMMEDIATE_REPORT_QUEUE`);
       sendToServiceBusTopic(process.env.IMMEDIATE_REPORT_QUEUE, {
         id: savedAlert.id,
