@@ -926,7 +926,7 @@ describe('Function: Tier Classification', () => {
         .mockResolvedValueOnce(3)
         .mockResolvedValueOnce(2);
 
-      createOrUpdateSpy.mockReset().mockResolvedValue({ id: 999 } as IAlertDTO);
+      createOrUpdateSpy.mockReset().mockResolvedValue({ id: 999, tier: 1 } as IAlertDTO);
 
       jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
         requisitionId: '1',
@@ -990,6 +990,21 @@ describe('Function: Tier Classification', () => {
 
       spyBus.sendToServiceBusTopic.mockReset();
       spyBus.sendToServiceBusQueue.mockReset();
+      jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(PatientTypeEnum.SF);
+
+      // when
+      await tierClassificationFunction(context, payload as ResultDataDTO[]);
+
+      // then
+      expect(spyBus.sendToServiceBusQueue).toHaveBeenCalledTimes(0);
+    });
+
+    it('should NOT generate pdf or send fax if Tier != 1 or 2', async () => {
+      // given
+
+      spyBus.sendToServiceBusTopic.mockReset();
+      spyBus.sendToServiceBusQueue.mockReset();
+      createOrUpdateSpy.mockReset().mockResolvedValue({ id: 999, tier: 3 } as IAlertDTO);
       jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(PatientTypeEnum.SF);
 
       // when
