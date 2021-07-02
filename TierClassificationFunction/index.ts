@@ -15,7 +15,9 @@ const tierClassificationFunction: AzureFunction = async function (
   context: Context,
   groupedResults: ResultDataDTO[],
 ): Promise<void> {
-  context.log.info('[ServiceBus] Tier Classification function processed message', groupedResults);
+  const key = groupedResults[0].alertCallDataPk;
+  //context.log.info('[ServiceBus] Tier Classification function received message', groupedResults);
+  context.log.info('[ServiceBus] Tier Classification function received message', key, groupedResults.length);
 
   if (!(Array.isArray(groupedResults) && groupedResults.length > 0)) {
     context.log.error('Given result data is not a valid array.');
@@ -33,7 +35,9 @@ const tierClassificationFunction: AzureFunction = async function (
   let patientType: number;
 
   try {
+    context.log.info('starting to get facility info for: ', key);
     facility = await apiClient.getFacilityByHlabNumAndAccountNum(facilityId, facilityAccountId);
+    context.log.info('complete facility info for: ', key);
     facilityType = getFacilityTypeValue(facility.intExtStudy as string);
     patientType = getPatientTypeValue(groupedResults[0].patientType);
   } catch (e) {
@@ -49,6 +53,7 @@ const tierClassificationFunction: AzureFunction = async function (
       await classifySubGroup(context, [subResult], facility, facilityType, patientType);
     }
   }
+  context.log.info('[ServiceBus] Tier Classification function completed message', key, groupedResults.length);
 };
 
 const classifySubGroup = async (
@@ -58,14 +63,18 @@ const classifySubGroup = async (
   facilityType: number,
   patientType: number,
 ) => {
+  const key = groupedResults[0].alertCallDataPk;
+  context.log.info('[classifySubGroup] start: ', key);
   const tags: string[] = computeTags(facility, groupedResults);
   let alertType = AlertTypesEnum.NORMAL;
 
   // Step 2 : Classify subgroup, based on json rules, custom flag and abnormal flag
 
   const classifier = new ResultGroupClassifier();
-  await classifier.classify(groupedResults, facilityType, patientType);
 
+  context.log.info('starting to classify: ', key);
+  await classifier.classify(groupedResults, facilityType, patientType, context, key);
+  context.log.info('complete classify: ', key);
   const highestTier: TierResult = classifier.getHighestTier();
   const reasoningSteps = classifier.getReasoningSteps();
 
@@ -81,11 +90,13 @@ const classifySubGroup = async (
 
   if (!highestTier) {
     context.log.info('Sending to non-eligible topic');
-
+    context.log.info('Starting Send to non-eligible topic: ', key);
     sendToServiceBusTopic(process.env.NON_ELIGIBLE_TEST_TOPIC, {
       reason: 'Test results not classified.',
       resultData: groupedResults,
     });
+    context.log.info('Completed Sending to non-eligible topic: ', key);
+    context.log.info('[classifySubGroup] complete: ', key);
     return;
   }
 
@@ -93,6 +104,7 @@ const classifySubGroup = async (
 
   reasoningSteps.push(`Alert classified as Tier ${highestTier.tierLevel}.`);
 
+  context.log.info('start creating alert object: ', key);
   let alert: IAlertDataWithResults = {
     ...createAlertObjectFromResultItem(groupedResults),
     tier: highestTier.tierLevel,
@@ -101,6 +113,7 @@ const classifySubGroup = async (
     classificationReason: reasoningSteps.join(' '),
     callBackByTime: await computeCallbackTime(highestTier.tierLevel, patientType, facility),
   };
+  context.log.info('end creating alert object: ', key);
 
   if (facility.facilityNum === HOUSE_PROBLEM_ACCOUNT) {
     alert.hlabFacilityNumber = facility.hlabNum;
@@ -109,27 +122,34 @@ const classifySubGroup = async (
   context.log.info('Sending alert with tier: ', highestTier.tierLevel);
 
   // Step 4C: apply exceptions for culture results updated after moved to DONE status
-
+  context.log.info('Start applyTier1Exception: ', key);
   alert = await applyTier1Exception(alert, patientType, facility);
+  context.log.info('Completed applyTier1Exception: ', key);
 
   try {
+    context.log.info('Start pushAlertToPlac: ', key);
     const savedAlert = await pushAlertToPlac(alert);
+    context.log.info('completed pushAlertToPlac: ', key);
     const hasValidTiers = savedAlert.tier === 1 || savedAlert.tier === 2;
 
     if (patientType !== PatientTypeEnum.SF && hasValidTiers) {
       context.log.info(`Send alert: ${savedAlert.id} to IMMEDIATE_REPORT_QUEUE`);
+      context.log.info('Start sending to IMMEDIATE_REPORT_QUEUE: ', key);
       sendToServiceBusTopic(process.env.IMMEDIATE_REPORT_QUEUE, {
         id: savedAlert.id,
         hlabNum: facility.hlabNum,
       });
+      context.log.info('Complete sending to IMMEDIATE_REPORT_QUEUE: ', key);
     }
 
     if (shouldBeIncludedInSummaryReport(savedAlert, patientType)) {
       context.log.info(`Send alert: ${savedAlert.id} to REPORT_SUMMARY_QUEUE`);
+      context.log.info('Start sending to REPORT_SUMMARY_QUEUE: ', key);
       sendToServiceBusQueue(process.env.REPORT_SUMMARY_QUEUE, {
         id: savedAlert.id,
         hlabNum: facility.hlabNum,
       });
+      context.log.info('Complete sending to REPORT_SUMMARY_QUEUE: ', key);
     }
   } catch (e) {
     context.log.error('[ERROR] Unable to create alert for given test.', e.message);
@@ -137,7 +157,7 @@ const classifySubGroup = async (
     try {
       // TODO: in a next iteration, we will send a message to sbs-process-error service bus when it will be created in azure
       // API Client Call to be moved in a dedicated service bus triggered function
-
+      context.log.info('Start logException: ', key);
       await apiClient.logException({
         process: 'TierClassification',
         errorText: 'Exception occurred after call to pushAlertToPlac()',
@@ -157,6 +177,7 @@ const classifySubGroup = async (
           },
         },
       });
+      context.log.info('Complete logException: ', key);
     } catch {
       context.log.error('[ERROR] Unable to log exception.');
     }
@@ -164,6 +185,7 @@ const classifySubGroup = async (
     // Make sure to rethrow the exception so that Azure can handle it
     throw e;
   }
+  context.log.info('[classifySubGroup] complete: ', key);
 };
 
 export default tierClassificationFunction;

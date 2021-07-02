@@ -1,3 +1,4 @@
+import { Context } from '@azure/functions';
 import { orderBy } from 'lodash';
 import { ResultDataDTO } from '../../../types';
 import { IClassificationRule, IEngineRule } from '../../types';
@@ -45,10 +46,30 @@ export default class ResultClassifier {
     resultGroup: ResultDataDTO[],
     facilityType: number,
     patientType: number,
+    context?: Context,
+    key?: number,
   ): Promise<void> {
+    if (context) {
+      context.log.info('start evaluateAbnormalTier: ', key);
+    }
     this.evaluateAbnormalTier(resultItem);
+    if (context) {
+      context.log.info('end evaluateAbnormalTier: ', key);
+    }
+    if (context) {
+      context.log.info('start evaluateCustomTier: ', key);
+    }
     this.evaluateCustomTier(resultItem);
-    await this.evaluateComputedTier(resultItem, resultGroup, facilityType, patientType);
+    if (context) {
+      context.log.info('end evaluateCustomTier: ', key);
+    }
+    if (context) {
+      context.log.info('start evaluateComputedTier: ', key);
+    }
+    await this.evaluateComputedTier(resultItem, resultGroup, facilityType, patientType), context, key;
+    if (context) {
+      context.log.info('end evaluateComputedTier: ', key);
+    }
 
     const highestTier = this.getHighestTier();
     const highestTierLevel = highestTier ? highestTier.tierLevel : 0;
@@ -149,10 +170,23 @@ export default class ResultClassifier {
     resultGroup: ResultDataDTO[],
     facilityType: number,
     patientType: number,
+    context?: Context,
+    key?: number,
   ): Promise<void> {
+    if (context) {
+      context.log.info('start getTestClassificationRules: ', key);
+    }
     const engineRules: IEngineRule[] = await this.getTestClassificationRules(resultItem, facilityType, patientType);
-
+    if (context) {
+      context.log.info('end getTestClassificationRules: ', key);
+    }
+    if (context) {
+      context.log.info('start getSubtestClassification: ', key);
+    }
     const tier = await getSubtestClassification(resultItem, engineRules, resultGroup);
+    if (context) {
+      context.log.info('end getSubtestClassification: ', key);
+    }
 
     if (tier > 0) {
       this.computedTier = tier;

@@ -23,6 +23,7 @@ export const sendToServiceBusTopic = async (
     await topicClient.close();
   } catch (err) {
     console.error('[SERVICE_BUS] Error occurred: ', err);
+    console.error('---------------- ', { ...err });
   } finally {
     await sbClient.close();
   }
@@ -101,6 +102,18 @@ export const sendBatchToServiceBus = async (
       promises.push(
         sendToServiceBusTopic(
           topic,
+          {
+            reason: 'No loading rule for this test',
+            resultData: group,
+          },
+          partitionKeyCB,
+        ),
+      );
+    } else if (topic === process.env.TIER_CLASSIFICATION_TOPIC) {
+      const eligibleTopic = `${topic}-${group[0].hlabNumber[group[0].hlabNumber.length - 1]}`;
+      promises.push(
+        sendToServiceBusTopic(
+          eligibleTopic,
           {
             reason: 'No loading rule for this test',
             resultData: group,

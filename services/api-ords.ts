@@ -32,6 +32,7 @@ export const processNewItemsFromRepository = async <T>(params: FetchParams<T>): 
     // still return the full list of items in case the `callback` object is not provided
     return list;
   } catch (e) {
+    context.log.error({ ...e });
     throw new Error(`ORDS Error for ${subRoute}: ${e.message}`);
   }
 };
@@ -84,7 +85,7 @@ const getAllItems = async <T extends Dictionary<any>>(params: FetchParams<T>, co
   let response: { data: ORDSResponse };
   do {
     url = `${process.env.ORDS_BASE_URL}/${subRoute}?limit=${limit}&offset=${offset}${q}`;
-
+    context.log.info(`getting next set of records with url : ${url}...`);
     response = await axiosInstance.get(url);
 
     const items = map(response.data.items, (item) => {
@@ -94,7 +95,9 @@ const getAllItems = async <T extends Dictionary<any>>(params: FetchParams<T>, co
     if (callback) {
       context.log.info(`Fetched ${items.length} number of records`);
       context.log.info(`Executing import function...`);
+      context.log.info(`Executing import function with callback : ${callback}...`);
       await callback(items, context);
+      context.log.info(`Done. Executing import function with callback : ${callback}...`);
     }
 
     offset += limit;
