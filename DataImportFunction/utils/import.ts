@@ -46,7 +46,7 @@ export const pullAndProcessDataFromORDS = async (
                 },
               },
               {
-                creation_time: {
+                created_date: {
                   $gte: {
                     $date: startDate,
                   },
