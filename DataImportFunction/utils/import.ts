@@ -22,8 +22,25 @@ export const pullAndProcessDataFromORDS = async (
       subRoute: ordsRoute,
       context,
       callback: (results, context) => sendToServiceBusCallback(results, context),
+      // Query logic implemented below:
+      // RELEASE_DATE_TIME>202104150000 and
+      // ((
+      //   LAST_UPDATE_TIME is NULL and
+      //    CREATION_TIME>=to_date('14-JUN-21 9:47:14 AM','DD-MON-YY hh:mi:ssam')
+      //  ) or
+      //    (NOT LAST_UPDATE_TIME is NULL
+      //    and LAST_UPDATE_TIME>=to_date('14-JUN-21 9:47:14 AM','DD-MON-YY hh:mi:ssam')))
+      // 2021-06-14T04:00:00.000Z
       queryParams: JSON.stringify({
-        last_updated_date: { $gte: { $date: startDate } },
+        release_date_time: { $gt: { $date: startDate } },
+        $or: [
+          {
+            $and: [{ last_updated_date: { $null: null } }, { creation_time: { $gte: { $date: startDate } } }],
+          },
+          {
+            $and: [{ last_update_date: { $notnull: null } }, { last_update_date: { $gte: { $date: startDate } } }],
+          },
+        ],
       }),
       importDataType,
     });
