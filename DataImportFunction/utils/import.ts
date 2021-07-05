@@ -32,13 +32,34 @@ export const pullAndProcessDataFromORDS = async (
       //    and LAST_UPDATE_TIME>=to_date('14-JUN-21 9:47:14 AM','DD-MON-YY hh:mi:ssam')))
       // 2021-06-14T04:00:00.000Z
       queryParams: JSON.stringify({
-        release_date_time: { $gt: { $date: startDate } },
+        release_date_time: {
+          $gt: {
+            $date: startDate,
+          },
+        },
         $or: [
           {
-            $and: [{ last_updated_date: { $null: null } }, { creation_time: { $gte: { $date: startDate } } }],
+            $and: [
+              {
+                last_updated_date: {
+                  $null: null,
+                },
+              },
+              {
+                creation_time: {
+                  $gte: {
+                    $date: startDate,
+                  },
+                },
+              },
+            ],
           },
           {
-            $and: [{ last_update_date: { $notnull: null } }, { last_update_date: { $gte: { $date: startDate } } }],
+            last_updated_date: {
+              $gte: {
+                $date: startDate,
+              },
+            },
           },
         ],
       }),
