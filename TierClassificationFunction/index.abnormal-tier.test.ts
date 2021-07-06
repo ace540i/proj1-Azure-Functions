@@ -8,7 +8,6 @@ import * as rulesHelpers from './utils/classification/rules';
 import * as rulesParser from './utils/classification/rules-parser';
 import * as alertMapper from './utils/mapper-ac-alert';
 import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO, IFacilityDetails, ResultDataDTO } from '../types';
-import * as alertUtils from './utils/alerts';
 import * as callBackTime from './utils/callback-time/compute-callback-time';
 
 describe('Function: Abnormal Tier Classification', () => {
@@ -16,6 +15,7 @@ describe('Function: Abnormal Tier Classification', () => {
     log: {
       info: jest.fn(),
       error: jest.fn(),
+      warn: jest.fn(),
     },
   } as unknown) as Context;
 
@@ -24,14 +24,13 @@ describe('Function: Abnormal Tier Classification', () => {
     getFacilityByHlabNumAndAccountNum: jest.spyOn(apiClient, 'getFacilityByHlabNumAndAccountNum'),
     fetchClassificationRules: jest.spyOn(apiClient, 'fetchClassificationRules'),
     fetchExceptionRules: jest.spyOn(apiClient, 'fetchExceptionRules').mockResolvedValue([]),
-    createAlert: jest.spyOn(apiClient, 'createAlert').mockResolvedValue({} as IAlertDTO),
     logException: jest.spyOn(apiClient, 'logException').mockResolvedValue(),
+    createOrReplaceAlerts: jest.spyOn(apiClient, 'createOrReplaceAlerts').mockResolvedValue([]),
+    createOrReplaceTestResults: jest.spyOn(apiClient, 'createOrReplaceTestResults').mockResolvedValue([]),
   };
 
   jest.spyOn(serviceBus, 'sendToServiceBusTopic').mockResolvedValue(null);
   jest.spyOn(serviceBus, 'sendToServiceBusQueue').mockResolvedValue(null);
-
-  const createOrUpdateSpy = jest.spyOn(alertUtils, 'pushAlertToPlac');
 
   jest.spyOn(callBackTime, 'computeCallbackTime').mockResolvedValue('2020-04-01 10:30:00');
 
@@ -48,7 +47,7 @@ describe('Function: Abnormal Tier Classification', () => {
       spyApi.fetchClassificationRules.mockReset().mockResolvedValue([{}, {}, {}] as IClassificationRule[]);
       jest.spyOn(rulesHelpers, 'formatClassificationRuleForEngine').mockReturnValue({} as IEngineRule);
 
-      createOrUpdateSpy.mockReset().mockResolvedValue({ id: 123 } as IAlertDTO);
+      spyApi.createOrReplaceAlerts.mockReset().mockResolvedValue([{ id: 123 }] as IAlertDTO[]);
 
       jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
         requisitionId: '1',
@@ -82,13 +81,13 @@ describe('Function: Abnormal Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: expectedTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
 
       it('1.2 - should classify as ABNORMAL Tier 2 if computed tier from Custom Exception is lower', async () => {
@@ -115,13 +114,13 @@ describe('Function: Abnormal Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: expectedTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
 
       it('1.3 - should classify as ABNORMAL Tier 1 if computed tier from rules engine is 1', async () => {
@@ -147,13 +146,13 @@ describe('Function: Abnormal Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: normalTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
 
       it('1.4 - should classify as ABNORMAL Tier 2 if computed tier from rules engine is same as ABNORMAL', async () => {
@@ -179,13 +178,13 @@ describe('Function: Abnormal Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: computedTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
 
       it('1.5 - should classify as ABNORMAL Tier 2 if computed tier from Custom Alert is same and ABNORMAL', async () => {
@@ -212,13 +211,13 @@ describe('Function: Abnormal Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: expectedTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
     });
 
@@ -247,13 +246,13 @@ describe('Function: Abnormal Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: expectedTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
 
       it('2.2 - should classify as ABNORMAL Tier 2 if computed tier from Custom Exception is lower', async () => {
@@ -280,13 +279,13 @@ describe('Function: Abnormal Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: expectedTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
 
       it('2.3 - should classify as ABNORMAL Tier 1 if computed tier from rules engine is 1', async () => {
@@ -312,13 +311,13 @@ describe('Function: Abnormal Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: computedTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
 
       it('2.4 - should classify as ABNORMAL Tier 2 if computed tier from rules engine is same as ABNORMAL', async () => {
@@ -344,13 +343,13 @@ describe('Function: Abnormal Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: computedTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
 
       it('2.5 - should classify as ABNORMAL Tier 2 if computed tier from Custom Alert is same and ABNORMAL', async () => {
@@ -377,13 +376,13 @@ describe('Function: Abnormal Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: expectedTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
     });
 
@@ -412,13 +411,13 @@ describe('Function: Abnormal Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: expectedTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
 
       it('3.2 - should classify as ABNORMAL Tier 2 if computed tier from Custom Exception is lower', async () => {
@@ -445,13 +444,13 @@ describe('Function: Abnormal Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: expectedTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
 
       it('3.3 - should classify as ABNORMAL Tier 1 if computed tier from rules engine is 1', async () => {
@@ -477,13 +476,13 @@ describe('Function: Abnormal Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: computedTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
 
       it('3.4 - should classify as ABNORMAL Tier 2 if computed tier from rules engine is same as ABNORMAL', async () => {
@@ -509,13 +508,13 @@ describe('Function: Abnormal Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: computedTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
 
       it('3.5 - should classify as ABNORMAL Tier 2 if computed tier from Custom Alert is same and ABNORMAL', async () => {
@@ -542,13 +541,13 @@ describe('Function: Abnormal Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: expectedTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
     });
 
@@ -577,13 +576,13 @@ describe('Function: Abnormal Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: expectedTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
 
       it('4.2 should classify as ABNORMAL Tier if computed tier from rules engine is higher than ABNORMAL', async () => {
@@ -609,13 +608,13 @@ describe('Function: Abnormal Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: normalTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
 
       it('4.3 should classify as ABNORMAL Tier 3 if computed tier from rules engine is same as ABNORMAL', async () => {
@@ -641,13 +640,13 @@ describe('Function: Abnormal Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: computedTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
 
       it('4.4 should classify as ABNORMAL Tier 2 if computed tier from Custom Alert is higher than ABNORMAL', async () => {
@@ -674,13 +673,13 @@ describe('Function: Abnormal Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: expectedTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
 
       it('4.5 should classify as ABNORMAL Tier 3 if computed tier from Custom Exception is same and ABNORMAL', async () => {
@@ -707,13 +706,13 @@ describe('Function: Abnormal Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: expectedTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
     });
 
@@ -742,13 +741,13 @@ describe('Function: Abnormal Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: expectedTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
 
       it('5.2 should classify as ABNORMAL Tier if computed tier from rules engine is higher than ABNORMAL', async () => {
@@ -774,13 +773,13 @@ describe('Function: Abnormal Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: normalTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
 
       it('5.3 should classify as ABNORMAL Tier 3 if computed tier from rules engine is same as ABNORMAL', async () => {
@@ -806,13 +805,13 @@ describe('Function: Abnormal Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: computedTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
 
       it('5.4 should classify as ABNORMAL Tier 2 if computed tier from Custom Alert is higher than ABNORMAL', async () => {
@@ -839,13 +838,13 @@ describe('Function: Abnormal Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: expectedTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
 
       it('5.5 should classify as ABNORMAL Tier 3 if computed tier from Custom Exception is same and ABNORMAL', async () => {
@@ -872,13 +871,13 @@ describe('Function: Abnormal Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: expectedTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
     });
   });

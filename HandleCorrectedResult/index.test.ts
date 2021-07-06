@@ -3,21 +3,13 @@ import * as serviceBus from '../utils/serviceBus';
 import * as exclusions from './utils/exclusions';
 import * as entities from './utils/entities';
 import * as facilityUtils from '../utils/facilities';
-import {
-  AlertTypesEnum,
-  IAlertDTO,
-  IAlertHistoryItemDTO,
-  ISavedTestResult,
-  QueueStatusEnum,
-  ResultDataDTO,
-} from '../types';
+import { AlertTypesEnum, IAlertDTO, IAlertHistoryItemDTO, QueueStatusEnum, ResultDataDTO } from '../types';
 import handleCorrectedResult from './index';
 import * as functions from './utils/functions';
 import { DayTypeEnum, IFacilityDetails } from '../types';
 import { QueueStatusReasonEnum } from '../types/AlertHistoryEnums';
 import * as apiClient from '../services/api-client';
 import { IClassificationRule } from '../TierClassificationFunction/types';
-import * as alertsUtils from '../TierClassificationFunction/utils/alerts';
 
 const classifierInstance = {
   classify: jest.fn(),
@@ -63,23 +55,18 @@ describe('HandleCorrectedResult', () => {
     fetchClassificationRules: jest
       .spyOn(apiClient, 'fetchClassificationRules')
       .mockResolvedValue([] as IClassificationRule[]),
-    createAlert: jest.spyOn(apiClient, 'createAlert').mockResolvedValue({} as IAlertDTO),
     logException: jest.spyOn(apiClient, 'logException').mockResolvedValue(),
     updateAlert: jest.spyOn(apiClient, 'updateAlert').mockResolvedValue({} as IAlertDTO),
     createAlertHistoryItem: jest
       .spyOn(apiClient, 'createAlertHistoryItem')
       .mockResolvedValue({} as IAlertHistoryItemDTO),
-    createTestResult: jest.spyOn(apiClient, 'createTestResult').mockResolvedValue({} as ISavedTestResult),
-    getExistingTestResult: jest.spyOn(apiClient, 'getExistingTestResult').mockResolvedValue(null),
-    updateTestResult: jest.spyOn(apiClient, 'updateTestResult'),
+    createOrReplaceAlerts: jest.spyOn(apiClient, 'createOrReplaceAlerts').mockResolvedValue([]),
+    createOrReplaceTestResults: jest.spyOn(apiClient, 'createOrReplaceTestResults').mockResolvedValue([]),
     fetchCSOperatingHours: jest.spyOn(apiClient, 'fetchCSOperatingHours'),
   };
 
   const processSubGroup = jest.spyOn(functions, 'processSubGroup').mockReset().mockResolvedValue();
   const updateExistingAlert = jest.spyOn(functions, 'updateExistingAlert').mockReset().mockResolvedValue();
-  const createOrUpdateTestResult = jest
-    .spyOn(alertsUtils, 'createOrUpdateTestResult')
-    .mockResolvedValue({} as ISavedTestResult);
 
   const createTierZeroAlert = jest.spyOn(functions, 'createTierZeroAlert').mockReset().mockResolvedValue();
 
@@ -354,7 +341,7 @@ describe('HandleCorrectedResult', () => {
       updateExistingAlert.mockRestore();
     });
 
-    it('should call update alert', async () => {
+    it('should call update alerts', async () => {
       // given
       spyApi.updateAlert.mockReset();
       spyApi.fetchCSOperatingHours.mockResolvedValue({
@@ -414,27 +401,22 @@ describe('HandleCorrectedResult', () => {
 
     it('should create/update each test result', async () => {
       // given
-      createOrUpdateTestResult.mockReset();
+      spyApi.createOrReplaceTestResults.mockReset();
 
       // when
       await functions.updateExistingAlert(existingAlert, newTier, subGroup, fakeFacility, reasoningSteps);
 
       // then
-      expect(createOrUpdateTestResult).toHaveBeenCalledTimes(2);
+      expect(spyApi.createOrReplaceTestResults).toHaveBeenCalledTimes(1);
 
-      expect(createOrUpdateTestResult).toHaveBeenCalledWith(
-        1,
+      expect(spyApi.createOrReplaceTestResults).toHaveBeenCalledWith(1, [
         expect.objectContaining({
           resultTestCode: '777E',
         }),
-      );
-
-      expect(createOrUpdateTestResult).toHaveBeenCalledWith(
-        1,
         expect.objectContaining({
           resultTestCode: '777C',
         }),
-      );
+      ]);
     });
   });
 });

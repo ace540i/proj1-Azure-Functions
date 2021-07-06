@@ -11,7 +11,6 @@ import {
 } from '../../types';
 import ResultGroupClassifier from '../../TierClassificationFunction/utils/classification/ResultGroupClassifier';
 import { TierResult } from '../../TierClassificationFunction/utils/classification/types';
-import { getExistingAlert } from './entities';
 import { sendToServiceBusQueue, sendToServiceBusTopic } from '../../utils/serviceBus';
 import * as apiClient from '../../services/api-client';
 import { computeCallbackTime } from '../../TierClassificationFunction/utils/callback-time/compute-callback-time';
@@ -20,8 +19,8 @@ import {
   createAlertObjectFromResultItem,
   mapToACTestResult,
 } from '../../TierClassificationFunction/utils/mapper-ac-alert';
-import { createOrUpdateTestResult, pushAlertToPlac } from '../../TierClassificationFunction/utils/alerts';
 import { HOUSE_PROBLEM_ACCOUNT, PatientTypeEnum } from '../../TierClassificationFunction/types';
+import { getExistingAlert } from './entities';
 
 export const discardSubGroup = async (groupedResults: ResultDataDTO[]): Promise<void> => {
   await sendToServiceBusTopic(process.env.NON_ELIGIBLE_TEST_TOPIC, {
@@ -46,7 +45,6 @@ export const processSubGroup = async (
   const reasoningSteps = classifier.getReasoningSteps();
 
   // Step 4: if no existing alert, send to non-eligible or to regular topic depending on the Tier result
-
   const existingAlert = await getExistingAlert(groupedResults[0]);
 
   if (!existingAlert && !highestTier) {
@@ -125,9 +123,7 @@ export const updateExistingAlert = async (
 
   const testResults = mapToACTestResult(groupedResults);
 
-  for (const testResult of testResults) {
-    await createOrUpdateTestResult(alert.id, testResult);
-  }
+  await apiClient.createOrReplaceTestResults(alert.id, testResults);
 };
 
 export const hasAlertChanged = (existingAlert: IAlertDTO, newAlert: IAlertDTO): boolean => {
@@ -175,7 +171,7 @@ export const createTierZeroAlert = async (
     alertPayload.hlabFacilityNumber = facility.hlabNum;
   }
 
-  const savedAlert = await pushAlertToPlac(alertPayload);
+  const [savedAlert] = await apiClient.createOrReplaceAlerts([alertPayload]);
 
   if (patientType !== PatientTypeEnum.SF) {
     await sendToServiceBusTopic(process.env.IMMEDIATE_REPORT_QUEUE, {

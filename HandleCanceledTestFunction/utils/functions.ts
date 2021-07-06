@@ -18,7 +18,6 @@ import {
 } from '../../TierClassificationFunction/utils/mapper-ac-alert';
 import { computeCallbackTime } from '../../TierClassificationFunction/utils/callback-time/compute-callback-time';
 import { HOUSE_PROBLEM_ACCOUNT } from '../../TierClassificationFunction/types';
-import { createOrUpdateTestResult, pushAlertToPlac } from '../../TierClassificationFunction/utils/alerts';
 import * as apiClient from '../../services/api-client';
 import { QueueStatusReasonEnum } from '../../types/AlertHistoryEnums';
 import { hasAlertChanged } from '../../HandleCorrectedResult/utils/functions';
@@ -118,7 +117,7 @@ export const createTierZeroAlert = async (
     alertPayload.hlabFacilityNumber = facility.hlabNum;
   }
 
-  await pushAlertToPlac(alertPayload);
+  await apiClient.createOrReplaceAlerts([alertPayload]);
 };
 
 export const updateExistingAlert = async (
@@ -158,7 +157,7 @@ export const updateExistingAlert = async (
   }
 
   for (const testResult of testResults) {
-    await createOrUpdateTestResult(alert.id, testResult);
+    await apiClient.createOrReplaceTestResults(alert.id, [testResult]);
   }
 };
 

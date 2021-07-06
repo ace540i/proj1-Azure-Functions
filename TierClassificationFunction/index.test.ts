@@ -20,6 +20,7 @@ describe('Function: Tier Classification', () => {
     log: {
       info: jest.fn(),
       error: jest.fn(),
+      warn: jest.fn(),
     },
   } as unknown) as Context;
 
@@ -28,7 +29,8 @@ describe('Function: Tier Classification', () => {
     getFacilityByHlabNumAndAccountNum: jest.spyOn(apiClient, 'getFacilityByHlabNumAndAccountNum'),
     fetchClassificationRules: jest.spyOn(apiClient, 'fetchClassificationRules'),
     fetchExceptionRules: jest.spyOn(apiClient, 'fetchExceptionRules').mockResolvedValue([]),
-    createAlert: jest.spyOn(apiClient, 'createAlert').mockResolvedValue({} as IAlertDTO),
+    createOrReplaceAlerts: jest.spyOn(apiClient, 'createOrReplaceAlerts').mockResolvedValue([]),
+    createOrReplaceTestResults: jest.spyOn(apiClient, 'createOrReplaceTestResults').mockResolvedValue([]),
     logException: jest.spyOn(apiClient, 'logException').mockResolvedValue(),
   };
 
@@ -37,7 +39,6 @@ describe('Function: Tier Classification', () => {
     sendToServiceBusQueue: jest.spyOn(serviceBus, 'sendToServiceBusQueue').mockResolvedValue(null),
   };
 
-  const createOrUpdateSpy = jest.spyOn(alertUtils, 'pushAlertToPlac');
   const applyTier1Exceptions = jest.spyOn(alertUtils, 'applyTier1Exception');
   const shouldBeIncludedInSummaryReport = jest.spyOn(alertUtils, 'shouldBeIncludedInSummaryReport');
 
@@ -331,7 +332,7 @@ describe('Function: Tier Classification', () => {
           },
         ] as IClassificationRule[]);
 
-        spyApi.createAlert.mockReset();
+        spyApi.createOrReplaceAlerts.mockReset();
         spyBus.sendToServiceBusTopic.mockReset();
 
         payload = [
@@ -367,7 +368,7 @@ describe('Function: Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).not.toHaveBeenCalled();
+        expect(spyApi.createOrReplaceAlerts).not.toHaveBeenCalled();
 
         expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledWith('sbt-non-eligible', {
           reason: 'Test results not classified.',
@@ -399,7 +400,7 @@ describe('Function: Tier Classification', () => {
         .mockResolvedValueOnce(3)
         .mockResolvedValueOnce(2);
 
-      alertSpy = createOrUpdateSpy.mockReset().mockResolvedValue({ id: 999 } as IAlertDTO);
+      alertSpy = spyApi.createOrReplaceAlerts.mockReset().mockResolvedValue([{ id: 999 }] as IAlertDTO[]);
 
       jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
         requisitionId: '1',
@@ -435,16 +436,18 @@ describe('Function: Tier Classification', () => {
 
       // then
       expect(alertSpy).toHaveBeenCalledTimes(1);
-      expect(alertSpy).toHaveBeenCalledWith({
-        tier: 1,
-        requisitionId: '1',
-        accessionNumber: '2',
-        orderTestCode: '3',
-        tags: ['Paged', 'Custom'],
-        callBackByTime: '2020-04-01 10:30:00',
-        classificationReason: expect.any(String),
-        alertType: AlertTypesEnum.NORMAL,
-      });
+      expect(alertSpy).toHaveBeenCalledWith([
+        {
+          tier: 1,
+          requisitionId: '1',
+          accessionNumber: '2',
+          orderTestCode: '3',
+          tags: ['Paged', 'Custom'],
+          callBackByTime: '2020-04-01 10:30:00',
+          classificationReason: expect.any(String),
+          alertType: AlertTypesEnum.NORMAL,
+        },
+      ]);
     });
 
     it('should apply Tier 1 exceptions', async () => {
@@ -503,7 +506,7 @@ describe('Function: Tier Classification', () => {
 
       jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValueOnce(2).mockResolvedValueOnce(0);
 
-      const createAlertSpy = createOrUpdateSpy.mockReset().mockResolvedValue({ id: 123 } as IAlertDTO);
+      const createAlertSpy = spyApi.createOrReplaceAlerts.mockReset().mockResolvedValue([{ id: 123 }] as IAlertDTO[]);
 
       jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
         requisitionId: '1',
@@ -541,16 +544,18 @@ describe('Function: Tier Classification', () => {
       ];
 
       expect(createAlertSpy).toHaveBeenCalledTimes(1);
-      expect(createAlertSpy).toHaveBeenCalledWith({
-        tier: 2,
-        requisitionId: '1',
-        accessionNumber: '2',
-        orderTestCode: '3',
-        callBackByTime: '2020-04-01 10:30:00',
-        tags: [],
-        classificationReason: expectedReasoningSteps.join(' '),
-        alertType: AlertTypesEnum.NORMAL,
-      });
+      expect(createAlertSpy).toHaveBeenCalledWith([
+        {
+          tier: 2,
+          requisitionId: '1',
+          accessionNumber: '2',
+          orderTestCode: '3',
+          callBackByTime: '2020-04-01 10:30:00',
+          tags: [],
+          classificationReason: expectedReasoningSteps.join(' '),
+          alertType: AlertTypesEnum.NORMAL,
+        },
+      ]);
     });
   });
 
@@ -577,7 +582,7 @@ describe('Function: Tier Classification', () => {
           .mockResolvedValueOnce(2)
           .mockResolvedValueOnce(3);
 
-        const createAlertSpy = createOrUpdateSpy.mockReset().mockResolvedValue({ id: 123 } as IAlertDTO);
+        const createAlertSpy = spyApi.createOrReplaceAlerts.mockReset().mockResolvedValue([{ id: 123 }] as IAlertDTO[]);
 
         jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
           requisitionId: '1',
@@ -608,16 +613,18 @@ describe('Function: Tier Classification', () => {
         // then
 
         expect(createAlertSpy).toHaveBeenCalledTimes(1);
-        expect(createAlertSpy).toHaveBeenCalledWith({
-          tier: 2,
-          requisitionId: '1',
-          accessionNumber: '2',
-          orderTestCode: '3',
-          callBackByTime: `2020-04-01 10:30:00`,
-          tags: [],
-          classificationReason: expect.any(String),
-          alertType: AlertTypesEnum.NORMAL,
-        });
+        expect(createAlertSpy).toHaveBeenCalledWith([
+          {
+            tier: 2,
+            requisitionId: '1',
+            accessionNumber: '2',
+            orderTestCode: '3',
+            callBackByTime: `2020-04-01 10:30:00`,
+            tags: [],
+            classificationReason: expect.any(String),
+            alertType: AlertTypesEnum.NORMAL,
+          },
+        ]);
       });
     });
 
@@ -643,7 +650,7 @@ describe('Function: Tier Classification', () => {
           .mockResolvedValueOnce(2)
           .mockResolvedValueOnce(3);
 
-        const createAlertSpy = createOrUpdateSpy.mockReset().mockResolvedValue({ id: 123 } as IAlertDTO);
+        const createAlertSpy = spyApi.createOrReplaceAlerts.mockReset().mockResolvedValue([{ id: 123 }] as IAlertDTO[]);
 
         jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
           requisitionId: 'REQ1',
@@ -671,29 +678,30 @@ describe('Function: Tier Classification', () => {
 
         // then
 
-        expect(createAlertSpy).toHaveBeenCalledTimes(2);
+        expect(createAlertSpy).toHaveBeenCalledTimes(1);
 
-        expect(createAlertSpy).toHaveBeenCalledWith({
-          tier: 2,
-          requisitionId: 'REQ1',
-          accessionNumber: 'ACC2',
-          orderTestCode: '200',
-          tags: [],
-          classificationReason: expect.any(String),
-          callBackByTime: '2020-04-01 10:30:00',
-          alertType: AlertTypesEnum.NORMAL,
-        });
-
-        expect(createAlertSpy).toHaveBeenCalledWith({
-          tier: 3,
-          requisitionId: 'REQ1',
-          accessionNumber: 'ACC2',
-          orderTestCode: '200',
-          tags: [],
-          classificationReason: expect.any(String),
-          callBackByTime: '2020-04-01 10:30:00',
-          alertType: AlertTypesEnum.NORMAL,
-        });
+        expect(createAlertSpy).toHaveBeenCalledWith([
+          {
+            tier: 2,
+            requisitionId: 'REQ1',
+            accessionNumber: 'ACC2',
+            orderTestCode: '200',
+            tags: [],
+            classificationReason: expect.any(String),
+            callBackByTime: '2020-04-01 10:30:00',
+            alertType: AlertTypesEnum.NORMAL,
+          },
+          {
+            tier: 3,
+            requisitionId: 'REQ1',
+            accessionNumber: 'ACC2',
+            orderTestCode: '200',
+            tags: [],
+            classificationReason: expect.any(String),
+            callBackByTime: '2020-04-01 10:30:00',
+            alertType: AlertTypesEnum.NORMAL,
+          },
+        ]);
       });
     });
   });
@@ -712,7 +720,7 @@ describe('Function: Tier Classification', () => {
       spyApi.fetchClassificationRules.mockReset().mockResolvedValue([{}, {}, {}] as IClassificationRule[]);
       jest.spyOn(rulesHelpers, 'formatClassificationRuleForEngine').mockReturnValue({} as IEngineRule);
 
-      createOrUpdateSpy.mockReset().mockResolvedValue({ id: 123 } as IAlertDTO);
+      spyApi.createOrReplaceAlerts.mockReset().mockResolvedValue([{ id: 123 }] as IAlertDTO[]);
 
       jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
         requisitionId: '1',
@@ -745,13 +753,13 @@ describe('Function: Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: expectedTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
 
       it('should classify as Tier 1 if computed Tier is higher', async () => {
@@ -776,13 +784,13 @@ describe('Function: Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: computedTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
     });
 
@@ -810,13 +818,13 @@ describe('Function: Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: expectedTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
 
       it('should classify as highest Tier otherwise', async () => {
@@ -841,13 +849,13 @@ describe('Function: Tier Classification', () => {
 
         // then
 
-        expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-        expect(createOrUpdateSpy).toHaveBeenCalledWith(
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+        expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
           expect.objectContaining({
             tier: computedTier,
             alertType: AlertTypesEnum.NORMAL,
           }),
-        );
+        ]);
       });
     });
   });
@@ -866,7 +874,7 @@ describe('Function: Tier Classification', () => {
       spyApi.fetchClassificationRules.mockReset().mockResolvedValue([{}, {}, {}] as IClassificationRule[]);
       jest.spyOn(rulesHelpers, 'formatClassificationRuleForEngine').mockReturnValue({} as IEngineRule);
 
-      createOrUpdateSpy.mockReset().mockResolvedValue({ id: 123 } as IAlertDTO);
+      spyApi.createOrReplaceAlerts.mockReset().mockResolvedValue([{ id: 123 }] as IAlertDTO[]);
 
       jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
         requisitionId: '1',
@@ -894,12 +902,12 @@ describe('Function: Tier Classification', () => {
 
       // then
 
-      expect(createOrUpdateSpy).toHaveBeenCalledTimes(1);
-      expect(createOrUpdateSpy).toHaveBeenCalledWith(
+      expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
+      expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
         expect.objectContaining({
           alertType: AlertTypesEnum.CORRECTED,
         }),
-      );
+      ]);
     });
   });
 
@@ -926,7 +934,7 @@ describe('Function: Tier Classification', () => {
         .mockResolvedValueOnce(3)
         .mockResolvedValueOnce(2);
 
-      createOrUpdateSpy.mockReset().mockResolvedValue({ id: 999, tier: 1 } as IAlertDTO);
+      spyApi.createOrReplaceAlerts.mockReset().mockResolvedValue([{ id: 999, tier: 1 }] as IAlertDTO[]);
 
       jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
         requisitionId: '1',
@@ -1004,7 +1012,7 @@ describe('Function: Tier Classification', () => {
 
       spyBus.sendToServiceBusTopic.mockReset();
       spyBus.sendToServiceBusQueue.mockReset();
-      createOrUpdateSpy.mockReset().mockResolvedValue({ id: 999, tier: 3 } as IAlertDTO);
+      spyApi.createOrReplaceAlerts.mockReset().mockResolvedValue([{ id: 999, tier: 1 }] as IAlertDTO[]);
       jest.spyOn(enumMappers, 'getPatientTypeValue').mockReturnValue(PatientTypeEnum.SF);
 
       // when
@@ -1014,11 +1022,12 @@ describe('Function: Tier Classification', () => {
       expect(spyBus.sendToServiceBusQueue).toHaveBeenCalledTimes(0);
     });
 
-    it('should NOT send data to summary report if alert if logic function returns false', async () => {
+    it('should NOT send data to summary report if logic function returns false', async () => {
       // given
 
       spyBus.sendToServiceBusTopic.mockReset();
       spyBus.sendToServiceBusQueue.mockReset();
+      spyApi.createOrReplaceAlerts.mockReset().mockResolvedValue([{ id: 1 }] as IAlertDTO[]);
       shouldBeIncludedInSummaryReport.mockReset().mockReturnValue(false);
 
       // when
@@ -1029,11 +1038,12 @@ describe('Function: Tier Classification', () => {
       expect(spyBus.sendToServiceBusQueue).not.toHaveBeenCalled();
     });
 
-    it('should NOT send data to summary report if alert if logic function returns true', async () => {
+    it('should send data to summary report if logic function returns true', async () => {
       // given
 
       spyBus.sendToServiceBusTopic.mockReset();
       spyBus.sendToServiceBusQueue.mockReset();
+      spyApi.createOrReplaceAlerts.mockReset().mockResolvedValue([{ id: 1 }] as IAlertDTO[]);
       shouldBeIncludedInSummaryReport.mockReset().mockReturnValue(true);
 
       // when
@@ -1066,7 +1076,7 @@ describe('Function: Tier Classification', () => {
 
       jest.spyOn(rulesParser, 'getSubtestClassification').mockReset().mockResolvedValueOnce(2);
 
-      const createAlertSpy = createOrUpdateSpy.mockReset().mockResolvedValue({ id: 123 } as IAlertDTO);
+      const createAlertSpy = spyApi.createOrReplaceAlerts.mockReset().mockResolvedValue([{ id: 123 }] as IAlertDTO[]);
 
       jest.spyOn(alertMapper, 'createAlertObjectFromResultItem').mockReturnValue({
         requisitionId: 'REQ1',
@@ -1090,17 +1100,19 @@ describe('Function: Tier Classification', () => {
 
       expect(createAlertSpy).toHaveBeenCalledTimes(1);
 
-      expect(createAlertSpy).toHaveBeenCalledWith({
-        hlabFacilityNumber: 'A101937',
-        tier: 2,
-        requisitionId: 'REQ1',
-        accessionNumber: 'ACC2',
-        orderTestCode: '200',
-        tags: [],
-        classificationReason: expect.any(String),
-        callBackByTime: '2020-04-01 10:30:00',
-        alertType: AlertTypesEnum.NORMAL,
-      });
+      expect(createAlertSpy).toHaveBeenCalledWith([
+        {
+          hlabFacilityNumber: 'A101937',
+          tier: 2,
+          requisitionId: 'REQ1',
+          accessionNumber: 'ACC2',
+          orderTestCode: '200',
+          tags: [],
+          classificationReason: expect.any(String),
+          callBackByTime: '2020-04-01 10:30:00',
+          alertType: AlertTypesEnum.NORMAL,
+        },
+      ]);
     });
   });
 });
