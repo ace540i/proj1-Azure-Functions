@@ -1,3 +1,4 @@
+import { Context } from '@azure/functions';
 import { orderBy } from 'lodash';
 import { ResultDataDTO } from '../../../types';
 import ResultClassifier from './ResultClassifier';
@@ -20,11 +21,19 @@ export default class ResultGroupClassifier {
     return this.reasoningSteps;
   }
 
-  async classify(resultGroup: ResultDataDTO[], facilityType: number, patientType: number): Promise<void> {
+  async classify(
+    resultGroup: ResultDataDTO[],
+    facilityType: number,
+    patientType: number,
+    context?: Context,
+    key?: number,
+  ): Promise<void> {
+    context?.log.info('[classify] start: ', key);
     for (const resultItem of resultGroup) {
       const itemClassifier = new ResultClassifier();
-      await itemClassifier.classify(resultItem, resultGroup, facilityType, patientType);
-
+      context?.log.info('start classify/classifyitem: ', key, resultItem?.orderTestCode, resultItem?.resultTestCode);
+      await itemClassifier.classify(resultItem, resultGroup, facilityType, patientType, context, key);
+      context?.log.info('end classify/classifyitem: ', key, resultItem?.orderTestCode, resultItem?.resultTestCode);
       const tierResult = itemClassifier.getFinalTier();
 
       if (tierResult) {
@@ -36,6 +45,7 @@ export default class ResultGroupClassifier {
 
     this.hasClassified = true;
     this.defineHighestTier();
+    context?.log.info('[classify] end: ', key);
   }
 
   defineHighestTier(): void {

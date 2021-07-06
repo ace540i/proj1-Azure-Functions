@@ -67,7 +67,7 @@ export const pullAndProcessDataFromORDS = async (
     });
   } catch (e) {
     context.log.error(`Error while fetching data from ORDS with startDate ${startDate}.`);
-    context.log.error(e.message);
+    context.log.error(e);
     throw e;
   }
 };
@@ -80,7 +80,7 @@ export const sendToServiceBusCallback = async (results: ResultDataDTO[], context
   }
 
   // Step 2 : apply rules to get lists of cancelled, eligible,non-eligible tests and specimen conditions
-
+  context.log.info(`parsing results`);
   const { canceledTests, eligibleTests, nonEligibleTests, specimenConditions, correctedResults } = await parseResults(
     results,
     loadingRules as ILoadingRule[],
@@ -101,27 +101,23 @@ export const sendToServiceBusCallback = async (results: ResultDataDTO[], context
   );
 
   // Step 3 : group micro test results together
-
+  context.log.info(`grouping results`);
   const groupedCanceledTests = groupResults(canceledTests);
   const groupedEligibleTests = groupResults(eligibleTests);
   const groupedNonEligibleTests = groupResults(nonEligibleTests);
   const groupedCorrectedResults = groupResults(correctedResults);
 
-  context.log.info('Found following number of canceled group results: ', groupedCanceledTests.length);
-  context.log.info('Found following number of eligible group results: ', groupedEligibleTests.length);
-  context.log.info('Found following number of non-eligible group results: ', groupedNonEligibleTests.length);
-  context.log.info('Found following number of corrected group results: ', groupedCorrectedResults.length);
+  context.log.info('Found following number of grouped canceled results: ', groupedCanceledTests.length);
+  context.log.info('Found following number of grouped eligible results: ', groupedEligibleTests.length);
+  context.log.info('Found following number of grouped non-eligible results: ', groupedNonEligibleTests.length);
+  context.log.info('Found following number of grouped corrected results: ', groupedCorrectedResults.length);
 
   logLoadingRulesResults(context, groupedCanceledTests, groupedEligibleTests, groupedNonEligibleTests);
 
   // Step 4 : send all tests to Azure Service Bus, starting with eligible tests
 
   await Promise.all([
-    sendBatchToServiceBus(
-      groupedEligibleTests,
-      process.env.TIER_CLASSIFICATION_TOPIC,
-      tierClassificationPartitionKeyCB,
-    ),
+    sendBatchToServiceBus(groupedEligibleTests, process.env.TIER_CLASSIFICATION_TOPIC),
     sendBatchToServiceBus(groupedNonEligibleTests, process.env.NON_ELIGIBLE_TEST_TOPIC),
     sendCanceledToServiceBus(groupedCanceledTests),
     sendBatchToServiceBus(specimenConditions, process.env.SPECIMEN_CONDITION_TOPIC),

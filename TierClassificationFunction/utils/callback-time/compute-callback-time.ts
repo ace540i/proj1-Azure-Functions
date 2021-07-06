@@ -1,3 +1,4 @@
+import { Context } from '@azure/functions';
 import { IFacilityDetails } from '../../../types';
 import { setDefaultTimeZoneIfEmpty } from './default-timezone';
 import { getCurrentTimeUTC } from './utils';
@@ -11,11 +12,13 @@ export const computeCallbackTime = async (
   tier: number,
   patientType: number,
   facility: IFacilityDetails,
+  context?: Context,
+  key?: number,
 ): Promise<string | null> => {
   facility.timeZone = setDefaultTimeZoneIfEmpty(facility);
 
   const currentUTCTime = getCurrentTimeUTC();
-  const spectraLocalOperatingHours = await getSpectraOperatingHours();
+  const spectraLocalOperatingHours = await getSpectraOperatingHours(context, key);
 
   let callBackTime;
 
