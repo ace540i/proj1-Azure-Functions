@@ -15,9 +15,9 @@ const tierClassificationFunction: AzureFunction = async function (
   context: Context,
   groupedResults: ResultDataDTO[],
 ): Promise<void> {
-  const key = groupedResults[0].alertCallDataPk;
+  const key = groupedResults[0]?.alertCallDataPk;
   //context.log.info('[ServiceBus] Tier Classification function received message', groupedResults);
-  context.log.info('[ServiceBus] Tier Classification function received message', key, groupedResults.length);
+  context.log.info('[ServiceBus] start Tier Classification function received message', key, groupedResults?.length);
 
   if (!(Array.isArray(groupedResults) && groupedResults.length > 0)) {
     context.log.error('Given result data is not a valid array.');
@@ -35,13 +35,13 @@ const tierClassificationFunction: AzureFunction = async function (
   let patientType: number;
 
   try {
-    context.log.info('starting to get facility info for: ', key);
+    context.log.info('start getFacilityByHlabNumAndAccountNum: ', key);
     facility = await apiClient.getFacilityByHlabNumAndAccountNum(facilityId, facilityAccountId);
-    context.log.info('complete facility info for: ', key);
+    context.log.info('end getFacilityByHlabNumAndAccountNum: ', key);
     facilityType = getFacilityTypeValue(facility.intExtStudy as string);
     patientType = getPatientTypeValue(groupedResults[0].patientType);
   } catch (e) {
-    context.log.error('Error while fetching facility type, skipping.');
+    context.log.error('Error while fetching facility type, skipping.', key);
     context.log.error(e.message);
     throw e;
   }
@@ -53,7 +53,7 @@ const tierClassificationFunction: AzureFunction = async function (
       await classifySubGroup(context, [subResult], facility, facilityType, patientType);
     }
   }
-  context.log.info('[ServiceBus] Tier Classification function completed message', key, groupedResults.length);
+  context.log.info('[ServiceBus] end Tier Classification function completed message', key);
 };
 
 const classifySubGroup = async (
@@ -72,9 +72,9 @@ const classifySubGroup = async (
 
   const classifier = new ResultGroupClassifier();
 
-  context.log.info('starting to classify: ', key);
+  context.log.info('start classifySubGroup/classify: ', key);
   await classifier.classify(groupedResults, facilityType, patientType, context, key);
-  context.log.info('complete classify: ', key);
+  context.log.info('end classifySubGroup/classify: ', key);
   const highestTier: TierResult = classifier.getHighestTier();
   const reasoningSteps = classifier.getReasoningSteps();
 
@@ -111,7 +111,7 @@ const classifySubGroup = async (
     tags,
     alertType,
     classificationReason: reasoningSteps.join(' '),
-    callBackByTime: await computeCallbackTime(highestTier.tierLevel, patientType, facility),
+    callBackByTime: await computeCallbackTime(highestTier.tierLevel, patientType, facility, context, key),
   };
   context.log.info('end creating alert object: ', key);
 

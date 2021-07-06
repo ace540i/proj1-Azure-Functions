@@ -28,13 +28,12 @@ export default class ResultGroupClassifier {
     context?: Context,
     key?: number,
   ): Promise<void> {
-    if (context) {
-      context.log.info('start computing Tier: ', key);
-    }
+    context?.log.info('[classify] start: ', key);
     for (const resultItem of resultGroup) {
       const itemClassifier = new ResultClassifier();
+      context?.log.info('start classify/classifyitem: ', key, resultItem?.orderTestCode, resultItem?.resultTestCode);
       await itemClassifier.classify(resultItem, resultGroup, facilityType, patientType, context, key);
-
+      context?.log.info('end classify/classifyitem: ', key, resultItem?.orderTestCode, resultItem?.resultTestCode);
       const tierResult = itemClassifier.getFinalTier();
 
       if (tierResult) {
@@ -43,12 +42,10 @@ export default class ResultGroupClassifier {
 
       this.pushReasoningSteps(itemClassifier.getReasoningSteps());
     }
-    if (context) {
-      context.log.info('end computing Tier: ', key);
-    }
 
     this.hasClassified = true;
     this.defineHighestTier();
+    context?.log.info('[classify] end: ', key);
   }
 
   defineHighestTier(): void {

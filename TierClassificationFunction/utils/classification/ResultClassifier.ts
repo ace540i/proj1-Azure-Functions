@@ -49,31 +49,22 @@ export default class ResultClassifier {
     context?: Context,
     key?: number,
   ): Promise<void> {
-    if (context) {
-      context.log.info('start evaluateAbnormalTier: ', key);
-    }
+    context?.log.info('start evaluateAbnormalTier: ', key);
     this.evaluateAbnormalTier(resultItem);
-    if (context) {
-      context.log.info('end evaluateAbnormalTier: ', key);
-    }
-    if (context) {
-      context.log.info('start evaluateCustomTier: ', key);
-    }
+    context?.log.info('end evaluateAbnormalTier: ', key);
+
+    context?.log.info('start evaluateCustomTier: ', key);
     this.evaluateCustomTier(resultItem);
-    if (context) {
-      context.log.info('end evaluateCustomTier: ', key);
-    }
-    if (context) {
-      context.log.info('start evaluateComputedTier: ', key);
-    }
-    await this.evaluateComputedTier(resultItem, resultGroup, facilityType, patientType), context, key;
-    if (context) {
-      context.log.info('end evaluateComputedTier: ', key);
-    }
+    context?.log.info('end evaluateCustomTier: ', key);
+
+    context?.log.info('start evaluateComputedTier: ', key);
+    await this.evaluateComputedTier(resultItem, resultGroup, facilityType, patientType, context, key);
+    context?.log.info('end evaluateComputedTier: ', key);
 
     const highestTier = this.getHighestTier();
     const highestTierLevel = highestTier ? highestTier.tierLevel : 0;
 
+    context?.log.info('start evaluateExceptionTier: ', key);
     await this.evaluateExceptionTier(
       resultItem,
       {
@@ -84,8 +75,10 @@ export default class ResultClassifier {
       },
       facilityType,
       patientType,
+      context,
+      key,
     );
-
+    context?.log.info('end evaluateExceptionTier: ', key);
     this.hasClassified = true;
   }
 
@@ -173,20 +166,13 @@ export default class ResultClassifier {
     context?: Context,
     key?: number,
   ): Promise<void> {
-    if (context) {
-      context.log.info('start getTestClassificationRules: ', key);
-    }
+    context?.log.info('start getTestClassificationRules: ', key);
     const engineRules: IEngineRule[] = await this.getTestClassificationRules(resultItem, facilityType, patientType);
-    if (context) {
-      context.log.info('end getTestClassificationRules: ', key);
-    }
-    if (context) {
-      context.log.info('start getSubtestClassification: ', key);
-    }
+    context?.log.info('end getTestClassificationRules: ', key);
+
+    context?.log.info('start getSubtestClassification: ', key);
     const tier = await getSubtestClassification(resultItem, engineRules, resultGroup);
-    if (context) {
-      context.log.info('end getSubtestClassification: ', key);
-    }
+    context?.log.info('end getSubtestClassification: ', key);
 
     if (tier > 0) {
       this.computedTier = tier;
@@ -201,11 +187,22 @@ export default class ResultClassifier {
     tiers: TestResultTiers,
     facilityType: number,
     patientType: number,
+    context?: Context,
+    key?: number,
   ): Promise<void> {
-    const engineRules: IEngineRule[] = await this.getExceptionRules(resultItem, facilityType, patientType);
+    context?.log.info('start evaluateExceptionTier/getExceptionRules: ', key);
+    const engineRules: IEngineRule[] = await this.getExceptionRules(
+      resultItem,
+      facilityType,
+      patientType,
+      context,
+      key,
+    );
+    context?.log.info('end evaluateExceptionTier/getExceptionRules: ', key);
 
+    context?.log.info('start evaluateExceptionTier/getExceptionTier: ', key);
     const tier = await getExceptionTier(resultItem, engineRules, tiers);
-
+    context?.log.info('end evaluateExceptionTier/getExceptionTier: ', key);
     if (tier > 0) {
       this.exceptionTier = tier;
       this.pushReasoningStep(`Subtest ${resultItem.resultTestCode} has Tier ${tier} from exception rules.`);
@@ -263,16 +260,22 @@ export default class ResultClassifier {
     resultItem: ResultDataDTO,
     facilityType: number,
     patientType: number,
+    context?: Context,
+    key?: number,
   ): Promise<IEngineRule[]> {
+    context?.log.info('start getExceptionRules by TestCode: ', key);
     let dbRules: IClassificationRule[] = await apiClient.fetchExceptionRules(
       facilityType,
       patientType,
       resultItem.orderTestCode,
       'T',
     );
+    context?.log.info('end getExceptionRules by TestCode: ', key);
 
     if (!dbRules || (dbRules && dbRules.length === 0)) {
+      context?.log.info('start getExceptionRules by ResultCode: ', key);
       dbRules = await apiClient.fetchExceptionRules(facilityType, patientType, resultItem.resultTestCode, 'A');
+      context?.log.info('end getExceptionRules by ResultCode: ', key);
     }
 
     const engineRules: IEngineRule[] = [];

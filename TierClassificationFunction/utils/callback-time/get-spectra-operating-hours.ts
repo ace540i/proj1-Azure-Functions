@@ -1,19 +1,27 @@
+import { Context } from '@azure/functions';
 import { cloneDeep } from 'lodash';
 import { IOperatingHoursDTO } from '../../../types';
 import { fetchCSOperatingHours } from '../../../services/api-client';
 import { addOneDay, convertLocalDateAndTimeToUTC, convertUTCDateAndTimeToLocalTime, getCurrentTimeUTC } from './utils';
 import { SPECTRA_DEFAULT_TIMEZONE } from './default-timezone';
 
-export const getSpectraOperatingHours = async (): Promise<{
+export const getSpectraOperatingHours = async (
+  context?: Context,
+  key?: number,
+): Promise<{
   currentCloseTime: string;
   nextOpenTime: string;
   nextCloseTime: string;
 }> => {
   const today = getCurrentTimeUTC();
   const tomorrow = addOneDay(getCurrentTimeUTC());
-
+  context?.log.info('start getSpectraOperatingHours/fetchCSOperatingHours for today: ', key);
   const currentSpectraHours: IOperatingHoursDTO = await fetchCSOperatingHours(today);
+  context?.log.info('end getSpectraOperatingHours/fetchCSOperatingHours for today: ', key);
+
+  context?.log.info('start getSpectraOperatingHours/fetchCSOperatingHours for tomorrow: ', key);
   const nextSpectraHours: IOperatingHoursDTO = await fetchCSOperatingHours(tomorrow);
+  context?.log.info('end getSpectraOperatingHours/fetchCSOperatingHours for tomorrow: ', key);
 
   // set current Spectra Close Time
   const currentLocalSpectraCloseTime = convertUTCDateAndTimeToLocalTime(
