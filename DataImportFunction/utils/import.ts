@@ -29,8 +29,7 @@ export const pullAndProcessDataFromORDS = async (
     });
   } catch (e) {
     context.log.error(`Error while fetching data from ORDS with startDate ${startDate}.`);
-    //context.log.error(e);
-    context.log.error('--------', e);
+    context.log.error(e);
     throw e;
   }
 };
@@ -62,8 +61,6 @@ export const sendToServiceBusCallback = async (results: ResultDataDTO[], context
       correctedResults.length +
       specimenConditions.length,
   );
-
-  // Step 3 : group micro test results together
 
   // Step 3 : group micro test results together
   context.log.info(`grouping results`);
