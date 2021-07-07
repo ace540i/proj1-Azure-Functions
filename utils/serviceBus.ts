@@ -89,14 +89,10 @@ export const sendBatchToServiceBus = async (
     } else if (topic === process.env.TIER_CLASSIFICATION_TOPIC) {
       const eligibleTopic = `${topic}-${group[0].hlabNumber[group[0].hlabNumber.length - 1]}`;
       promises.push(
-        sendToServiceBusTopic(
-          eligibleTopic,
-          {
-            reason: 'No loading rule for this test',
-            resultData: group,
-          },
-          partitionKeyCB,
-        ),
+        sendToServiceBusTopic(eligibleTopic, {
+          reason: 'No loading rule for this test',
+          resultData: group,
+        }),
       );
     } else {
       promises.push(sendToServiceBusTopic(topic, group));
