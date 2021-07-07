@@ -117,7 +117,17 @@ export const createTierZeroAlert = async (
     alertPayload.hlabFacilityNumber = facility.hlabNum;
   }
 
-  await apiClient.createOrReplaceAlerts([alertPayload]);
+  const savedAlert = await apiClient.createOrReplaceAlerts([alertPayload]);
+
+  if (!alertPayload.testResults?.length) {
+    return;
+  }
+
+  await Promise.all(
+    savedAlert.map((alert) => {
+      return apiClient.createOrReplaceTestResults(alert.id, alertPayload.testResults);
+    }),
+  );
 };
 
 export const updateExistingAlert = async (
@@ -156,9 +166,7 @@ export const updateExistingAlert = async (
     });
   }
 
-  for (const testResult of testResults) {
-    await apiClient.createOrReplaceTestResults(alert.id, [testResult]);
-  }
+  await apiClient.createOrReplaceTestResults(alert.id, testResults);
 };
 
 const getCorrectedTag = (testResults: IACTestResult[]): string[] => {

@@ -23,7 +23,7 @@ describe('HandleCanceledTest / utils / functions', () => {
     .spyOn(callbackTime, 'computeCallbackTime')
     .mockResolvedValue(callbackTimeMockResponse);
   const createOrReplaceAlerts = jest.spyOn(apiClient, 'createOrReplaceAlerts').mockResolvedValue([]);
-  jest.spyOn(apiClient, 'createOrReplaceTestResults').mockResolvedValue([]);
+  const createOrReplaceTestResults = jest.spyOn(apiClient, 'createOrReplaceTestResults').mockResolvedValue([]);
   const createAlertHistoryItem = jest
     .spyOn(apiClient, 'createAlertHistoryItem')
     .mockResolvedValue({} as IAlertHistoryItemDTO);
@@ -216,7 +216,8 @@ describe('HandleCanceledTest / utils / functions', () => {
     it('should create alert with Tier 0', async () => {
       // given
 
-      createOrReplaceAlerts.mockReset();
+      createOrReplaceAlerts.mockReset().mockResolvedValue([{ id: 1 }] as IAlertDTO[]);
+      createOrReplaceTestResults.mockReset();
 
       const facility = {
         hlabNum: 'A100200',
@@ -244,12 +245,14 @@ describe('HandleCanceledTest / utils / functions', () => {
           callBackByTime: callbackTimeMockResponse,
         }),
       ]);
+      expect(createOrReplaceTestResults).toBeCalledTimes(1);
     });
 
     it('should add Corrected tag to new alert', async () => {
       // given
 
-      createOrReplaceAlerts.mockReset();
+      createOrReplaceAlerts.mockReset().mockResolvedValue([{ id: 1 }, { id: 2 }] as IAlertDTO[]);
+      createOrReplaceTestResults.mockReset();
 
       const facility = {
         hlabNum: 'A100200',
@@ -276,6 +279,7 @@ describe('HandleCanceledTest / utils / functions', () => {
           tags: ['Corrected'],
         }),
       ]);
+      expect(createOrReplaceTestResults).toBeCalledTimes(2);
     });
   });
 
