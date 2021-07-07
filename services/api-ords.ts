@@ -107,7 +107,9 @@ const getAllItems = async <T extends Dictionary<any>>(params: FetchParams<T>, co
   if (importDataType && finalList.length > 0) {
     const [latestResult] = orderBy(finalList, ['lastUpdatedDate'], ['desc']);
 
-    context.log.info(`Updating last updated time value in HubDataImportParams ${latestResult.lastUpdatedDate}`);
+    context.log.info(
+      `Updating last updated time value in HubDataImportParams ${latestResult.lastUpdatedDate} for data type ${importDataType}`,
+    );
     await patchHubDataImportParamLastUpdatedDate(importDataType, {
       lastUpdatedDate: latestResult.lastUpdatedDate,
     });
