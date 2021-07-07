@@ -173,6 +173,10 @@ export const createTierZeroAlert = async (
 
   const [savedAlert] = await apiClient.createOrReplaceAlerts([alertPayload]);
 
+  if (alertPayload.testResults?.length) {
+    await apiClient.createOrReplaceTestResults(savedAlert.id, alertPayload.testResults);
+  }
+
   if (patientType !== PatientTypeEnum.SF) {
     await sendToServiceBusTopic(process.env.IMMEDIATE_REPORT_QUEUE, {
       id: savedAlert.id,
