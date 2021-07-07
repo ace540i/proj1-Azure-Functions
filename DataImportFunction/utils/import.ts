@@ -7,7 +7,6 @@ import { ILoadingRule } from '../types';
 import { groupResults } from './group-results';
 import { sendBatchToServiceBus, sendCanceledToServiceBus } from '../../utils/serviceBus';
 import { logLoadingRulesResults } from '../../TierClassificationFunction/utils/logger';
-import { tierClassificationPartitionKeyCB } from '../../TierClassificationFunction/utils/partition-key';
 
 export const pullAndProcessDataFromORDS = async (
   ordsRoute: string,
