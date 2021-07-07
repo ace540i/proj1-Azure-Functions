@@ -1,4 +1,5 @@
 import { Context } from '@azure/functions';
+import { omit } from 'lodash';
 import {
   AlertTypesEnum,
   IACTestResult,
@@ -117,17 +118,11 @@ export const createTierZeroAlert = async (
     alertPayload.hlabFacilityNumber = facility.hlabNum;
   }
 
-  const savedAlert = await apiClient.createOrReplaceAlerts([alertPayload]);
+  const [savedAlert] = await apiClient.createOrReplaceAlerts([omit(alertPayload, 'testResults')]);
 
-  if (!alertPayload.testResults?.length) {
-    return;
+  if (alertPayload.testResults?.length) {
+    await apiClient.createOrReplaceTestResults(savedAlert.id, alertPayload.testResults);
   }
-
-  await Promise.all(
-    savedAlert.map((alert) => {
-      return apiClient.createOrReplaceTestResults(alert.id, alertPayload.testResults);
-    }),
-  );
 };
 
 export const updateExistingAlert = async (

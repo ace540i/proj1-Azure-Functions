@@ -251,7 +251,7 @@ describe('HandleCanceledTest / utils / functions', () => {
     it('should add Corrected tag to new alert', async () => {
       // given
 
-      createOrReplaceAlerts.mockReset().mockResolvedValue([{ id: 1 }, { id: 2 }] as IAlertDTO[]);
+      createOrReplaceAlerts.mockReset().mockResolvedValue([{ id: 1 }] as IAlertDTO[]);
       createOrReplaceTestResults.mockReset();
 
       const facility = {
@@ -279,7 +279,7 @@ describe('HandleCanceledTest / utils / functions', () => {
           tags: ['Corrected'],
         }),
       ]);
-      expect(createOrReplaceTestResults).toBeCalledTimes(2);
+      expect(createOrReplaceTestResults).toBeCalledTimes(1);
     });
   });
 
