@@ -79,17 +79,9 @@ export const sendBatchToServiceBus = async (
   const promises = [];
 
   for (const group of groupedResults) {
-    if (topic === process.env.NON_ELIGIBLE_TEST_TOPIC) {
+    if ([process.env.NON_ELIGIBLE_TEST_TOPIC, process.env.TIER_CLASSIFICATION_TOPIC].includes(topic)) {
       promises.push(
         sendToServiceBusTopic(topic, {
-          reason: 'No loading rule for this test',
-          resultData: group,
-        }),
-      );
-    } else if (topic === process.env.TIER_CLASSIFICATION_TOPIC) {
-      const eligibleTopic = `${topic}-${group[0].hlabNumber[group[0].hlabNumber.length - 1]}`;
-      promises.push(
-        sendToServiceBusTopic(eligibleTopic, {
           reason: 'No loading rule for this test',
           resultData: group,
         }),
