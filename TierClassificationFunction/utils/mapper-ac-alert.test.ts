@@ -24,7 +24,7 @@ const alert: Partial<IAlertDataWithResults> = {
   patientName: 'WTEST211387, CAPRI',
   patientType: 1,
   patientGender: 2,
-  patientPhone: '',
+  patientPhone: '(123)-123-1234',
   patientDOB: '1948-12-13T00:00:00.000Z',
   patientSSN: '000211387',
   patientMRN: '6300143997',

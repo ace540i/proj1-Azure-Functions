@@ -25,6 +25,7 @@
     "externalMrn": "6300143997",
     "patientName": "WTEST211387, CAPRI",
     "patientDob": "1948-12-13T00:00:00.000Z",
+    "patientHomePhone": "(123)-123-1234",
     "modalityCode": "CA",
     "gender": "F",
     "labFk": 6,

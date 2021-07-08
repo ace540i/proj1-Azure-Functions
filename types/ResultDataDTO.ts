@@ -10,6 +10,7 @@ export interface ResultDataDTO {
   patientType: string;
   modalityCode: string;
   patientId: string;
+  patientHomePhone: string;
   ssn: string;
   externalMrn: string;
   patientName: string;
