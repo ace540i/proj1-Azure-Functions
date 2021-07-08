@@ -79,7 +79,7 @@ export const sendBatchToServiceBus = async (
   const promises = [];
 
   for (const group of groupedResults) {
-    if ([process.env.NON_ELIGIBLE_TEST_TOPIC, process.env.TIER_CLASSIFICATION_TOPIC].includes(topic)) {
+    if (topic === process.env.NON_ELIGIBLE_TEST_TOPIC) {
       promises.push(
         sendToServiceBusTopic(topic, {
           reason: 'No loading rule for this test',
