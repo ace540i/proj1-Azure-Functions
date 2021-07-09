@@ -83,10 +83,6 @@ const tierClassificationFunction: AzureFunction = async function (
           // Generate immediate and/or summary pdf reports
           generateReports(alert, facility, patientType, context);
 
-          if (!alert.testResults?.length) {
-            return;
-          }
-
           // Find the matched alertPayload to update test results by using unique alert identifiers
           const matchedAlertPayload = chunkedAlerts.find(
             (alertPayload) =>

@@ -40,7 +40,6 @@ export interface IAlertDTO extends ICreateAlertDTO {
   queueStatus: number;
   timeCreated: string;
   historyEntries: AlertHistoryEntry[];
-  testResults: Array<IACTestResult>;
 }
 
 export interface AlertHistoryEntry {
