@@ -16,8 +16,6 @@ const tierClassificationFunction: AzureFunction = async function (
   context: Context,
   groupedResults: ResultDataDTO[],
 ): Promise<void> {
-  context.log.info('[ServiceBus] Tier Classification function processed message', groupedResults);
-  context.log.info('[ServiceBus] Message count', groupedResults?.length);
   const key = groupedResults[0]?.alertCallDataPk;
   context.log.info('[ServiceBus] start Tier Classification function received message', key, groupedResults?.length);
 
