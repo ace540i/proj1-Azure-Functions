@@ -15,6 +15,7 @@ describe('HandleCorrectedResult / utils / entities', () => {
       hlabNumber: 'FAC-987',
       orderTestCode: '404',
       testCategory: 'MICRO',
+      resultTestCode: '125',
     } as ResultDataDTO;
 
     it('should call the API with expected parameters', async () => {
@@ -24,14 +25,17 @@ describe('HandleCorrectedResult / utils / entities', () => {
       // then
       expect(mockApi.searchExistingAlert).toHaveBeenCalledTimes(1);
 
-      expect(mockApi.searchExistingAlert).toHaveBeenCalledWith({
-        requisitionId: 'REQ-111',
-        accessionNumber: 'ACC-111',
-        patientId: 'PAT-321',
-        hlabFacilityNumber: 'FAC-987',
-        orderTestCode: '404',
-        orderMethod: 'micro',
-      });
+      expect(mockApi.searchExistingAlert).toHaveBeenCalledWith(
+        {
+          requisitionId: 'REQ-111',
+          accessionNumber: 'ACC-111',
+          patientId: 'PAT-321',
+          hlabFacilityNumber: 'FAC-987',
+          orderTestCode: '404',
+          orderMethod: 'micro',
+        },
+        '125',
+      );
     });
 
     it('should return object if API returns an alert', async () => {

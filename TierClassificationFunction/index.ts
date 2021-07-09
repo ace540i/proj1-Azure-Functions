@@ -1,5 +1,5 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { chunk, compact, omit } from 'lodash';
+import { chunk, compact } from 'lodash';
 import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO, IFacilityDetails, ResultDataDTO } from '../types';
 import { createAlertObjectFromResultItem } from './utils/mapper-ac-alert';
 import * as apiClient from '../services/api-client';
@@ -71,7 +71,7 @@ const tierClassificationFunction: AzureFunction = async function (
   try {
     // Batch create/update alerts
     for (const chunkedAlerts of chunk(alerts, 500)) {
-      const savedAlerts = await apiClient.createOrReplaceAlerts(chunkedAlerts.map((a) => omit(a, 'testResults')));
+      const savedAlerts = await apiClient.createOrReplaceAlerts(chunkedAlerts);
 
       if (!savedAlerts.length) {
         context.log.warn('No alerts was generated in PLAC DB');

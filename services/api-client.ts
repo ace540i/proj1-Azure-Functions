@@ -1,6 +1,5 @@
 import axios from 'axios';
 import { trimEnd } from 'lodash';
-import qs from 'qs';
 import {
   IACTestResult,
   IAlertDTO,
@@ -37,9 +36,6 @@ const rightFaxBaseUrl = trimEnd(process.env.RIGHT_FAX_API_BASE_URL, '/');
 
 const httpClient = axios.create({
   baseURL: baseUrl,
-  paramsSerializer: (params: Record<string, string | string[] | number | number[]>) => {
-    return qs.stringify(params, { arrayFormat: 'brackets' });
-  },
 });
 
 const rightFaxApiClient = axios.create({
@@ -215,19 +211,15 @@ export const getUnReportedHCVAlerts = async (): Promise<{ id: number; hlabFacili
 export const searchExistingAlert = async (
   identifiers: Pick<
     Partial<IAlertDTO>,
-    | 'requisitionId'
-    | 'accessionNumber'
-    | 'patientId'
-    | 'hlabFacilityNumber'
-    | 'orderTestCode'
-    | 'orderMethod'
-    | 'testResults'
+    'requisitionId' | 'accessionNumber' | 'patientId' | 'hlabFacilityNumber' | 'orderTestCode' | 'orderMethod'
   >,
+  resultTestCode?: string,
 ): Promise<IAlertDTO | null> => {
   try {
     const { data } = await httpClient.get(`/api/v1/alerts/search/alert`, {
       params: {
         ...identifiers,
+        resultTestCode,
         relations: ['testResults', 'historyEntries'],
       },
     });
@@ -252,7 +244,7 @@ export const updateAlert = async (id: number, alert: ICreateAlertDTO): Promise<I
 
 export const createOrReplaceAlerts = async (alerts: ICreateAlertDTO[]): Promise<IAlertDTO[]> => {
   try {
-    const { data } = await httpClient.patch(`/api/v1/alerts`, alerts);
+    const { data } = await httpClient.patch(`/api/v1/alerts`, { alerts });
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);

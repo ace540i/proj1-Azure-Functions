@@ -11,5 +11,5 @@ export const getExistingAlert = async (resultItem: ResultDataDTO): Promise<IAler
     orderMethod: resultItem.testCategory.toLowerCase(),
   };
 
-  return await apiClient.searchExistingAlert(alertIdentifiers);
+  return await apiClient.searchExistingAlert(alertIdentifiers, resultItem.resultTestCode);
 };
