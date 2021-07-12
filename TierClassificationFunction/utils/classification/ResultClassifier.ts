@@ -143,14 +143,16 @@ export default class ResultClassifier {
   protected evaluateCustomTier(resultItem: ResultDataDTO): void {
     const resultComment = resultItem.resultComment ? resultItem.resultComment.toLowerCase() : null;
 
-    if (resultComment && resultComment.indexOf('custom alert') > -1) {
+    if (!resultComment) {
+      return;
+    }
+
+    if (resultComment.indexOf('custom alert') > -1) {
       this.customTier = 2;
       this.pushReasoningStep(
         `Subtest ${resultItem.resultTestCode} marked as Custom Alert: assigning Custom Tier ${this.customTier}.`,
       );
-    }
-
-    if (resultComment && resultComment.indexOf('custom exception') > -1) {
+    } else if (resultComment.indexOf('custom exception') > -1) {
       this.customTier = 3;
       this.pushReasoningStep(
         `Subtest ${resultItem.resultTestCode} marked as Custom Exception: assigning Custom Tier ${this.customTier}.`,
