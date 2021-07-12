@@ -1,5 +1,5 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { chunk, compact } from 'lodash';
+import { compact } from 'lodash';
 import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO, IFacilityDetails, ResultDataDTO } from '../types';
 import { createAlertObjectFromResultItem } from './utils/mapper-ac-alert';
 import * as apiClient from '../services/api-client';
@@ -68,38 +68,36 @@ const tierClassificationFunction: AzureFunction = async function (
 
   try {
     // Batch create/update alerts
-    for (const chunkedAlerts of chunk(alerts, 500)) {
-      const savedAlerts = await apiClient.createOrReplaceAlerts(chunkedAlerts);
+    const savedAlerts = await apiClient.createOrReplaceAlerts(alerts);
 
-      if (!savedAlerts.length) {
-        context.log.warn('No alerts was generated in PLAC DB');
-        continue;
-      }
-
-      await Promise.all(
-        savedAlerts.map(async (alert) => {
-          // Generate immediate and/or summary pdf reports
-          generateReports(alert, facility, patientType, context);
-
-          // Find the matched alertPayload to update test results by using unique alert identifiers
-          const matchedAlertPayload = chunkedAlerts.find(
-            (alertPayload) =>
-              alertPayload.requisitionId === alert.requisitionId &&
-              alertPayload.accessionNumber === alert.accessionNumber &&
-              alertPayload.patientId === alert.patientId &&
-              alertPayload.hlabFacilityNumber === alert.hlabFacilityNumber &&
-              alertPayload.orderTestCode === alert.orderTestCode,
-          );
-
-          if (!matchedAlertPayload?.testResults?.length) {
-            return;
-          }
-
-          // Create or Update alert's test results
-          return apiClient.createOrReplaceTestResults(alert.id, matchedAlertPayload.testResults);
-        }),
-      );
+    if (!savedAlerts.length) {
+      context.log.warn('No alerts was generated in PLAC DB');
+      return;
     }
+
+    await Promise.all(
+      savedAlerts.map(async (alert) => {
+        // Generate immediate and/or summary pdf reports
+        generateReports(alert, facility, patientType, context);
+
+        // Find the matched alertPayload to update test results by using unique alert identifiers
+        const matchedAlertPayload = alerts.find(
+          (alertPayload) =>
+            alertPayload.requisitionId === alert.requisitionId &&
+            alertPayload.accessionNumber === alert.accessionNumber &&
+            alertPayload.patientId === alert.patientId &&
+            alertPayload.hlabFacilityNumber === alert.hlabFacilityNumber &&
+            alertPayload.orderTestCode === alert.orderTestCode,
+        );
+
+        if (!matchedAlertPayload?.testResults?.length) {
+          return;
+        }
+
+        // Create or Update alert's test results
+        return apiClient.createOrReplaceTestResults(alert.id, matchedAlertPayload.testResults);
+      }),
+    );
   } catch (e) {
     context.log.error('[ERROR] Unable to create alert for given test.', e.message);
 
