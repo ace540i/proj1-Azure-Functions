@@ -22,7 +22,6 @@ export const applyTier1Exception = async (
       existingAlert.queueStatus === AlertQueueStatusEnum.CALLBACK
     ) {
       // Alert should be Tier 1, and should maintain its current QueueStatus and CallBackByTime
-
       return {
         ...alert,
         queueStatus: existingAlert.queueStatus,
@@ -30,10 +29,6 @@ export const applyTier1Exception = async (
       };
     } else if (existingAlert.queueStatus === AlertQueueStatusEnum.DONE) {
       // Alert should be downgraded to Tier 2, callback time should be recalculated
-      alert.tier = 2;
-      alert.queueStatus = AlertQueueStatusEnum.CALL;
-      alert.callBackByTime = await computeCallbackTime(2, patientType, facility);
-
       return {
         ...alert,
         tier: 2,
