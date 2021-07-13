@@ -19,11 +19,7 @@ export const groupProblemIds = async (
   for (const message of messages) {
     const problem: IProblemLogDTO | null = await apiClient.getProblemById(message.id);
 
-    if (!problem) {
-      continue;
-    }
-
-    if (problem.problemStatus !== ProblemStatusEnum.WAIT) {
+    if (!problem || problem.problemStatus !== ProblemStatusEnum.WAIT) {
       continue;
     }
 
