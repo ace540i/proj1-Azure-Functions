@@ -1,10 +1,9 @@
 import { Context } from '@azure/functions';
 import { uniqBy } from 'lodash';
-import { IProblemLogDTO, ProblemStatusEnum, IProblemDetailsDataDTO } from '../../types';
+import { IProblemDetailsDataDTO, IProblemLogDTO, ProblemStatusEnum } from '../../types';
 import * as apiClient from '../../services/api-client';
 import { processNewItemsFromRepository } from '../../services/api-ords';
 
-// Rule stated in https://dev.azure.com/SpectraLabs/PLAC/_wiki/wikis/PLAC.wiki/111/Auto-Resolve-Workflow
 export const groupProblemIds = async (
   context: Context,
   queueMessages: { id: number }[],
@@ -18,8 +17,9 @@ export const groupProblemIds = async (
 
     if (
       !problem ||
-      problem.problemStatus === ProblemStatusEnum.UPDATE ||
-      problem.problemStatus === ProblemStatusEnum.DONE
+      problem.problemStatus === ProblemStatusEnum.CALL ||
+      problem.problemStatus === ProblemStatusEnum.DONE ||
+      problem.problemStatus === ProblemStatusEnum.UPDATE
     ) {
       continue;
     }

@@ -2,7 +2,6 @@ import { uniqBy } from 'lodash';
 import { IProblemLogDTO, ProblemStatusEnum } from '../../types';
 import * as apiClient from '../../services/api-client';
 
-// Rule in user story 950
 export const groupProblemIds = async (queueMessages: { id: number }[]): Promise<{ pdfIds: number[] }> => {
   const messages: { id: number }[] = uniqBy(queueMessages, 'id');
   const pdfIds: number[] = [];
@@ -12,6 +11,7 @@ export const groupProblemIds = async (queueMessages: { id: number }[]): Promise<
 
     if (
       !problem ||
+      problem.problemStatus === ProblemStatusEnum.CALL ||
       problem.problemStatus === ProblemStatusEnum.UPDATE ||
       problem.problemStatus === ProblemStatusEnum.DONE
     ) {

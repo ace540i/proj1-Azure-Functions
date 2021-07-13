@@ -16,7 +16,7 @@ describe('Method: groupProblemIds()', () => {
     jest.clearAllMocks();
   });
 
-  it('should skip problem if problem statuses have a problem status other than Research', async () => {
+  it('should skip problem if problem statuses have a problem status other than Wait', async () => {
     // Arrange
     const queueMessages: { id: number }[] = [{ id: 123 }];
     const problem123 = {
@@ -47,7 +47,7 @@ describe('Method: groupProblemIds()', () => {
       id: 123,
       requisitionId: '123req',
       accessionNumber: '45acc',
-      problemStatus: ProblemStatusEnum.RESEARCH,
+      problemStatus: ProblemStatusEnum.WAIT,
       problemType: ProblemTypesEnum.DDOV,
     } as IProblemLogDTO;
 
@@ -79,7 +79,7 @@ describe('Method: groupProblemIds()', () => {
       accessionNumber: '45acc',
       collectionDateTime: '2020-01-01T00:00:00',
       problemType: ProblemTypesEnum.DDOV,
-      problemStatus: ProblemStatusEnum.RESEARCH,
+      problemStatus: ProblemStatusEnum.WAIT,
     } as IProblemLogDTO;
 
     const problemDetails2 = {
@@ -127,7 +127,7 @@ describe('Method: groupProblemIds()', () => {
       accessionNumber: '45acc',
       collectionDateTime: '2020-01-01T00:00:10.345Z',
       problemType: ProblemTypesEnum.DDOV,
-      problemStatus: ProblemStatusEnum.RESEARCH,
+      problemStatus: ProblemStatusEnum.WAIT,
     } as IProblemLogDTO;
 
     const problemDetails2 = {

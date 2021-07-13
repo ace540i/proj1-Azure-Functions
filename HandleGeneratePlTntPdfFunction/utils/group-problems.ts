@@ -6,7 +6,6 @@ import { processNewItemsFromRepository } from '../../services/api-ords';
 
 const prefixList = ['54', '24', '17', '27', '37', '57', '67', '77', '64'];
 
-// Rule stated in https://dev.azure.com/SpectraLabs/PLAC/_wiki/wikis/PLAC.wiki/111/Auto-Resolve-Workflow
 export const groupProblemIds = async (
   context: Context,
   queueMessages: { id: number }[],

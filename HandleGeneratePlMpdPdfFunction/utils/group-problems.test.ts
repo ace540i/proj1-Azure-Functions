@@ -13,7 +13,9 @@ describe('Method: groupProblemIds()', () => {
       const queueMessages: { id: number }[] = [{ id: 123 }];
       const problem123 = { id: 123, problemStatus } as IProblemLogDTO;
       const expected =
-        problem123.problemStatus === ProblemStatusEnum.DONE || problem123.problemStatus === ProblemStatusEnum.UPDATE
+        problem123.problemStatus === ProblemStatusEnum.CALL ||
+        problem123.problemStatus === ProblemStatusEnum.DONE ||
+        problem123.problemStatus === ProblemStatusEnum.UPDATE
           ? []
           : [123];
 
