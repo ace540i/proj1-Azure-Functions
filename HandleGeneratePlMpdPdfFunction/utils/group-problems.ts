@@ -11,6 +11,7 @@ export const groupProblemIds = async (queueMessages: { id: number }[]): Promise<
 
     if (
       !problem ||
+      problem.problemStatus === ProblemStatusEnum.CALL ||
       problem.problemStatus === ProblemStatusEnum.UPDATE ||
       problem.problemStatus === ProblemStatusEnum.DONE
     ) {
