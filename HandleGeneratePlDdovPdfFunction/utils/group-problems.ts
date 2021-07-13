@@ -5,7 +5,6 @@ import { IProblemLogDTO, ProblemStatusEnum, IProblemDetailsDataDTO } from '../..
 import * as apiClient from '../../services/api-client';
 import { processNewItemsFromRepository } from '../../services/api-ords';
 
-// Rule stated in https://dev.azure.com/SpectraLabs/PLAC/_wiki/wikis/PLAC.wiki/111/Auto-Resolve-Workflow
 export const groupProblemIds = async (
   context: Context,
   queueMessages: { id: number }[],
@@ -24,7 +23,7 @@ export const groupProblemIds = async (
       continue;
     }
 
-    if (problem.problemStatus !== ProblemStatusEnum.RESEARCH) {
+    if (problem.problemStatus !== ProblemStatusEnum.WAIT) {
       continue;
     }
 

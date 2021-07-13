@@ -5,7 +5,6 @@ import * as apiClient from '../../services/api-client';
 import { processNewItemsFromRepository } from '../../services/api-ords';
 import { getMCCMissingCodes } from '../../utils/problems';
 
-// Rule in user story 1189
 export const groupProblemIds = async (
   context: Context,
   queueMessages: { id: number }[],
