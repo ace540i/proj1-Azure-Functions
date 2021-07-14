@@ -94,10 +94,9 @@ const getAllItems = async <T extends Dictionary<any>>(params: FetchParams<T>, co
 
     if (callback) {
       context.log.info(`Fetched ${items.length} number of records`);
-      context.log.info(`Executing import function...`);
-      context.log.info(`Executing import function with callback : ${callback}...`);
+      context.log.info(`Start import function callback`);
       await callback(items, context);
-      context.log.info(`Done. Executing import function with callback : ${callback}...`);
+      context.log.info(`End import function callback`);
     }
 
     offset += limit;
