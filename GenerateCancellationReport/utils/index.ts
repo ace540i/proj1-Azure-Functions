@@ -8,9 +8,11 @@ import { CancellationReportGroup, CancellationReportGroupItem, PdfCancellationRe
 
 export const processFacilityGroup = async (context: Context, cancelDataItems: HLabCancelData[]): Promise<void> => {
   const hlabNumber = cancelDataItems[0].hlabNumber;
-  const facility: IFacilityDetails = await apiClient.fetchActiveFacilityByHlabNum(cancelDataItems[0].hlabNumber);
+  let facility: IFacilityDetails;
 
-  if (!facility) {
+  try {
+    facility = await apiClient.fetchActiveFacilityByHlabNum(cancelDataItems[0].hlabNumber);
+  } catch (e) {
     context.log.warn(`No active facility found for hlabNumber ${hlabNumber}, skipping report.`);
     return;
   }
