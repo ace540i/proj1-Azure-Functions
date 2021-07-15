@@ -29,3 +29,4 @@ export * from './Pdf';
 export * from './ORDSResponse';
 export * from './IProblemDetailsDataDTO';
 export * from './HubDataImportParam';
+export * from './Physician';
