@@ -21,7 +21,7 @@ import {
   mapToACTestResult,
 } from '../../TierClassificationFunction/utils/mapper-ac-alert';
 import { createOrUpdateTestResult, pushAlertToPlac } from '../../TierClassificationFunction/utils/alerts';
-import { HOUSE_PROBLEM_ACCOUNT, PatientTypeEnum } from '../../TierClassificationFunction/types';
+import { PatientTypeEnum } from '../../TierClassificationFunction/types';
 
 export const discardSubGroup = async (groupedResults: ResultDataDTO[]): Promise<void> => {
   await sendToServiceBusTopic(process.env.NON_ELIGIBLE_TEST_TOPIC, {
@@ -166,14 +166,12 @@ export const createTierZeroAlert = async (
     tier: 0,
     tags: ['Corrected'],
     alertType,
+    hlabFacilityNumber: facility.hlabNum,
+    hlabFacilityAccountNumber: `${facility.facilityNum}${facility.location}`,
     classificationReason: 'Non-Alert/Non-Exception corrected to Non-Alert/Non-Exception',
     // Note: Corrected result is always considered as AKI for callback time calculation
     callBackByTime: await computeCallbackTime(2, 1, facility),
   };
-
-  if (facility.facilityNum === HOUSE_PROBLEM_ACCOUNT) {
-    alertPayload.hlabFacilityNumber = facility.hlabNum;
-  }
 
   const savedAlert = await pushAlertToPlac(alertPayload);
 

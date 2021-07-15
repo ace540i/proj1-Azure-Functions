@@ -14,6 +14,7 @@ export const createPlacProblemEntity = (
 ): ICreateProblemLogDTO => {
   return {
     ...mapToObject<ProblemWithHubDataType>(mappingProblem, problemItem),
+    hlabFacilityNumber: facilityItem.hlabNum,
     hlabFacilityAccountNumber: `${facilityItem.facilityNum}${facilityItem.location}`,
     fmcNumber: facilityItem.facilityNum,
     orderSystem: facilityItem.intExtStudy,

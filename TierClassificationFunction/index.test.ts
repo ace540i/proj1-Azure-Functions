@@ -384,6 +384,9 @@ describe('Function: Tier Classification', () => {
     beforeEach(() => {
       spyApi.getFacilityByHlabNumAndAccountNum.mockResolvedValue({
         intExtStudy: 'I',
+        hlabNum: '123',
+        location: 'E',
+        facilityNum: '71662',
       } as IFacilityDetails);
 
       jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(2);
@@ -444,6 +447,8 @@ describe('Function: Tier Classification', () => {
         callBackByTime: '2020-04-01 10:30:00',
         classificationReason: expect.any(String),
         alertType: AlertTypesEnum.NORMAL,
+        hlabFacilityAccountNumber: '71662E',
+        hlabFacilityNumber: '123',
       });
     });
 
@@ -462,6 +467,9 @@ describe('Function: Tier Classification', () => {
 
       spyApi.getFacilityByHlabNumAndAccountNum.mockResolvedValue({
         intExtStudy: 'I',
+        hlabNum: '123',
+        location: 'E',
+        facilityNum: '71662',
       } as IFacilityDetails);
 
       jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(2);
@@ -550,6 +558,8 @@ describe('Function: Tier Classification', () => {
         tags: [],
         classificationReason: expectedReasoningSteps.join(' '),
         alertType: AlertTypesEnum.NORMAL,
+        hlabFacilityAccountNumber: '71662E',
+        hlabFacilityNumber: '123',
       });
     });
   });
@@ -561,6 +571,9 @@ describe('Function: Tier Classification', () => {
 
         spyApi.getFacilityByHlabNumAndAccountNum.mockResolvedValue({
           intExtStudy: 'E',
+          location: 'E',
+          hlabNum: '123',
+          facilityNum: '71662',
         } as IFacilityDetails);
 
         jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(0);
@@ -617,6 +630,8 @@ describe('Function: Tier Classification', () => {
           tags: [],
           classificationReason: expect.any(String),
           alertType: AlertTypesEnum.NORMAL,
+          hlabFacilityAccountNumber: '71662E',
+          hlabFacilityNumber: '123',
         });
       });
     });
@@ -627,6 +642,9 @@ describe('Function: Tier Classification', () => {
 
         spyApi.getFacilityByHlabNumAndAccountNum.mockResolvedValue({
           intExtStudy: 'E',
+          hlabNum: '123',
+          location: 'E',
+          facilityNum: '71662',
         } as IFacilityDetails);
 
         jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(0);
@@ -660,6 +678,7 @@ describe('Function: Tier Classification', () => {
           },
           {
             hlabNumber: '123',
+            location: 'E',
             eastWestFlag: 'SE',
             resultTestCode: '200H',
             testCategory: 'HEMA',
@@ -682,6 +701,8 @@ describe('Function: Tier Classification', () => {
           classificationReason: expect.any(String),
           callBackByTime: '2020-04-01 10:30:00',
           alertType: AlertTypesEnum.NORMAL,
+          hlabFacilityAccountNumber: '71662E',
+          hlabFacilityNumber: '123',
         });
 
         expect(createAlertSpy).toHaveBeenCalledWith({
@@ -693,6 +714,8 @@ describe('Function: Tier Classification', () => {
           classificationReason: expect.any(String),
           callBackByTime: '2020-04-01 10:30:00',
           alertType: AlertTypesEnum.NORMAL,
+          hlabFacilityAccountNumber: '71662E',
+          hlabFacilityNumber: '123',
         });
       });
     });
@@ -963,6 +986,7 @@ describe('Function: Tier Classification', () => {
         hlabNum: 'A101937',
         facilityNum: '71662',
         facilityName: 'Facility not on File Account',
+        location: 'E',
       } as IFacilityDetails);
       spyBus.sendToServiceBusTopic.mockReset();
       spyBus.sendToServiceBusQueue.mockReset();
@@ -1054,6 +1078,7 @@ describe('Function: Tier Classification', () => {
         hlabNum: 'A101937',
         facilityNum: '71662',
         facilityName: 'Facility not on File Account',
+        location: 'E',
       } as IFacilityDetails);
 
       jest.spyOn(enumMappers, 'getFacilityTypeValue').mockReturnValue(0);
@@ -1092,6 +1117,7 @@ describe('Function: Tier Classification', () => {
 
       expect(createAlertSpy).toHaveBeenCalledWith({
         hlabFacilityNumber: 'A101937',
+        hlabFacilityAccountNumber: '71662E',
         tier: 2,
         requisitionId: 'REQ1',
         accessionNumber: 'ACC2',
