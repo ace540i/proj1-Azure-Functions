@@ -10,7 +10,7 @@ import { applyTier1Exception, shouldBeIncludedInSummaryReport } from './utils/al
 import { computeCallbackTime } from './utils/callback-time/compute-callback-time';
 import ResultGroupClassifier from './utils/classification/ResultGroupClassifier';
 import { TierResult } from './utils/classification/types';
-import { HOUSE_PROBLEM_ACCOUNT, PatientTypeEnum } from './types';
+import { PatientTypeEnum } from './types';
 
 const tierClassificationFunction: AzureFunction = async function (
   context: Context,
@@ -190,14 +190,11 @@ const classifySubGroup = async (
     tags,
     alertType,
     classificationReason: reasoningSteps.join(' '),
+    hlabFacilityNumber: facility.hlabNum,
+    hlabFacilityAccountNumber: `${facility.facilityNum}${facility.location}`,
     callBackByTime: await computeCallbackTime(highestTier.tierLevel, patientType, facility, context, key),
   };
   context.log.info('end creating alert object: ', key);
-
-  if (facility.facilityNum === HOUSE_PROBLEM_ACCOUNT) {
-    alert.hlabFacilityNumber = facility.hlabNum;
-  }
-
   context.log.info('Sending alert with tier: ', highestTier.tierLevel);
 
   // Step 4C: apply exceptions for culture results updated after moved to DONE status

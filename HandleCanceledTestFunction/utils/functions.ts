@@ -17,7 +17,6 @@ import {
   mapToACTestResult,
 } from '../../TierClassificationFunction/utils/mapper-ac-alert';
 import { computeCallbackTime } from '../../TierClassificationFunction/utils/callback-time/compute-callback-time';
-import { HOUSE_PROBLEM_ACCOUNT } from '../../TierClassificationFunction/types';
 import * as apiClient from '../../services/api-client';
 import { QueueStatusReasonEnum } from '../../types/AlertHistoryEnums';
 import { hasAlertChanged } from '../../HandleCorrectedResult/utils/functions';
@@ -108,14 +107,12 @@ export const createTierZeroAlert = async (
     tier: 0,
     tags,
     alertType,
+    hlabFacilityNumber: facility.hlabNum,
+    hlabFacilityAccountNumber: `${facility.facilityNum}${facility.location}`,
     classificationReason: 'Reportable cancellation, classified as Tier 0.',
     // Note: Reportable cancelled result is always considered as AKI for callback time calculation
     callBackByTime: await computeCallbackTime(2, 1, facility),
   };
-
-  if (facility.facilityNum === HOUSE_PROBLEM_ACCOUNT) {
-    alertPayload.hlabFacilityNumber = facility.hlabNum;
-  }
 
   const [savedAlert] = await apiClient.createOrReplaceAlerts([alertPayload]);
 

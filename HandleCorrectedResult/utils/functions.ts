@@ -11,6 +11,7 @@ import {
 } from '../../types';
 import ResultGroupClassifier from '../../TierClassificationFunction/utils/classification/ResultGroupClassifier';
 import { TierResult } from '../../TierClassificationFunction/utils/classification/types';
+import { getExistingAlert } from './entities';
 import { sendToServiceBusQueue, sendToServiceBusTopic } from '../../utils/serviceBus';
 import * as apiClient from '../../services/api-client';
 import { computeCallbackTime } from '../../TierClassificationFunction/utils/callback-time/compute-callback-time';
@@ -19,8 +20,7 @@ import {
   createAlertObjectFromResultItem,
   mapToACTestResult,
 } from '../../TierClassificationFunction/utils/mapper-ac-alert';
-import { HOUSE_PROBLEM_ACCOUNT, PatientTypeEnum } from '../../TierClassificationFunction/types';
-import { getExistingAlert } from './entities';
+import { PatientTypeEnum } from '../../TierClassificationFunction/types';
 
 export const discardSubGroup = async (groupedResults: ResultDataDTO[]): Promise<void> => {
   await sendToServiceBusTopic(process.env.NON_ELIGIBLE_TEST_TOPIC, {
@@ -162,14 +162,12 @@ export const createTierZeroAlert = async (
     tier: 0,
     tags: ['Corrected'],
     alertType,
+    hlabFacilityNumber: facility.hlabNum,
+    hlabFacilityAccountNumber: `${facility.facilityNum}${facility.location}`,
     classificationReason: 'Non-Alert/Non-Exception corrected to Non-Alert/Non-Exception',
     // Note: Corrected result is always considered as AKI for callback time calculation
     callBackByTime: await computeCallbackTime(2, 1, facility),
   };
-
-  if (facility.facilityNum === HOUSE_PROBLEM_ACCOUNT) {
-    alertPayload.hlabFacilityNumber = facility.hlabNum;
-  }
 
   const [savedAlert] = await apiClient.createOrReplaceAlerts([alertPayload]);
 

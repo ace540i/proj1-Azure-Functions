@@ -5,6 +5,7 @@ const facilityData: IFacilityDetails = {
   facilityNum: '30281',
   location: 'E',
   intExtStudy: 'I',
+  hlabNum: 'B121737',
 } as IFacilityDetails;
 
 const problemLookupData: IProblemTypeLookup = {

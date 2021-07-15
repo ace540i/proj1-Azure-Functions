@@ -1,6 +1,6 @@
 export type MappingFunction = (input: Record<string, unknown>) => string | number;
 
-export type MapperObject = Record<string, string | MappingFunction>;
+export type MapperObject = Record<any, any | MappingFunction>;
 
 export const mapToObject = <T extends Record<string, any> = Record<string, any>>(
   mapper: MapperObject,
