@@ -22,14 +22,11 @@ const physiciansDataImporter: AzureFunction = async function (context: Context):
       let providers: ICorpPhysicianDTO[] = [];
 
       try {
-        const { providers: data } = await apiCorp.getProviderItem(physician.npi);
+        const { providers: data } = await apiCorp.getProvidersByNpi(physician.npi);
 
         providers = [...data];
       } catch (e) {
-        context.log.error(
-          `An error occurred while fetching from Corp with npi ${physician.npi}, will be skipped`,
-          e.message,
-        );
+        context.log.error(`Error while fetching from Corp with npi ${physician.npi}, will be skipped`, e.message);
         continue;
       }
 

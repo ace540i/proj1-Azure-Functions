@@ -19,7 +19,7 @@ httpClient.interceptors.request.use(
   (error) => Promise.reject(error),
 );
 
-export const getProviderItem = async (npi: string): Promise<{ providers: ICorpPhysicianDTO[] }> => {
+export const getProvidersByNpi = async (npi: string): Promise<{ providers: ICorpPhysicianDTO[] }> => {
   try {
     const { data } = await httpClient.get<{ providers: ICorpPhysicianDTO[] }>(
       `prwdsdetails/1.0/prvdrws/srvc/providerList/${npi}?type=npi`,
