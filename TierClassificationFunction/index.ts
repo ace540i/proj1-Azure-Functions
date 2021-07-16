@@ -1,6 +1,6 @@
 import { ServiceBusClient, ServiceBusMessage, ReceiveMode } from '@azure/service-bus';
 import { AzureFunction, Context } from '@azure/functions';
-import { compact, flatten } from 'lodash';
+import { compact, flatten, filter } from 'lodash';
 import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO, IFacilityDetails, ResultDataDTO } from '../types';
 import { createAlertObjectFromResultItem } from './utils/mapper-ac-alert';
 import * as apiClient from '../services/api-client';
@@ -13,15 +13,17 @@ import ResultGroupClassifier from './utils/classification/ResultGroupClassifier'
 import { TierResult } from './utils/classification/types';
 import { PatientTypeEnum } from './types';
 
-const MAX_MSG_COUNT = 5;
+const BATCH_SIZE = process.env.TIER_CLASSIFICATION_SUBSCRIPTION_BATCH_SIZE
+  ? +process.env.TIER_CLASSIFICATION_SUBSCRIPTION_BATCH_SIZE
+  : 10;
 
 const tierClassificationFunction: AzureFunction = async function (context: Context, myTimer: any): Promise<void> {
   const timeStamp = new Date().toISOString();
 
   if (myTimer.isPastDue) {
-    context.log('Timer function is running late!');
+    context.log.info('Timer function is running late!');
   }
-  context.log('TierClassificationByTimer function started!', timeStamp);
+  context.log.info('TierClassificationByTimer function started!', timeStamp);
   try {
     const sBusClient = ServiceBusClient.createFromConnectionString(process.env.AzureWebJobsServiceBus);
     const subClient = sBusClient.createSubscriptionClient(
@@ -33,24 +35,25 @@ const tierClassificationFunction: AzureFunction = async function (context: Conte
     let messages: ServiceBusMessage[];
 
     do {
-      messages = await receiver.receiveMessages(MAX_MSG_COUNT, 15);
-      const groupedResultsArr: ResultDataDTO[][] = messages.map((msg) => {
-        console.warn('-------- msg.body', msg.body.length);
-        return msg.body;
-      });
+      messages = await receiver.receiveMessages(BATCH_SIZE, 15);
+      const groupedResultsArr: ResultDataDTO[][] = messages.map((msg) => msg.body);
 
       await processMessages(context, groupedResultsArr);
     } while (messages?.length > 0);
   } catch (e) {
-    context.log('Error receiving messages: ', e);
+    context.log.error('Error receiving messages: ', e);
   }
-  context.log('TierClassificationByTimer function completed!', new Date().toISOString());
+  context.log.info('TierClassificationByTimer function completed!', new Date().toISOString());
 };
 
 const processMessages = async function (context: Context, groupedResults: ResultDataDTO[][]): Promise<void> {
-  console.log('--- groupedResults ', groupedResults.length);
-  return;
-  const alerts: IAlertDataWithResults[] = flatten(await generateAlerts(groupedResults, context));
+  context.log.info(`Generating arrays for grouped results of length ${groupedResults.length}`);
+
+  const alerts: IAlertDataWithResults[] = flatten(
+    filter(await generateAlerts(groupedResults, context), (items) => items.length > 0),
+  );
+
+  context.log.info(`Processing alerts of length ${alerts.length}`);
 
   if (!alerts.length) {
     context.log.warn('No alerts to generate in PLAC DB');
