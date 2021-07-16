@@ -31,7 +31,8 @@ export const mappingACAlert: MapperObject = {
   hlabFacilityNumber: 'hlabNumber',
   hlabFacilityAccountNumber: 'accountNumber',
   reportNotes: (data: Record<string, any>): string => (data.reportNotes ? data.reportNotes : ''),
-  physicianNPI: 'orderingPhysicianNpi',
+  physicianNPI: (data: Record<string, any>): string =>
+    data.orderingPhysicianNpi ? data.orderingPhysicianNpi.toString() : null,
   physicianName: 'orderingPhysicianName',
   specimenSource: 'specimenMethodDesc',
   alertType: (): number => 0, // TODO: in a next story, handle corrected and custom alerts
