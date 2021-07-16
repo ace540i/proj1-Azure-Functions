@@ -29,11 +29,14 @@ describe('handleRightFaxJobStatus function', () => {
   });
 
   it('should skip iteration if providers are not found with given npi', async () => {
+    // Arrange
     spyApi.queryPhysicians.mockResolvedValue([{ id: 1, npi: '1111111111' } as IPhysicianDTO]);
     spyCorp.getProvidersByNpi.mockRejectedValue({});
 
+    // Act
     await physiciansDataImporter(context);
 
+    // Assert
     expect(spyApi.queryPhysicians).toBeCalledTimes(1);
     expect(spyCorp.getProvidersByNpi).toBeCalledTimes(1);
     expect(spyLogger.error).toHaveBeenCalled();
@@ -41,17 +44,21 @@ describe('handleRightFaxJobStatus function', () => {
   });
 
   it('should skip iteration if providers are empty with given npi', async () => {
+    // Arrange
     spyApi.queryPhysicians.mockResolvedValue([{ id: 1, npi: '1111111111' } as IPhysicianDTO]);
     spyCorp.getProvidersByNpi.mockResolvedValue({ providers: [] });
 
+    // Act
     await physiciansDataImporter(context);
 
+    // Assert
     expect(spyApi.queryPhysicians).toBeCalledTimes(1);
     expect(spyCorp.getProvidersByNpi).toBeCalledTimes(1);
     expect(spyApi.updatePhysician).not.toHaveBeenCalled();
   });
 
   it('should map provider to physician object and update it', async () => {
+    // Arrange
     moment.now = jest.fn().mockReturnValue(moment.utc('2021-01-01T00:00:00.000Z').valueOf());
     spyApi.queryPhysicians.mockResolvedValue([{ id: 1, npi: '1111111111' } as IPhysicianDTO]);
     spyCorp.getProvidersByNpi.mockResolvedValue({
@@ -74,8 +81,10 @@ describe('handleRightFaxJobStatus function', () => {
     });
     spyApi.updatePhysician.mockResolvedValue({ id: 1, npi: '1111111111' } as IPhysicianDTO);
 
+    // Act
     await physiciansDataImporter(context);
 
+    // Assert
     expect(spyApi.queryPhysicians).toBeCalledTimes(1);
     expect(spyCorp.getProvidersByNpi).toBeCalledTimes(1);
     expect(spyLogger.error).not.toHaveBeenCalled();
