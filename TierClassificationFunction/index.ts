@@ -1,5 +1,5 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { compact } from 'lodash';
+import { compact, flatten } from 'lodash';
 import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO, IFacilityDetails, ResultDataDTO } from '../types';
 import { createAlertObjectFromResultItem } from './utils/mapper-ac-alert';
 import * as apiClient from '../services/api-client';
@@ -14,52 +14,9 @@ import { PatientTypeEnum } from './types';
 
 const tierClassificationFunction: AzureFunction = async function (
   context: Context,
-  groupedResults: ResultDataDTO[],
+  groupedResults: ResultDataDTO[][],
 ): Promise<void> {
-  const key = groupedResults[0]?.alertCallDataPk;
-  context.log.info('[ServiceBus] start Tier Classification function received message', key, groupedResults?.length);
-
-  if (!(Array.isArray(groupedResults) && groupedResults.length > 0)) {
-    context.log.error('Given result data is not a valid array.');
-    return;
-  }
-
-  // Step 1: fetch FacilityInfo from PLAC API
-  // If no facility found, skip this test
-
-  const facilityId = groupedResults[0].hlabNumber;
-  const facilityAccountId = groupedResults[0].accountNumber ? groupedResults[0].accountNumber : '';
-
-  let facility;
-  let facilityType: number;
-  let patientType: number;
-
-  try {
-    context.log.info('start getFacilityByHlabNumAndAccountNum: ', key);
-    facility = await apiClient.getFacilityByHlabNumAndAccountNum(facilityId, facilityAccountId);
-    context.log.info('end getFacilityByHlabNumAndAccountNum: ', key);
-    facilityType = getFacilityTypeValue(facility.intExtStudy as string);
-    patientType = getPatientTypeValue(groupedResults[0].patientType);
-  } catch (e) {
-    context.log.error('Error while fetching facility type, skipping.', key);
-    context.log.error(e.message);
-    throw e;
-  }
-
-  let alerts: IAlertDataWithResults[];
-
-  if (groupedResults[0].testCategory && groupedResults[0].testCategory.toLowerCase() === 'micro') {
-    alerts = [await classifySubGroup(context, groupedResults, facility, facilityType, patientType)];
-  } else {
-    alerts = await Promise.all(
-      groupedResults.map((subResult) => {
-        return classifySubGroup(context, [subResult], facility, facilityType, patientType);
-      }),
-    );
-  }
-
-  // Remove all possible undefined entries
-  alerts = compact(alerts);
+  const alerts: IAlertDataWithResults[] = flatten(await generateAlerts(groupedResults, context));
 
   if (!alerts.length) {
     context.log.warn('No alerts to generate in PLAC DB');
@@ -78,7 +35,7 @@ const tierClassificationFunction: AzureFunction = async function (
     await Promise.all(
       savedAlerts.map(async (alert) => {
         // Generate immediate and/or summary pdf reports
-        generateReports(alert, facility, patientType, context);
+        generateReports(alert, alert.hlabFacilityNumber, alert.patientType, context);
 
         // Find the matched alertPayload to update test results by using unique alert identifiers
         const matchedAlertPayload = alerts.find(
@@ -118,9 +75,6 @@ const tierClassificationFunction: AzureFunction = async function (
           },
           functionPayload: {
             groupedResults,
-            facility,
-            facilityType,
-            patientType,
           },
         },
       });
@@ -131,7 +85,6 @@ const tierClassificationFunction: AzureFunction = async function (
     // Make sure to rethrow the exception so that Azure can handle it
     throw e;
   }
-  context.log.info('[ServiceBus] end Tier Classification function completed message', key);
 };
 
 const classifySubGroup = async (
@@ -202,14 +155,73 @@ const classifySubGroup = async (
   return await applyTier1Exception(alert, patientType, facility);
 };
 
-const generateReports = (alert: IAlertDTO, facility: IFacilityDetails, patientType: number, context: Context): void => {
+const generateAlerts = async (
+  groupedResults: ResultDataDTO[][],
+  context: Context,
+): Promise<IAlertDataWithResults[][]> => {
+  return await Promise.all(
+    groupedResults.map(
+      async (results): Promise<IAlertDataWithResults[]> => {
+        const key = results[0]?.alertCallDataPk;
+        context.log.info('[ServiceBus] start Tier Classification function received message', key, results?.length);
+
+        if (!(Array.isArray(results) && results.length > 0)) {
+          context.log.error('Given result data is not a valid array.');
+          return;
+        }
+
+        // Step 1: fetch FacilityInfo from PLAC API
+        // If no facility found, skip this test
+
+        const facilityId = results[0].hlabNumber;
+        const facilityAccountId = results[0].accountNumber ? results[0].accountNumber : '';
+
+        let facility;
+        let facilityType: number;
+        let patientType: number;
+
+        try {
+          context.log.info('start getFacilityByHlabNumAndAccountNum: ', key);
+          facility = await apiClient.getFacilityByHlabNumAndAccountNum(facilityId, facilityAccountId);
+          context.log.info('end getFacilityByHlabNumAndAccountNum: ', key);
+          facilityType = getFacilityTypeValue(facility.intExtStudy as string);
+          patientType = getPatientTypeValue(results[0].patientType);
+        } catch (e) {
+          context.log.error('Error while fetching facility type, skipping.', key);
+          context.log.error(e.message);
+          throw e;
+        }
+
+        let alerts: IAlertDataWithResults[];
+
+        if (results[0].testCategory && results[0].testCategory.toLowerCase() === 'micro') {
+          alerts = [await classifySubGroup(context, results, facility, facilityType, patientType)];
+        } else {
+          alerts = await Promise.all(
+            results.map((subResult) => {
+              return classifySubGroup(context, [subResult], facility, facilityType, patientType);
+            }),
+          );
+        }
+
+        // Remove all possible undefined entries
+        alerts = compact(alerts);
+
+        context.log.info('[ServiceBus] end Tier Classification function completed message', key);
+        return alerts;
+      },
+    ),
+  );
+};
+
+const generateReports = (alert: IAlertDTO, hlabNum: string, patientType: number, context: Context): void => {
   const hasValidTiers = alert.tier === 1 || alert.tier === 2;
 
   if (patientType !== PatientTypeEnum.SF && hasValidTiers) {
     context.log.info(`Send alert: ${alert.id} to IMMEDIATE_REPORT_QUEUE`);
     sendToServiceBusTopic(process.env.IMMEDIATE_REPORT_QUEUE, {
       id: alert.id,
-      hlabNum: facility.hlabNum,
+      hlabNum,
     });
   }
 
@@ -217,7 +229,7 @@ const generateReports = (alert: IAlertDTO, facility: IFacilityDetails, patientTy
     context.log.info(`Send alert: ${alert.id} to REPORT_SUMMARY_QUEUE`);
     sendToServiceBusQueue(process.env.REPORT_SUMMARY_QUEUE, {
       id: alert.id,
-      hlabNum: facility.hlabNum,
+      hlabNum,
     });
   }
 };
