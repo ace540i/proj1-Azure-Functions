@@ -1,5 +1,6 @@
 import { trimEnd } from 'lodash';
 import axios from 'axios';
+import { ICorpPhysicianDTO } from '../types';
 
 const baseUrl = trimEnd(process.env.CORP_BASE_URL, '/');
 
@@ -18,9 +19,11 @@ httpClient.interceptors.request.use(
   (error) => Promise.reject(error),
 );
 
-export const getProviderItem = async (npi: string): Promise<string> => {
+export const getProviderItem = async (npi: string): Promise<{ providers: ICorpPhysicianDTO[] }> => {
   try {
-    const { data } = await httpClient.get<string>(`prwdsdetails/1.0/prvdrws/srvc/providerList/${npi}?type=npi`);
+    const { data } = await httpClient.get<{ providers: ICorpPhysicianDTO[] }>(
+      `prwdsdetails/1.0/prvdrws/srvc/providerList/${npi}?type=npi`,
+    );
     return data;
   } catch (e) {
     throw new Error(`CORP API Error: ${e.message}`);

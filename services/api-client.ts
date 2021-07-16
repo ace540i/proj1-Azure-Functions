@@ -23,6 +23,7 @@ import {
   ProblemTypesEnum,
   ICreatePlPdf,
   HubDataImportParamsEnum,
+  IPhysicianDTO,
 } from '../types';
 import { IClassificationRule } from '../TierClassificationFunction/types';
 import { ISpecimenCondition } from '../types/ISpecimenCondition';
@@ -672,6 +673,24 @@ export const patchHubDataImportParamLastUpdatedDate = async (
 ): Promise<IHubDataImportParamDTO> => {
   try {
     const { data } = await httpClient.patch(`/api/v1/hub-data-import-params/types/${type}/last-updated-date`, payload);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const queryPhysicians = async (): Promise<IPhysicianDTO[]> => {
+  try {
+    const { data } = await httpClient.get('/api/v1/physicians/unsynced');
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const updatePhysician = async (id: number, payload: Omit<IPhysicianDTO, 'id'>): Promise<IPhysicianDTO> => {
+  try {
+    const { data } = await httpClient.put(`/api/v1/physicians/${id}`, payload);
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);

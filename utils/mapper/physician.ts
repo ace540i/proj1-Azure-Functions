@@ -1,7 +1,7 @@
 import moment from 'moment-timezone';
 
-// TODO update
 export const mappingPhysician = {
+  npi: 'npi',
   staffType: 'providerType',
   firstName: 'firstName',
   middleName: 'middleName',
@@ -11,16 +11,16 @@ export const mappingPhysician = {
 
     return `${firstName} ${middleName} ${lastName}`;
   },
-  title: 'practiceGrpName',
+  title: 'salutation',
   phone: 'phoneWork',
   fax: 'phoneFax',
   pgName: 'practiceGrpName',
   city: 'city',
   state: 'state',
   zip: 'zip',
-  COB: '?', // TODO update
-  inFacFlg: 'status',
+  COB: null, // TODO update when available
+  inFacFlg: null, // TODO update when available
   dateSyncedWithCorp: (): string => {
-    return moment.utc().toISOString();
+    return moment.utc().seconds(0).milliseconds(0).toISOString();
   },
 };

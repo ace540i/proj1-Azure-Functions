@@ -1,6 +1,5 @@
 export interface IPhysicianDTO {
   id: number;
-  alertId: number;
   npi: string;
   staffType: number | null;
   firstName: string | null;
@@ -37,5 +36,6 @@ export interface ICorpPhysicianDTO {
   state: string;
   status: string;
   upin: string;
+  salutation: string;
   zip: string;
 }
