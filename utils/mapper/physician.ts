@@ -8,8 +8,7 @@ export const mappingPhysician = {
   lastName: 'lastName',
   fullName: (data: Record<string, unknown>): string => {
     const { firstName, middleName, lastName } = data;
-
-    return `${firstName} ${middleName} ${lastName}`;
+    return [firstName, middleName, lastName].filter((name) => !!name).join(' ');
   },
   title: 'salutation',
   phone: 'phoneWork',
