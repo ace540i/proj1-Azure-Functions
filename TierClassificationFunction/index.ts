@@ -1,3 +1,4 @@
+import { ServiceBusClient, ServiceBusMessage, ReceiveMode } from '@azure/service-bus';
 import { AzureFunction, Context } from '@azure/functions';
 import { compact, flatten } from 'lodash';
 import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO, IFacilityDetails, ResultDataDTO } from '../types';
@@ -12,10 +13,56 @@ import ResultGroupClassifier from './utils/classification/ResultGroupClassifier'
 import { TierResult } from './utils/classification/types';
 import { PatientTypeEnum } from './types';
 
-const tierClassificationFunction: AzureFunction = async function (
-  context: Context,
-  groupedResults: ResultDataDTO[][],
-): Promise<void> {
+const timerTrigger: AzureFunction = async function (context: Context, myTimer: any): Promise<void> {
+  const timeStamp = new Date().toISOString();
+
+  if (myTimer.isPastDue) {
+    context.log('Timer function is running late!');
+  }
+  context.log('TierClassificationByTimer function started!', timeStamp);
+  try {
+    const sBusClient = ServiceBusClient.createFromConnectionString(process.env.AzureWebJobsServiceBus);
+    const subClient = sBusClient.createSubscriptionClient(
+      process.env.TIER_CLASSIFICATION_TOPIC,
+      process.env.TIER_CLASSIFICATION_SUBSCRIPTION,
+    );
+
+    const receiver = subClient.createReceiver(ReceiveMode.receiveAndDelete);
+    let messages: ServiceBusMessage[];
+    let iteration = 0;
+    const maxMsgCount = 5;
+    do {
+      context.log('getting messages.. iteration:, ', iteration);
+      messages = await receiver.receiveMessages(maxMsgCount, 15);
+      context.log('received messages: ', messages?.length);
+      const classifyPromises = [];
+      let groupedResultsArr: ResultDataDTO[][];
+      for (const msg of messages) {
+        const results: ResultDataDTO[] = msg.body;
+        //context.log('[msg.body]: ', msg.body );
+        context.log(
+          '[message]: ',
+          msg.enqueuedTimeUtc,
+          msg.messageId,
+          results ? results[0]?.alertCallDataPk : -1,
+          results?.length,
+        );
+        groupedResultsArr.push(results);
+      }
+      context.log('Starting parallel classification, ', classifyPromises.length);
+      classifyPromises.push(tierClassificationFunction(context, groupedResultsArr));
+      const classifiedResults = await Promise.all(classifyPromises);
+      context.log('Completed parallel classification');
+      // context.log('[classifiedResults]: ', classifiedResults);
+      iteration++;
+    } while (messages?.length > 0 && iteration < 5);
+  } catch (e) {
+    context.log('Error receiving messages: ', e);
+  }
+  context.log('TierClassificationByTimer function completed!', new Date().toISOString());
+};
+
+const tierClassificationFunction = async function (context: Context, groupedResults: ResultDataDTO[][]): Promise<void> {
   const alerts: IAlertDataWithResults[] = flatten(await generateAlerts(groupedResults, context));
 
   if (!alerts.length) {
@@ -161,7 +208,7 @@ const generateAlerts = async (
 ): Promise<IAlertDataWithResults[][]> => {
   return await Promise.all(
     groupedResults.map(
-      async (results): Promise<IAlertDataWithResults[]> => {
+      async (results): Promise<IAlertDataWithResults[] | undefined> => {
         const key = results[0]?.alertCallDataPk;
         context.log.info('[ServiceBus] start Tier Classification function received message', key, results?.length);
 

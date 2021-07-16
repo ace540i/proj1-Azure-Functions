@@ -11,6 +11,7 @@
     "ELIGIBLE_PROBLEM_TOPIC": "sbt-eligible-problem",
     "NON_ELIGIBLE_PROBLEM_TOPIC": "sbt-noneligible-problem",
     "TIER_CLASSIFICATION_TOPIC": "sbt-eligible-test",
+    "TIER_CLASSIFICATION_SUBSCRIPTION": "sbs-eligible-test",    
     "CANCELED_TEST_TOPIC": "sbt-canceled-test",
     "NON_ELIGIBLE_TEST_TOPIC": "sbt-noneligible-test",
     "SPECIMEN_CONDITION_TOPIC": "sbt-specimen-condition",
