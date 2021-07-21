@@ -17,6 +17,10 @@ const BATCH_SIZE = process.env.TIER_CLASSIFICATION_SUBSCRIPTION_BATCH_SIZE
   ? +process.env.TIER_CLASSIFICATION_SUBSCRIPTION_BATCH_SIZE
   : 10;
 
+const INVOCATION_LIMIT = process.env.TIER_CLASSIFICATION_INVOCATION_LIMIT
+  ? +process.env.TIER_CLASSIFICATION_INVOCATION_LIMIT
+  : 1000;
+
 const tierClassificationFunction: AzureFunction = async function (context: Context, myTimer: any): Promise<void> {
   const timeStamp = new Date().toISOString();
 
@@ -33,13 +37,18 @@ const tierClassificationFunction: AzureFunction = async function (context: Conte
 
     const receiver = subClient.createReceiver(ReceiveMode.receiveAndDelete);
     let messages: ServiceBusMessage[];
-
+    let count = 0;
     do {
-      messages = await receiver.receiveMessages(BATCH_SIZE, 15);
+      messages = await receiver.receiveMessages(
+        BATCH_SIZE < INVOCATION_LIMIT - count ? BATCH_SIZE : INVOCATION_LIMIT - count,
+        15,
+      );
       const groupedResultsArr: ResultDataDTO[][] = messages.map((msg) => msg.body);
 
       await processMessages(context, groupedResultsArr);
-    } while (messages?.length > 0);
+      count = count + messages?.length;
+      context.log.info(`Invocation message count: ${count}`);
+    } while (messages?.length > 0 && count < INVOCATION_LIMIT);
   } catch (e) {
     context.log.error('Error receiving messages: ', e);
   }
@@ -58,6 +67,8 @@ const processMessages = async function (context: Context, groupedResults: Result
   if (!alerts.length) {
     context.log.warn('No alerts to generate in PLAC DB');
     return;
+  } else {
+    context.log.info('Num of alerts to generate in PLAC DB', alerts.length);
   }
 
   try {
@@ -224,7 +235,7 @@ const generateAlerts = async (
           facilityType = getFacilityTypeValue(facility.intExtStudy as string);
           patientType = getPatientTypeValue(results[0].patientType);
         } catch (e) {
-          context.log.error('Error while fetching facility type, skipping.', key);
+          context.log.error('Error while fetching facility, skipping.', key);
           context.log.error(e.message);
           throw e;
         }
