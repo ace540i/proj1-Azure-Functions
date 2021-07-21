@@ -2,8 +2,7 @@ import { Context } from '@azure/functions';
 import * as functions from './functions';
 import * as facilityUtils from '../../utils/facilities';
 import * as entityUtils from '../../HandleCorrectedResult/utils/entities';
-import { IAlertDTO, IAlertHistoryItemDTO, IFacilityDetails, ISavedTestResult, ResultDataDTO } from '../../types';
-import * as classificationFunctions from '../../TierClassificationFunction/utils/alerts';
+import { IAlertDTO, IAlertHistoryItemDTO, IFacilityDetails, ResultDataDTO } from '../../types';
 import * as apiClient from '../../services/api-client';
 import * as callbackTime from '../../TierClassificationFunction/utils/callback-time/compute-callback-time';
 
@@ -19,12 +18,12 @@ describe('HandleCanceledTest / utils / functions', () => {
 
   const getFacilityInfo = jest.spyOn(facilityUtils, 'getFacilityInfo').mockResolvedValue(null);
   const getExistingAlert = jest.spyOn(entityUtils, 'getExistingAlert').mockResolvedValue({} as IAlertDTO);
-  const pushAlertToPlac = jest.spyOn(classificationFunctions, 'pushAlertToPlac').mockResolvedValue({} as IAlertDTO);
   const updateAlert = jest.spyOn(apiClient, 'updateAlert').mockResolvedValue({} as IAlertDTO);
   const computeCallbackTime = jest
     .spyOn(callbackTime, 'computeCallbackTime')
     .mockResolvedValue(callbackTimeMockResponse);
-  jest.spyOn(classificationFunctions, 'createOrUpdateTestResult').mockResolvedValue({} as ISavedTestResult);
+  const createOrReplaceAlerts = jest.spyOn(apiClient, 'createOrReplaceAlerts').mockResolvedValue([]);
+  const createOrReplaceTestResults = jest.spyOn(apiClient, 'createOrReplaceTestResults').mockResolvedValue([]);
   const createAlertHistoryItem = jest
     .spyOn(apiClient, 'createAlertHistoryItem')
     .mockResolvedValue({} as IAlertHistoryItemDTO);
@@ -217,7 +216,8 @@ describe('HandleCanceledTest / utils / functions', () => {
     it('should create alert with Tier 0', async () => {
       // given
 
-      pushAlertToPlac.mockReset();
+      createOrReplaceAlerts.mockReset().mockResolvedValue([{ id: 1 }] as IAlertDTO[]);
+      createOrReplaceTestResults.mockReset();
 
       const facility = {
         hlabNum: 'A100200',
@@ -238,19 +238,21 @@ describe('HandleCanceledTest / utils / functions', () => {
       // then
       expect(computeCallbackTime).toBeCalledWith(2, 1, facility);
 
-      expect(pushAlertToPlac).toBeCalledTimes(1);
-      expect(pushAlertToPlac).toBeCalledWith(
+      expect(createOrReplaceAlerts).toBeCalledTimes(1);
+      expect(createOrReplaceAlerts).toBeCalledWith([
         expect.objectContaining({
           tier: 0,
           callBackByTime: callbackTimeMockResponse,
         }),
-      );
+      ]);
+      expect(createOrReplaceTestResults).toBeCalledTimes(1);
     });
 
     it('should add Corrected tag to new alert', async () => {
       // given
 
-      pushAlertToPlac.mockReset();
+      createOrReplaceAlerts.mockReset().mockResolvedValue([{ id: 1 }] as IAlertDTO[]);
+      createOrReplaceTestResults.mockReset();
 
       const facility = {
         hlabNum: 'A100200',
@@ -271,12 +273,13 @@ describe('HandleCanceledTest / utils / functions', () => {
 
       // then
 
-      expect(pushAlertToPlac).toBeCalledTimes(1);
-      expect(pushAlertToPlac).toBeCalledWith(
+      expect(createOrReplaceAlerts).toBeCalledTimes(1);
+      expect(createOrReplaceAlerts).toBeCalledWith([
         expect.objectContaining({
           tags: ['Corrected'],
         }),
-      );
+      ]);
+      expect(createOrReplaceTestResults).toBeCalledTimes(1);
     });
   });
 

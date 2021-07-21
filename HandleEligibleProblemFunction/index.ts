@@ -11,6 +11,7 @@ import { createPlacProblemEntity } from './utils/mapper-plac-problem';
 import * as apiClient from '../services/api-client';
 import { sendToServiceBusQueue } from '../utils/serviceBus';
 import { getProblemTypeData } from './utils/problem-type-data';
+import { hubLocationMapper } from '../utils/mapper/location';
 
 const handleEligibleProblems: AzureFunction = async function (
   context: Context,
@@ -25,7 +26,8 @@ const handleEligibleProblems: AzureFunction = async function (
 
   try {
     // Step 1: create problem log entity
-    const facilityItem = await apiClient.fetchActiveFacilityByHlabNum(problemItem.hlabFacilityNum);
+    const location: string = hubLocationMapper[problemItem.labLocation.toLowerCase()];
+    const facilityItem = await apiClient.fetchFacilityDetailByLocation(problemItem.hlabFacilityNum, location);
 
     const payload: ICreateProblemLogDTO = createPlacProblemEntity(problemItem, facilityItem, lookupItem);
 

@@ -17,7 +17,6 @@ import {
   IProblemTypeLookup,
   INonEligibleProblem,
   IOperatingHoursDTO,
-  ISavedTestResult,
   ProblemStatusEnum,
   ProblemStatusReasonEnum,
   ProblemTypesEnum,
@@ -201,38 +200,6 @@ export const fetchExceptionRules = async (
   }
 };
 
-export const createAlert = async (alert: ICreateAlertDTO): Promise<IAlertDTO> => {
-  try {
-    const { data } = await httpClient.post('/api/v1/alerts', alert);
-    return data;
-  } catch (e) {
-    throw new Error(`PLAC API Error: ${e.message}`);
-  }
-};
-
-export const getExistingAlertForResultCode = async (
-  alert: Pick<IAlertDTO, 'requisitionId' | 'accessionNumber' | 'patientId' | 'hlabFacilityNumber' | 'orderTestCode'>,
-  resultTestCode: string,
-): Promise<IAlertDTO | null> => {
-  try {
-    const { data } = await httpClient.get(
-      `/api/v1/alerts/requisition/${alert.requisitionId}/accession/${alert.accessionNumber}/patient/${alert.patientId}/facility/${alert.hlabFacilityNumber}/order-test-code/${alert.orderTestCode}/result-test-code/${resultTestCode}`,
-      {
-        params: {
-          relations: ['historyEntries'],
-        },
-      },
-    );
-    return data;
-  } catch (e) {
-    if (e.response && e.response.status === 404) {
-      return null;
-    }
-
-    throw new Error(`PLAC API Error: ${e.message}`);
-  }
-};
-
 export const getUnReportedHCVAlerts = async (): Promise<{ id: number; hlabFacilityNumber: string }[]> => {
   try {
     const { data } = await httpClient.get('/api/v1/alerts/hcv/search');
@@ -242,21 +209,21 @@ export const getUnReportedHCVAlerts = async (): Promise<{ id: number; hlabFacili
   }
 };
 
-export const getExistingAlert = async (
+export const searchExistingAlert = async (
   identifiers: Pick<
-    IAlertDTO,
-    'requisitionId' | 'accessionNumber' | 'patientId' | 'hlabFacilityNumber' | 'orderTestCode'
+    Partial<IAlertDTO>,
+    'requisitionId' | 'accessionNumber' | 'patientId' | 'hlabFacilityNumber' | 'orderTestCode' | 'orderMethod'
   >,
+  resultTestCode?: string,
 ): Promise<IAlertDTO | null> => {
   try {
-    const { data } = await httpClient.get(
-      `/api/v1/alerts/requisition/${identifiers.requisitionId}/accession/${identifiers.accessionNumber}/patient/${identifiers.patientId}/facility/${identifiers.hlabFacilityNumber}/order-test-code/${identifiers.orderTestCode}`,
-      {
-        params: {
-          relations: ['historyEntries'],
-        },
+    const { data } = await httpClient.get(`/api/v1/alerts/search/alert`, {
+      params: {
+        ...identifiers,
+        resultTestCode,
+        relations: ['testResults', 'historyEntries'],
       },
-    );
+    });
     return data;
   } catch (e) {
     if (e.response && e.response.status === 404) {
@@ -276,6 +243,15 @@ export const updateAlert = async (id: number, alert: ICreateAlertDTO): Promise<I
   }
 };
 
+export const createOrReplaceAlerts = async (alerts: ICreateAlertDTO[]): Promise<IAlertDTO[]> => {
+  try {
+    const { data } = await httpClient.patch(`/api/v1/alerts`, { alerts });
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
 export const createAlertHistoryItem = async ({
   alertId,
   ...payload
@@ -288,55 +264,12 @@ export const createAlertHistoryItem = async ({
   }
 };
 
-export const getExistingTestResult = async (
+export const createOrReplaceTestResults = async (
   alertId: number,
-  resultTestCode: string,
-): Promise<ISavedTestResult | null> => {
+  testResults: IACTestResult[],
+): Promise<IACTestResult[]> => {
   try {
-    const { data } = await httpClient.get(`/api/v1/test-results/alert/${alertId}/result-test-code/${resultTestCode}`);
-    return data;
-  } catch (e) {
-    if (e.response && e.response.status === 404) {
-      return null;
-    }
-
-    throw new Error(`PLAC API Error: ${e.message}`);
-  }
-};
-
-export const createTestResult = async (alertId: number, testResult: IACTestResult): Promise<ISavedTestResult> => {
-  try {
-    const { data } = await httpClient.post('/api/v1/test-results', {
-      alertId,
-      ...testResult,
-    });
-    return data;
-  } catch (e) {
-    throw new Error(`PLAC API Error: ${e.message}`);
-  }
-};
-
-export const updateTestResult = async (id: number, testResult: IACTestResult): Promise<ISavedTestResult> => {
-  try {
-    const { data } = await httpClient.put(`/api/v1/test-results/${id}`, testResult);
-    return data;
-  } catch (e) {
-    throw new Error(`PLAC API Error: ${e.message}`);
-  }
-};
-
-export const getLastUpdatedTestResult = async (): Promise<ISavedTestResult | null> => {
-  try {
-    const { data } = await httpClient.get('/api/v1/test-results/last-updated');
-    return data;
-  } catch (e) {
-    throw new Error(`PLAC API Error: ${e.message}`);
-  }
-};
-
-export const getLastUpdatedNonEligibleTest = async (): Promise<INonEligibleTest | null> => {
-  try {
-    const { data } = await httpClient.get('/api/v1/non-eligible-tests/last-updated');
+    const { data } = await httpClient.patch(`/api/v1/test-results/`, { alertId, testResults });
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);

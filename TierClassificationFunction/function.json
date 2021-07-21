@@ -1,12 +1,10 @@
 {
   "bindings": [
     {
-      "name": "mySbMsg",
-      "type": "serviceBusTrigger",
+      "name": "myTimer",
+      "type": "timerTrigger",
       "direction": "in",
-      "topicName": "sbt-eligible-test",
-      "subscriptionName": "sbs-classify-test",
-      "connection": "AzureWebJobsServiceBus"
+      "schedule": "0 */1 * * * *"
     }
   ],
   "scriptFile": "../dist/TierClassificationFunction/index.js"

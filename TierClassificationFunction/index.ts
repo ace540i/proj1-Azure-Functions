@@ -1,59 +1,138 @@
+import { ServiceBusClient, ServiceBusMessage, ReceiveMode } from '@azure/service-bus';
 import { AzureFunction, Context } from '@azure/functions';
-import { AlertTypesEnum, IAlertDataWithResults, IFacilityDetails, ResultDataDTO } from '../types';
+import { compact, flatten, filter } from 'lodash';
+import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO, IFacilityDetails, ResultDataDTO } from '../types';
 import { createAlertObjectFromResultItem } from './utils/mapper-ac-alert';
 import * as apiClient from '../services/api-client';
 import { getFacilityTypeValue, getPatientTypeValue } from './utils/enum-mappers';
 import { sendToServiceBusQueue, sendToServiceBusTopic } from '../utils/serviceBus';
 import { computeTags } from './utils/tags';
-import { applyTier1Exception, pushAlertToPlac, shouldBeIncludedInSummaryReport } from './utils/alerts';
+import { applyTier1Exception, shouldBeIncludedInSummaryReport } from './utils/alerts';
 import { computeCallbackTime } from './utils/callback-time/compute-callback-time';
 import ResultGroupClassifier from './utils/classification/ResultGroupClassifier';
 import { TierResult } from './utils/classification/types';
-import { HOUSE_PROBLEM_ACCOUNT, PatientTypeEnum } from './types';
+import { PatientTypeEnum } from './types';
 
-const tierClassificationFunction: AzureFunction = async function (
-  context: Context,
-  groupedResults: ResultDataDTO[],
-): Promise<void> {
-  const key = groupedResults[0]?.alertCallDataPk;
-  //context.log.info('[ServiceBus] Tier Classification function received message', groupedResults);
-  context.log.info('[ServiceBus] start Tier Classification function received message', key, groupedResults?.length);
+const BATCH_SIZE = process.env.TIER_CLASSIFICATION_SUBSCRIPTION_BATCH_SIZE
+  ? +process.env.TIER_CLASSIFICATION_SUBSCRIPTION_BATCH_SIZE
+  : 10;
 
-  if (!(Array.isArray(groupedResults) && groupedResults.length > 0)) {
-    context.log.error('Given result data is not a valid array.');
-    return;
+const INVOCATION_LIMIT = process.env.TIER_CLASSIFICATION_INVOCATION_LIMIT
+  ? +process.env.TIER_CLASSIFICATION_INVOCATION_LIMIT
+  : 1000;
+
+const tierClassificationFunction: AzureFunction = async function (context: Context, myTimer: any): Promise<void> {
+  const timeStamp = new Date().toISOString();
+
+  if (myTimer.isPastDue) {
+    context.log.info('Timer function is running late!');
   }
+  context.log.info('TierClassificationByTimer function started!', timeStamp);
+  try {
+    const sBusClient = ServiceBusClient.createFromConnectionString(process.env.AzureWebJobsServiceBus);
+    const subClient = sBusClient.createSubscriptionClient(
+      process.env.TIER_CLASSIFICATION_TOPIC,
+      process.env.TIER_CLASSIFICATION_SUBSCRIPTION,
+    );
 
-  // Step 1: fetch FacilityInfo from PLAC API
-  // If no facility found, skip this test
+    const receiver = subClient.createReceiver(ReceiveMode.receiveAndDelete);
+    let messages: ServiceBusMessage[];
+    let count = 0;
+    do {
+      messages = await receiver.receiveMessages(
+        BATCH_SIZE < INVOCATION_LIMIT - count ? BATCH_SIZE : INVOCATION_LIMIT - count,
+        15,
+      );
+      const groupedResultsArr: ResultDataDTO[][] = messages.map((msg) => msg.body);
 
-  const facilityId = groupedResults[0].hlabNumber;
-  const facilityAccountId = groupedResults[0].accountNumber ? groupedResults[0].accountNumber : '';
+      await processMessages(context, groupedResultsArr);
+      count = count + messages?.length;
+      context.log.info(`Invocation message count: ${count}`);
+    } while (messages?.length > 0 && count < INVOCATION_LIMIT);
+  } catch (e) {
+    context.log.error('Error receiving messages: ', e);
+  }
+  context.log.info('TierClassificationByTimer function completed!', new Date().toISOString());
+};
 
-  let facility;
-  let facilityType: number;
-  let patientType: number;
+const processMessages = async function (context: Context, groupedResults: ResultDataDTO[][]): Promise<void> {
+  context.log.info(`Generating arrays for grouped results of length ${groupedResults.length}`);
+
+  const alerts: IAlertDataWithResults[] = flatten(
+    filter(await generateAlerts(groupedResults, context), (items) => items.length > 0),
+  );
+
+  context.log.info(`Processing alerts of length ${alerts.length}`);
+
+  if (!alerts.length) {
+    context.log.warn('No alerts to generate in PLAC DB');
+    return;
+  } else {
+    context.log.info('Num of alerts to generate in PLAC DB', alerts.length);
+  }
 
   try {
-    context.log.info('start getFacilityByHlabNumAndAccountNum: ', key);
-    facility = await apiClient.getFacilityByHlabNumAndAccountNum(facilityId, facilityAccountId);
-    context.log.info('end getFacilityByHlabNumAndAccountNum: ', key);
-    facilityType = getFacilityTypeValue(facility.intExtStudy as string);
-    patientType = getPatientTypeValue(groupedResults[0].patientType);
+    // Batch create/update alerts
+    const savedAlerts = await apiClient.createOrReplaceAlerts(alerts);
+
+    if (!savedAlerts.length) {
+      context.log.warn('No alerts was generated in PLAC DB');
+      return;
+    }
+
+    await Promise.all(
+      savedAlerts.map(async (alert) => {
+        // Generate immediate and/or summary pdf reports
+        generateReports(alert, alert.hlabFacilityNumber, alert.patientType, context);
+
+        // Find the matched alertPayload to update test results by using unique alert identifiers
+        const matchedAlertPayload = alerts.find(
+          (alertPayload) =>
+            alertPayload.requisitionId === alert.requisitionId &&
+            alertPayload.accessionNumber === alert.accessionNumber &&
+            alertPayload.patientId === alert.patientId &&
+            alertPayload.hlabFacilityNumber === alert.hlabFacilityNumber &&
+            alertPayload.orderTestCode === alert.orderTestCode,
+        );
+
+        if (!matchedAlertPayload?.testResults?.length) {
+          return;
+        }
+
+        // Create or Update alert's test results
+        return apiClient.createOrReplaceTestResults(alert.id, matchedAlertPayload.testResults);
+      }),
+    );
   } catch (e) {
-    context.log.error('Error while fetching facility type, skipping.', key);
-    context.log.error(e.message);
+    context.log.error('[ERROR] Unable to create alert for given test.', e.message);
+
+    try {
+      // TODO: in a next iteration, we will send a message to sbs-process-error service bus when it will be created in azure
+      // API Client Call to be moved in a dedicated service bus triggered function
+
+      await apiClient.logException({
+        process: 'TierClassification',
+        errorText: 'Exception occurred after call to pushAlertToPlac()',
+        errorData: {
+          message: e.message,
+          rawException: e,
+        },
+        processData: {
+          alertData: {
+            ...alert,
+          },
+          functionPayload: {
+            groupedResults,
+          },
+        },
+      });
+    } catch {
+      context.log.error('[ERROR] Unable to log exception.');
+    }
+
+    // Make sure to rethrow the exception so that Azure can handle it
     throw e;
   }
-
-  if (groupedResults[0].testCategory && groupedResults[0].testCategory.toLowerCase() === 'micro') {
-    await classifySubGroup(context, groupedResults, facility, facilityType, patientType);
-  } else {
-    for (const subResult of groupedResults) {
-      await classifySubGroup(context, [subResult], facility, facilityType, patientType);
-    }
-  }
-  context.log.info('[ServiceBus] end Tier Classification function completed message', key);
 };
 
 const classifySubGroup = async (
@@ -62,9 +141,10 @@ const classifySubGroup = async (
   facility: IFacilityDetails,
   facilityType: number,
   patientType: number,
-) => {
+): Promise<IAlertDataWithResults | undefined> => {
   const key = groupedResults[0].alertCallDataPk;
   context.log.info('[classifySubGroup] start: ', key);
+
   const tags: string[] = computeTags(facility, groupedResults);
   let alertType = AlertTypesEnum.NORMAL;
 
@@ -105,87 +185,101 @@ const classifySubGroup = async (
   reasoningSteps.push(`Alert classified as Tier ${highestTier.tierLevel}.`);
 
   context.log.info('start creating alert object: ', key);
-  let alert: IAlertDataWithResults = {
+  const alert: IAlertDataWithResults = {
     ...createAlertObjectFromResultItem(groupedResults),
     tier: highestTier.tierLevel,
     tags,
     alertType,
     classificationReason: reasoningSteps.join(' '),
+    hlabFacilityNumber: facility.hlabNum,
+    hlabFacilityAccountNumber: `${facility.facilityNum}${facility.location}`,
     callBackByTime: await computeCallbackTime(highestTier.tierLevel, patientType, facility, context, key),
   };
   context.log.info('end creating alert object: ', key);
-
-  if (facility.facilityNum === HOUSE_PROBLEM_ACCOUNT) {
-    alert.hlabFacilityNumber = facility.hlabNum;
-  }
-
   context.log.info('Sending alert with tier: ', highestTier.tierLevel);
 
   // Step 4C: apply exceptions for culture results updated after moved to DONE status
-  context.log.info('Start applyTier1Exception: ', key);
-  alert = await applyTier1Exception(alert, patientType, facility);
-  context.log.info('Completed applyTier1Exception: ', key);
 
-  try {
-    context.log.info('Start pushAlertToPlac: ', key);
-    const savedAlert = await pushAlertToPlac(alert);
-    context.log.info('completed pushAlertToPlac: ', key);
-    const hasValidTiers = savedAlert.tier === 1 || savedAlert.tier === 2;
+  return await applyTier1Exception(alert, patientType, facility);
+};
 
-    if (patientType !== PatientTypeEnum.SF && hasValidTiers) {
-      context.log.info(`Send alert: ${savedAlert.id} to IMMEDIATE_REPORT_QUEUE`);
-      context.log.info('Start sending to IMMEDIATE_REPORT_QUEUE: ', key);
-      sendToServiceBusTopic(process.env.IMMEDIATE_REPORT_QUEUE, {
-        id: savedAlert.id,
-        hlabNum: facility.hlabNum,
-      });
-      context.log.info('Complete sending to IMMEDIATE_REPORT_QUEUE: ', key);
-    }
+const generateAlerts = async (
+  groupedResults: ResultDataDTO[][],
+  context: Context,
+): Promise<IAlertDataWithResults[][]> => {
+  return await Promise.all(
+    groupedResults.map(
+      async (results): Promise<IAlertDataWithResults[] | undefined> => {
+        const key = results[0]?.alertCallDataPk;
+        context.log.info('[ServiceBus] start Tier Classification function received message', key, results?.length);
 
-    if (shouldBeIncludedInSummaryReport(savedAlert, patientType)) {
-      context.log.info(`Send alert: ${savedAlert.id} to REPORT_SUMMARY_QUEUE`);
-      context.log.info('Start sending to REPORT_SUMMARY_QUEUE: ', key);
-      sendToServiceBusQueue(process.env.REPORT_SUMMARY_QUEUE, {
-        id: savedAlert.id,
-        hlabNum: facility.hlabNum,
-      });
-      context.log.info('Complete sending to REPORT_SUMMARY_QUEUE: ', key);
-    }
-  } catch (e) {
-    context.log.error('[ERROR] Unable to create alert for given test.', e.message);
+        if (!(Array.isArray(results) && results.length > 0)) {
+          context.log.error('Given result data is not a valid array.');
+          return;
+        }
 
-    try {
-      // TODO: in a next iteration, we will send a message to sbs-process-error service bus when it will be created in azure
-      // API Client Call to be moved in a dedicated service bus triggered function
-      context.log.info('Start logException: ', key);
-      await apiClient.logException({
-        process: 'TierClassification',
-        errorText: 'Exception occurred after call to pushAlertToPlac()',
-        errorData: {
-          message: e.message,
-          rawException: e,
-        },
-        processData: {
-          alertData: {
-            ...alert,
-          },
-          functionPayload: {
-            groupedResults,
-            facility,
-            facilityType,
-            patientType,
-          },
-        },
-      });
-      context.log.info('Complete logException: ', key);
-    } catch {
-      context.log.error('[ERROR] Unable to log exception.');
-    }
+        // Step 1: fetch FacilityInfo from PLAC API
+        // If no facility found, skip this test
 
-    // Make sure to rethrow the exception so that Azure can handle it
-    throw e;
+        const facilityId = results[0].hlabNumber;
+        const facilityAccountId = results[0].accountNumber ? results[0].accountNumber : '';
+
+        let facility;
+        let facilityType: number;
+        let patientType: number;
+
+        try {
+          context.log.info('start getFacilityByHlabNumAndAccountNum: ', key);
+          facility = await apiClient.getFacilityByHlabNumAndAccountNum(facilityId, facilityAccountId);
+          context.log.info('end getFacilityByHlabNumAndAccountNum: ', key);
+          facilityType = getFacilityTypeValue(facility.intExtStudy as string);
+          patientType = getPatientTypeValue(results[0].patientType);
+        } catch (e) {
+          context.log.error('Error while fetching facility, skipping.', key);
+          context.log.error(e.message);
+          throw e;
+        }
+
+        let alerts: IAlertDataWithResults[];
+
+        if (results[0].testCategory && results[0].testCategory.toLowerCase() === 'micro') {
+          alerts = [await classifySubGroup(context, results, facility, facilityType, patientType)];
+        } else {
+          alerts = await Promise.all(
+            results.map((subResult) => {
+              return classifySubGroup(context, [subResult], facility, facilityType, patientType);
+            }),
+          );
+        }
+
+        // Remove all possible undefined entries
+        alerts = compact(alerts);
+
+        context.log.info('[ServiceBus] end Tier Classification function completed message', key);
+        return alerts;
+      },
+    ),
+  );
+};
+
+const generateReports = (alert: IAlertDTO, hlabNum: string, patientType: number, context: Context): void => {
+  const hasValidTiers = alert.tier === 1 || alert.tier === 2;
+
+  if (patientType !== PatientTypeEnum.SF && hasValidTiers) {
+    context.log.info(`Send alert: ${alert.id} to IMMEDIATE_REPORT_QUEUE`);
+    sendToServiceBusTopic(process.env.IMMEDIATE_REPORT_QUEUE, {
+      id: alert.id,
+      hlabNum,
+    });
   }
-  context.log.info('[classifySubGroup] complete: ', key);
+
+  if (shouldBeIncludedInSummaryReport(alert, patientType)) {
+    context.log.info(`Send alert: ${alert.id} to REPORT_SUMMARY_QUEUE`);
+    sendToServiceBusQueue(process.env.REPORT_SUMMARY_QUEUE, {
+      id: alert.id,
+      hlabNum,
+    });
+  }
 };
 
 export default tierClassificationFunction;

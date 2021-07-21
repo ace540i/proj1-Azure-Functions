@@ -55,5 +55,3 @@ export enum PatientTypeEnum {
   SF = 9,
   ST = 10,
 }
-
-export const HOUSE_PROBLEM_ACCOUNT = '71662';
