@@ -12,18 +12,26 @@ export const sendToServiceBusCallback = async (problems: IProblemHubDataDTO[], c
   const lookupItems: IProblemTypeLookup[] = await fetchAllLookupItems();
 
   // Step 3 : classify problems by eligible or non-eligible and send to proper service bus
-  for (const problem of problems) {
-    const lookupItem = find(lookupItems, {
-      problemType: enumValueToIndex(ProblemTypesValues, problem.problemTypeCode),
-    });
 
-    if (lookupItem) {
-      await sendToServiceBusTopic(process.env.ELIGIBLE_PROBLEM_TOPIC, {
-        problemItem: problem,
-        lookupItem: omit(lookupItem, 'id', 'problemType', 'problemTypeName'),
-      });
-    } else {
-      await sendToServiceBusTopic(process.env.NON_ELIGIBLE_PROBLEM_TOPIC, problem);
-    }
-  }
+  const deliveredProblems = await Promise.all(
+    problems.map(async (problem) => {
+      try {
+        const lookupItem = find(lookupItems, {
+          problemType: enumValueToIndex(ProblemTypesValues, problem.problemTypeCode),
+        });
+
+        if (lookupItem) {
+          await sendToServiceBusTopic(process.env.ELIGIBLE_PROBLEM_TOPIC, {
+            problemItem: problem,
+            lookupItem: omit(lookupItem, 'id', 'problemType', 'problemTypeName'),
+          });
+        } else {
+          await sendToServiceBusTopic(process.env.NON_ELIGIBLE_PROBLEM_TOPIC, problem);
+        }
+      } catch (e) {
+        console.log('Error delivering problem:', problem, e);
+        throw new Error(`Error delivering problem , ${e.message}`);
+      }
+    }),
+  );
 };
