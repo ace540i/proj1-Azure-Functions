@@ -231,13 +231,8 @@ const generateAlerts = async (
 
         try {
           context.log.info('start getFacilityByHlabNumAndAccountNum: ', key);
-          const facilityCacheKey = `${FACILITY_CACHE_PREFIX}-${facilityId}-${facilityAccountId}`;
-          facility = cache.get(facilityCacheKey);
-          //  we are using promise.all so this does not avoid all duplicated api calls
-          if (!facility) {
-            facility = await apiClient.getFacilityByHlabNumAndAccountNum(facilityId, facilityAccountId);
-            cache.set(facilityCacheKey, facility);
-          }
+          //  we are using promise.all so this does not avoid all duplicated api call
+          facility = await apiClient.getFacilityByHlabNumAndAccountNum(facilityId, facilityAccountId);
           context.log.info('end getFacilityByHlabNumAndAccountNum: ', key);
           facilityType = getFacilityTypeValue(facility.intExtStudy as string);
           patientType = getPatientTypeValue(results[0].patientType);

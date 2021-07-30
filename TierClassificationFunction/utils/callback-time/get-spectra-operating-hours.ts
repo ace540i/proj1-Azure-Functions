@@ -15,12 +15,6 @@ export interface SpectraOpeningHours {
 export const getSpectraOperatingHours = async (context?: Context, key?: number): Promise<SpectraOpeningHours> => {
   const today = getCurrentTimeUTC();
   const tomorrow = addOneDay(getCurrentTimeUTC());
-  const todayDate = moment(today).format('YYYY-MM-DD');
-  const cacheKey = `${SPECTRA_HOURS_CACHE_PREFIX}-${todayDate}`; // with that the cache changes with the day
-  const cacheValue = cache.get<SpectraOpeningHours>(cacheKey);
-  if (cacheValue) {
-    return cacheValue;
-  }
   context?.log.info('start getSpectraOperatingHours/fetchCSOperatingHours for today: ', key);
   const currentSpectraHours: IOperatingHoursDTO = await fetchCSOperatingHours(today);
   context?.log.info('end getSpectraOperatingHours/fetchCSOperatingHours for today: ', key);

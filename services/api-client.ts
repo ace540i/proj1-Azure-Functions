@@ -31,6 +31,7 @@ import { IApplicationException } from '../types/IApplicationException';
 import { IRightFax, IRightFaxJob, RightFax } from '../types/RightFax';
 import { PdfCancellationReportData } from '../GenerateCancellationReport/types';
 import { IHubDataImportParamDTO } from '../types';
+import { cacheAndReuseAdapter } from '../TierClassificationFunction/utils/cache';
 
 const baseUrl = trimEnd(process.env.API_BASE_URL, '/');
 const rightFaxBaseUrl = trimEnd(process.env.RIGHT_FAX_API_BASE_URL, '/');
@@ -131,7 +132,9 @@ export const getFacilityByHlabNumAndAccountNum = async (
   hlabAccountNum = '',
 ): Promise<IFacilityDetails> => {
   try {
-    const { data } = await httpClient.get<IFacilityDetails>(`/api/v1/facilities/account/${hlabNum}/${hlabAccountNum}`);
+    const { data } = await httpClient.get<IFacilityDetails>(`/api/v1/facilities/account/${hlabNum}/${hlabAccountNum}`, {
+      adapter: cacheAndReuseAdapter,
+    });
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
@@ -172,6 +175,7 @@ export const fetchClassificationRules = async (
         resultTestCode: testCode,
         codeType,
       },
+      adapter: cacheAndReuseAdapter,
     });
     return data;
   } catch (e) {
@@ -193,6 +197,7 @@ export const fetchExceptionRules = async (
         resultTestCode: testCode,
         codeType,
       },
+      adapter: cacheAndReuseAdapter,
     });
     return data;
   } catch (e) {
@@ -571,7 +576,10 @@ export const batchRemoveLockedProblems = async (problemIds: number[]): Promise<{
 
 export const fetchCSOperatingHours = async (date?: string): Promise<IOperatingHoursDTO> => {
   try {
-    const { data } = await httpClient.get('/api/v1/operating-hours/date', { params: { date } });
+    const { data } = await httpClient.get('/api/v1/operating-hours/date', {
+      params: { date },
+      adapter: cacheAndReuseAdapter,
+    });
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
