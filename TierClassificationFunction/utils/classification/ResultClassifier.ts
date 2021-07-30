@@ -6,6 +6,7 @@ import * as apiClient from '../../../services/api-client';
 import { formatClassificationRuleForEngine } from './rules';
 import { getSubtestClassification, getExceptionTier } from './rules-parser';
 import { TestResultTiers, TierResult } from './types';
+import { cache } from '../cache';
 
 const abnormalTiersByFlag: Record<string, number> = {
   AA: 2,
@@ -14,6 +15,8 @@ const abnormalTiersByFlag: Record<string, number> = {
   EL: 3,
   EH: 3,
 };
+const EXCEPTION_RULES_CACHE_PREFIX = 'exception-rules';
+const CLASSIFICATION_RULES_CACHE_PREFIX = 'classification-rules';
 
 export default class ResultClassifier {
   // Used to compute classificationReason
@@ -226,12 +229,9 @@ export default class ResultClassifier {
     facilityType: number,
     patientType: number,
   ): Promise<IEngineRule[]> {
-    let dbRules: IClassificationRule[] = await apiClient.fetchClassificationRules(
-      facilityType,
-      patientType,
-      resultItem.orderTestCode,
-      'T',
-    );
+    const baseCacheKey = `${CLASSIFICATION_RULES_CACHE_PREFIX}-${facilityType}-${patientType}`;
+    const tRulesKey = `${baseCacheKey}-${resultItem.orderTestCode}-T`;
+    let dbRules = await apiClient.fetchClassificationRules(facilityType, patientType, resultItem.orderTestCode, 'T');
 
     if (!dbRules || (dbRules && dbRules.length === 0)) {
       dbRules = await apiClient.fetchClassificationRules(facilityType, patientType, resultItem.resultTestCode, 'A');
@@ -266,18 +266,25 @@ export default class ResultClassifier {
     key?: number,
   ): Promise<IEngineRule[]> {
     context?.log.info('start getExceptionRules by TestCode: ', key);
-    let dbRules: IClassificationRule[] = await apiClient.fetchExceptionRules(
-      facilityType,
-      patientType,
-      resultItem.orderTestCode,
-      'T',
-    );
+    const baseCacheKey = `${EXCEPTION_RULES_CACHE_PREFIX}-${facilityType}-${patientType}`;
+    const tRulesKey = `${baseCacheKey}-${resultItem.orderTestCode}-T`;
+    let dbRules: IClassificationRule[] = cache.get<IClassificationRule[]>(tRulesKey);
+    if (!dbRules) {
+      const dbRules = await apiClient.fetchExceptionRules(facilityType, patientType, resultItem.orderTestCode, 'T');
+      cache.set(tRulesKey, dbRules);
+    }
     context?.log.info('end getExceptionRules by TestCode: ', key);
 
     if (!dbRules || (dbRules && dbRules.length === 0)) {
-      context?.log.info('start getExceptionRules by ResultCode: ', key);
-      dbRules = await apiClient.fetchExceptionRules(facilityType, patientType, resultItem.resultTestCode, 'A');
-      context?.log.info('end getExceptionRules by ResultCode: ', key);
+      const aRulesKey = `${baseCacheKey}-${resultItem.resultTestCode}-A`;
+      let aRules = cache.get<IClassificationRule[]>(aRulesKey);
+      if (!aRules) {
+        context?.log.info('start getExceptionRules by ResultCode: ', key);
+        aRules = await apiClient.fetchExceptionRules(facilityType, patientType, resultItem.resultTestCode, 'A');
+        context?.log.info('end getExceptionRules by ResultCode: ', key);
+        cache.set(aRulesKey, aRules);
+        dbRules = aRules;
+      }
     }
 
     const engineRules: IEngineRule[] = [];

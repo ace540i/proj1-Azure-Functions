@@ -12,6 +12,7 @@ import { computeCallbackTime } from './utils/callback-time/compute-callback-time
 import ResultGroupClassifier from './utils/classification/ResultGroupClassifier';
 import { TierResult } from './utils/classification/types';
 import { PatientTypeEnum } from './types';
+import { cache } from './utils/cache';
 
 const BATCH_SIZE = process.env.TIER_CLASSIFICATION_SUBSCRIPTION_BATCH_SIZE
   ? +process.env.TIER_CLASSIFICATION_SUBSCRIPTION_BATCH_SIZE
@@ -20,7 +21,7 @@ const BATCH_SIZE = process.env.TIER_CLASSIFICATION_SUBSCRIPTION_BATCH_SIZE
 const INVOCATION_LIMIT = process.env.TIER_CLASSIFICATION_INVOCATION_LIMIT
   ? +process.env.TIER_CLASSIFICATION_INVOCATION_LIMIT
   : 1000;
-
+const FACILITY_CACHE_PREFIX = 'facility';
 const tierClassificationFunction: AzureFunction = async function (context: Context, myTimer: any): Promise<void> {
   const timeStamp = new Date().toISOString();
 
@@ -224,13 +225,19 @@ const generateAlerts = async (
         const facilityId = results[0].hlabNumber;
         const facilityAccountId = results[0].accountNumber ? results[0].accountNumber : '';
 
-        let facility;
+        let facility: IFacilityDetails | undefined;
         let facilityType: number;
         let patientType: number;
 
         try {
           context.log.info('start getFacilityByHlabNumAndAccountNum: ', key);
-          facility = await apiClient.getFacilityByHlabNumAndAccountNum(facilityId, facilityAccountId);
+          const facilityCacheKey = `${FACILITY_CACHE_PREFIX}-${facilityId}-${facilityAccountId}`;
+          facility = cache.get(facilityCacheKey);
+          //  we are using promise.all so this does not avoid all duplicated api calls
+          if (!facility) {
+            facility = await apiClient.getFacilityByHlabNumAndAccountNum(facilityId, facilityAccountId);
+            cache.set(facilityCacheKey, facility);
+          }
           context.log.info('end getFacilityByHlabNumAndAccountNum: ', key);
           facilityType = getFacilityTypeValue(facility.intExtStudy as string);
           patientType = getPatientTypeValue(results[0].patientType);
