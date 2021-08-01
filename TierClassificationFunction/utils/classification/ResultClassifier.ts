@@ -1,12 +1,12 @@
 import { Context } from '@azure/functions';
 import { orderBy } from 'lodash';
-import { ResultDataDTO } from '../../../types';
-import { IClassificationRule, IEngineRule } from '../../types';
 import * as apiClient from '../../../services/api-client';
+import { ResultDataDTO } from '../../../types';
+import { IEngineRule } from '../../types';
+import { tierClassificationCacheManager } from '../TierClassificationCacheManager';
 import { formatClassificationRuleForEngine } from './rules';
-import { getSubtestClassification, getExceptionTier } from './rules-parser';
+import { getExceptionTier, getSubtestClassification } from './rules-parser';
 import { TestResultTiers, TierResult } from './types';
-import { cache } from '../cache';
 
 const abnormalTiersByFlag: Record<string, number> = {
   AA: 2,
@@ -229,11 +229,27 @@ export default class ResultClassifier {
     facilityType: number,
     patientType: number,
   ): Promise<IEngineRule[]> {
-    //  const baseCacheKey = `${CLASSIFICATION_RULES_CACHE_PREFIX}-${facilityType}-${patientType}`;
-    //  const tRulesKey = `${baseCacheKey}-${resultItem.orderTestCode}-T`;
-    let dbRules = await apiClient.fetchClassificationRules(facilityType, patientType, resultItem.orderTestCode, 'T');
+    // rules for T test
+    let dbRules = tierClassificationCacheManager.getCachedClassificationRules({
+      facilityType,
+      patientType,
+      orderTestCode: resultItem.orderTestCode,
+      codeType: 'T',
+    });
+    if (!dbRules) {
+      dbRules = await apiClient.fetchClassificationRules(facilityType, patientType, resultItem.orderTestCode, 'T');
+    }
+    // rules for A test
     if (!dbRules || (dbRules && dbRules.length === 0)) {
-      dbRules = await apiClient.fetchClassificationRules(facilityType, patientType, resultItem.resultTestCode, 'A');
+      dbRules = tierClassificationCacheManager.getCachedClassificationRules({
+        facilityType,
+        patientType,
+        orderTestCode: resultItem.orderTestCode,
+        codeType: 'A',
+      });
+      if (!dbRules) {
+        dbRules = await apiClient.fetchClassificationRules(facilityType, patientType, resultItem.resultTestCode, 'A');
+      }
     }
 
     const engineRules: IEngineRule[] = [];
@@ -264,14 +280,29 @@ export default class ResultClassifier {
     context?: Context,
     key?: number,
   ): Promise<IEngineRule[]> {
-    context?.log.info('start getExceptionRules by TestCode: ', key);
-    let dbRules = await apiClient.fetchExceptionRules(facilityType, patientType, resultItem.orderTestCode, 'T');
-    context?.log.info('end getExceptionRules by TestCode: ', key);
-
+    let dbRules = tierClassificationCacheManager.getCachedExceptionRules({
+      facilityType,
+      patientType,
+      orderTestCode: resultItem.orderTestCode,
+      codeType: 'T',
+    });
+    if (!dbRules) {
+      context?.log.info('start getExceptionRules by TestCode: ', key);
+      dbRules = await apiClient.fetchExceptionRules(facilityType, patientType, resultItem.orderTestCode, 'T');
+      context?.log.info('end getExceptionRules by TestCode: ', key);
+    }
     if (!dbRules || (dbRules && dbRules.length === 0)) {
-      context?.log.info('start getExceptionRules by ResultCode: ', key);
-      dbRules = await apiClient.fetchExceptionRules(facilityType, patientType, resultItem.resultTestCode, 'A');
-      context?.log.info('end getExceptionRules by ResultCode: ', key);
+      dbRules = tierClassificationCacheManager.getCachedExceptionRules({
+        facilityType,
+        patientType,
+        orderTestCode: resultItem.orderTestCode,
+        codeType: 'A',
+      });
+      if (!dbRules) {
+        context?.log.info('start getExceptionRules by ResultCode: ', key);
+        dbRules = await apiClient.fetchExceptionRules(facilityType, patientType, resultItem.resultTestCode, 'A');
+        context?.log.info('end getExceptionRules by ResultCode: ', key);
+      }
     }
 
     const engineRules: IEngineRule[] = [];

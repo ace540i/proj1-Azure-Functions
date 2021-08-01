@@ -1,6 +1,10 @@
 import axios from 'axios';
 import { trimEnd } from 'lodash';
+import { PdfCancellationReportData } from '../GenerateCancellationReport/types';
+import { IClassificationRule } from '../TierClassificationFunction/types';
+import { cacheAndReuseAdapter } from '../TierClassificationFunction/utils/cache';
 import {
+  HubDataImportParamsEnum,
   IACTestResult,
   IAlertDTO,
   IAlertHistoryItemDTO,
@@ -8,30 +12,26 @@ import {
   ICreateAlertHistoryItemDTO,
   ICreateImmediatePdf,
   ICreateNonEligibleProblem,
+  ICreatePlPdf,
   ICreateProblemLogDTO,
   ICreateSummaryPdf,
   IFacilityDetails,
+  IHubDataImportParamDTO,
   ILockedFacilityDTO,
   ILockedProblemsDTO,
-  IProblemLogDTO,
-  IProblemTypeLookup,
   INonEligibleProblem,
   IOperatingHoursDTO,
+  IPhysicianDTO,
+  IProblemLogDTO,
+  IProblemTypeLookup,
   ProblemStatusEnum,
   ProblemStatusReasonEnum,
   ProblemTypesEnum,
-  ICreatePlPdf,
-  HubDataImportParamsEnum,
-  IPhysicianDTO,
 } from '../types';
-import { IClassificationRule } from '../TierClassificationFunction/types';
-import { ISpecimenCondition } from '../types/ISpecimenCondition';
-import { INonEligibleTest } from '../types/INonEligibleTest';
 import { IApplicationException } from '../types/IApplicationException';
+import { INonEligibleTest } from '../types/INonEligibleTest';
+import { ISpecimenCondition } from '../types/ISpecimenCondition';
 import { IRightFax, IRightFaxJob, RightFax } from '../types/RightFax';
-import { PdfCancellationReportData } from '../GenerateCancellationReport/types';
-import { IHubDataImportParamDTO } from '../types';
-import { cacheAndReuseAdapter } from '../TierClassificationFunction/utils/cache';
 
 const baseUrl = trimEnd(process.env.API_BASE_URL, '/');
 const rightFaxBaseUrl = trimEnd(process.env.RIGHT_FAX_API_BASE_URL, '/');
@@ -175,7 +175,23 @@ export const fetchClassificationRules = async (
         resultTestCode: testCode,
         codeType,
       },
-      adapter: cacheAndReuseAdapter,
+    });
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const fetchAllTestClassificationRules = async (
+  limit: number,
+  offset: number,
+): Promise<IClassificationRule[]> => {
+  try {
+    const { data } = await httpClient.get('/api/v1/classification-rules/test-rules', {
+      params: {
+        limit,
+        offset,
+      },
     });
     return data;
   } catch (e) {
@@ -197,7 +213,20 @@ export const fetchExceptionRules = async (
         resultTestCode: testCode,
         codeType,
       },
-      adapter: cacheAndReuseAdapter,
+    });
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const fetchAllTestExceptionRules = async (limit: number, offset: number): Promise<IClassificationRule[]> => {
+  try {
+    const { data } = await httpClient.get('/api/v1/exception-rules/test-rules', {
+      params: {
+        limit,
+        offset,
+      },
     });
     return data;
   } catch (e) {
@@ -578,7 +607,6 @@ export const fetchCSOperatingHours = async (date?: string): Promise<IOperatingHo
   try {
     const { data } = await httpClient.get('/api/v1/operating-hours/date', {
       params: { date },
-      adapter: cacheAndReuseAdapter,
     });
     return data;
   } catch (e) {

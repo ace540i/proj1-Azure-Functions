@@ -1,11 +1,10 @@
-import moment from 'moment';
 import { Context } from '@azure/functions';
 import { cloneDeep } from 'lodash';
-import { IOperatingHoursDTO } from '../../../types';
 import { fetchCSOperatingHours } from '../../../services/api-client';
-import { addOneDay, convertLocalDateAndTimeToUTC, convertUTCDateAndTimeToLocalTime, getCurrentTimeUTC } from './utils';
+import { IOperatingHoursDTO } from '../../../types';
+import { tierClassificationCacheManager } from '../TierClassificationCacheManager';
 import { SPECTRA_DEFAULT_TIMEZONE } from './default-timezone';
-import { cache } from '../cache';
+import { addOneDay, convertLocalDateAndTimeToUTC, convertUTCDateAndTimeToLocalTime, getCurrentTimeUTC } from './utils';
 const SPECTRA_HOURS_CACHE_PREFIX = 'spectra-hours';
 export interface SpectraOpeningHours {
   currentCloseTime: string;
@@ -15,6 +14,10 @@ export interface SpectraOpeningHours {
 export const getSpectraOperatingHours = async (context?: Context, key?: number): Promise<SpectraOpeningHours> => {
   const today = getCurrentTimeUTC();
   const tomorrow = addOneDay(getCurrentTimeUTC());
+  const cachedValue = tierClassificationCacheManager.getCachedOperatingHours();
+  if (cachedValue) {
+    return cachedValue;
+  }
   context?.log.info('start getSpectraOperatingHours/fetchCSOperatingHours for today: ', key);
   const currentSpectraHours: IOperatingHoursDTO = await fetchCSOperatingHours(today);
   context?.log.info('end getSpectraOperatingHours/fetchCSOperatingHours for today: ', key);

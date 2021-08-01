@@ -5,6 +5,7 @@ export interface IClassificationRule {
   facilityType: number;
   patientType: number;
   resultTestCode: string;
+  codeType: string;
   testStatus: number;
   tier: number;
   priority: number;

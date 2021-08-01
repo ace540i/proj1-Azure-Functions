@@ -1,11 +1,28 @@
-import NodeCache from 'node-cache';
+import { Context } from '@azure/functions';
+import { AxiosAdapter, AxiosResponse } from 'axios';
 import httpAdapter from 'axios/lib/adapters/http';
 import buildURL from 'axios/lib/helpers/buildUrl';
-import { AxiosAdapter, AxiosResponse } from 'axios';
+import NodeCache from 'node-cache';
+import { FacilityTypeEnum, IClassificationRule } from '../types';
+import { SpectraOpeningHours } from './callback-time/get-spectra-operating-hours';
 export const cache = new NodeCache({
   stdTTL: 3600,
   useClones: true,
 });
+
+export interface RuleCacheParameters {
+  facilityType: FacilityTypeEnum;
+  patientType: number;
+  orderTestCode: string;
+  codeType: string;
+}
+
+export interface ITierClassificationCacheManager {
+  loadCacheData(context?: Context, key?: number): Promise<void>;
+  getCachedOperatingHours(): SpectraOpeningHours | null;
+  getCachedExceptionRules(parameters: RuleCacheParameters): IClassificationRule[] | null;
+  getCachedClassificationRules(parameters: RuleCacheParameters): IClassificationRule[] | null;
+}
 
 const promiseMap: { [key: string]: any } = {};
 export const cacheAndReuseAdapter: AxiosAdapter = (config) => {
