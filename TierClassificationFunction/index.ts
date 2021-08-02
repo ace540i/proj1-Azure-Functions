@@ -1,17 +1,18 @@
-import { ServiceBusClient, ServiceBusMessage, ReceiveMode } from '@azure/service-bus';
 import { AzureFunction, Context } from '@azure/functions';
-import { compact, flatten, filter } from 'lodash';
-import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO, IFacilityDetails, ResultDataDTO } from '../types';
-import { createAlertObjectFromResultItem } from './utils/mapper-ac-alert';
+import { ReceiveMode, ServiceBusClient, ServiceBusMessage } from '@azure/service-bus';
+import { compact, filter, flatten } from 'lodash';
 import * as apiClient from '../services/api-client';
-import { getFacilityTypeValue, getPatientTypeValue } from './utils/enum-mappers';
+import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO, IFacilityDetails, ResultDataDTO } from '../types';
 import { sendToServiceBusQueue, sendToServiceBusTopic } from '../utils/serviceBus';
-import { computeTags } from './utils/tags';
+import { PatientTypeEnum } from './types';
 import { applyTier1Exception, shouldBeIncludedInSummaryReport } from './utils/alerts';
 import { computeCallbackTime } from './utils/callback-time/compute-callback-time';
 import ResultGroupClassifier from './utils/classification/ResultGroupClassifier';
 import { TierResult } from './utils/classification/types';
-import { PatientTypeEnum } from './types';
+import { getFacilityTypeValue, getPatientTypeValue } from './utils/enum-mappers';
+import { createAlertObjectFromResultItem } from './utils/mapper-ac-alert';
+import { computeTags } from './utils/tags';
+import { tierClassificationCacheManager } from './utils/TierClassificationCacheManager';
 
 const BATCH_SIZE = process.env.TIER_CLASSIFICATION_SUBSCRIPTION_BATCH_SIZE
   ? +process.env.TIER_CLASSIFICATION_SUBSCRIPTION_BATCH_SIZE
@@ -28,6 +29,8 @@ const tierClassificationFunction: AzureFunction = async function (context: Conte
     context.log.info('Timer function is running late!');
   }
   context.log.info('TierClassificationByTimer function started!', timeStamp);
+  // load cache for the cold start
+  await tierClassificationCacheManager.loadCacheData(context, Date.now());
   try {
     const sBusClient = ServiceBusClient.createFromConnectionString(process.env.AzureWebJobsServiceBus);
     const subClient = sBusClient.createSubscriptionClient(
@@ -224,12 +227,13 @@ const generateAlerts = async (
         const facilityId = results[0].hlabNumber;
         const facilityAccountId = results[0].accountNumber ? results[0].accountNumber : '';
 
-        let facility;
+        let facility: IFacilityDetails | undefined;
         let facilityType: number;
         let patientType: number;
 
         try {
           context.log.info('start getFacilityByHlabNumAndAccountNum: ', key);
+          //  we are using promise.all so this does not avoid all duplicated api call
           facility = await apiClient.getFacilityByHlabNumAndAccountNum(facilityId, facilityAccountId);
           context.log.info('end getFacilityByHlabNumAndAccountNum: ', key);
           facilityType = getFacilityTypeValue(facility.intExtStudy as string);
