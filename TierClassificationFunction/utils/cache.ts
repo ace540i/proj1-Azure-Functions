@@ -1,7 +1,7 @@
 import { Context } from '@azure/functions';
 import { AxiosAdapter, AxiosResponse } from 'axios';
 import httpAdapter from 'axios/lib/adapters/http';
-import buildURL from 'axios/lib/helpers/buildUrl';
+import buildURL from 'axios/lib/helpers/buildURL';
 import NodeCache from 'node-cache';
 import { FacilityTypeEnum, IClassificationRule } from '../types';
 import { SpectraOpeningHours } from './callback-time/get-spectra-operating-hours';
