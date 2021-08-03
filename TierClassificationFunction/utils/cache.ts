@@ -35,16 +35,15 @@ export const cacheAndReuseAdapter: AxiosAdapter = (config) => {
     return promiseMap[url];
   }
   // else, perform and cache the response
-  const urlPromise = Promise.resolve(
-    (httpAdapter(config) as Promise<AxiosResponse<any>>).then((response) => {
+  const urlPromise = (httpAdapter(config) as Promise<AxiosResponse<any>>)
+    .then((response) => {
       const { data, status, headers, statusText } = response;
       if (response.status >= 200 && response.status < 300) {
         // cannot caches the response by itself because it contains non cachable types
         cache.set(url, { data, status, headers, statusText });
       }
       return response;
-    }),
-  ) // wrap axios in a promise because axios does not use Promise constructor but a thenable
+    })
     .finally(() => {
       delete promiseMap[url];
     });
