@@ -56,6 +56,10 @@ const tierClassificationFunction: AzureFunction = async function (context: Conte
       count = count + messages?.length;
       context.log.info(`Invocation message count: ${count}`);
     } while (messages?.length > 0 && count < INVOCATION_LIMIT);
+    if (alertsToCreate.length > 0) {
+      // remaining alerts to create
+      await processAlerts(context, alertsToCreate);
+    }
   } catch (e) {
     context.log.error('Error receiving messages: ', e);
   }
@@ -230,7 +234,9 @@ const generateReports = (alert: IAlertDTO, hlabNum: string, patientType: number,
  * @param alerts the alerts to be cerated
  */
 const processAlerts = async (context: Context, alerts: IAlertDataWithResults[]): Promise<void> => {
-  const startTime = Date.now();
+  let testResultTotalTime = 0;
+  let alertTotalTime = 0;
+  let totalTestResults = 0;
   context.log.info(`Processing alerts of length ${alerts.length}`);
 
   if (!alerts.length) {
@@ -246,14 +252,16 @@ const processAlerts = async (context: Context, alerts: IAlertDataWithResults[]):
       alertChunks = chunk(alerts, 10);
     }
     for (const alertChunk of alertChunks) {
+      const alertStartTime = Date.now();
       // Batch create/update alerts
       const savedAlerts = await apiClient.createOrReplaceAlerts(alertChunk);
+      alertTotalTime += Date.now() - alertStartTime;
 
       if (!savedAlerts.length) {
         context.log.warn('No alerts was generated in PLAC DB');
         return;
       }
-
+      const testResultStartTime = Date.now();
       await Promise.all(
         savedAlerts.map(async (alert, index) => {
           // Generate immediate and/or summary pdf reports
@@ -266,11 +274,15 @@ const processAlerts = async (context: Context, alerts: IAlertDataWithResults[]):
           }
 
           // Create or Update alert's test results
+          totalTestResults += matchedAlertPayload.testResults?.length;
           return apiClient.createOrReplaceTestResults(alert.id, matchedAlertPayload.testResults);
         }),
       );
+      testResultTotalTime += Date.now() - testResultStartTime;
     }
-    context.log.info(`${alerts.length} alerts processed in ${Date.now() - startTime} ms`);
+    context.log.info(
+      `${alerts.length} alerts processed in ${alertTotalTime} ms and ${totalTestResults} test results in ${testResultTotalTime} m`,
+    );
   } catch (e) {
     context.log.error('[ERROR] Unable to create alert for given test.', e.message);
 
