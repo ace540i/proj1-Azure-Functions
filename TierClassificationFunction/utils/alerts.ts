@@ -1,4 +1,10 @@
-import { IAlertDTO, IAlertDataWithResults, ICreateAlertDTO, IFacilityDetails } from '../../types';
+import {
+  IAlertDTO,
+  IAlertDataWithResults,
+  ICreateAlertDTO,
+  IFacilityDetails,
+  IdentifiableAlertDataWithResults,
+} from '../../types';
 import * as apiClient from '../../services/api-client';
 import { QueueStatusEnum as AlertQueueStatusEnum } from '../../types';
 import { computeCallbackTime } from './callback-time/compute-callback-time';
@@ -6,10 +12,10 @@ import { PatientTypeEnum } from '../types';
 import { QueueStatusEnum, QueueStatusReasonEnum } from '../../types/AlertHistoryEnums';
 
 export const applyTier1Exception = async (
-  alert: IAlertDataWithResults,
+  alert: IdentifiableAlertDataWithResults,
   patientType: number,
   facility: IFacilityDetails,
-): Promise<IAlertDataWithResults> => {
+): Promise<IdentifiableAlertDataWithResults> => {
   if (isTier1Exception(alert) && alert.orderMethod.toLowerCase() === 'micro') {
     const existingAlert = await apiClient.searchExistingAlert(alert);
 

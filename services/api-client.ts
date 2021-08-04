@@ -1,4 +1,6 @@
 import axios from 'axios';
+import { Agent as HttpAgent } from 'http';
+import { Agent as HttpsAgent } from 'https';
 import { trimEnd } from 'lodash';
 import { PdfCancellationReportData } from '../GenerateCancellationReport/types';
 import { IClassificationRule } from '../TierClassificationFunction/types';
@@ -36,6 +38,9 @@ import { IRightFax, IRightFaxJob, RightFax } from '../types/RightFax';
 const baseUrl = trimEnd(process.env.API_BASE_URL, '/');
 const rightFaxBaseUrl = trimEnd(process.env.RIGHT_FAX_API_BASE_URL, '/');
 
+/* used when performance is needed on a per request basis */
+const httpAgent = new HttpAgent({ keepAlive: true });
+const httpsAgent = new HttpsAgent({ keepAlive: true });
 const httpClient = axios.create({
   baseURL: baseUrl,
 });
@@ -134,6 +139,8 @@ export const getFacilityByHlabNumAndAccountNum = async (
   try {
     const { data } = await httpClient.get<IFacilityDetails>(`/api/v1/facilities/account/${hlabNum}/${hlabAccountNum}`, {
       adapter: cacheAndReuseAdapter,
+      httpAgent,
+      httpsAgent,
     });
     return data;
   } catch (e) {
@@ -279,7 +286,14 @@ export const updateAlert = async (id: number, alert: ICreateAlertDTO): Promise<I
 
 export const createOrReplaceAlerts = async (alerts: ICreateAlertDTO[]): Promise<IAlertDTO[]> => {
   try {
-    const { data } = await httpClient.patch(`/api/v1/alerts`, { alerts });
+    const { data } = await httpClient.patch(
+      `/api/v1/alerts`,
+      { alerts },
+      {
+        httpAgent,
+        httpsAgent,
+      },
+    );
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
@@ -303,7 +317,11 @@ export const createOrReplaceTestResults = async (
   testResults: IACTestResult[],
 ): Promise<IACTestResult[]> => {
   try {
-    const { data } = await httpClient.patch(`/api/v1/test-results/`, { alertId, testResults });
+    const { data } = await httpClient.patch(
+      `/api/v1/test-results/`,
+      { alertId, testResults },
+      { httpAgent, httpsAgent },
+    );
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);

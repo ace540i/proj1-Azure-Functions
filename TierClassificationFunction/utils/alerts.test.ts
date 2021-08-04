@@ -1,4 +1,11 @@
-import { IAlertDataWithResults, IAlertDTO, IAlertHistoryItemDTO, IFacilityDetails, QueueStatusEnum } from '../../types';
+import {
+  IAlertDataWithResults,
+  IAlertDTO,
+  IAlertHistoryItemDTO,
+  IFacilityDetails,
+  QueueStatusEnum,
+  IdentifiableAlertDataWithResults,
+} from '../../types';
 import * as apiClient from '../../services/api-client';
 import { applyTier1Exception, createAlertHistoryItem, shouldBeIncludedInSummaryReport } from './alerts';
 import * as callbackTimeUtils from './callback-time/compute-callback-time';
@@ -48,7 +55,8 @@ describe('Tier Classification / Utils / Alerts', () => {
       requisitionId: 'QS0303A',
       patientId: '8000900',
       orderTestCode: '123',
-    } as IAlertDataWithResults;
+      identifier: 1,
+    } as IdentifiableAlertDataWithResults;
 
     describe('If test code is not in exception list', () => {
       it('should return given alert as-is', async () => {

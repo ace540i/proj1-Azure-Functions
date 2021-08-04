@@ -2,13 +2,15 @@ import { AzureFunction, Context } from '@azure/functions';
 import { ReceiveMode, ServiceBusClient, ServiceBusMessage } from '@azure/service-bus';
 import { chunk, compact, filter, flatten } from 'lodash';
 import * as apiClient from '../services/api-client';
-import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO, IFacilityDetails, ResultDataDTO } from '../types';
+import { AlertTypesEnum, IAlertDTO, IdentifiableAlertDataWithResults, IFacilityDetails, ResultDataDTO } from '../types';
 import { sendToServiceBusQueue, sendToServiceBusTopic } from '../utils/serviceBus';
 import { PatientTypeEnum } from './types';
 import { applyTier1Exception, shouldBeIncludedInSummaryReport } from './utils/alerts';
 import { computeCallbackTime } from './utils/callback-time/compute-callback-time';
+import { alert } from './utils/callback-time/set-callback-time-test/alert-facility-test';
 import ResultGroupClassifier from './utils/classification/ResultGroupClassifier';
 import { TierResult } from './utils/classification/types';
+import { removeDuplicates } from './utils/duplicate';
 import { getFacilityTypeValue, getPatientTypeValue } from './utils/enum-mappers';
 import { createAlertObjectFromResultItem } from './utils/mapper-ac-alert';
 import { computeTags } from './utils/tags';
@@ -41,7 +43,7 @@ const tierClassificationFunction: AzureFunction = async function (context: Conte
     const receiver = subClient.createReceiver(ReceiveMode.receiveAndDelete);
     let messages: ServiceBusMessage[];
     let count = 0;
-    let alertsToCreate = [];
+    let alertsToCreate: IdentifiableAlertDataWithResults[] = [];
     do {
       messages = await receiver.receiveMessages(
         BATCH_SIZE < INVOCATION_LIMIT - count ? BATCH_SIZE : INVOCATION_LIMIT - count,
@@ -56,6 +58,10 @@ const tierClassificationFunction: AzureFunction = async function (context: Conte
       count = count + messages?.length;
       context.log.info(`Invocation message count: ${count}`);
     } while (messages?.length > 0 && count < INVOCATION_LIMIT);
+    if (alertsToCreate.length > 0) {
+      // remaining alerts to create
+      await processAlerts(context, alertsToCreate);
+    }
   } catch (e) {
     context.log.error('Error receiving messages: ', e);
   }
@@ -65,11 +71,11 @@ const tierClassificationFunction: AzureFunction = async function (context: Conte
 const buildAlertFromMessages = async function (
   context: Context,
   groupedResults: ResultDataDTO[][],
-): Promise<IAlertDataWithResults[]> {
+): Promise<IdentifiableAlertDataWithResults[]> {
   const startTime = Date.now();
   context.log.info(`Generating arrays for grouped results of length ${groupedResults.length}`);
 
-  const alerts: IAlertDataWithResults[] = flatten(
+  const alerts: IdentifiableAlertDataWithResults[] = flatten(
     filter(await generateAlerts(groupedResults, context), (items) => items.length > 0),
   );
   context.log.info(`${groupedResults.length} messages processed in ${Date.now() - startTime} ms`);
@@ -82,7 +88,7 @@ const classifySubGroup = async (
   facility: IFacilityDetails,
   facilityType: number,
   patientType: number,
-): Promise<IAlertDataWithResults | undefined> => {
+): Promise<IdentifiableAlertDataWithResults | undefined> => {
   const key = groupedResults[0].alertCallDataPk;
   context.log.info('[classifySubGroup] start: ', key);
 
@@ -126,7 +132,7 @@ const classifySubGroup = async (
   reasoningSteps.push(`Alert classified as Tier ${highestTier.tierLevel}.`);
 
   context.log.info('start creating alert object: ', key);
-  const alert: IAlertDataWithResults = {
+  const alert: IdentifiableAlertDataWithResults = {
     ...createAlertObjectFromResultItem(groupedResults),
     tier: highestTier.tierLevel,
     tags,
@@ -135,6 +141,7 @@ const classifySubGroup = async (
     hlabFacilityNumber: facility.hlabNum,
     hlabFacilityAccountNumber: `${facility.facilityNum}${facility.location}`,
     callBackByTime: await computeCallbackTime(highestTier.tierLevel, patientType, facility, context, key),
+    identifier: key,
   };
   context.log.info('end creating alert object: ', key);
   context.log.info('Sending alert with tier: ', highestTier.tierLevel);
@@ -147,10 +154,10 @@ const classifySubGroup = async (
 const generateAlerts = async (
   groupedResults: ResultDataDTO[][],
   context: Context,
-): Promise<IAlertDataWithResults[][]> => {
+): Promise<IdentifiableAlertDataWithResults[][]> => {
   return await Promise.all(
     groupedResults.map(
-      async (results): Promise<IAlertDataWithResults[] | undefined> => {
+      async (results): Promise<IdentifiableAlertDataWithResults[] | undefined> => {
         const key = results[0]?.alertCallDataPk;
         context.log.info('[ServiceBus] start Tier Classification function received message', key, results?.length);
 
@@ -182,7 +189,7 @@ const generateAlerts = async (
           throw e;
         }
 
-        let alerts: IAlertDataWithResults[];
+        let alerts: IdentifiableAlertDataWithResults[];
 
         if (results[0].testCategory && results[0].testCategory.toLowerCase() === 'micro') {
           alerts = [await classifySubGroup(context, results, facility, facilityType, patientType)];
@@ -229,8 +236,8 @@ const generateReports = (alert: IAlertDTO, hlabNum: string, patientType: number,
  * @param context
  * @param alerts the alerts to be cerated
  */
-const processAlerts = async (context: Context, alerts: IAlertDataWithResults[]): Promise<void> => {
-  const startTime = Date.now();
+const processAlerts = async (context: Context, alerts: IdentifiableAlertDataWithResults[]): Promise<void> => {
+  let alertTotalTime = 0;
   context.log.info(`Processing alerts of length ${alerts.length}`);
 
   if (!alerts.length) {
@@ -239,38 +246,41 @@ const processAlerts = async (context: Context, alerts: IAlertDataWithResults[]):
   } else {
     context.log.info('Num of alerts to generate in PLAC DB', alerts.length);
   }
-
+  const uniqAlerts = removeDuplicates(alerts);
   try {
-    let alertChunks = [alerts];
+    let alertChunks = [uniqAlerts];
     if (alerts.length > 10) {
       alertChunks = chunk(alerts, 10);
     }
-    for (const alertChunk of alertChunks) {
-      // Batch create/update alerts
-      const savedAlerts = await apiClient.createOrReplaceAlerts(alertChunk);
+    const alertStartTime = Date.now();
+    await Promise.all(
+      alertChunks.map(async (alertChunk) => {
+        // Batch create/update alerts
+        const savedAlerts = await apiClient.createOrReplaceAlerts(alertChunk);
 
-      if (!savedAlerts.length) {
-        context.log.warn('No alerts was generated in PLAC DB');
-        return;
-      }
+        if (!savedAlerts.length) {
+          context.log.warn('No alerts was generated in PLAC DB');
+          return;
+        }
+        await Promise.all(
+          savedAlerts.map(async (alert, index) => {
+            // Generate immediate and/or summary pdf reports
+            generateReports(alert, alert.hlabFacilityNumber, alert.patientType, context);
 
-      await Promise.all(
-        savedAlerts.map(async (alert, index) => {
-          // Generate immediate and/or summary pdf reports
-          generateReports(alert, alert.hlabFacilityNumber, alert.patientType, context);
+            // Find the matched alertPayload to update test results by using unique alert identifiers
+            const matchedAlertPayload = alertChunk[index];
+            if (!matchedAlertPayload?.testResults?.length) {
+              return;
+            }
 
-          // Find the matched alertPayload to update test results by using unique alert identifiers
-          const matchedAlertPayload = alertChunk[index];
-          if (!matchedAlertPayload?.testResults?.length) {
-            return;
-          }
-
-          // Create or Update alert's test results
-          return apiClient.createOrReplaceTestResults(alert.id, matchedAlertPayload.testResults);
-        }),
-      );
-    }
-    context.log.info(`${alerts.length} alerts processed in ${Date.now() - startTime} ms`);
+            // Create or Update alert's test result
+            return apiClient.createOrReplaceTestResults(alert.id, matchedAlertPayload.testResults);
+          }),
+        );
+        alertTotalTime += Date.now() - alertStartTime;
+      }),
+    );
+    context.log.info(`${alerts.length} alerts processed in ${alertTotalTime} ms`);
   } catch (e) {
     context.log.error('[ERROR] Unable to create alert for given test.', e.message);
 

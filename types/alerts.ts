@@ -34,6 +34,11 @@ export interface IAlertDataWithResults extends ICreateAlertDTO {
   testResults: Array<IACTestResult>;
 }
 
+export interface IdentifiableAlertDataWithResults extends ICreateAlertDTO {
+  testResults: Array<IACTestResult>;
+  identifier: number;
+}
+
 export interface IAlertDTO extends ICreateAlertDTO {
   id: number;
   printStatus: number;
