@@ -1,6 +1,6 @@
 import { AzureFunction, Context } from '@azure/functions';
 import { ReceiveMode, ServiceBusClient, ServiceBusMessage } from '@azure/service-bus';
-import { compact, filter, flatten } from 'lodash';
+import { chunk, compact, filter, flatten } from 'lodash';
 import * as apiClient from '../services/api-client';
 import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO, IFacilityDetails, ResultDataDTO } from '../types';
 import { sendToServiceBusQueue, sendToServiceBusTopic } from '../utils/serviceBus';
@@ -41,101 +41,43 @@ const tierClassificationFunction: AzureFunction = async function (context: Conte
     const receiver = subClient.createReceiver(ReceiveMode.receiveAndDelete);
     let messages: ServiceBusMessage[];
     let count = 0;
+    let alertsToCreate = [];
     do {
       messages = await receiver.receiveMessages(
         BATCH_SIZE < INVOCATION_LIMIT - count ? BATCH_SIZE : INVOCATION_LIMIT - count,
         15,
       );
       const groupedResultsArr: ResultDataDTO[][] = messages.map((msg) => msg.body);
-
-      await processMessages(context, groupedResultsArr);
+      // concurently create new alerts and process others maintaining order
+      await Promise.all([
+        processAlerts(context, alertsToCreate),
+        buildAlertFromMessages(context, groupedResultsArr).then((value) => (alertsToCreate = value)),
+      ]);
       count = count + messages?.length;
       context.log.info(`Invocation message count: ${count}`);
     } while (messages?.length > 0 && count < INVOCATION_LIMIT);
+    if (alertsToCreate.length > 0) {
+      // remaining alerts to create
+      await processAlerts(context, alertsToCreate);
+    }
   } catch (e) {
     context.log.error('Error receiving messages: ', e);
   }
   context.log.info('TierClassificationByTimer function completed!', new Date().toISOString());
 };
 
-const processMessages = async function (context: Context, groupedResults: ResultDataDTO[][]): Promise<void> {
+const buildAlertFromMessages = async function (
+  context: Context,
+  groupedResults: ResultDataDTO[][],
+): Promise<IAlertDataWithResults[]> {
+  const startTime = Date.now();
   context.log.info(`Generating arrays for grouped results of length ${groupedResults.length}`);
 
   const alerts: IAlertDataWithResults[] = flatten(
     filter(await generateAlerts(groupedResults, context), (items) => items.length > 0),
   );
-
-  context.log.info(`Processing alerts of length ${alerts.length}`);
-
-  if (!alerts.length) {
-    context.log.warn('No alerts to generate in PLAC DB');
-    return;
-  } else {
-    context.log.info('Num of alerts to generate in PLAC DB', alerts.length);
-  }
-
-  try {
-    // Batch create/update alerts
-    const savedAlerts = await apiClient.createOrReplaceAlerts(alerts);
-
-    if (!savedAlerts.length) {
-      context.log.warn('No alerts was generated in PLAC DB');
-      return;
-    }
-
-    await Promise.all(
-      savedAlerts.map(async (alert) => {
-        // Generate immediate and/or summary pdf reports
-        generateReports(alert, alert.hlabFacilityNumber, alert.patientType, context);
-
-        // Find the matched alertPayload to update test results by using unique alert identifiers
-        const matchedAlertPayload = alerts.find(
-          (alertPayload) =>
-            alertPayload.requisitionId === alert.requisitionId &&
-            alertPayload.accessionNumber === alert.accessionNumber &&
-            alertPayload.patientId === alert.patientId &&
-            alertPayload.hlabFacilityNumber === alert.hlabFacilityNumber &&
-            alertPayload.orderTestCode === alert.orderTestCode,
-        );
-
-        if (!matchedAlertPayload?.testResults?.length) {
-          return;
-        }
-
-        // Create or Update alert's test results
-        return apiClient.createOrReplaceTestResults(alert.id, matchedAlertPayload.testResults);
-      }),
-    );
-  } catch (e) {
-    context.log.error('[ERROR] Unable to create alert for given test.', e.message);
-
-    try {
-      // TODO: in a next iteration, we will send a message to sbs-process-error service bus when it will be created in azure
-      // API Client Call to be moved in a dedicated service bus triggered function
-
-      await apiClient.logException({
-        process: 'TierClassification',
-        errorText: 'Exception occurred after call to pushAlertToPlac()',
-        errorData: {
-          message: e.message,
-          rawException: e,
-        },
-        processData: {
-          alertData: {
-            ...alert,
-          },
-          functionPayload: {
-            groupedResults,
-          },
-        },
-      });
-    } catch {
-      context.log.error('[ERROR] Unable to log exception.');
-    }
-
-    // Make sure to rethrow the exception so that Azure can handle it
-    throw e;
-  }
+  context.log.info(`${groupedResults.length} messages processed in ${Date.now() - startTime} ms`);
+  return alerts;
 };
 
 const classifySubGroup = async (
@@ -283,6 +225,90 @@ const generateReports = (alert: IAlertDTO, hlabNum: string, patientType: number,
       id: alert.id,
       hlabNum,
     });
+  }
+};
+
+/**
+ * create the alerts and their tets result in the api
+ * @param context
+ * @param alerts the alerts to be cerated
+ */
+const processAlerts = async (context: Context, alerts: IAlertDataWithResults[]): Promise<void> => {
+  let testResultTotalTime = 0;
+  let alertTotalTime = 0;
+  let totalTestResults = 0;
+  context.log.info(`Processing alerts of length ${alerts.length}`);
+
+  if (!alerts.length) {
+    context.log.warn('No alerts to generate in PLAC DB');
+    return;
+  } else {
+    context.log.info('Num of alerts to generate in PLAC DB', alerts.length);
+  }
+
+  try {
+    let alertChunks = [alerts];
+    if (alerts.length > 10) {
+      alertChunks = chunk(alerts, 10);
+    }
+    for (const alertChunk of alertChunks) {
+      const alertStartTime = Date.now();
+      // Batch create/update alerts
+      const savedAlerts = await apiClient.createOrReplaceAlerts(alertChunk);
+      alertTotalTime += Date.now() - alertStartTime;
+
+      if (!savedAlerts.length) {
+        context.log.warn('No alerts was generated in PLAC DB');
+        return;
+      }
+      const testResultStartTime = Date.now();
+      await Promise.all(
+        savedAlerts.map(async (alert, index) => {
+          // Generate immediate and/or summary pdf reports
+          generateReports(alert, alert.hlabFacilityNumber, alert.patientType, context);
+
+          // Find the matched alertPayload to update test results by using unique alert identifiers
+          const matchedAlertPayload = alertChunk[index];
+          if (!matchedAlertPayload?.testResults?.length) {
+            return;
+          }
+
+          // Create or Update alert's test results
+          totalTestResults += matchedAlertPayload.testResults?.length;
+          return apiClient.createOrReplaceTestResults(alert.id, matchedAlertPayload.testResults);
+        }),
+      );
+      testResultTotalTime += Date.now() - testResultStartTime;
+    }
+    context.log.info(
+      `${alerts.length} alerts processed in ${alertTotalTime} ms and ${totalTestResults} test results in ${testResultTotalTime} m`,
+    );
+  } catch (e) {
+    context.log.error('[ERROR] Unable to create alert for given test.', e.message);
+
+    try {
+      // TODO: in a next iteration, we will send a message to sbs-process-error service bus when it will be created in azure
+      // API Client Call to be moved in a dedicated service bus triggered function
+
+      await apiClient.logException({
+        process: 'TierClassification',
+        errorText: 'Exception occurred after call to pushAlertToPlac()',
+        errorData: {
+          message: e.message,
+          rawException: e,
+        },
+        processData: {
+          alertData: {
+            ...alert,
+          },
+        },
+      });
+    } catch {
+      context.log.error('[ERROR] Unable to log exception.');
+    }
+
+    // Make sure to rethrow the exception so that Azure can handle it
+    throw e;
   }
 };
 

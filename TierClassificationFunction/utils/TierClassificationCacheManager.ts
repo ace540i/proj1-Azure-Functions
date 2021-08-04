@@ -27,13 +27,13 @@ export class TierClassificationCacheManager implements ITierClassificationCacheM
   public async loadCacheData(context?: Context, key?: number) {
     if (!this.isCacheLoaded && !this.isCacheLoading) {
       this.isCacheLoading = true;
-      context?.log('cache is loading');
+      context?.log.info('cache is loading');
       await this.cacheClassificationRulesRules();
       await this.cacheExceptionRules();
       await this.cacheOperatingOurs(context, key);
       this.isCacheLoaded = true;
       this.isCacheLoading = false;
-      context?.log('cache is loaded');
+      context?.log.info('cache is loaded');
     }
     if (!this.isExpirationListened) {
       cache.on('expired', (key: string, value: unknown) => {
@@ -42,7 +42,7 @@ export class TierClassificationCacheManager implements ITierClassificationCacheM
           key.includes(CLASSIFICATION_RULES_CACHE_KEY) ||
           key.includes(OPERATING_HOURS_PREFIX)
         ) {
-          context?.log('cache has expired');
+          context?.log.info('cache has expired');
           this.isCacheLoaded = false;
           this.loadCacheData(); // not the more efficient when : one kind of data expired, everything is reloaded
         }
