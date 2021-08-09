@@ -21,7 +21,15 @@ const BATCH_SIZE = process.env.TIER_CLASSIFICATION_SUBSCRIPTION_BATCH_SIZE
 const INVOCATION_LIMIT = process.env.TIER_CLASSIFICATION_INVOCATION_LIMIT
   ? +process.env.TIER_CLASSIFICATION_INVOCATION_LIMIT
   : 1000;
-
+/*
+ *
+ * those constants define an acceptable level of promise concurrency  :
+ * avoid to use promise pool: not well maintained library
+ * this is important to limit the performance impact of tier classification by overloading api and DB
+ */
+const MAX_CLASSIFICATION_PROMISES = 30;
+const MAX_ALERT_PROMISES = 3;
+const MAX_ALERTS_PAYLOAD_LENGTH = 10;
 const tierClassificationFunction: AzureFunction = async function (context: Context, myTimer: any): Promise<void> {
   const timeStamp = new Date().toISOString();
 
@@ -152,60 +160,68 @@ const generateAlerts = async (
   groupedResults: ResultDataDTO[][],
   context: Context,
 ): Promise<IAlertDataWithResults[][]> => {
-  return await Promise.all(
-    groupedResults.map(
-      async (results): Promise<IAlertDataWithResults[] | undefined> => {
-        const key = results[0]?.alertCallDataPk;
-        context.log.info('[ServiceBus] start Tier Classification function received message', key, results?.length);
+  const groupedResultsChunks = chunk(groupedResults, MAX_CLASSIFICATION_PROMISES);
+  const generatedAlerts: IAlertDataWithResults[][] = [];
+  for (const groupedResultsChunk of groupedResultsChunks) {
+    // classify by group of 30 maximum to avoid promised resource exhaustion (api and db)
+    generatedAlerts.push(
+      ...(await Promise.all(
+        groupedResultsChunk.map(
+          async (results): Promise<IAlertDataWithResults[] | undefined> => {
+            const key = results[0]?.alertCallDataPk;
+            context.log.info('[ServiceBus] start Tier Classification function received message', key, results?.length);
 
-        if (!(Array.isArray(results) && results.length > 0)) {
-          context.log.error('Given result data is not a valid array.');
-          return;
-        }
+            if (!(Array.isArray(results) && results.length > 0)) {
+              context.log.error('Given result data is not a valid array.');
+              return;
+            }
 
-        // Step 1: fetch FacilityInfo from PLAC API
-        // If no facility found, skip this test
+            // Step 1: fetch FacilityInfo from PLAC API
+            // If no facility found, skip this test
 
-        const facilityId = results[0].hlabNumber;
-        const facilityAccountId = results[0].accountNumber ? results[0].accountNumber : '';
+            const facilityId = results[0].hlabNumber;
+            const facilityAccountId = results[0].accountNumber ? results[0].accountNumber : '';
 
-        let facility: IFacilityDetails | undefined;
-        let facilityType: number;
-        let patientType: number;
+            let facility: IFacilityDetails | undefined;
+            let facilityType: number;
+            let patientType: number;
 
-        try {
-          context.log.info('start getFacilityByHlabNumAndAccountNum: ', key);
-          //  we are using promise.all so this does not avoid all duplicated api call
-          facility = await apiClient.getFacilityByHlabNumAndAccountNum(facilityId, facilityAccountId);
-          context.log.info('end getFacilityByHlabNumAndAccountNum: ', key);
-          facilityType = getFacilityTypeValue(facility.intExtStudy as string);
-          patientType = getPatientTypeValue(results[0].patientType);
-        } catch (e) {
-          context.log.error('Error while fetching facility, skipping.', key);
-          context.log.error(e.message);
-          throw e;
-        }
+            try {
+              context.log.info('start getFacilityByHlabNumAndAccountNum: ', key);
+              //  we are using promise.all so this does not avoid all duplicated api call
+              facility = await apiClient.getFacilityByHlabNumAndAccountNum(facilityId, facilityAccountId);
+              context.log.info('end getFacilityByHlabNumAndAccountNum: ', key);
+              facilityType = getFacilityTypeValue(facility.intExtStudy as string);
+              patientType = getPatientTypeValue(results[0].patientType);
+            } catch (e) {
+              context.log.error('Error while fetching facility, skipping.', key);
+              context.log.error(e.message);
+              throw e;
+            }
 
-        let alerts: IAlertDataWithResults[];
+            let alerts: IAlertDataWithResults[];
 
-        if (results[0].testCategory && results[0].testCategory.toLowerCase() === 'micro') {
-          alerts = [await classifySubGroup(context, results, facility, facilityType, patientType)];
-        } else {
-          alerts = await Promise.all(
-            results.map((subResult) => {
-              return classifySubGroup(context, [subResult], facility, facilityType, patientType);
-            }),
-          );
-        }
+            if (results[0].testCategory && results[0].testCategory.toLowerCase() === 'micro') {
+              alerts = [await classifySubGroup(context, results, facility, facilityType, patientType)];
+            } else {
+              alerts = await Promise.all(
+                results.map((subResult) => {
+                  return classifySubGroup(context, [subResult], facility, facilityType, patientType);
+                }),
+              );
+            }
 
-        // Remove all possible undefined entries
-        alerts = compact(alerts);
+            // Remove all possible undefined entries
+            alerts = compact(alerts);
 
-        context.log.info('[ServiceBus] end Tier Classification function completed message', key);
-        return alerts;
-      },
-    ),
-  );
+            context.log.info('[ServiceBus] end Tier Classification function completed message', key);
+            return alerts;
+          },
+        ),
+      )),
+    );
+  }
+  return generatedAlerts;
 };
 
 const generateReports = (alert: IAlertDTO, hlabNum: string, patientType: number, context: Context): void => {
@@ -247,38 +263,45 @@ const processAlerts = async (context: Context, alerts: IAlertDataWithResults[]):
   }
 
   try {
-    let alertChunks = [alerts];
-    if (alerts.length > 10) {
-      alertChunks = chunk(alerts, 10);
-    }
-    for (const alertChunk of alertChunks) {
-      const alertStartTime = Date.now();
-      // Batch create/update alerts
-      const savedAlerts = await apiClient.createOrReplaceAlerts(alertChunk);
-      alertTotalTime += Date.now() - alertStartTime;
-
-      if (!savedAlerts.length) {
-        context.log.warn('No alerts was generated in PLAC DB');
-        return;
-      }
-      const testResultStartTime = Date.now();
+    const alertChunks = chunk(alerts, MAX_ALERTS_PAYLOAD_LENGTH);
+    const groupedAlertChunks = chunk(alertChunks, MAX_ALERT_PROMISES);
+    for (const groupedAlertChunk of groupedAlertChunks) {
+      /*
+       *  here we are sending 3 requests maximum concurrently with 10 alert each
+       *  this allow us to manage correctly worst cases without impacting performances
+       *  and avoid to have too much promises running (maximum 3(alerts) * 10(alerts's test results) = 30)
+       */
       await Promise.all(
-        savedAlerts.map(async (alert, index) => {
-          // Generate immediate and/or summary pdf reports
-          generateReports(alert, alert.hlabFacilityNumber, alert.patientType, context);
+        groupedAlertChunk.map(async (alertChunk) => {
+          const alertStartTime = Date.now();
+          // Batch create/update alerts
+          const savedAlerts = await apiClient.createOrReplaceAlerts(alertChunk);
+          alertTotalTime += Date.now() - alertStartTime;
 
-          // Find the matched alertPayload to update test results by using unique alert identifiers
-          const matchedAlertPayload = alertChunk[index];
-          if (!matchedAlertPayload?.testResults?.length) {
+          if (!savedAlerts.length) {
+            context.log.warn('No alerts was generated in PLAC DB');
             return;
           }
+          const testResultStartTime = Date.now();
+          await Promise.all(
+            savedAlerts.map(async (alert, index) => {
+              // Generate immediate and/or summary pdf reports
+              generateReports(alert, alert.hlabFacilityNumber, alert.patientType, context);
 
-          // Create or Update alert's test results
-          totalTestResults += matchedAlertPayload.testResults?.length;
-          return apiClient.createOrReplaceTestResults(alert.id, matchedAlertPayload.testResults);
+              // Find the matched alertPayload to update test results by using unique alert identifiers
+              const matchedAlertPayload = alertChunk[index];
+              if (!matchedAlertPayload?.testResults?.length) {
+                return;
+              }
+
+              // Create or Update alert's test results
+              totalTestResults += matchedAlertPayload.testResults?.length;
+              return apiClient.createOrReplaceTestResults(alert.id, matchedAlertPayload.testResults);
+            }),
+          );
+          testResultTotalTime += Date.now() - testResultStartTime;
         }),
       );
-      testResultTotalTime += Date.now() - testResultStartTime;
     }
     context.log.info(
       `${alerts.length} alerts processed in ${alertTotalTime} ms and ${totalTestResults} test results in ${testResultTotalTime} m`,
