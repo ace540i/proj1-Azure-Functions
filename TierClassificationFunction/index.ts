@@ -1,5 +1,5 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { ReceiveMode, ServiceBusClient, ServiceBusMessage } from '@azure/service-bus';
+import { ReceiveMode, ServiceBusClient, ServiceBusMessage, SubscriptionClient, Receiver } from '@azure/service-bus';
 import { chunk, compact, filter, flatten } from 'lodash';
 import * as apiClient from '../services/api-client';
 import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO, IFacilityDetails, ResultDataDTO } from '../types';
@@ -30,6 +30,7 @@ const INVOCATION_LIMIT = process.env.TIER_CLASSIFICATION_INVOCATION_LIMIT
 const MAX_CLASSIFICATION_PROMISES = 30;
 const MAX_ALERT_PROMISES = 3;
 const MAX_ALERTS_PAYLOAD_LENGTH = 10;
+let receiver: Receiver | null = null;
 const tierClassificationFunction: AzureFunction = async function (context: Context, myTimer: any): Promise<void> {
   const timeStamp = new Date().toISOString();
 
@@ -38,15 +39,19 @@ const tierClassificationFunction: AzureFunction = async function (context: Conte
   }
   context.log.info('TierClassificationByTimer function started!', timeStamp);
   // load cache for the cold start
-  await tierClassificationCacheManager.loadCacheData(context, Date.now());
   try {
-    const sBusClient = ServiceBusClient.createFromConnectionString(process.env.AzureWebJobsServiceBus);
-    const subClient = sBusClient.createSubscriptionClient(
-      process.env.TIER_CLASSIFICATION_TOPIC,
-      process.env.TIER_CLASSIFICATION_SUBSCRIPTION,
-    );
-
-    const receiver = subClient.createReceiver(ReceiveMode.receiveAndDelete);
+    await tierClassificationCacheManager.loadCacheData(context, Date.now());
+    /* we are reusing connection between function calls to improve performance
+     * and limit the number of unused open connections
+     */
+    if (!receiver || receiver?.isClosed) {
+      const sBusClient = ServiceBusClient.createFromConnectionString(process.env.AzureWebJobsServiceBus);
+      const subClient = sBusClient.createSubscriptionClient(
+        process.env.TIER_CLASSIFICATION_TOPIC,
+        process.env.TIER_CLASSIFICATION_SUBSCRIPTION,
+      );
+      receiver = subClient.createReceiver(ReceiveMode.receiveAndDelete);
+    }
     let messages: ServiceBusMessage[];
     let count = 0;
     let alertsToCreate = [];
