@@ -1,6 +1,6 @@
 import { Context } from '@azure/functions';
 import dataImporter from './index';
-import * as serviceBus from '../utils/serviceBus';
+import * as serviceBus from '../utils/service-bus/serviceBus';
 import * as parseResults from './utils/parse-results';
 import * as apiOrds from '../services/api-ords';
 import * as utils from '../utils/dates';

@@ -3,7 +3,7 @@ import { groupBy } from 'lodash';
 import { ICreateImmediatePdf } from '../types';
 import * as apiClient from '../services/api-client';
 import { RightFax } from '../types/RightFax';
-import { getQueueMessages, sendToServiceBusTopic } from '../utils/serviceBus';
+import { getQueueMessages, sendToServiceBusTopic } from '../utils/service-bus/serviceBus';
 import { GenerateImmediateReportMessage, GroupedImmediateQueueMessages } from './types';
 
 const HandleGenerateImmediatePdfFunction: AzureFunction = async function (context: Context): Promise<void> {

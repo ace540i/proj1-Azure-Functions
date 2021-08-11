@@ -3,7 +3,7 @@ import { find, omit } from 'lodash';
 import { IProblemHubDataDTO, IProblemTypeLookup, ProblemTypesValues } from '../../types';
 import { fetchAllLookupItems } from '../../services/api-client';
 import { enumValueToIndex } from '../../utils/enumArray';
-import { sendToServiceBusTopic } from '../../utils/serviceBus';
+import ServiceBusBuffer from '../../utils/service-bus/ServiceBusBuffer';
 
 export const sendToServiceBusCallback = async (problems: IProblemHubDataDTO[], context: Context): Promise<void> => {
   context.log.info('Found following number of problem logs: ', problems.length);
@@ -12,26 +12,25 @@ export const sendToServiceBusCallback = async (problems: IProblemHubDataDTO[], c
   const lookupItems: IProblemTypeLookup[] = await fetchAllLookupItems();
 
   // Step 3 : classify problems by eligible or non-eligible and send to proper service bus
+  const serviceBusBuffer = new ServiceBusBuffer();
+  problems.forEach(async (problem) => {
+    try {
+      const lookupItem = find(lookupItems, {
+        problemType: enumValueToIndex(ProblemTypesValues, problem.problemTypeCode),
+      });
 
-  const deliveredProblems = await Promise.all(
-    problems.map(async (problem) => {
-      try {
-        const lookupItem = find(lookupItems, {
-          problemType: enumValueToIndex(ProblemTypesValues, problem.problemTypeCode),
+      if (lookupItem) {
+        serviceBusBuffer.sendToServiceBusTopic(process.env.ELIGIBLE_PROBLEM_TOPIC, {
+          problemItem: problem,
+          lookupItem: omit(lookupItem, 'id', 'problemType', 'problemTypeName'),
         });
-
-        if (lookupItem) {
-          await sendToServiceBusTopic(process.env.ELIGIBLE_PROBLEM_TOPIC, {
-            problemItem: problem,
-            lookupItem: omit(lookupItem, 'id', 'problemType', 'problemTypeName'),
-          });
-        } else {
-          await sendToServiceBusTopic(process.env.NON_ELIGIBLE_PROBLEM_TOPIC, problem);
-        }
-      } catch (e) {
-        console.log('Error delivering problem:', problem, e);
-        throw new Error(`Error delivering problem , ${e.message}`);
+      } else {
+        serviceBusBuffer.sendToServiceBusTopic(process.env.NON_ELIGIBLE_PROBLEM_TOPIC, problem);
       }
-    }),
-  );
+    } catch (e) {
+      console.log('Error delivering problem:', problem, e);
+      throw new Error(`Error delivering problem , ${e.message}`);
+    }
+  });
+  await serviceBusBuffer.execute();
 };

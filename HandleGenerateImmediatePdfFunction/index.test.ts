@@ -1,7 +1,7 @@
 import { Context } from '@azure/functions';
 import handleGenerateImmediatePdf from './index';
 import * as apiClient from '../services/api-client';
-import * as serviceBus from '../utils/serviceBus';
+import * as serviceBus from '../utils/service-bus/serviceBus';
 import { RightFax } from '../types/RightFax';
 
 process.env.RIGHT_FAX_JOB_REPORT_TOPIC = 'sbt-rightfax-job';

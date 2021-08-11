@@ -3,7 +3,7 @@ import { mock } from 'jest-mock-extended';
 import generatePlEcmpdPdf from './index';
 import * as apiClient from '../services/api-client';
 import { ICreatePlPdf, ProblemReportEnum } from '../types';
-import * as serviceBus from '../utils/serviceBus';
+import * as serviceBus from '../utils/service-bus/serviceBus';
 import PlPdfService from '../services/PlPdfService';
 
 describe('Function: Handle Generate PL ECMPD PDF', () => {

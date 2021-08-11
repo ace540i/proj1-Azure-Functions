@@ -1,7 +1,7 @@
 import { AzureFunction, Context } from '@azure/functions';
 import { ProblemReportEnum, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
 import PlPdfService from '../services/PlPdfService';
-import { getQueueMessages } from '../utils/serviceBus';
+import { getQueueMessages } from '../utils/service-bus/serviceBus';
 import * as apiClient from '../services/api-client';
 import { groupProblemIds } from './utils/group-problems';
 

@@ -2,7 +2,7 @@ import { Context } from '@azure/functions';
 import { mock } from 'jest-mock-extended';
 import handleRightFaxJobStatus from './index';
 import * as api from '../services/api-client';
-import * as serviceBus from '../utils/serviceBus';
+import * as serviceBus from '../utils/service-bus/serviceBus';
 
 const sendToServiceBusTopic = jest.spyOn(serviceBus, 'sendToServiceBusTopic').mockResolvedValue();
 

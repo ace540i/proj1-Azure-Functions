@@ -1,7 +1,7 @@
 import { Context } from '@azure/functions';
 import handleGenerateSummaryPdf from './index';
 import * as apiClient from '../services/api-client';
-import * as serviceBus from '../utils/serviceBus';
+import * as serviceBus from '../utils/service-bus/serviceBus';
 
 process.env.REPORT_SUMMARY_QUEUE = 'report-summary-queue';
 

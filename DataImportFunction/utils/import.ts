@@ -5,7 +5,7 @@ import { parseResults } from './parse-results';
 import loadingRules from '../rules/loading-rules.json';
 import { ILoadingRule } from '../types';
 import { groupResults } from './group-results';
-import { sendBatchToServiceBus, sendCanceledToServiceBus } from '../../utils/serviceBus';
+import { sendBatchToServiceBus, sendCanceledToServiceBus } from '../../utils/service-bus/serviceBus';
 import { logLoadingRulesResults } from '../../TierClassificationFunction/utils/logger';
 
 export const pullAndProcessDataFromORDS = async (

@@ -9,7 +9,7 @@ import {
   QueueStatusEnum,
   ResultDataDTO,
 } from '../../types';
-import { sendToServiceBusTopic } from '../../utils/serviceBus';
+import { sendToServiceBusTopic } from '../../utils/service-bus/serviceBus';
 import { getFacilityInfo, IFacilityInfoResponse } from '../../utils/facilities';
 import { getExistingAlert } from '../../HandleCorrectedResult/utils/entities';
 import {
