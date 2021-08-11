@@ -1,7 +1,7 @@
 import { AzureFunction, Context } from '@azure/functions';
 import { ProblemReportEnum } from '../types';
 import PlPdfService from '../services/PlPdfService';
-import { getQueueMessages } from '../utils/serviceBus';
+import { getQueueMessages } from '../utils/service-bus/serviceBus';
 import { groupProblemIds } from './utils/group-problems';
 
 const generatePlMpdPdf: AzureFunction = async function (context: Context): Promise<void> {

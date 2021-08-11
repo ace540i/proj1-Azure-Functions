@@ -12,7 +12,7 @@ import {
 import ResultGroupClassifier from '../../TierClassificationFunction/utils/classification/ResultGroupClassifier';
 import { TierResult } from '../../TierClassificationFunction/utils/classification/types';
 import { getExistingAlert } from './entities';
-import { sendToServiceBusQueue, sendToServiceBusTopic } from '../../utils/serviceBus';
+import { sendToServiceBusQueue, sendToServiceBusTopic } from '../../utils/service-bus/serviceBus';
 import * as apiClient from '../../services/api-client';
 import { computeCallbackTime } from '../../TierClassificationFunction/utils/callback-time/compute-callback-time';
 import { QueueStatusReasonEnum } from '../../types/AlertHistoryEnums';

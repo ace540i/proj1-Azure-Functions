@@ -1,7 +1,7 @@
 import { AzureFunction, Context } from '@azure/functions';
 import { ProblemReportEnum } from '../types';
 import PlPdfService from '../services/PlPdfService';
-import { getQueueMessages } from '../utils/serviceBus';
+import { getQueueMessages } from '../utils/service-bus/serviceBus';
 
 const generatePlEcmpdPdf: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate PL ECMPD PDF');

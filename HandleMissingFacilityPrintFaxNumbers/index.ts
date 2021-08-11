@@ -2,7 +2,7 @@ import { AzureFunction, Context } from '@azure/functions';
 import { uniq } from 'lodash';
 import * as apiClient from '../services/api-client';
 import { emailMissingFacilityPrintFaxNumbers } from '../services/api-client';
-import { getQueueMessages } from '../utils/serviceBus';
+import { getQueueMessages } from '../utils/service-bus/serviceBus';
 
 const handleMissingFacilityPrintFaxNumbers: AzureFunction = async function (context: Context): Promise<void> {
   try {

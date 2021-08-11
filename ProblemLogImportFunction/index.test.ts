@@ -1,11 +1,16 @@
 import { Context } from '@azure/functions';
 import { omit } from 'lodash';
 import * as apiClient from '../services/api-client';
-import * as serviceBus from '../utils/serviceBus';
 import * as apiOrds from '../services/api-ords';
 import problemLogDataImporter from './index';
 import { IProblemHubDataDTO, IProblemTypeLookup, IProblemTypeLookupInfo } from '../types';
-
+const serviceBusBufferInstance = {
+  sendToServiceBusTopic: jest.fn(),
+  execute: jest.fn(),
+};
+jest.mock('../utils/service-bus/ServiceBusBuffer', () => {
+  return jest.fn().mockImplementation(() => serviceBusBufferInstance);
+});
 describe('Function: Problem Log Import', () => {
   const problemItem: IProblemHubDataDTO = {
     requisitionId: '03110XM',
@@ -95,10 +100,6 @@ describe('Function: Problem Log Import', () => {
     patchHubDataImportParamLastUpdatedDate: jest.spyOn(apiClient, 'patchHubDataImportParamLastUpdatedDate'),
   };
 
-  const spyBus = {
-    sendToServiceBusTopic: jest.spyOn(serviceBus, 'sendToServiceBusTopic').mockResolvedValue(null),
-  };
-
   const spyOrds = {
     getAxiosInstance: jest.spyOn(apiOrds, 'getAxiosInstance'),
   };
@@ -106,7 +107,8 @@ describe('Function: Problem Log Import', () => {
   beforeEach(() => {
     spyApi.fetchAllLookupItems.mockReset();
     spyApi.getHubDataImportParamByType.mockReset();
-    spyBus.sendToServiceBusTopic.mockReset();
+    serviceBusBufferInstance.sendToServiceBusTopic.mockClear();
+    serviceBusBufferInstance.execute.mockClear();
     spyOrds.getAxiosInstance.mockReset();
   });
 
@@ -133,11 +135,12 @@ describe('Function: Problem Log Import', () => {
       // then
       expect(spyOrds.getAxiosInstance).toHaveBeenCalledTimes(1);
       expect(spyApi.fetchAllLookupItems).toHaveBeenCalledTimes(1);
-      expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledTimes(1);
-      expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledWith('sbt-eligible-problem', {
+      expect(serviceBusBufferInstance.sendToServiceBusTopic).toHaveBeenCalledTimes(1);
+      expect(serviceBusBufferInstance.sendToServiceBusTopic).toHaveBeenCalledWith('sbt-eligible-problem', {
         problemItem,
         lookupItem,
       });
+      expect(serviceBusBufferInstance.execute).toHaveBeenCalledTimes(1);
     });
     describe('If problem is non-eligible', () => {
       it('should send it to non eligible service bus', async () => {
@@ -164,11 +167,12 @@ describe('Function: Problem Log Import', () => {
         // then
         expect(spyOrds.getAxiosInstance).toHaveBeenCalledTimes(1);
         expect(spyApi.fetchAllLookupItems).toHaveBeenCalledTimes(1);
-        expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledTimes(1);
-        expect(spyBus.sendToServiceBusTopic).toHaveBeenCalledWith('sbt-noneligible-problem', {
+        expect(serviceBusBufferInstance.sendToServiceBusTopic).toHaveBeenCalledTimes(1);
+        expect(serviceBusBufferInstance.sendToServiceBusTopic).toHaveBeenCalledWith('sbt-noneligible-problem', {
           ...problemItem,
           problemTypeCode: 'BAD_CODE',
         });
+        expect(serviceBusBufferInstance.execute).toHaveBeenCalledTimes(1);
       });
     });
   });

@@ -3,7 +3,7 @@ import { ReceiveMode, ServiceBusClient, ServiceBusMessage } from '@azure/service
 import { chunk, compact, filter, flatten } from 'lodash';
 import * as apiClient from '../services/api-client';
 import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO, IFacilityDetails, ResultDataDTO } from '../types';
-import { sendToServiceBusQueue, sendToServiceBusTopic } from '../utils/serviceBus';
+import { sendToServiceBusQueue, sendToServiceBusTopic } from '../utils/service-bus/serviceBus';
 import { PatientTypeEnum } from './types';
 import { applyTier1Exception, shouldBeIncludedInSummaryReport } from './utils/alerts';
 import { computeCallbackTime } from './utils/callback-time/compute-callback-time';
@@ -13,6 +13,7 @@ import { getFacilityTypeValue, getPatientTypeValue } from './utils/enum-mappers'
 import { createAlertObjectFromResultItem } from './utils/mapper-ac-alert';
 import { computeTags } from './utils/tags';
 import { tierClassificationCacheManager } from './utils/TierClassificationCacheManager';
+import ServiceBusBuffer from '../utils/service-bus/ServiceBusBuffer';
 
 const BATCH_SIZE = process.env.TIER_CLASSIFICATION_SUBSCRIPTION_BATCH_SIZE
   ? +process.env.TIER_CLASSIFICATION_SUBSCRIPTION_BATCH_SIZE
@@ -30,6 +31,7 @@ const INVOCATION_LIMIT = process.env.TIER_CLASSIFICATION_INVOCATION_LIMIT
 const MAX_CLASSIFICATION_PROMISES = 30;
 const MAX_ALERT_PROMISES = 3;
 const MAX_ALERTS_PAYLOAD_LENGTH = 10;
+let serviceBusBuffer: ServiceBusBuffer | null = null; // initialized at each start
 const tierClassificationFunction: AzureFunction = async function (context: Context, myTimer: any): Promise<void> {
   const timeStamp = new Date().toISOString();
 
@@ -39,6 +41,7 @@ const tierClassificationFunction: AzureFunction = async function (context: Conte
   context.log.info('TierClassificationByTimer function started!', timeStamp);
   // load cache for the cold start
   await tierClassificationCacheManager.loadCacheData(context, Date.now());
+  serviceBusBuffer = new ServiceBusBuffer();
   try {
     const sBusClient = ServiceBusClient.createFromConnectionString(process.env.AzureWebJobsServiceBus);
     const subClient = sBusClient.createSubscriptionClient(
@@ -61,6 +64,11 @@ const tierClassificationFunction: AzureFunction = async function (context: Conte
         processAlerts(context, alertsToCreate),
         buildAlertFromMessages(context, groupedResultsArr).then((value) => (alertsToCreate = value)),
       ]);
+      /*
+       * save all pending messages in the service bus queues / topics without waiting for completion
+       * will create one connection by queue / topic
+       */
+      serviceBusBuffer.execute();
       count = count + messages?.length;
       context.log.info(`Invocation message count: ${count}`);
     } while (messages?.length > 0 && count < INVOCATION_LIMIT);
@@ -124,7 +132,7 @@ const classifySubGroup = async (
   if (!highestTier) {
     context.log.info('Sending to non-eligible topic');
     context.log.info('Starting Send to non-eligible topic: ', key);
-    sendToServiceBusTopic(process.env.NON_ELIGIBLE_TEST_TOPIC, {
+    serviceBusBuffer.sendToServiceBusTopic(process.env.NON_ELIGIBLE_TEST_TOPIC, {
       reason: 'Test results not classified.',
       resultData: groupedResults,
     });
@@ -226,10 +234,9 @@ const generateAlerts = async (
 
 const generateReports = (alert: IAlertDTO, hlabNum: string, patientType: number, context: Context): void => {
   const hasValidTiers = alert.tier === 1 || alert.tier === 2;
-
   if (patientType !== PatientTypeEnum.SF && hasValidTiers) {
     context.log.info(`Send alert: ${alert.id} to IMMEDIATE_REPORT_QUEUE`);
-    sendToServiceBusTopic(process.env.IMMEDIATE_REPORT_QUEUE, {
+    serviceBusBuffer.sendToServiceBusTopic(process.env.IMMEDIATE_REPORT_QUEUE, {
       id: alert.id,
       hlabNum,
     });
@@ -237,7 +244,7 @@ const generateReports = (alert: IAlertDTO, hlabNum: string, patientType: number,
 
   if (shouldBeIncludedInSummaryReport(alert, patientType)) {
     context.log.info(`Send alert: ${alert.id} to REPORT_SUMMARY_QUEUE`);
-    sendToServiceBusQueue(process.env.REPORT_SUMMARY_QUEUE, {
+    serviceBusBuffer.sendToServiceBusQueue(process.env.REPORT_SUMMARY_QUEUE, {
       id: alert.id,
       hlabNum,
     });

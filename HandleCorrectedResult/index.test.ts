@@ -1,5 +1,5 @@
 import { Context } from '@azure/functions';
-import * as serviceBus from '../utils/serviceBus';
+import * as serviceBus from '../utils/service-bus/serviceBus';
 import * as exclusions from './utils/exclusions';
 import * as entities from './utils/entities';
 import * as facilityUtils from '../utils/facilities';

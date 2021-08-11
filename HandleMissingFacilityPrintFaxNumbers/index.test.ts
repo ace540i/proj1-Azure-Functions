@@ -1,6 +1,6 @@
 import { Context } from '@azure/functions';
 import * as api from '../services/api-client';
-import * as serviceBus from '../utils/serviceBus';
+import * as serviceBus from '../utils/service-bus/serviceBus';
 import handleMissingFacilityPrintFaxNumbers from './index';
 
 describe('Function: Handle Missing Facility Print Fax Numbers', () => {

@@ -3,7 +3,7 @@ import moment from 'moment-timezone';
 import * as apiClient from '../services/api-client';
 import { getActiveRightFaxJobs, getRightFaxStatus, updateRightFaxJobStatus } from '../services/api-client';
 import { IRightFax, IRightFaxItem, IRightFaxJob, RightFaxStatusEnum } from '../types/RightFax';
-import { sendToServiceBusTopic } from '../utils/serviceBus';
+import { sendToServiceBusTopic } from '../utils/service-bus/serviceBus';
 
 const handleRightFaxJobStatus: AzureFunction = async function (context: Context): Promise<void> {
   try {

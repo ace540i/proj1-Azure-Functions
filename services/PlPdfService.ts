@@ -1,7 +1,7 @@
 import { uniq } from 'lodash';
 import { Context } from '@azure/functions';
 import { ICreatePlPdf, ProblemReportEnum } from '../types';
-import { sendToServiceBusQueue } from '../utils/serviceBus';
+import { sendToServiceBusQueue } from '../utils/service-bus/serviceBus';
 import * as apiClient from './api-client';
 
 export class PlPdfService {

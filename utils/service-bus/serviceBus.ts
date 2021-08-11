@@ -1,5 +1,5 @@
 import { ReceiveMode, ServiceBusClient } from '@azure/service-bus';
-import { GroupedResultData, ResultDataDTO } from '../types';
+import { GroupedResultData, ResultDataDTO } from '../../types';
 
 export const sendToServiceBusTopic = async (
   topic: string,

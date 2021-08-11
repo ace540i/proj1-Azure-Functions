@@ -2,7 +2,7 @@ import { Context } from '@azure/functions';
 import { mock } from 'jest-mock-extended';
 import generatePlMccPdf from './index';
 import * as apiClient from '../services/api-client';
-import * as serviceBus from '../utils/serviceBus';
+import * as serviceBus from '../utils/service-bus/serviceBus';
 import * as groupProblems from './utils/group-problems';
 import { ICreatePlPdf, ProblemReportEnum, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
 import PlPdfService from '../services/PlPdfService';

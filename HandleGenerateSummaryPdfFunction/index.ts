@@ -2,7 +2,7 @@ import { AzureFunction, Context } from '@azure/functions';
 import { groupBy } from 'lodash';
 import { ICreateSummaryPdf } from '../types';
 import * as apiClient from '../services/api-client';
-import { getQueueMessages } from '../utils/serviceBus';
+import { getQueueMessages } from '../utils/service-bus/serviceBus';
 import { GroupedSummaryQueueMessages, SummaryQueueMessage } from './types';
 
 const HandleGenerateSummaryPdfFunction: AzureFunction = async function (context: Context): Promise<void> {
