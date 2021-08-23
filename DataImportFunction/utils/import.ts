@@ -8,6 +8,7 @@ import { groupResults } from './group-results';
 import { sendBatchToServiceBus, sendCanceledToServiceBus } from '../../utils/service-bus/serviceBus';
 import { logLoadingRulesResults } from '../../TierClassificationFunction/utils/logger';
 
+const DATA_IMPORT_INVOCATION_LIMIT = +process.env.DATA_IMPORT_INVOCATION_LIMIT ?? 5000;
 export const pullAndProcessDataFromORDS = async (
   ordsRoute: string,
   importDataType: HubDataImportParamsEnum,
@@ -20,6 +21,7 @@ export const pullAndProcessDataFromORDS = async (
     await processNewItemsFromRepository<ResultDataDTO>({
       subRoute: ordsRoute,
       context,
+      itemCountLimit: DATA_IMPORT_INVOCATION_LIMIT,
       callback: (results, context) => sendToServiceBusCallback(results, context),
       // Query logic implemented below:
       // RELEASE_DATE_TIME>202104150000 and
