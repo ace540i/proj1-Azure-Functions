@@ -13,7 +13,7 @@ export const cache = new NodeCache({
 export interface RuleCacheParameters {
   facilityType: FacilityTypeEnum;
   patientType: number;
-  orderTestCode: string;
+  resultTestCode: string;
   codeType: string;
 }
 
