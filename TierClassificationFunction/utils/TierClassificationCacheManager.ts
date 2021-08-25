@@ -123,14 +123,14 @@ export class TierClassificationCacheManager implements ITierClassificationCacheM
    * @param parameters
    */
   private filterRules(rules: IClassificationRule[], parameters: RuleCacheParameters): IClassificationRule[] {
-    const { facilityType, codeType, orderTestCode, patientType } = parameters;
+    const { facilityType, codeType, resultTestCode, patientType } = parameters;
     // the filter apply filtering done in the /applicable-rules enpoint but locally with the cached data
     return rules.filter((rule) => {
       return (
         rule.codeType === codeType &&
         (rule.facilityType === facilityType || rule.facilityType === FacilityTypeEnum.STUDY) &&
         rule.patientType === patientType &&
-        rule.resultTestCode === orderTestCode
+        rule.resultTestCode === resultTestCode
       );
     });
   }
