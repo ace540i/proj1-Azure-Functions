@@ -13,6 +13,7 @@
     "RIGHT_FAX_API_PASSWORD": "",
     "ELIGIBLE_PROBLEM_TOPIC": "sbt-eligible-problem",
     "NON_ELIGIBLE_PROBLEM_TOPIC": "sbt-noneligible-problem",
+    "DATA_IMPORT_INVOCATION_LIMIT": 10000,  
     "TIER_CLASSIFICATION_TOPIC": "sbt-eligible-test",
     "TIER_CLASSIFICATION_SUBSCRIPTION": "sbs-eligible-test",
     "TIER_CLASSIFICATION_SUBSCRIPTION_BATCH_SIZE": 20,

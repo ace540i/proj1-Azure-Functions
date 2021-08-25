@@ -19,6 +19,7 @@ export interface FetchParams<T> {
   queryParams?: string;
   callback?: (items: T[], context: Context) => Promise<void>;
   importDataType?: HubDataImportParamsEnum;
+  itemCountLimit?: number;
 }
 
 export const processNewItemsFromRepository = async <T>(params: FetchParams<T>): Promise<T[]> => {
@@ -74,10 +75,11 @@ export const getAxiosInstance = (): AxiosInstance => {
 };
 
 const getAllItems = async <T extends Dictionary<any>>(params: FetchParams<T>, context: Context): Promise<T[]> => {
-  const { subRoute, callback, queryParams, importDataType } = params;
+  const { subRoute, callback, queryParams, importDataType, itemCountLimit } = params;
   const axiosInstance = getAxiosInstance();
   let finalList: T[] = [];
   const limit = 1000;
+  const offsetLimit = itemCountLimit ?? -1;
   const q = queryParams ? `&${qs.stringify({ q: queryParams })}` : '';
   let offset = 0;
 
@@ -101,7 +103,7 @@ const getAllItems = async <T extends Dictionary<any>>(params: FetchParams<T>, co
 
     offset += limit;
     finalList = [...finalList, ...items];
-  } while (response.data.hasMore);
+  } while (response.data.hasMore && offset - offsetLimit < 0);
 
   if (importDataType && finalList.length > 0) {
     const [latestResult] = orderBy(finalList, ['lastUpdatedDate'], ['desc']);
