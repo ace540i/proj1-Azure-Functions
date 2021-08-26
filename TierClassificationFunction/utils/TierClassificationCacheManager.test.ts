@@ -92,7 +92,7 @@ describe('TierClassificationCacheManager', () => {
         codeType: dbRule.codeType,
         facilityType: dbRule.facilityType,
         patientType: dbRule.patientType,
-        orderTestCode: dbRule.resultTestCode,
+        resultTestCode: dbRule.resultTestCode,
       });
       expect(mockCacheGet.mock.calls[0][0]).toContain('classification-rules');
     });
@@ -102,7 +102,7 @@ describe('TierClassificationCacheManager', () => {
         codeType: dbRule.codeType,
         facilityType: dbRule.facilityType,
         patientType: dbRule.patientType,
-        orderTestCode: dbRule.resultTestCode,
+        resultTestCode: dbRule.resultTestCode,
       });
       expect(cachedClassificationRules).toEqual([dbRule]);
     });
@@ -116,7 +116,7 @@ describe('TierClassificationCacheManager', () => {
         codeType: dbRule.codeType,
         facilityType: dbRule.facilityType, // is not the same as the default but should also match the default one
         patientType: dbRule.patientType,
-        orderTestCode: dbRule.resultTestCode,
+        resultTestCode: dbRule.resultTestCode,
       });
       expect(cachedClassificationRules).toEqual([defalutFacilityTypeRule]);
     });
@@ -126,7 +126,7 @@ describe('TierClassificationCacheManager', () => {
         codeType: dbRule.codeType,
         facilityType: dbRule.facilityType,
         patientType: dbRule.patientType,
-        orderTestCode: '-300',
+        resultTestCode: '-300',
       });
       expect(cachedClassificationRules).toEqual([]);
     });
@@ -157,7 +157,7 @@ describe('TierClassificationCacheManager', () => {
         codeType: dbRule.codeType,
         facilityType: dbRule.facilityType,
         patientType: dbRule.patientType,
-        orderTestCode: dbRule.resultTestCode,
+        resultTestCode: dbRule.resultTestCode,
       });
       expect(mockCacheGet.mock.calls[0][0]).toContain('exception-rules');
     });
@@ -167,7 +167,7 @@ describe('TierClassificationCacheManager', () => {
         codeType: dbRule.codeType,
         facilityType: dbRule.facilityType,
         patientType: dbRule.patientType,
-        orderTestCode: dbRule.resultTestCode,
+        resultTestCode: dbRule.resultTestCode,
       });
       expect(cachedExceptionRules).toEqual([dbRule]);
     });
@@ -181,7 +181,7 @@ describe('TierClassificationCacheManager', () => {
         codeType: dbRule.codeType,
         facilityType: dbRule.facilityType, // is not the same as the default but should also match the default one
         patientType: dbRule.patientType,
-        orderTestCode: dbRule.resultTestCode,
+        resultTestCode: dbRule.resultTestCode,
       });
       expect(cachedExceptionRules).toEqual([defalutFacilityTypeRule]);
     });
@@ -191,7 +191,7 @@ describe('TierClassificationCacheManager', () => {
         codeType: dbRule.codeType,
         facilityType: dbRule.facilityType,
         patientType: dbRule.patientType,
-        orderTestCode: '-300',
+        resultTestCode: '-300',
       });
       expect(cachedExceptionRules).toEqual([]);
     });
