@@ -283,7 +283,7 @@ export default class ResultClassifier {
     let dbRules = tierClassificationCacheManager.getCachedExceptionRules({
       facilityType,
       patientType,
-      resultTestCode: resultItem.resultTestCode,
+      resultTestCode: resultItem.orderTestCode,
       codeType: 'T',
     });
     if (!dbRules) {
