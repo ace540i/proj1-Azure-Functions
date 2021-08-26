@@ -233,7 +233,7 @@ export default class ResultClassifier {
     let dbRules = tierClassificationCacheManager.getCachedClassificationRules({
       facilityType,
       patientType,
-      orderTestCode: resultItem.orderTestCode,
+      resultTestCode: resultItem.orderTestCode,
       codeType: 'T',
     });
     if (!dbRules) {
@@ -244,7 +244,7 @@ export default class ResultClassifier {
       dbRules = tierClassificationCacheManager.getCachedClassificationRules({
         facilityType,
         patientType,
-        orderTestCode: resultItem.orderTestCode,
+        resultTestCode: resultItem.resultTestCode,
         codeType: 'A',
       });
       if (!dbRules) {
@@ -283,7 +283,7 @@ export default class ResultClassifier {
     let dbRules = tierClassificationCacheManager.getCachedExceptionRules({
       facilityType,
       patientType,
-      orderTestCode: resultItem.orderTestCode,
+      resultTestCode: resultItem.resultTestCode,
       codeType: 'T',
     });
     if (!dbRules) {
@@ -295,7 +295,7 @@ export default class ResultClassifier {
       dbRules = tierClassificationCacheManager.getCachedExceptionRules({
         facilityType,
         patientType,
-        orderTestCode: resultItem.orderTestCode,
+        resultTestCode: resultItem.resultTestCode,
         codeType: 'A',
       });
       if (!dbRules) {
