@@ -61,12 +61,19 @@ export const getAxiosInstance = (): AxiosInstance => {
     instance = axios.create({
       httpsAgent: new https.Agent({
         rejectUnauthorized: false,
+        keepAlive: true,
+        keepAliveMsecs: 30000,
       }),
       auth,
       headers,
     });
   } else {
     instance = axios.create({
+      httpsAgent: new https.Agent({
+        rejectUnauthorized: true,
+        keepAlive: true,
+        keepAliveMsecs: 30000,
+      }),
       auth,
       headers,
     });
