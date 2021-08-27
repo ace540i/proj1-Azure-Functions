@@ -11,7 +11,7 @@ export interface SpectraOpeningHours {
   nextOpenTime: string;
   nextCloseTime: string;
 }
-export const getSpectraOperatingHours = async (context?: Context, key?: number): Promise<SpectraOpeningHours> => {
+export const getSpectraOperatingHours = async (context?: Context, key?: string): Promise<SpectraOpeningHours> => {
   const today = getCurrentTimeUTC();
   const tomorrow = addOneDay(getCurrentTimeUTC());
   const cachedValue = tierClassificationCacheManager.getCachedOperatingHours();

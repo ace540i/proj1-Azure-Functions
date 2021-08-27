@@ -2,10 +2,22 @@ import { AzureFunction, Context } from '@azure/functions';
 import { ReceiveMode, ServiceBusClient, ServiceBusMessage } from '@azure/service-bus';
 import { chunk, compact, filter, flatten } from 'lodash';
 import * as apiClient from '../services/api-client';
-import { AlertTypesEnum, IAlertDataWithResults, IAlertDTO, IFacilityDetails, ResultDataDTO } from '../types';
-import { sendToServiceBusQueue, sendToServiceBusTopic } from '../utils/service-bus/serviceBus';
+import {
+  AlertTypesEnum,
+  IAlertDataWithResults,
+  IAlertDTO,
+  IFacilityDetails,
+  IIdentifiedAlertDataWithResults,
+  ResultDataDTO,
+} from '../types';
+import { getAlertUniqueKey } from '../utils/alerts';
+import ServiceBusBuffer from '../utils/service-bus/ServiceBusBuffer';
 import { PatientTypeEnum } from './types';
-import { applyTier1Exception, shouldBeIncludedInSummaryReport } from './utils/alerts';
+import {
+  applyTier1Exception,
+  groupOrderedAlertChangesByIdentifiers,
+  shouldBeIncludedInSummaryReport,
+} from './utils/alerts';
 import { computeCallbackTime } from './utils/callback-time/compute-callback-time';
 import ResultGroupClassifier from './utils/classification/ResultGroupClassifier';
 import { TierResult } from './utils/classification/types';
@@ -13,11 +25,14 @@ import { getFacilityTypeValue, getPatientTypeValue } from './utils/enum-mappers'
 import { createAlertObjectFromResultItem } from './utils/mapper-ac-alert';
 import { computeTags } from './utils/tags';
 import { tierClassificationCacheManager } from './utils/TierClassificationCacheManager';
-import ServiceBusBuffer from '../utils/service-bus/ServiceBusBuffer';
 
-const BATCH_SIZE = process.env.TIER_CLASSIFICATION_SUBSCRIPTION_BATCH_SIZE
-  ? +process.env.TIER_CLASSIFICATION_SUBSCRIPTION_BATCH_SIZE
-  : 10;
+// no more than 60 messages to limit concurrency
+const BATCH_SIZE = Math.min(
+  process.env.TIER_CLASSIFICATION_SUBSCRIPTION_BATCH_SIZE
+    ? +process.env.TIER_CLASSIFICATION_SUBSCRIPTION_BATCH_SIZE
+    : 60,
+  60,
+);
 
 const INVOCATION_LIMIT = process.env.TIER_CLASSIFICATION_INVOCATION_LIMIT
   ? +process.env.TIER_CLASSIFICATION_INVOCATION_LIMIT
@@ -102,8 +117,9 @@ const classifySubGroup = async (
   facility: IFacilityDetails,
   facilityType: number,
   patientType: number,
-): Promise<IAlertDataWithResults | undefined> => {
-  const key = groupedResults[0].alertCallDataPk;
+): Promise<IIdentifiedAlertDataWithResults | undefined> => {
+  // there are multiple results here only for micro
+  const key = getAlertUniqueKey(groupedResults[0]);
   context.log.info('[classifySubGroup] start: ', key);
 
   const tags: string[] = computeTags(facility, groupedResults);
@@ -161,7 +177,10 @@ const classifySubGroup = async (
 
   // Step 4C: apply exceptions for culture results updated after moved to DONE status
 
-  return await applyTier1Exception(alert, patientType, facility);
+  return {
+    ...(await applyTier1Exception(alert, patientType, facility)),
+    key,
+  };
 };
 
 const generateAlerts = async (
@@ -176,7 +195,7 @@ const generateAlerts = async (
       ...(await Promise.all(
         groupedResultsChunk.map(
           async (results): Promise<IAlertDataWithResults[] | undefined> => {
-            const key = results[0]?.alertCallDataPk;
+            const key = getAlertUniqueKey(results[0]);
             context.log.info('[ServiceBus] start Tier Classification function received message', key, results?.length);
 
             if (!(Array.isArray(results) && results.length > 0)) {
@@ -256,7 +275,7 @@ const generateReports = (alert: IAlertDTO, hlabNum: string, patientType: number,
  * @param context
  * @param alerts the alerts to be cerated
  */
-const processAlerts = async (context: Context, alerts: IAlertDataWithResults[]): Promise<void> => {
+const processAlerts = async (context: Context, alerts: IIdentifiedAlertDataWithResults[]): Promise<void> => {
   let testResultTotalTime = 0;
   let alertTotalTime = 0;
   let totalTestResults = 0;
@@ -270,13 +289,13 @@ const processAlerts = async (context: Context, alerts: IAlertDataWithResults[]):
   }
 
   try {
-    const alertChunks = chunk(alerts, MAX_ALERTS_PAYLOAD_LENGTH);
-    const groupedAlertChunks = chunk(alertChunks, MAX_ALERT_PROMISES);
-    for (const groupedAlertChunk of groupedAlertChunks) {
+    const alertsChronologicalChanges = groupOrderedAlertChangesByIdentifiers(alerts);
+    for (const alertsChanges of alertsChronologicalChanges) {
+      const groupedAlertChunk = chunk(alertsChanges, MAX_ALERT_PROMISES);
       /*
-       *  here we are sending 3 requests maximum concurrently with 10 alert each
+       *  here we are sending 3 requests maximum concurrently with 20 alert each(maximum 20 because we are reading 60 messages from the queue => 3* 20 = 60)
        *  this allow us to manage correctly worst cases without impacting performances
-       *  and avoid to have too much promises running (maximum 3(alerts) * 10(alerts's test results) = 30)
+       *  and avoid to have too much promises running (maximum 3(alerts) * 20(alerts's test results) = 30)
        */
       await Promise.all(
         groupedAlertChunk.map(async (alertChunk) => {

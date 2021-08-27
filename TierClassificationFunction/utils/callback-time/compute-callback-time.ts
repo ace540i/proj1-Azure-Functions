@@ -13,7 +13,7 @@ export const computeCallbackTime = async (
   patientType: number,
   facility: IFacilityDetails,
   context?: Context,
-  key?: number,
+  key?: string,
 ): Promise<string | null> => {
   facility.timeZone = setDefaultTimeZoneIfEmpty(facility);
 

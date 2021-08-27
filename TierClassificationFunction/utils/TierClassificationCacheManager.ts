@@ -87,7 +87,7 @@ export class TierClassificationCacheManager implements ITierClassificationCacheM
    * @param key
    */
   private async cacheOperatingOurs(context?: Context, key?: number): Promise<void> {
-    const operatingHours = await getSpectraOperatingHours(context, key);
+    const operatingHours = await getSpectraOperatingHours(context, key?.toString());
     cache.set(operatingHoursCacheKey(), operatingHours);
   }
 
