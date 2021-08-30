@@ -87,6 +87,8 @@ describe('Tier Classification / Utils / Alerts', () => {
           orderTestCode: '777',
           tier: 1,
           orderMethod: 'MICRO',
+          accessionNumber: 'QS0303A1',
+          hlabFacilityNumber: facility.hlabNum,
         };
 
         spyApi.getExistingAlert.mockReset();
@@ -96,7 +98,8 @@ describe('Tier Classification / Utils / Alerts', () => {
 
         // then
         expect(spyApi.getExistingAlert).toHaveBeenCalledTimes(1);
-        expect(spyApi.getExistingAlert).toHaveBeenCalledWith(alert);
+        // api is called with alert properties
+        expect({ ...alert, orderMethod: 'micro' }).toMatchObject(spyApi.getExistingAlert.mock.calls[0][0]);
       });
 
       describe('If no existing alert found', () => {

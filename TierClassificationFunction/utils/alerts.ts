@@ -11,7 +11,15 @@ export const applyTier1Exception = async (
   facility: IFacilityDetails,
 ): Promise<IAlertDataWithResults> => {
   if (isTier1Exception(alert) && alert.orderMethod.toLowerCase() === 'micro') {
-    const existingAlert = await apiClient.searchExistingAlert(alert);
+    const alertIdentifiers = {
+      requisitionId: alert.requisitionId,
+      accessionNumber: alert.accessionNumber,
+      patientId: alert.patientId,
+      hlabFacilityNumber: alert.hlabFacilityNumber,
+      orderTestCode: alert.orderTestCode,
+      orderMethod: alert.orderMethod.toLowerCase(),
+    };
+    const existingAlert = await apiClient.searchExistingAlert(alertIdentifiers);
 
     if (!existingAlert) {
       return alert;
