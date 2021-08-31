@@ -50,7 +50,7 @@ export default class ResultClassifier {
     facilityType: number,
     patientType: number,
     context?: Context,
-    key?: number,
+    key?: string,
   ): Promise<void> {
     context?.log.info('start evaluateAbnormalTier: ', key);
     this.evaluateAbnormalTier(resultItem);
@@ -169,7 +169,7 @@ export default class ResultClassifier {
     facilityType: number,
     patientType: number,
     context?: Context,
-    key?: number,
+    key?: string,
   ): Promise<void> {
     context?.log.info('start getTestClassificationRules: ', key);
     const engineRules: IEngineRule[] = await this.getTestClassificationRules(resultItem, facilityType, patientType);
@@ -193,7 +193,7 @@ export default class ResultClassifier {
     facilityType: number,
     patientType: number,
     context?: Context,
-    key?: number,
+    key?: string,
   ): Promise<void> {
     context?.log.info('start evaluateExceptionTier/getExceptionRules: ', key);
     const engineRules: IEngineRule[] = await this.getExceptionRules(
@@ -278,7 +278,7 @@ export default class ResultClassifier {
     facilityType: number,
     patientType: number,
     context?: Context,
-    key?: number,
+    key?: string,
   ): Promise<IEngineRule[]> {
     let dbRules = tierClassificationCacheManager.getCachedExceptionRules({
       facilityType,

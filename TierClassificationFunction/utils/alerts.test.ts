@@ -1,8 +1,22 @@
-import { IAlertDataWithResults, IAlertDTO, IAlertHistoryItemDTO, IFacilityDetails, QueueStatusEnum } from '../../types';
 import * as apiClient from '../../services/api-client';
-import { applyTier1Exception, createAlertHistoryItem, shouldBeIncludedInSummaryReport } from './alerts';
-import * as callbackTimeUtils from './callback-time/compute-callback-time';
+import { getAlertDataWithTestResults } from '../../test-data/alerts';
+import {
+  IAlertDataWithResults,
+  IAlertDTO,
+  IAlertHistoryItemDTO,
+  IFacilityDetails,
+  IIdentifiedAlertDataWithResults,
+  QueueStatusEnum,
+} from '../../types';
+import * as alertUtilsModule from '../../utils/alerts';
 import { PatientTypeEnum } from '../types';
+import {
+  applyTier1Exception,
+  createAlertHistoryItem,
+  groupOrderedAlertChangesByIdentifiers,
+  shouldBeIncludedInSummaryReport,
+} from './alerts';
+import * as callbackTimeUtils from './callback-time/compute-callback-time';
 
 describe('Tier Classification / Utils / Alerts', () => {
   const spyApi = {
@@ -254,6 +268,41 @@ describe('Tier Classification / Utils / Alerts', () => {
 
       // then
       expect(output).toBeTruthy();
+    });
+  });
+
+  describe('groupOrderedAlertChangesByIdentifiers()', () => {
+    const getAlertUniqueKeySpy = jest.spyOn(alertUtilsModule, 'getAlertUniqueKey');
+
+    afterAll(() => {
+      getAlertUniqueKeySpy.mockRestore();
+    });
+    it('should return arrays with for each array, only one instance of a given alert', () => {
+      const identifiedAlerts: IIdentifiedAlertDataWithResults[] = [];
+      for (let i = 0; i < 20; i++) {
+        const alertInstance: IIdentifiedAlertDataWithResults = {
+          ...getAlertDataWithTestResults(),
+          reportNotes: i.toString(), // a discriminant property to check in return value
+          key: i.toString(),
+        };
+        const alert2ndChange: IIdentifiedAlertDataWithResults = {
+          ...getAlertDataWithTestResults(),
+          reportNotes: `2nd${i}`, // a discriminant property to check in return value
+          key: i.toString(),
+        };
+        // because 2 entries
+        getAlertUniqueKeySpy.mockReturnValueOnce(i.toString()).mockReturnValueOnce(i.toString());
+        // just create 2 reference to the same alert simulating ordered (considered as) time series entries
+        // insert at the begining to make sure the default inversed increment order is not set by the function
+        identifiedAlerts.unshift(alertInstance, alert2ndChange);
+      }
+      const groupedAlerts = groupOrderedAlertChangesByIdentifiers(identifiedAlerts);
+      expect(groupedAlerts.length).toBe(2);
+      for (let i = 0; i < 20; i++) {
+        // the initial order is not respected, only the chronology for the same alert
+        expect(groupedAlerts[0].some((alert) => alert.reportNotes === i.toString())).toBe(true);
+        expect(groupedAlerts[1].some((alert) => alert.reportNotes === `2nd${i}`)).toBe(true);
+      }
     });
   });
 });
