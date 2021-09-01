@@ -5,13 +5,12 @@ import { IOperatingHoursDTO } from '../../../types';
 import { tierClassificationCacheManager } from '../TierClassificationCacheManager';
 import { SPECTRA_DEFAULT_TIMEZONE } from './default-timezone';
 import { addOneDay, convertLocalDateAndTimeToUTC, convertUTCDateAndTimeToLocalTime, getCurrentTimeUTC } from './utils';
-const SPECTRA_HOURS_CACHE_PREFIX = 'spectra-hours';
 export interface SpectraOpeningHours {
   currentCloseTime: string;
   nextOpenTime: string;
   nextCloseTime: string;
 }
-export const getSpectraOperatingHours = async (context?: Context, key?: number): Promise<SpectraOpeningHours> => {
+export const getSpectraOperatingHours = async (context?: Context, key?: string): Promise<SpectraOpeningHours> => {
   const today = getCurrentTimeUTC();
   const tomorrow = addOneDay(getCurrentTimeUTC());
   const cachedValue = tierClassificationCacheManager.getCachedOperatingHours();

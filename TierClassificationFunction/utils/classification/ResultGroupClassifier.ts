@@ -26,7 +26,7 @@ export default class ResultGroupClassifier {
     facilityType: number,
     patientType: number,
     context?: Context,
-    key?: number,
+    key?: string,
   ): Promise<void> {
     context?.log.info('[classify] start: ', key);
     for (const resultItem of resultGroup) {

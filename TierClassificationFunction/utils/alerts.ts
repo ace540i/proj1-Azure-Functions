@@ -1,9 +1,15 @@
+import { groupBy, max } from 'lodash';
 import * as apiClient from '../../services/api-client';
-import { IAlertDataWithResults, IAlertDTO, ICreateAlertDTO, IFacilityDetails, QueueStatusEnum as AlertQueueStatusEnum } from '../../types';
+import {
+  IAlertDataWithResults,
+  IAlertDTO,
+  ICreateAlertDTO,
+  IFacilityDetails,
+  QueueStatusEnum as AlertQueueStatusEnum,
+} from '../../types';
 import { QueueStatusEnum, QueueStatusReasonEnum } from '../../types/AlertHistoryEnums';
 import { PatientTypeEnum } from '../types';
 import { computeCallbackTime } from './callback-time/compute-callback-time';
-import { groupBy, max } from 'lodash';
 
 export const applyTier1Exception = async (
   alert: IAlertDataWithResults,
@@ -76,9 +82,7 @@ export const createAlertHistoryItem = async (alertId: number): Promise<void> => 
  * each array represent a set of chronological changes for different alerts.
  * @param alerts alerts to begrouped. chronological between each alert changes are maintain
  */
-export const groupOrderedAlertChangesByIdentifiers = (
-  alerts: IAlertDataWithResults[],
-): IAlertDataWithResults[][] => {
+export const groupOrderedAlertChangesByIdentifiers = (alerts: IAlertDataWithResults[]): IAlertDataWithResults[][] => {
   const groupedAlerts = groupBy(alerts, 'key');
   const groupedAlertsValues = Object.values(groupedAlerts);
   const maxChanges = max(groupedAlertsValues.map((alertChanges) => alertChanges.length));
@@ -88,7 +92,7 @@ export const groupOrderedAlertChangesByIdentifiers = (
     const currentChanges: IAlertDataWithResults[] = [];
     for (let j = 0; j < groupedAlertsValues.length; j++) {
       if (groupedAlertsValues[j][i]) {
-        const alert = groupedAlertsValues[j][i] as IAlertDataWithResults;
+        const alert = groupedAlertsValues[j][i];
         currentChanges.push(alert);
       }
     }
