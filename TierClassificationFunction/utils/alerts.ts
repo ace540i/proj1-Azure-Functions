@@ -5,7 +5,6 @@ import {
   IAlertDTO,
   ICreateAlertDTO,
   IFacilityDetails,
-  IIdentifiedAlertDataWithResults,
   QueueStatusEnum as AlertQueueStatusEnum,
 } from '../../types';
 import { QueueStatusEnum, QueueStatusReasonEnum } from '../../types/AlertHistoryEnums';
@@ -18,7 +17,8 @@ export const applyTier1Exception = async (
   facility: IFacilityDetails,
 ): Promise<IAlertDataWithResults> => {
   if (isTier1Exception(alert) && alert.orderMethod.toLowerCase() === 'micro') {
-    const existingAlert = await apiClient.searchExistingAlert(alert);
+    const { key } = alert;
+    const existingAlert = await apiClient.searchExistingAlert(key);
 
     if (!existingAlert) {
       return alert;
@@ -82,9 +82,7 @@ export const createAlertHistoryItem = async (alertId: number): Promise<void> => 
  * each array represent a set of chronological changes for different alerts.
  * @param alerts alerts to begrouped. chronological between each alert changes are maintain
  */
-export const groupOrderedAlertChangesByIdentifiers = (
-  alerts: IIdentifiedAlertDataWithResults[],
-): IAlertDataWithResults[][] => {
+export const groupOrderedAlertChangesByIdentifiers = (alerts: IAlertDataWithResults[]): IAlertDataWithResults[][] => {
   const groupedAlerts = groupBy(alerts, 'key');
   const groupedAlertsValues = Object.values(groupedAlerts);
   const maxChanges = max(groupedAlertsValues.map((alertChanges) => alertChanges.length));
@@ -94,7 +92,7 @@ export const groupOrderedAlertChangesByIdentifiers = (
     const currentChanges: IAlertDataWithResults[] = [];
     for (let j = 0; j < groupedAlertsValues.length; j++) {
       if (groupedAlertsValues[j][i]) {
-        const { key, ...alert } = groupedAlertsValues[j][i] as IIdentifiedAlertDataWithResults;
+        const alert = groupedAlertsValues[j][i];
         currentChanges.push(alert);
       }
     }

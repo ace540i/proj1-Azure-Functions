@@ -28,7 +28,7 @@ import {
   IProblemTypeLookup,
   ProblemStatusEnum,
   ProblemStatusReasonEnum,
-  ProblemTypesEnum,
+  ProblemTypesEnum
 } from '../types';
 import { IApplicationException } from '../types/IApplicationException';
 import { INonEligibleTest } from '../types/INonEligibleTest';
@@ -251,17 +251,11 @@ export const getUnReportedHCVAlerts = async (): Promise<{ id: number; hlabFacili
 };
 
 export const searchExistingAlert = async (
-  identifiers: Pick<
-    Partial<IAlertDTO>,
-    'requisitionId' | 'accessionNumber' | 'patientId' | 'hlabFacilityNumber' | 'orderTestCode' | 'orderMethod'
-  >,
-  resultTestCode?: string,
-): Promise<IAlertDTO | null> => {
+  key: string): Promise<IAlertDTO | null> => {
   try {
     const { data } = await httpClient.get(`/api/v1/alerts/search/alert`, {
       params: {
-        ...identifiers,
-        resultTestCode,
+        key,
         relations: ['testResults', 'historyEntries'],
       },
     });

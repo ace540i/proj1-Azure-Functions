@@ -1,20 +1,13 @@
 import * as apiClient from '../../services/api-client';
 import { getAlertDataWithTestResults } from '../../test-data/alerts';
-import {
-  IAlertDataWithResults,
-  IAlertDTO,
-  IAlertHistoryItemDTO,
-  IFacilityDetails,
-  IIdentifiedAlertDataWithResults,
-  QueueStatusEnum,
-} from '../../types';
+import { IAlertDataWithResults, IAlertDTO, IAlertHistoryItemDTO, IFacilityDetails, QueueStatusEnum } from '../../types';
 import * as alertUtilsModule from '../../utils/alerts';
 import { PatientTypeEnum } from '../types';
 import {
   applyTier1Exception,
   createAlertHistoryItem,
   groupOrderedAlertChangesByIdentifiers,
-  shouldBeIncludedInSummaryReport,
+  shouldBeIncludedInSummaryReport
 } from './alerts';
 import * as callbackTimeUtils from './callback-time/compute-callback-time';
 
@@ -101,6 +94,7 @@ describe('Tier Classification / Utils / Alerts', () => {
           orderTestCode: '777',
           tier: 1,
           orderMethod: 'MICRO',
+          key: '1'
         };
 
         spyApi.getExistingAlert.mockReset();
@@ -110,7 +104,7 @@ describe('Tier Classification / Utils / Alerts', () => {
 
         // then
         expect(spyApi.getExistingAlert).toHaveBeenCalledTimes(1);
-        expect(spyApi.getExistingAlert).toHaveBeenCalledWith(alert);
+        expect(spyApi.getExistingAlert).toHaveBeenCalledWith(alert.key);
       });
 
       describe('If no existing alert found', () => {
@@ -278,14 +272,14 @@ describe('Tier Classification / Utils / Alerts', () => {
       getAlertUniqueKeySpy.mockRestore();
     });
     it('should return arrays with for each array, only one instance of a given alert', () => {
-      const identifiedAlerts: IIdentifiedAlertDataWithResults[] = [];
+      const identifiedAlerts: IAlertDataWithResults[] = [];
       for (let i = 0; i < 20; i++) {
-        const alertInstance: IIdentifiedAlertDataWithResults = {
+        const alertInstance: IAlertDataWithResults = {
           ...getAlertDataWithTestResults(),
           reportNotes: i.toString(), // a discriminant property to check in return value
           key: i.toString(),
         };
-        const alert2ndChange: IIdentifiedAlertDataWithResults = {
+        const alert2ndChange: IAlertDataWithResults = {
           ...getAlertDataWithTestResults(),
           reportNotes: `2nd${i}`, // a discriminant property to check in return value
           key: i.toString(),

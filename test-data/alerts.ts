@@ -30,6 +30,7 @@ export const getMicroResultDataDto = (): ResultDataDTO =>
   } as ResultDataDTO);
 
 export const getAlertDataWithTestResults = (): IAlertDataWithResults => ({
+  key: '1',
   requisitionId: 'REQ1234',
   accessionNumber: 'ACC00987',
   orderTestCode: '250',

@@ -1,15 +1,9 @@
 import { IAlertDTO, ResultDataDTO } from '../../types';
 import * as apiClient from '../../services/api-client';
+import { getAlertUniqueKey } from '../../utils/alerts';
 
 export const getExistingAlert = async (resultItem: ResultDataDTO): Promise<IAlertDTO> => {
-  const alertIdentifiers = {
-    requisitionId: resultItem.requisitionId,
-    accessionNumber: resultItem.accessionNumber,
-    patientId: resultItem.patientId,
-    hlabFacilityNumber: resultItem.hlabNumber,
-    orderTestCode: resultItem.orderTestCode,
-    orderMethod: resultItem.testCategory.toLowerCase(),
-  };
+  const key = getAlertUniqueKey(resultItem);
 
-  return await apiClient.searchExistingAlert(alertIdentifiers, resultItem.resultTestCode);
+  return await apiClient.searchExistingAlert(key);
 };

@@ -15,8 +15,6 @@ const abnormalTiersByFlag: Record<string, number> = {
   EL: 3,
   EH: 3,
 };
-const EXCEPTION_RULES_CACHE_PREFIX = 'exception-rules';
-const CLASSIFICATION_RULES_CACHE_PREFIX = 'classification-rules';
 
 export default class ResultClassifier {
   // Used to compute classificationReason
