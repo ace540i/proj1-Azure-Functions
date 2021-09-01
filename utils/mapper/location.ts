@@ -9,5 +9,5 @@ export const locationMapper: MapperObject = {
 export const hubLocationMapper: MapperObject = {
   e: 'east',
   w: 'west',
-  s: 'southHaven',
+  s: 'southaven',
 };
