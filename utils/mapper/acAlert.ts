@@ -1,14 +1,16 @@
 import { MapperObject } from '.';
-import { enumValueToIndex } from '../enumArray';
 import {
-  LocationValues,
-  ResultStatusValues,
-  PatientTypeValues,
   GenderValues,
+  LocationValues,
   PatientModalityValues,
+  PatientTypeValues,
+  ResultStatusValues,
 } from '../../types';
+import { getAlertUniqueKey, IUniqueAkertKeyParameters } from '../alerts';
+import { enumValueToIndex } from '../enumArray';
 
 export const mappingACAlert: MapperObject = {
+  key: (data: Record<string, any>): string => getAlertUniqueKey(data as IUniqueAkertKeyParameters),
   requisitionId: 'requisitionId',
   accessionNumber: 'accessionNumber',
   patientId: 'patientId',

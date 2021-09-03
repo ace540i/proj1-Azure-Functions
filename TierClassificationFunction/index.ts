@@ -164,7 +164,6 @@ const classifySubGroup = async (
   context.log.info('start creating alert object: ', key);
   const alert: IAlertDataWithResults = {
     ...createAlertObjectFromResultItem(groupedResults),
-    key,
     tier: highestTier.tierLevel,
     tags,
     alertType,
@@ -180,7 +179,6 @@ const classifySubGroup = async (
 
   return {
     ...(await applyTier1Exception(alert, patientType, facility)),
-    key,
   };
 };
 

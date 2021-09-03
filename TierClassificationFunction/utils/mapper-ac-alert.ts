@@ -1,5 +1,5 @@
 import { IACTestResult, IAlertDataWithResults, ResultDataDTO } from '../../types';
-import { mapToObject, mappingACAlert, mappingACTestResults } from '../../utils/mapper';
+import { mappingACAlert, mappingACTestResults, mapToObject } from '../../utils/mapper';
 
 const mapToACAlert = (itemDTO: ResultDataDTO): IAlertDataWithResults =>
   mapToObject<IAlertDataWithResults>(mappingACAlert, itemDTO);
