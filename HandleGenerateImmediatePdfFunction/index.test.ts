@@ -1,8 +1,15 @@
 import { Context } from '@azure/functions';
-import handleGenerateImmediatePdf from './index';
 import * as apiClient from '../services/api-client';
-import * as serviceBus from '../utils/service-bus/serviceBus';
 import { RightFax } from '../types/RightFax';
+import * as serviceBus from '../utils/service-bus/serviceBus';
+import handleGenerateImmediatePdf from './index';
+const serviceBusBufferInstance = {
+  sendToServiceBusTopic: jest.fn(),
+  execute: jest.fn(),
+};
+jest.mock('../utils/service-bus/ServiceBusBuffer', () => {
+  return jest.fn().mockImplementation(() => serviceBusBufferInstance);
+});
 
 process.env.RIGHT_FAX_JOB_REPORT_TOPIC = 'sbt-rightfax-job';
 
@@ -40,11 +47,9 @@ describe('Function: Handle Generate Immediate PDF', () => {
     generateImmediatePdf: jest.spyOn(apiClient, 'generateImmediatePdf').mockResolvedValue([{}] as RightFax[]),
   };
 
-  const sbTopicSpy = jest.spyOn(serviceBus, 'sendToServiceBusTopic').mockResolvedValue(null);
-  jest.spyOn(serviceBus, 'sendToServiceBusQueue').mockResolvedValue(null);
-
   beforeEach(() => {
-    sbTopicSpy.mockReset();
+    serviceBusBufferInstance.sendToServiceBusTopic.mockReset();
+    serviceBusBufferInstance.execute.mockReset();
   });
 
   it('should call api method with alert IDs, template and container name', async () => {
@@ -75,7 +80,10 @@ describe('Function: Handle Generate Immediate PDF', () => {
     await handleGenerateImmediatePdf(context);
 
     // then
-    expect(sbTopicSpy).toHaveBeenCalledTimes(2);
-    expect(sbTopicSpy).toHaveBeenCalledWith('sbt-rightfax-job', expect.arrayContaining([expect.anything()]));
+    expect(serviceBusBufferInstance.sendToServiceBusTopic).toHaveBeenCalledTimes(2);
+    expect(serviceBusBufferInstance.sendToServiceBusTopic).toHaveBeenCalledWith(
+      'sbt-rightfax-job',
+      expect.arrayContaining([expect.anything()]),
+    );
   });
 });

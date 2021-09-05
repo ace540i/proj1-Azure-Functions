@@ -71,33 +71,3 @@ export const getQueueMessages = async <T = any>(queue: string, maxMessage = 10):
 
   return data;
 };
-
-export const sendBatchToServiceBus = async (
-  groupedResults: GroupedResultData | ResultDataDTO[],
-  topic: string,
-): Promise<void[]> => {
-  const promises = [];
-
-  for (const group of groupedResults) {
-    if (topic === process.env.NON_ELIGIBLE_TEST_TOPIC) {
-      promises.push(
-        sendToServiceBusTopic(topic, {
-          reason: 'No loading rule for this test',
-          resultData: group,
-        }),
-      );
-    } else {
-      promises.push(sendToServiceBusTopic(topic, group));
-    }
-  }
-
-  return Promise.all(promises);
-};
-
-export const sendCanceledToServiceBus = async (groupedResults: GroupedResultData): Promise<void[]> => {
-  return Promise.all(
-    groupedResults.map((group) => {
-      sendToServiceBusTopic(process.env.CANCELED_TEST_TOPIC, { resultData: group });
-    }),
-  );
-};

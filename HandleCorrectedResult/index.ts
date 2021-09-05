@@ -1,9 +1,9 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { ResultDataDTO } from '../types';
-import { isTestCodeExcluded } from './utils/exclusions';
 import { getPatientTypeValue } from '../TierClassificationFunction/utils/enum-mappers';
+import { ResultDataDTO } from '../types';
 import { getFacilityInfo, IFacilityInfoResponse } from '../utils/facilities';
-import { discardSubGroup, processSubGroup } from './utils/functions';
+import { isTestCodeExcluded } from './utils/exclusions';
+import { discardSubGroup, processSubGroup, sendMessages } from './utils/functions';
 
 const handleCorrectedResult: AzureFunction = async function (
   context: Context,
@@ -35,20 +35,20 @@ const handleCorrectedResult: AzureFunction = async function (
   if (groupedResults[0].testCategory && groupedResults[0].testCategory.toLowerCase() === 'micro') {
     if (isTestCodeExcluded(groupedResults)) {
       await discardSubGroup(groupedResults);
-      return;
+    } else {
+      await processSubGroup(context, groupedResults, facilityInfo.facility, facilityInfo.facilityType, patientType);
     }
-
-    await processSubGroup(context, groupedResults, facilityInfo.facility, facilityInfo.facilityType, patientType);
   } else {
     for (const subResult of groupedResults) {
       if (isTestCodeExcluded([subResult])) {
         await discardSubGroup([subResult]);
-        return;
+        break;
       }
 
       await processSubGroup(context, [subResult], facilityInfo.facility, facilityInfo.facilityType, patientType);
     }
   }
+  await sendMessages();
 };
 
 export default handleCorrectedResult;

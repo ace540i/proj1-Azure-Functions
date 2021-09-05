@@ -1,4 +1,5 @@
-import { ServiceBusClient } from '@azure/service-bus';
+import { Context } from '@azure/functions';
+import { Sender, ServiceBusClient } from '@azure/service-bus';
 
 /**
  * buffer service bus messages until ready to send them all together
@@ -7,8 +8,10 @@ import { ServiceBusClient } from '@azure/service-bus';
  * its simpler that way
  */
 export default class ServiceBusBuffer {
-  private static instance: ServiceBusBuffer | null = null;
+  private senderCache: { [topicOrQueue: string]: Sender } = {};
+
   constructor(
+    private context?: Context,
     private topicBufferMap: Map<string, Record<string, string | number | Date>[]> = new Map(),
     private queueBufferMap: Map<string, Record<string, string | number | Date>[]> = new Map(),
   ) {}
@@ -82,28 +85,52 @@ export default class ServiceBusBuffer {
     // topic
     try {
       for (const [topic, records] of this.topicBufferMap.entries()) {
-        const topicClient = sbClient.createTopicClient(topic);
-        const sender = topicClient.createSender();
-        await sender.sendBatch(records.map((record) => ({ body: record })));
-
-        await topicClient.close();
+        await this.sendMessagesToTopic(sbClient, topic, records);
       }
 
       // queue
-      for (const [topic, records] of this.queueBufferMap.entries()) {
-        const queueClient = sbClient.createQueueClient(topic);
-        const sender = queueClient.createSender();
-        await sender.sendBatch(records.map((record) => ({ body: record })));
-
-        await queueClient.close();
+      for (const [queue, records] of this.queueBufferMap.entries()) {
+        await this.sendMessagesToQueue(sbClient, queue, records);
       }
     } catch (err) {
-      console.error('[SERVICE_BUS] Error occurred: ', err);
-      console.error('---------------- ', { ...err });
+      this.context?.log.error('[SERVICE_BUS] Error occurred: ', err);
+      this.context?.log.error('---------------- ', { ...err });
     } finally {
       this.queueBufferMap.clear();
       this.topicBufferMap.clear();
     }
     // as a singleton instance must be cleared between execution
+  }
+
+  /**
+   * send messages to a topic
+   */
+  private async sendMessagesToTopic(
+    sbClient: ServiceBusClient,
+    topic: string,
+    messages: Record<string, string | number | Date>[],
+  ) {
+    const sender = this.senderCache[topic] ?? sbClient.createTopicClient(topic).createSender();
+    this.senderCache[topic] = sender;
+    for (const message of messages) {
+      await sender.send({ body: message });
+    }
+    // not close the sender to reuse the connection later
+  }
+
+  /**
+   * send messages to the queue
+   */
+  private async sendMessagesToQueue(
+    sbClient: ServiceBusClient,
+    queue: string,
+    messages: Record<string, string | number | Date>[],
+  ) {
+    const sender = this.senderCache[queue] ?? sbClient.createQueueClient(queue).createSender();
+    this.senderCache[queue] = sender;
+    for (const message of messages) {
+      await sender.send({ body: message });
+    }
+    // not close the sender to reuse the connection later
   }
 }

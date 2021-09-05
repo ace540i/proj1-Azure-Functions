@@ -1,16 +1,18 @@
-import { uniq } from 'lodash';
 import { Context } from '@azure/functions';
+import { uniq } from 'lodash';
 import { ICreatePlPdf, ProblemReportEnum } from '../types';
-import { sendToServiceBusQueue } from '../utils/service-bus/serviceBus';
+import ServiceBusBuffer from '../utils/service-bus/ServiceBusBuffer';
 import * as apiClient from './api-client';
 
 export class PlPdfService {
   async retryLater(context: Context, queue: string, pdf: ICreatePlPdf): Promise<void> {
+    const serviceBusBuffer = new ServiceBusBuffer(context);
     for (const id of pdf.ids) {
-      await sendToServiceBusQueue(queue, {
+      serviceBusBuffer.sendToServiceBusQueue(queue, {
         id,
       });
     }
+    await serviceBusBuffer.execute();
 
     context.log.warn(`Retry => Queue: ${queue} | PDF:`, pdf);
   }

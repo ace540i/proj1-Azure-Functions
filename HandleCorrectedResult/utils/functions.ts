@@ -1,6 +1,15 @@
 import { Context } from '@azure/functions';
 import { isEqual, pick } from 'lodash';
 import moment from 'moment';
+import * as apiClient from '../../services/api-client';
+import { PatientTypeEnum } from '../../TierClassificationFunction/types';
+import { computeCallbackTime } from '../../TierClassificationFunction/utils/callback-time/compute-callback-time';
+import ResultGroupClassifier from '../../TierClassificationFunction/utils/classification/ResultGroupClassifier';
+import { TierResult } from '../../TierClassificationFunction/utils/classification/types';
+import {
+  createAlertObjectFromResultItem,
+  mapToACTestResult,
+} from '../../TierClassificationFunction/utils/mapper-ac-alert';
 import {
   AlertTypesEnum,
   IAlertDataWithResults,
@@ -9,21 +18,16 @@ import {
   QueueStatusEnum,
   ResultDataDTO,
 } from '../../types';
-import ResultGroupClassifier from '../../TierClassificationFunction/utils/classification/ResultGroupClassifier';
-import { TierResult } from '../../TierClassificationFunction/utils/classification/types';
-import { getExistingAlert } from './entities';
-import { sendToServiceBusQueue, sendToServiceBusTopic } from '../../utils/service-bus/serviceBus';
-import * as apiClient from '../../services/api-client';
-import { computeCallbackTime } from '../../TierClassificationFunction/utils/callback-time/compute-callback-time';
 import { QueueStatusReasonEnum } from '../../types/AlertHistoryEnums';
-import {
-  createAlertObjectFromResultItem,
-  mapToACTestResult,
-} from '../../TierClassificationFunction/utils/mapper-ac-alert';
-import { PatientTypeEnum } from '../../TierClassificationFunction/types';
+import ServiceBusBuffer from '../../utils/service-bus/ServiceBusBuffer';
+import { getExistingAlert } from './entities';
 
-export const discardSubGroup = async (groupedResults: ResultDataDTO[]): Promise<void> => {
-  await sendToServiceBusTopic(process.env.NON_ELIGIBLE_TEST_TOPIC, {
+const serviceBusBuffer = new ServiceBusBuffer();
+export const sendMessages = async () => {
+  await serviceBusBuffer.execute();
+};
+export const discardSubGroup = (groupedResults: ResultDataDTO[]): void => {
+  serviceBusBuffer.sendToServiceBusTopic(process.env.NON_ELIGIBLE_TEST_TOPIC, {
     reason: 'Corrected result test code is in ignore list.',
     resultData: groupedResults,
   });
@@ -51,7 +55,7 @@ export const processSubGroup = async (
     await createTierZeroAlert(groupedResults, facility, facilityType, patientType);
     return;
   } else if (!existingAlert) {
-    await sendToServiceBusTopic(process.env.TIER_CLASSIFICATION_TOPIC, groupedResults);
+    serviceBusBuffer.sendToServiceBusTopic(process.env.TIER_CLASSIFICATION_TOPIC, groupedResults);
     return;
   }
 
@@ -176,14 +180,14 @@ export const createTierZeroAlert = async (
   }
 
   if (patientType !== PatientTypeEnum.SF) {
-    await sendToServiceBusTopic(process.env.IMMEDIATE_REPORT_QUEUE, {
+    serviceBusBuffer.sendToServiceBusTopic(process.env.IMMEDIATE_REPORT_QUEUE, {
       id: savedAlert.id,
       hlabNum: savedAlert.hlabFacilityNumber,
     });
   }
 
   if (patientType !== PatientTypeEnum.SF) {
-    await sendToServiceBusQueue(process.env.REPORT_SUMMARY_QUEUE, {
+    serviceBusBuffer.sendToServiceBusQueue(process.env.REPORT_SUMMARY_QUEUE, {
       id: savedAlert.id,
       hlabNum: facility.hlabNum,
     });
