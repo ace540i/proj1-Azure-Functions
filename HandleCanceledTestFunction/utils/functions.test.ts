@@ -229,6 +229,10 @@ describe('HandleCanceledTest / utils / functions', () => {
           hlabNumber: 'A100200',
           accountNumber: 'B200300',
           testCategory: 'CHEM',
+          orderTestCode: '777',
+          requisitionId: 'QS032B',
+          accessionNumber: '13QS032B',
+          alertCallDataPk: 1,
         },
       ] as ResultDataDTO[];
 
@@ -265,6 +269,10 @@ describe('HandleCanceledTest / utils / functions', () => {
           accountNumber: 'B200300',
           testCategory: 'CHEM',
           resultComment: 'The released value of 15 was canceled on 01/01/01 00:00.',
+          orderTestCode: '777',
+          requisitionId: 'QS032B',
+          accessionNumber: '13QS032B',
+          alertCallDataPk: 1,
         },
       ] as ResultDataDTO[];
 
