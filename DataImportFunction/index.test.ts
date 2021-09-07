@@ -1,10 +1,18 @@
 import { Context } from '@azure/functions';
-import dataImporter from './index';
-import * as serviceBus from '../utils/service-bus/serviceBus';
-import * as parseResults from './utils/parse-results';
 import * as apiOrds from '../services/api-ords';
-import * as utils from '../utils/dates';
 import { ResultDataDTO } from '../types';
+import * as utils from '../utils/dates';
+import dataImporter from './index';
+import * as parseResults from './utils/parse-results';
+const serviceBusBufferInstance = {
+  sendToServiceBusTopic: jest.fn(),
+  sendBatchToServiceBusTopic: jest.fn(),
+  execute: jest.fn(),
+};
+
+jest.mock('../utils/service-bus/ServiceBusBuffer', () => {
+  return jest.fn().mockImplementation(() => serviceBusBufferInstance);
+});
 
 describe('RR Data Import function', () => {
   const context: Context = ({
@@ -18,14 +26,12 @@ describe('RR Data Import function', () => {
     getImportStartDateTime: jest.spyOn(utils, 'getImportStartDateTime').mockResolvedValue('2020-01-01T12:00:00.000Z'),
   };
 
-  const busSpy = jest.spyOn(serviceBus, 'sendToServiceBusTopic').mockResolvedValue(null);
-
   process.env.NON_ELIGIBLE_TEST_TOPIC = 'sbt-noneligible-test';
   process.env.CORRECTED_RESULT_TOPIC = 'sbt-corrected-result';
 
   it('should send corrected results to appropriate topic', async () => {
     // given
-    busSpy.mockReset();
+    serviceBusBufferInstance.sendBatchToServiceBusTopic.mockReset();
     const mock: any = {
       get: () => Promise.resolve({ data: { items: [], hasMore: false } }),
     };
@@ -63,28 +69,31 @@ describe('RR Data Import function', () => {
     // then
 
     expect(mockApi.getImportStartDateTime).toHaveBeenCalled();
-    expect(busSpy).toHaveBeenCalledWith('sbt-corrected-result', [
-      {
-        requisitionId: 'REQ-54321',
-        patientId: 'PAT-234',
-        accessionNumber: 'ACC-123',
-        orderTestCode: '124',
-        testCategory: 'CHEM',
-        resultTestCode: '124',
-        resultStatus: 'C',
-      },
-    ] as ResultDataDTO[]);
+    expect(serviceBusBufferInstance.sendBatchToServiceBusTopic).toHaveBeenCalledWith('sbt-corrected-result', [
+      [
+        {
+          requisitionId: 'REQ-54321',
+          patientId: 'PAT-234',
+          accessionNumber: 'ACC-123',
+          orderTestCode: '124',
+          testCategory: 'CHEM',
+          resultTestCode: '124',
+          resultStatus: 'C',
+        },
+      ],
+      [
+        {
+          requisitionId: 'REQ-54321',
+          patientId: 'PAT-2134',
+          accessionNumber: 'ACC-456',
+          orderTestCode: '125',
+          testCategory: 'CHEM',
+          resultTestCode: '125',
+          resultStatus: 'C',
+        },
+      ],
+    ]);
 
-    expect(busSpy).toHaveBeenCalledWith('sbt-corrected-result', [
-      {
-        requisitionId: 'REQ-54321',
-        patientId: 'PAT-2134',
-        accessionNumber: 'ACC-456',
-        orderTestCode: '125',
-        testCategory: 'CHEM',
-        resultTestCode: '125',
-        resultStatus: 'C',
-      },
-    ] as ResultDataDTO[]);
+    expect(serviceBusBufferInstance.execute).toHaveBeenCalledTimes(1);
   });
 });

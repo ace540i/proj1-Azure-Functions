@@ -1,7 +1,7 @@
 import { Context } from '@azure/functions';
 import { find, omit } from 'lodash';
-import { IProblemHubDataDTO, IProblemTypeLookup, ProblemTypesValues } from '../../types';
 import { fetchAllLookupItems } from '../../services/api-client';
+import { IProblemHubDataDTO, IProblemTypeLookup, ProblemTypesValues } from '../../types';
 import { enumValueToIndex } from '../../utils/enumArray';
 import ServiceBusBuffer from '../../utils/service-bus/ServiceBusBuffer';
 
@@ -12,7 +12,7 @@ export const sendToServiceBusCallback = async (problems: IProblemHubDataDTO[], c
   const lookupItems: IProblemTypeLookup[] = await fetchAllLookupItems();
 
   // Step 3 : classify problems by eligible or non-eligible and send to proper service bus
-  const serviceBusBuffer = new ServiceBusBuffer();
+  const serviceBusBuffer = new ServiceBusBuffer(context);
   problems.forEach(async (problem) => {
     try {
       const lookupItem = find(lookupItems, {

@@ -56,7 +56,7 @@ const tierClassificationFunction: AzureFunction = async function (context: Conte
   context.log.info('TierClassificationByTimer function started!', timeStamp);
   // load cache for the cold start
   await tierClassificationCacheManager.loadCacheData(context, Date.now());
-  serviceBusBuffer = new ServiceBusBuffer();
+  serviceBusBuffer = serviceBusBuffer ?? new ServiceBusBuffer(context);
   try {
     const sBusClient = ServiceBusClient.createFromConnectionString(process.env.AzureWebJobsServiceBus);
     const subClient = sBusClient.createSubscriptionClient(
@@ -80,10 +80,10 @@ const tierClassificationFunction: AzureFunction = async function (context: Conte
         buildAlertFromMessages(context, groupedResultsArr).then((value) => (alertsToCreate = value)),
       ]);
       /*
-       * save all pending messages in the service bus queues / topics without waiting for completion
+       * save all pending messages in the service bus queues / topics
        * will create one connection by queue / topic
        */
-      serviceBusBuffer.execute();
+      await serviceBusBuffer.execute();
       count = count + messages?.length;
       context.log.info(`Invocation message count: ${count}`);
     } while (messages?.length > 0 && count < INVOCATION_LIMIT);
@@ -254,7 +254,7 @@ const generateReports = (alert: IAlertDTO, hlabNum: string, patientType: number,
   const hasValidTiers = alert.tier === 1 || alert.tier === 2;
   if (patientType !== PatientTypeEnum.SF && hasValidTiers) {
     context.log.info(`Send alert: ${alert.id} to IMMEDIATE_REPORT_QUEUE`);
-    serviceBusBuffer.sendToServiceBusTopic(process.env.IMMEDIATE_REPORT_QUEUE, {
+    serviceBusBuffer.sendToServiceBusQueue(process.env.IMMEDIATE_REPORT_QUEUE, {
       id: alert.id,
       hlabNum,
     });

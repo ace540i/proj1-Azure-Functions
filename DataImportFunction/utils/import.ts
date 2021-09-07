@@ -1,12 +1,12 @@
 import { Context } from '@azure/functions';
-import { HubDataImportParamsEnum, ResultDataDTO } from '../../types';
 import { processNewItemsFromRepository } from '../../services/api-ords';
-import { parseResults } from './parse-results';
+import { logLoadingRulesResults } from '../../TierClassificationFunction/utils/logger';
+import { HubDataImportParamsEnum, ResultDataDTO } from '../../types';
+import ServiceBusBuffer from '../../utils/service-bus/ServiceBusBuffer';
 import loadingRules from '../rules/loading-rules.json';
 import { ILoadingRule } from '../types';
 import { groupResults } from './group-results';
-import { sendBatchToServiceBus, sendCanceledToServiceBus } from '../../utils/service-bus/serviceBus';
-import { logLoadingRulesResults } from '../../TierClassificationFunction/utils/logger';
+import { parseResults } from './parse-results';
 
 const DATA_IMPORT_INVOCATION_LIMIT = +process.env.DATA_IMPORT_INVOCATION_LIMIT ?? 5000;
 export const pullAndProcessDataFromORDS = async (
@@ -116,12 +116,18 @@ export const sendToServiceBusCallback = async (results: ResultDataDTO[], context
   logLoadingRulesResults(context, groupedCanceledTests, groupedEligibleTests, groupedNonEligibleTests);
 
   // Step 4 : send all tests to Azure Service Bus, starting with eligible tests
-
-  await Promise.all([
-    sendBatchToServiceBus(groupedEligibleTests, process.env.TIER_CLASSIFICATION_TOPIC),
-    sendBatchToServiceBus(groupedNonEligibleTests, process.env.NON_ELIGIBLE_TEST_TOPIC),
-    sendCanceledToServiceBus(groupedCanceledTests),
-    sendBatchToServiceBus(specimenConditions, process.env.SPECIMEN_CONDITION_TOPIC),
-    sendBatchToServiceBus(groupedCorrectedResults, process.env.CORRECTED_RESULT_TOPIC),
-  ]);
+  const serviceBusBuffer: ServiceBusBuffer = new ServiceBusBuffer(context);
+  serviceBusBuffer.sendBatchToServiceBusTopic(process.env.TIER_CLASSIFICATION_TOPIC, groupedEligibleTests);
+  const groupedNonEligibleTestWithReason = groupedNonEligibleTests.map((nonEligibleTests) => ({
+    reason: 'No loading rule for this test',
+    resultData: nonEligibleTests,
+  }));
+  serviceBusBuffer.sendBatchToServiceBusTopic(process.env.NON_ELIGIBLE_TEST_TOPIC, groupedNonEligibleTestWithReason);
+  serviceBusBuffer.sendBatchToServiceBusTopic(
+    process.env.CANCELED_TEST_TOPIC,
+    groupedCanceledTests.map((group) => ({ resultData: group })),
+  );
+  serviceBusBuffer.sendBatchToServiceBusTopic(process.env.SPECIMEN_CONDITION_TOPIC, specimenConditions);
+  serviceBusBuffer.sendBatchToServiceBusTopic(process.env.CORRECTED_RESULT_TOPIC, groupedCorrectedResults);
+  await serviceBusBuffer.execute();
 };

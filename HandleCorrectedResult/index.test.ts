@@ -1,26 +1,42 @@
 import { Context } from '@azure/functions';
-import * as serviceBus from '../utils/service-bus/serviceBus';
-import * as exclusions from './utils/exclusions';
-import * as entities from './utils/entities';
-import * as facilityUtils from '../utils/facilities';
-import { AlertTypesEnum, IAlertDTO, IAlertHistoryItemDTO, QueueStatusEnum, ResultDataDTO } from '../types';
-import handleCorrectedResult from './index';
-import * as functions from './utils/functions';
-import { DayTypeEnum, IFacilityDetails } from '../types';
-import { QueueStatusReasonEnum } from '../types/AlertHistoryEnums';
 import * as apiClient from '../services/api-client';
 import { IClassificationRule } from '../TierClassificationFunction/types';
-
+import {
+  AlertTypesEnum,
+  DayTypeEnum,
+  IAlertDTO,
+  IAlertHistoryItemDTO,
+  IFacilityDetails,
+  QueueStatusEnum,
+  ResultDataDTO,
+} from '../types';
+import { QueueStatusReasonEnum } from '../types/AlertHistoryEnums';
+import * as facilityUtils from '../utils/facilities';
+/*
+ * need to be instancied before  importing tested functions
+ * due to the creation of functions module scoped servicebus buffer instance
+ */
+/* eslint-disable */
+const serviceBusBufferInstance = {
+  sendToServiceBusTopic: jest.fn(),
+  execute: jest.fn(),
+};
+import handleCorrectedResult from './index';
+import * as entities from './utils/entities';
+import * as exclusions from './utils/exclusions';
+import * as functions from './utils/functions';
+jest.mock('../utils/service-bus/ServiceBusBuffer', () => {
+  return jest.fn().mockImplementation(() => serviceBusBufferInstance);
+});
 const classifierInstance = {
   classify: jest.fn(),
   getHighestTier: jest.fn(),
   getReasoningSteps: jest.fn(),
 };
-
 jest.mock('../TierClassificationFunction/utils/classification/ResultGroupClassifier', () => {
   return jest.fn().mockImplementation(() => classifierInstance);
 });
-
+/* eslint-enable */
 process.env.NON_ELIGIBLE_TEST_TOPIC = 'sbt-noneligible-test';
 process.env.TIER_CLASSIFICATION_TOPIC = 'sbt-eligible-test';
 
@@ -35,7 +51,6 @@ describe('HandleCorrectedResult', () => {
   process.env.NON_ELIGIBLE_TEST_TOPIC = 'sbt-noneligible-test';
   process.env.TIER_CLASSIFICATION_TOPIC = 'sbt-eligible-test';
 
-  const sendToServiceBusTopic = jest.spyOn(serviceBus, 'sendToServiceBusTopic').mockResolvedValue(null);
   const isTestCodeExcluded = jest.spyOn(exclusions, 'isTestCodeExcluded').mockReturnValue(false);
 
   const getFacilityInfo = jest.spyOn(facilityUtils, 'getFacilityInfo').mockResolvedValue({
@@ -69,21 +84,23 @@ describe('HandleCorrectedResult', () => {
   const updateExistingAlert = jest.spyOn(functions, 'updateExistingAlert').mockReset().mockResolvedValue();
 
   const createTierZeroAlert = jest.spyOn(functions, 'createTierZeroAlert').mockReset().mockResolvedValue();
+  const sendMessagesStub = jest.spyOn(functions, 'sendMessages').mockReset();
 
   beforeEach(() => {
-    sendToServiceBusTopic.mockReset();
+    serviceBusBufferInstance.sendToServiceBusTopic.mockReset();
   });
 
   describe('Main process', () => {
     beforeEach(() => {
       processSubGroup.mockReset();
+      sendMessagesStub.mockReset();
     });
 
-    it('should forward data to non-eligible topic if test code is excluded', async () => {
+    it('should call the sendMessages at the end of the process', async () => {
       // given
 
       isTestCodeExcluded.mockReset().mockReturnValue(true);
-      sendToServiceBusTopic.mockReset().mockResolvedValue(null);
+      serviceBusBufferInstance.sendToServiceBusTopic.mockReset().mockResolvedValue(null);
 
       const group = [{ requisitionId: 'REQ-123' }] as ResultDataDTO[];
 
@@ -91,8 +108,23 @@ describe('HandleCorrectedResult', () => {
       await handleCorrectedResult(context, group);
 
       // then
-      expect(sendToServiceBusTopic).toHaveBeenCalledTimes(1);
-      expect(sendToServiceBusTopic).toHaveBeenCalledWith(
+      expect(sendMessagesStub).toHaveBeenCalledTimes(1);
+    });
+
+    it('should forward data to non-eligible topic if test code is excluded', async () => {
+      // given
+
+      isTestCodeExcluded.mockReset().mockReturnValue(true);
+      serviceBusBufferInstance.sendToServiceBusTopic.mockReset().mockResolvedValue(null);
+
+      const group = [{ requisitionId: 'REQ-123' }] as ResultDataDTO[];
+
+      // when
+      await handleCorrectedResult(context, group);
+
+      // then
+      expect(serviceBusBufferInstance.sendToServiceBusTopic).toHaveBeenCalledTimes(1);
+      expect(serviceBusBufferInstance.sendToServiceBusTopic).toHaveBeenCalledWith(
         'sbt-noneligible-test',
         expect.objectContaining({
           reason: 'Corrected result test code is in ignore list.',
@@ -273,8 +305,8 @@ describe('HandleCorrectedResult', () => {
         await functions.processSubGroup(context, subGroup, fakeFacility, 2, 0);
 
         // then
-        expect(sendToServiceBusTopic).toHaveBeenCalledTimes(1);
-        expect(sendToServiceBusTopic).toHaveBeenCalledWith('sbt-eligible-test', subGroup);
+        expect(serviceBusBufferInstance.sendToServiceBusTopic).toHaveBeenCalledTimes(1);
+        expect(serviceBusBufferInstance.sendToServiceBusTopic).toHaveBeenCalledWith('sbt-eligible-test', subGroup);
       });
     });
 

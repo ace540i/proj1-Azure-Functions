@@ -1,9 +1,10 @@
 import { AzureFunction, Context } from '@azure/functions';
 import { groupBy } from 'lodash';
-import { ICreateImmediatePdf } from '../types';
 import * as apiClient from '../services/api-client';
+import { ICreateImmediatePdf } from '../types';
 import { RightFax } from '../types/RightFax';
-import { getQueueMessages, sendToServiceBusTopic } from '../utils/service-bus/serviceBus';
+import { getQueueMessages } from '../utils/service-bus/serviceBus';
+import ServiceBusBuffer from '../utils/service-bus/ServiceBusBuffer';
 import { GenerateImmediateReportMessage, GroupedImmediateQueueMessages } from './types';
 
 const HandleGenerateImmediatePdfFunction: AzureFunction = async function (context: Context): Promise<void> {
@@ -17,13 +18,12 @@ const HandleGenerateImmediatePdfFunction: AzureFunction = async function (contex
     }
 
     const messagesByFacility: GroupedImmediateQueueMessages = groupBy(queueMessages, 'hlabNum');
-
+    const serviceBusBuffer = new ServiceBusBuffer(context);
     for (const hlabNum in messagesByFacility) {
       const pdf: ICreateImmediatePdf = {
         hlabNum,
         alerts: [],
       };
-
       for (const message of messagesByFacility[hlabNum]) {
         if (!pdf.alerts.includes(message.id)) {
           pdf.alerts.push(message.id);
@@ -42,11 +42,12 @@ const HandleGenerateImmediatePdfFunction: AzureFunction = async function (contex
           return;
         }
 
-        await sendToServiceBusTopic(process.env.RIGHT_FAX_JOB_REPORT_TOPIC, rightFaxData);
+        serviceBusBuffer.sendToServiceBusTopic(process.env.RIGHT_FAX_JOB_REPORT_TOPIC, rightFaxData);
       } else {
         context.log.info('No PDF to create');
       }
     }
+    await serviceBusBuffer.execute();
   } catch (e) {
     context.log.error('[ERROR] Unable to generate PDF.', e.message);
 
