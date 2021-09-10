@@ -23,7 +23,8 @@ import ServiceBusBuffer from '../../utils/service-bus/ServiceBusBuffer';
 import { getExistingAlert } from './entities';
 
 const serviceBusBuffer = new ServiceBusBuffer();
-export const sendMessages = async () => {
+export const sendMessages = async (context?: Context) => {
+  serviceBusBuffer.context = context;
   await serviceBusBuffer.execute();
 };
 export const discardSubGroup = (groupedResults: ResultDataDTO[]): void => {

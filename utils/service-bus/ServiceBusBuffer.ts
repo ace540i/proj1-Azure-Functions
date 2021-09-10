@@ -11,7 +11,7 @@ export default class ServiceBusBuffer {
   private senderCache: { [topicOrQueue: string]: Sender } = {};
 
   constructor(
-    private context?: Context,
+    public context?: Context,
     private topicBufferMap: Map<string, Record<string, string | number | Date>[]> = new Map(),
     private queueBufferMap: Map<string, Record<string, string | number | Date>[]> = new Map(),
   ) {}

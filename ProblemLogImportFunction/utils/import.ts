@@ -5,14 +5,15 @@ import { IProblemHubDataDTO, IProblemTypeLookup, ProblemTypesValues } from '../.
 import { enumValueToIndex } from '../../utils/enumArray';
 import ServiceBusBuffer from '../../utils/service-bus/ServiceBusBuffer';
 
+let serviceBusBuffer: ServiceBusBuffer | null = null;
 export const sendToServiceBusCallback = async (problems: IProblemHubDataDTO[], context: Context): Promise<void> => {
   context.log.info('Found following number of problem logs: ', problems.length);
-
+  serviceBusBuffer = serviceBusBuffer ?? new ServiceBusBuffer();
+  serviceBusBuffer.context = context;
   // Step 2 : fetch all problem types lookup from plac.api
   const lookupItems: IProblemTypeLookup[] = await fetchAllLookupItems();
 
   // Step 3 : classify problems by eligible or non-eligible and send to proper service bus
-  const serviceBusBuffer = new ServiceBusBuffer(context);
   problems.forEach(async (problem) => {
     try {
       const lookupItem = find(lookupItems, {
