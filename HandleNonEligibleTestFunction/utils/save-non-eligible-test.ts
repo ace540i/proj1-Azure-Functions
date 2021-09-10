@@ -27,7 +27,7 @@ export const saveNonEligibleTest = async (
       rrEntityJson: JSON.stringify(nonEligibleMessage.resultData),
       rejectionReason: nonEligibleMessage.reason,
       lastUpdatedTime: moment.utc(lastUpdatedItem.lastUpdatedDate).toISOString(),
-      timeCreated: moment.utc(lastUpdatedItem.createdBy).toISOString(),
+      timeCreated: moment().toISOString(),
     };
 
     let result = await apiClient.searchNonEligibleTest(nonEligibleTest);
