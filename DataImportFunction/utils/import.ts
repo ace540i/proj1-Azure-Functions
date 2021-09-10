@@ -72,10 +72,11 @@ export const pullAndProcessDataFromORDS = async (
     throw e;
   }
 };
-
+let serviceBusBuffer: ServiceBusBuffer | undefined;
 export const sendToServiceBusCallback = async (results: ResultDataDTO[], context: Context): Promise<void> => {
   context.log.info('Found following number of test results: ', results.length);
-
+  serviceBusBuffer = serviceBusBuffer ?? new ServiceBusBuffer();
+  serviceBusBuffer.context = context;
   for (const result of results) {
     context.log.info(`Fetched requisitionId ${result.requisitionId} with order test code ${result.orderTestCode}`);
   }
@@ -116,7 +117,7 @@ export const sendToServiceBusCallback = async (results: ResultDataDTO[], context
   logLoadingRulesResults(context, groupedCanceledTests, groupedEligibleTests, groupedNonEligibleTests);
 
   // Step 4 : send all tests to Azure Service Bus, starting with eligible tests
-  const serviceBusBuffer: ServiceBusBuffer = new ServiceBusBuffer(context);
+
   serviceBusBuffer.sendBatchToServiceBusTopic(process.env.TIER_CLASSIFICATION_TOPIC, groupedEligibleTests);
   const groupedNonEligibleTestWithReason = groupedNonEligibleTests.map((nonEligibleTests) => ({
     reason: 'No loading rule for this test',

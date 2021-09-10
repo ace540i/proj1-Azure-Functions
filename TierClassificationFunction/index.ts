@@ -45,8 +45,7 @@ const INVOCATION_LIMIT = process.env.TIER_CLASSIFICATION_INVOCATION_LIMIT
  */
 const MAX_CLASSIFICATION_PROMISES = 30;
 const MAX_ALERT_PROMISES = 3;
-const MAX_ALERTS_PAYLOAD_LENGTH = 10;
-let serviceBusBuffer: ServiceBusBuffer | null = null; // initialized at each start
+let serviceBusBuffer: ServiceBusBuffer | undefined; // initialized at each start
 const tierClassificationFunction: AzureFunction = async function (context: Context, myTimer: any): Promise<void> {
   const timeStamp = new Date().toISOString();
 
@@ -56,7 +55,8 @@ const tierClassificationFunction: AzureFunction = async function (context: Conte
   context.log.info('TierClassificationByTimer function started!', timeStamp);
   // load cache for the cold start
   await tierClassificationCacheManager.loadCacheData(context, Date.now());
-  serviceBusBuffer = serviceBusBuffer ?? new ServiceBusBuffer(context);
+  serviceBusBuffer = serviceBusBuffer ?? new ServiceBusBuffer();
+  serviceBusBuffer.context = context;
   try {
     const sBusClient = ServiceBusClient.createFromConnectionString(process.env.AzureWebJobsServiceBus);
     const subClient = sBusClient.createSubscriptionClient(
