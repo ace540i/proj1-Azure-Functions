@@ -40,7 +40,7 @@ const HandleGenerateImmediatePdfFunction: AzureFunction = async function (contex
 
         if (!rightFaxData.length) {
           context.log.info(`No RightFax data to print. Unable to find print/fax info for immediate report`);
-          return;
+          continue;
         }
 
         serviceBusBuffer.sendToServiceBusTopic(process.env.RIGHT_FAX_JOB_REPORT_TOPIC, rightFaxData);
