@@ -2,11 +2,17 @@ import { Context } from '@azure/functions';
 import * as apiClient from '../services/api-client';
 import { RightFax } from '../types/RightFax';
 import * as serviceBus from '../utils/service-bus/serviceBus';
-import handleGenerateImmediatePdf from './index';
+/*
+ * need to be instancied before  importing tested functions
+ * due to the creation of functions module scoped servicebus buffer instance
+ */
+/* eslint-disable */
 const serviceBusBufferInstance = {
   sendToServiceBusTopic: jest.fn(),
   execute: jest.fn(),
 };
+import handleGenerateImmediatePdf from './index';
+/* eslint-enable */
 jest.mock('../utils/service-bus/ServiceBusBuffer', () => {
   return jest.fn().mockImplementation(() => serviceBusBufferInstance);
 });
