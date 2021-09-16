@@ -5,10 +5,9 @@ import { IProblemHubDataDTO, IProblemTypeLookup, ProblemTypesValues } from '../.
 import { enumValueToIndex } from '../../utils/enumArray';
 import ServiceBusBuffer from '../../utils/service-bus/ServiceBusBuffer';
 
-let serviceBusBuffer: ServiceBusBuffer | null = null;
+const serviceBusBuffer: ServiceBusBuffer = new ServiceBusBuffer();
 export const sendToServiceBusCallback = async (problems: IProblemHubDataDTO[], context: Context): Promise<void> => {
   context.log.info('Found following number of problem logs: ', problems.length);
-  serviceBusBuffer = serviceBusBuffer ?? new ServiceBusBuffer();
   serviceBusBuffer.context = context;
   // Step 2 : fetch all problem types lookup from plac.api
   const lookupItems: IProblemTypeLookup[] = await fetchAllLookupItems();

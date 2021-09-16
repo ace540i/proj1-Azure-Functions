@@ -8,6 +8,7 @@ import { ILoadingRule } from '../types';
 import { groupResults } from './group-results';
 import { parseResults } from './parse-results';
 
+const serviceBusBuffer: ServiceBusBuffer = new ServiceBusBuffer();
 const DATA_IMPORT_INVOCATION_LIMIT = +process.env.DATA_IMPORT_INVOCATION_LIMIT ?? 5000;
 export const pullAndProcessDataFromORDS = async (
   ordsRoute: string,
@@ -17,7 +18,7 @@ export const pullAndProcessDataFromORDS = async (
 ): Promise<void> => {
   try {
     context.log.info('Fetching items updated after: ', startDate);
-
+    serviceBusBuffer.context = context;
     await processNewItemsFromRepository<ResultDataDTO>({
       subRoute: ordsRoute,
       context,
@@ -116,7 +117,6 @@ export const sendToServiceBusCallback = async (results: ResultDataDTO[], context
   logLoadingRulesResults(context, groupedCanceledTests, groupedEligibleTests, groupedNonEligibleTests);
 
   // Step 4 : send all tests to Azure Service Bus, starting with eligible tests
-  const serviceBusBuffer: ServiceBusBuffer = new ServiceBusBuffer(context);
   serviceBusBuffer.sendBatchToServiceBusTopic(process.env.TIER_CLASSIFICATION_TOPIC, groupedEligibleTests);
   const groupedNonEligibleTestWithReason = groupedNonEligibleTests.map((nonEligibleTests) => ({
     reason: 'No loading rule for this test',

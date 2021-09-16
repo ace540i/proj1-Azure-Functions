@@ -12,7 +12,13 @@ import * as apiClient from '../services/api-client';
 import { sendToServiceBusQueue } from '../utils/service-bus/serviceBus';
 import { getProblemTypeData } from './utils/problem-type-data';
 import { hubLocationMapper } from '../utils/mapper/location';
-
+import ServiceBusBuffer from '../utils/service-bus/ServiceBusBuffer';
+/*
+ * in a servicebus function,
+ * this buffer instance is shared through different function instances
+ *  in the same worker process
+ */
+const serviceBusBuffer = new ServiceBusBuffer();
 const handleEligibleProblems: AzureFunction = async function (
   context: Context,
   { problemItem, lookupItem }: { problemItem: IProblemHubDataDTO; lookupItem: IProblemTypeLookupInfo },
@@ -39,33 +45,34 @@ const handleEligibleProblems: AzureFunction = async function (
 
     if (problem.problemType === ProblemTypesEnum.DDOV) {
       context.log.info(`Send problem: ${problem.id} to PL_REPORT_DDOV_QUEUE. Problem type is: ${problem.problemType}`);
-      sendToServiceBusQueue(process.env.PL_REPORT_DDOV_QUEUE, { id: problem.id });
+      serviceBusBuffer.sendToServiceBusQueue(process.env.PL_REPORT_DDOV_QUEUE, { id: problem.id });
     }
 
     if (problem.problemType === ProblemTypesEnum.NCTP && problem.hlabFacilityAccountNumber.slice(-1) === 'E') {
       context.log.info(`Send problem: ${problem.id} to PL_REPORT_NCTP_QUEUE`);
-      sendToServiceBusQueue(process.env.PL_REPORT_NCTP_QUEUE, { id: problem.id });
+      serviceBusBuffer.sendToServiceBusQueue(process.env.PL_REPORT_NCTP_QUEUE, { id: problem.id });
     }
     if (problem.problemType === ProblemTypesEnum.NO) {
       context.log.info(`Send problem: ${problem.id} to PL_REPORT_NO_QUEUE`);
-      sendToServiceBusQueue(process.env.PL_REPORT_NO_QUEUE, { id: problem.id });
+      serviceBusBuffer.sendToServiceBusQueue(process.env.PL_REPORT_NO_QUEUE, { id: problem.id });
     }
     if (problem.problemType === ProblemTypesEnum.TNT) {
       context.log.info(`Send problem: ${problem.id} to PL_REPORT_TNT_QUEUE`);
-      sendToServiceBusQueue(process.env.PL_REPORT_TNT_QUEUE, { id: problem.id });
+      serviceBusBuffer.sendToServiceBusQueue(process.env.PL_REPORT_TNT_QUEUE, { id: problem.id });
     }
     if (problem.problemType === ProblemTypesEnum.MCC) {
       context.log.info(`Send problem: ${problem.id} to PL_REPORT_MCC_QUEUE`);
-      sendToServiceBusQueue(process.env.PL_REPORT_MCC_QUEUE, { id: problem.id });
+      serviceBusBuffer.sendToServiceBusQueue(process.env.PL_REPORT_MCC_QUEUE, { id: problem.id });
     }
     if (problem.problemType === ProblemTypesEnum.MPD) {
       context.log.info(`Send problem: ${problem.id} to PL_REPORT_MPD_QUEUE`);
-      sendToServiceBusQueue(process.env.PL_REPORT_MPD_QUEUE, { id: problem.id });
+      serviceBusBuffer.sendToServiceBusQueue(process.env.PL_REPORT_MPD_QUEUE, { id: problem.id });
     }
     if (problem.problemType === ProblemTypesEnum.ECMPD) {
       context.log.info(`Send problem: ${problem.id} to PL_REPORT_ECMPD_QUEUE`);
-      sendToServiceBusQueue(process.env.PL_REPORT_ECMPD_QUEUE, { id: problem.id });
+      serviceBusBuffer.sendToServiceBusQueue(process.env.PL_REPORT_ECMPD_QUEUE, { id: problem.id });
     }
+    await serviceBusBuffer.execute();
   } catch (e) {
     context.log.error('[ERROR] Unable to create problem for given hub problem.', e.message);
     throw e;

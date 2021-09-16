@@ -2,18 +2,23 @@ import { Context } from '@azure/functions';
 import * as apiOrds from '../services/api-ords';
 import { ResultDataDTO } from '../types';
 import * as utils from '../utils/dates';
-import dataImporter from './index';
+
 import * as parseResults from './utils/parse-results';
+/*
+ * need to be instancied before  importing tested functions
+ * due to the creation of functions module scoped servicebus buffer instance
+ */
+/* eslint-disable */
 const serviceBusBufferInstance = {
   sendToServiceBusTopic: jest.fn(),
   sendBatchToServiceBusTopic: jest.fn(),
   execute: jest.fn(),
 };
-
+import dataImporter from './index';
+/* eslint-enable */
 jest.mock('../utils/service-bus/ServiceBusBuffer', () => {
   return jest.fn().mockImplementation(() => serviceBusBufferInstance);
 });
-
 describe('RR Data Import function', () => {
   const context: Context = ({
     log: {
