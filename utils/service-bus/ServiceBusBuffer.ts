@@ -1,5 +1,5 @@
 import { Context } from '@azure/functions';
-import { Sender, ServiceBusClient } from '@azure/service-bus';
+import { ServiceBusClient, ServiceBusSender } from '@azure/service-bus';
 
 /**
  * buffer service bus messages until ready to send them all together
@@ -8,7 +8,7 @@ import { Sender, ServiceBusClient } from '@azure/service-bus';
  * its simpler that way
  */
 export default class ServiceBusBuffer {
-  private senderCache: { [topicOrQueue: string]: Sender } = {};
+  private sendersCache: { [topicOrQueue: string]: ServiceBusSender } = {};
 
   constructor(
     public context?: Context,
@@ -80,8 +80,8 @@ export default class ServiceBusBuffer {
    * send all bufferized messages to the service bus queues and topics
    *
    */
-  public async execute() {
-    const sbClient = ServiceBusClient.createFromConnectionString(process.env['AzureWebJobsServiceBus']);
+  public async execute(): Promise<void> {
+    const sbClient = new ServiceBusClient(process.env['AzureWebJobsServiceBus']);
     // topic
     try {
       for (const [topic, records] of this.topicBufferMap.entries()) {
@@ -110,10 +110,11 @@ export default class ServiceBusBuffer {
     topic: string,
     messages: Record<string, string | number | Date>[],
   ) {
-    const sender = this.senderCache[topic] ?? sbClient.createTopicClient(topic).createSender();
-    this.senderCache[topic] = sender;
+    const sender = this.sendersCache[topic] ?? sbClient.createSender(topic);
+    this.sendersCache[topic] = sender;
     for (const message of messages) {
-      await sender.send({ body: message });
+      console.log('SENDER FUCK', JSON.stringify(sender));
+      await sender.sendMessages({ body: message });
     }
     // not close the sender to reuse the connection later
   }
@@ -126,10 +127,10 @@ export default class ServiceBusBuffer {
     queue: string,
     messages: Record<string, string | number | Date>[],
   ) {
-    const sender = this.senderCache[queue] ?? sbClient.createQueueClient(queue).createSender();
-    this.senderCache[queue] = sender;
+    const sender = this.sendersCache[queue] ?? sbClient.createSender(queue);
+    this.sendersCache[queue] = sender;
     for (const message of messages) {
-      await sender.send({ body: message });
+      await sender.sendMessages({ body: message });
     }
     // not close the sender to reuse the connection later
   }

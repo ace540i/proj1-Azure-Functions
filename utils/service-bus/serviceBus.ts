@@ -1,50 +1,24 @@
-import { ReceiveMode, ServiceBusClient } from '@azure/service-bus';
-import { GroupedResultData, ResultDataDTO } from '../../types';
+import { Context } from '@azure/functions';
+import { ServiceBusClient, ServiceBusReceivedMessage } from '@azure/service-bus';
 
-export const sendToServiceBusTopic = async (
-  topic: string,
-  body: Record<string, any> | Record<string, any>[],
-): Promise<void> => {
-  const sbClient = ServiceBusClient.createFromConnectionString(process.env['AzureWebJobsServiceBus']);
-  const topicClient = sbClient.createTopicClient(topic);
-  const sender = topicClient.createSender();
+export interface MessageRetryHandler {
+  tryRetry(message: ServiceBusReceivedMessage): Promise<void>;
+}
 
-  try {
-    await sender.send({ body });
+export interface RetryableMessageMetadata {
+  retryCount: number;
+}
 
-    await topicClient.close();
-  } catch (err) {
-    console.error('[SERVICE_BUS] Error occurred: ', err);
-    console.error('---------------- ', { ...err });
-  } finally {
-    await sbClient.close();
-  }
-};
-
-export const sendToServiceBusQueue = async (queue: string, body: Record<string, any>): Promise<void> => {
-  const sbClient = ServiceBusClient.createFromConnectionString(process.env['AzureWebJobsServiceBus']);
-  const queueClient = sbClient.createQueueClient(queue);
-  const sender = queueClient.createSender();
+export const getQueueMessages = async <T = any>(
+  queue: string,
+  context?: Context,
+  maxMessage = 10,
+): Promise<Array<T>> => {
+  const sbClient = new ServiceBusClient(process.env['AzureWebJobsServiceBus']);
+  const data: T[] = [];
 
   try {
-    await sender.send({ body });
-
-    await queueClient.close();
-  } catch (err) {
-    console.error('[SERVICE_BUS] Error occurred: ', err);
-  } finally {
-    await sbClient.close();
-  }
-};
-
-export const getQueueMessages = async <T = any>(queue: string, maxMessage = 10): Promise<Array<T>> => {
-  const sbClient = ServiceBusClient.createFromConnectionString(process.env['AzureWebJobsServiceBus']);
-  const data = [];
-
-  try {
-    const queueClient = sbClient.createQueueClient(queue);
-    const receiver = queueClient.createReceiver(ReceiveMode.receiveAndDelete);
-
+    const receiver = sbClient.createReceiver(queue, { receiveMode: 'peekLock' });
     let isDone = false;
 
     while (!isDone) {
@@ -62,12 +36,8 @@ export const getQueueMessages = async <T = any>(queue: string, maxMessage = 10):
     }
 
     await receiver.close();
-    await queueClient.close();
   } catch (err) {
-    console.error('[SERVICE_BUS] Error occurred: ', err);
-  } finally {
-    await sbClient.close();
+    context?.log.error('[SERVICE_BUS] Error occurred: ', err);
   }
-
   return data;
 };

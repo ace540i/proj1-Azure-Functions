@@ -1,5 +1,5 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { ReceiveMode, ServiceBusClient, ServiceBusMessage } from '@azure/service-bus';
+import { ServiceBusClient, ServiceBusMessage } from '@azure/service-bus';
 import { chunk, compact, filter, flatten } from 'lodash';
 import * as apiClient from '../services/api-client';
 import {
@@ -45,7 +45,6 @@ const INVOCATION_LIMIT = process.env.TIER_CLASSIFICATION_INVOCATION_LIMIT
  */
 const MAX_CLASSIFICATION_PROMISES = 30;
 const MAX_ALERT_PROMISES = 3;
-const MAX_ALERTS_PAYLOAD_LENGTH = 10;
 let serviceBusBuffer: ServiceBusBuffer | null = null; // initialized at each start
 const tierClassificationFunction: AzureFunction = async function (context: Context, myTimer: any): Promise<void> {
   const timeStamp = new Date().toISOString();
@@ -58,20 +57,18 @@ const tierClassificationFunction: AzureFunction = async function (context: Conte
   await tierClassificationCacheManager.loadCacheData(context, Date.now());
   serviceBusBuffer = serviceBusBuffer ?? new ServiceBusBuffer(context);
   try {
-    const sBusClient = ServiceBusClient.createFromConnectionString(process.env.AzureWebJobsServiceBus);
-    const subClient = sBusClient.createSubscriptionClient(
+    const sBusClient = new ServiceBusClient(process.env.AzureWebJobsServiceBus);
+    const receiver = sBusClient.createReceiver(
       process.env.TIER_CLASSIFICATION_TOPIC,
       process.env.TIER_CLASSIFICATION_SUBSCRIPTION,
     );
-
-    const receiver = subClient.createReceiver(ReceiveMode.receiveAndDelete);
     let messages: ServiceBusMessage[];
     let count = 0;
     let alertsToCreate = [];
     do {
       messages = await receiver.receiveMessages(
         BATCH_SIZE < INVOCATION_LIMIT - count ? BATCH_SIZE : INVOCATION_LIMIT - count,
-        15,
+        { maxWaitTimeInMs: 15000 },
       );
       const groupedResultsArr: ResultDataDTO[][] = messages.map((msg) => msg.body);
       // concurently create new alerts and process others maintaining order
