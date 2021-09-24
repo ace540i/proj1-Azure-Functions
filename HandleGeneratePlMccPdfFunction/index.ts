@@ -8,7 +8,7 @@ import * as apiClient from '../services/api-client';
 const generatePlMccPdf: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate PL MCC PDF');
   const queue = process.env.PL_REPORT_MCC_QUEUE;
-  const queueMessages = await getQueueMessages<{ id: number }>(queue);
+  const queueMessages = (await getQueueMessages<{ id: number }>(queue)).map((message) => message.body);
 
   const { pdfIds, doneIds } = await groupProblemIds(context, queueMessages);
 

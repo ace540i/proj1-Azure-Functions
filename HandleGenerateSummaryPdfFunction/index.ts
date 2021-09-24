@@ -1,18 +1,16 @@
 import { AzureFunction, Context } from '@azure/functions';
 import { groupBy } from 'lodash';
-import { ICreateSummaryPdf } from '../types';
 import * as apiClient from '../services/api-client';
+import { ICreateSummaryPdf } from '../types';
 import { getQueueMessages } from '../utils/service-bus/serviceBus';
-import { GroupedSummaryQueueMessages, SummaryQueueMessage } from './types';
+import { GroupedSummaryQueueMessages } from './types';
 
 const HandleGenerateSummaryPdfFunction: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate summary PDF');
 
   try {
-    const queueMessages: SummaryQueueMessage[] = await getQueueMessages<SummaryQueueMessage>(
-      process.env.REPORT_SUMMARY_QUEUE,
-    );
-
+    const queue = process.env.REPORT_SUMMARY_QUEUE;
+    const queueMessages = (await getQueueMessages<{ id: number }>(queue)).map((message) => message.body);
     if (!queueMessages.length) {
       context.log.info('No queue messages for summary PDF creation');
     }

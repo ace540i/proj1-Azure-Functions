@@ -1,11 +1,21 @@
 import { Context } from '@azure/functions';
-import * as functions from './functions';
-import * as facilityUtils from '../../utils/facilities';
 import * as entityUtils from '../../HandleCorrectedResult/utils/entities';
-import { IAlertDTO, IAlertHistoryItemDTO, IFacilityDetails, ResultDataDTO } from '../../types';
 import * as apiClient from '../../services/api-client';
+/*
+ * need to be instancied before  importing tested functions
+ * due to the creation of functions module scoped servicebus buffer instance
+ */
+/* eslint-disable */
+import { getServiceBusBufferMock } from '../../test-data/utils/service-bus';
+const serviceBusBufferInstance = getServiceBusBufferMock();
 import * as callbackTime from '../../TierClassificationFunction/utils/callback-time/compute-callback-time';
-
+import { IAlertDTO, IAlertHistoryItemDTO, IFacilityDetails, ResultDataDTO } from '../../types';
+import * as facilityUtils from '../../utils/facilities';
+import * as functions from './functions';
+/* eslint-enable */
+jest.mock('../../utils/service-bus/ServiceBusBuffer', () => {
+  return jest.fn().mockImplementation(() => serviceBusBufferInstance);
+});
 describe('HandleCanceledTest / utils / functions', () => {
   const context: Context = ({
     log: {

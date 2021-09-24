@@ -1,11 +1,12 @@
 import { Context } from '@azure/functions';
 import { mock } from 'jest-mock-extended';
-import generatePlMccPdf from './index';
 import * as apiClient from '../services/api-client';
-import * as serviceBus from '../utils/service-bus/serviceBus';
-import * as groupProblems from './utils/group-problems';
-import { ICreatePlPdf, ProblemReportEnum, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
 import PlPdfService from '../services/PlPdfService';
+import { getMessages } from '../test-data/utils/service-bus';
+import { ICreatePlPdf, ProblemReportEnum, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
+import * as serviceBus from '../utils/service-bus/serviceBus';
+import generatePlMccPdf from './index';
+import * as groupProblems from './utils/group-problems';
 
 describe('Function: Handle Generate PL MCC PDF', () => {
   const context = mock<Context>();
@@ -25,7 +26,9 @@ describe('Function: Handle Generate PL MCC PDF', () => {
     process.env.PL_REPORT_MCC_QUEUE = 'test';
 
     const spy = {
-      getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([{ id: 123 }, { id: 456 }]),
+      getQueueMessages: jest
+        .spyOn(serviceBus, 'getQueueMessages')
+        .mockResolvedValue(getMessages([{ id: 123 }, { id: 456 }])),
       generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
       groupProblemIds: jest
         .spyOn(groupProblems, 'groupProblemIds')
@@ -49,7 +52,9 @@ describe('Function: Handle Generate PL MCC PDF', () => {
     process.env.PL_REPORT_MCC_QUEUE = 'test';
 
     const spy = {
-      getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([{ id: 123 }, { id: 456 }]),
+      getQueueMessages: jest
+        .spyOn(serviceBus, 'getQueueMessages')
+        .mockResolvedValue(getMessages([{ id: 123 }, { id: 456 }])),
       generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
       groupProblemIds: jest
         .spyOn(groupProblems, 'groupProblemIds')

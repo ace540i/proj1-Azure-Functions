@@ -6,19 +6,21 @@ import { RightFax } from '../types/RightFax';
 import { getQueueMessages } from '../utils/service-bus/serviceBus';
 import ServiceBusBuffer from '../utils/service-bus/ServiceBusBuffer';
 import { GenerateImmediateReportMessage, GroupedImmediateQueueMessages } from './types';
+const QUEUE = process.env.IMMEDIATE_REPORT_QUEUE;
 const serviceBusBuffer: ServiceBusBuffer = new ServiceBusBuffer();
 const HandleGenerateImmediatePdfFunction: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate immediate PDF');
   serviceBusBuffer.context = context;
+  const queueMessages: GenerateImmediateReportMessage[] = (await getQueueMessages(QUEUE)).map(
+    (message) => message.body,
+  );
   try {
-    const queueMessages: GenerateImmediateReportMessage[] = await getQueueMessages(process.env.IMMEDIATE_REPORT_QUEUE);
-
     if (!queueMessages.length) {
       context.log.info('No queue messages for immediate PDF creation');
     }
 
     const messagesByFacility: GroupedImmediateQueueMessages = groupBy(queueMessages, 'hlabNum');
-    const serviceBusBuffer = new ServiceBusBuffer(context);
+    serviceBusBuffer.context = context;
     for (const hlabNum in messagesByFacility) {
       const pdf: ICreateImmediatePdf = {
         hlabNum,

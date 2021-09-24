@@ -8,7 +8,7 @@ import { groupProblemIds } from './utils/group-problems';
 const generatePlTntPdf: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate PL TNT PDF');
   const queue = process.env.PL_REPORT_TNT_QUEUE;
-  const queueMessages = await getQueueMessages<{ id: number }>(queue);
+  const queueMessages = (await getQueueMessages<{ id: number }>(queue)).map((message) => message.body);
 
   const { pdfIds, doneIds } = await groupProblemIds(context, queueMessages);
 

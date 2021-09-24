@@ -1,10 +1,11 @@
 import { Context } from '@azure/functions';
 import { mock } from 'jest-mock-extended';
-import generatePlEcmpdPdf from './index';
 import * as apiClient from '../services/api-client';
+import PlPdfService from '../services/PlPdfService';
+import { getMessages } from '../test-data/utils/service-bus';
 import { ICreatePlPdf, ProblemReportEnum } from '../types';
 import * as serviceBus from '../utils/service-bus/serviceBus';
-import PlPdfService from '../services/PlPdfService';
+import generatePlEcmpdPdf from './index';
 
 describe('Function: Handle Generate PL ECMPD PDF', () => {
   const context = mock<Context>();
@@ -24,7 +25,9 @@ describe('Function: Handle Generate PL ECMPD PDF', () => {
     process.env.PL_REPORT_ECMPD_QUEUE = 'test';
 
     const spy = {
-      getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([{ id: 123 }, { id: 456 }]),
+      getQueueMessages: jest
+        .spyOn(serviceBus, 'getQueueMessages')
+        .mockResolvedValue(getMessages([{ id: 123 }, { id: 456 }])),
       generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
       loggerInfo: jest.spyOn(context.log, 'info'),

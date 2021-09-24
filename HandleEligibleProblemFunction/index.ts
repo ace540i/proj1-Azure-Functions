@@ -9,7 +9,6 @@ import {
 import { createOrUpdateProblem } from './utils/problems';
 import { createPlacProblemEntity } from './utils/mapper-plac-problem';
 import * as apiClient from '../services/api-client';
-import { sendToServiceBusQueue } from '../utils/service-bus/serviceBus';
 import { getProblemTypeData } from './utils/problem-type-data';
 import { hubLocationMapper } from '../utils/mapper/location';
 import ServiceBusBuffer from '../utils/service-bus/ServiceBusBuffer';

@@ -1,5 +1,6 @@
 import { Context } from '@azure/functions';
 import * as apiClient from '../services/api-client';
+import { getMessages } from '../test-data/utils/service-bus';
 import { RightFax } from '../types/RightFax';
 import * as serviceBus from '../utils/service-bus/serviceBus';
 /*
@@ -28,28 +29,28 @@ describe('Function: Handle Generate Immediate PDF', () => {
   } as unknown) as Context;
 
   const spy = {
-    getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([
-      {
-        hlabNum: 'A100200',
-        id: 123,
-      },
-      {
-        hlabNum: 'A100200',
-        id: 456,
-      },
-      {
-        hlabNum: 'A100200',
-        id: 678,
-      },
-      {
-        hlabNum: 'A123111',
-        id: 111,
-      },
-      {
-        hlabNum: 'A123111',
-        id: 112,
-      },
-    ]),
+    getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue(
+      getMessages([
+        { hlabNum: 'A100200', id: 123 },
+
+        {
+          hlabNum: 'A100200',
+          id: 456,
+        },
+        {
+          hlabNum: 'A100200',
+          id: 678,
+        },
+        {
+          hlabNum: 'A123111',
+          id: 111,
+        },
+        {
+          hlabNum: 'A123111',
+          id: 112,
+        },
+      ]),
+    ),
     generateImmediatePdf: jest.spyOn(apiClient, 'generateImmediatePdf').mockResolvedValue([{}] as RightFax[]),
   };
 

@@ -9,7 +9,6 @@ import {
   QueueStatusEnum,
   ResultDataDTO,
 } from '../../types';
-import { sendToServiceBusTopic } from '../../utils/service-bus/serviceBus';
 import { getFacilityInfo, IFacilityInfoResponse } from '../../utils/facilities';
 import { getExistingAlert } from '../../HandleCorrectedResult/utils/entities';
 import {
@@ -20,6 +19,7 @@ import { computeCallbackTime } from '../../TierClassificationFunction/utils/call
 import * as apiClient from '../../services/api-client';
 import { QueueStatusReasonEnum } from '../../types/AlertHistoryEnums';
 import { hasAlertChanged } from '../../HandleCorrectedResult/utils/functions';
+import ServiceBusBuffer from '../../utils/service-bus/ServiceBusBuffer';
 
 export const isCancellationReasonReportable = (reason: string): boolean => {
   const ignoredReasons = [
@@ -37,10 +37,10 @@ export const isCancellationReasonReportable = (reason: string): boolean => {
 
   return !ignoredReasons.includes(reason);
 };
-
+const serviceBusBuffer = new ServiceBusBuffer();
 export const discardResultData = async (reason: string, resultData: ResultDataDTO[]): Promise<void> => {
   const nonEligibleMessage: INonEligibleMessage = { reason, resultData };
-  await sendToServiceBusTopic(process.env.NON_ELIGIBLE_TEST_TOPIC, nonEligibleMessage);
+  await serviceBusBuffer.sendToServiceBusTopic(process.env.NON_ELIGIBLE_TEST_TOPIC, nonEligibleMessage).execute();
 };
 
 export const loadResultData = async (context: Context, resultData: ResultDataDTO[]): Promise<void> => {
