@@ -1,10 +1,11 @@
 {
+  "_comments": "Start the function at 4:00 AM ET",
   "bindings": [
     {
       "name": "myTimer",
       "type": "timerTrigger",
       "direction": "in",
-      "schedule": "0 0 5 * * *"
+      "schedule": "0 0 4 * * *" 
     }
   ],
   "scriptFile": "../dist/GenerateCancellationReport/index.js"
