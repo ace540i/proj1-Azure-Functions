@@ -6,6 +6,7 @@ import * as groupProblems from './utils/group-problems';
 import { ICreatePlPdf, ProblemReportEnum, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
 import * as serviceBus from '../utils/service-bus/serviceBus';
 import PlPdfService from '../services/PlPdfService';
+import { getMessages } from '../test-data/utils/service-bus';
 
 describe('Function: Handle Generate Summary PL PDF', () => {
   const context = mock<Context>();
@@ -25,7 +26,9 @@ describe('Function: Handle Generate Summary PL PDF', () => {
     process.env.PL_REPORT_DDOV_QUEUE = 'test';
 
     const spy = {
-      getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([{ id: 123 }, { id: 456 }]),
+      getQueueMessages: jest
+        .spyOn(serviceBus, 'getQueueMessages')
+        .mockResolvedValue(getMessages([{ id: 123 }, { id: 456 }])),
       groupProblemIds: jest
         .spyOn(groupProblems, 'groupProblemIds')
         .mockResolvedValue({ pdfIds: [123, 456], doneProblems: [] }),
@@ -49,7 +52,9 @@ describe('Function: Handle Generate Summary PL PDF', () => {
     process.env.PL_REPORT_DDOV_QUEUE = 'test';
 
     const spy = {
-      getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([{ id: 123 }, { id: 456 }]),
+      getQueueMessages: jest
+        .spyOn(serviceBus, 'getQueueMessages')
+        .mockResolvedValue(getMessages([{ id: 123 }, { id: 456 }])),
       groupProblemIds: jest.spyOn(groupProblems, 'groupProblemIds').mockResolvedValue({
         pdfIds: [],
         doneProblems: [

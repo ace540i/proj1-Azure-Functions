@@ -6,8 +6,8 @@ import * as apiClient from '../../services/api-client';
  * due to the creation of functions module scoped servicebus buffer instance
  */
 /* eslint-disable */
-import { getServiceBusBufferMocks } from '../../test-data/utils/serviceBus';
-const serviceBusBufferInstance = getServiceBusBufferMocks();
+import { getServiceBusBufferMock } from '../../test-data/utils/service-bus';
+const serviceBusBufferInstance = getServiceBusBufferMock();
 import * as callbackTime from '../../TierClassificationFunction/utils/callback-time/compute-callback-time';
 import { IAlertDTO, IAlertHistoryItemDTO, IFacilityDetails, ResultDataDTO } from '../../types';
 import * as facilityUtils from '../../utils/facilities';

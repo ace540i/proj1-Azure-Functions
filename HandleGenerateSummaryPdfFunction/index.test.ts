@@ -1,7 +1,8 @@
 import { Context } from '@azure/functions';
-import handleGenerateSummaryPdf from './index';
 import * as apiClient from '../services/api-client';
+import { getMessages } from '../test-data/utils/service-bus';
 import * as serviceBus from '../utils/service-bus/serviceBus';
+import handleGenerateSummaryPdf from './index';
 
 process.env.REPORT_SUMMARY_QUEUE = 'report-summary-queue';
 
@@ -17,28 +18,30 @@ describe('Function: Handle Generate Summary PDF', () => {
     // given
 
     const spy = {
-      getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([
-        {
-          hlabNum: 'A100200',
-          id: 123,
-        },
-        {
-          hlabNum: 'A100200',
-          id: 456,
-        },
-        {
-          hlabNum: 'A100200',
-          id: 678,
-        },
-        {
-          hlabNum: 'A123111',
-          id: 111,
-        },
-        {
-          hlabNum: 'A123111',
-          id: 112,
-        },
-      ]),
+      getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue(
+        getMessages([
+          {
+            hlabNum: 'A100200',
+            id: 123,
+          },
+          {
+            hlabNum: 'A100200',
+            id: 456,
+          },
+          {
+            hlabNum: 'A100200',
+            id: 678,
+          },
+          {
+            hlabNum: 'A123111',
+            id: 111,
+          },
+          {
+            hlabNum: 'A123111',
+            id: 112,
+          },
+        ]),
+      ),
       generateSummaryPdf: jest.spyOn(apiClient, 'generateSummaryPdf').mockResolvedValue(true),
     };
 

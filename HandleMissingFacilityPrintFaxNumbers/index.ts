@@ -9,8 +9,8 @@ const handleMissingFacilityPrintFaxNumbers: AzureFunction = async function (cont
     context.log.info(
       'ServiceBus queue trigger function for sending email for Facilities with missing print and fax numbers',
     );
-
-    const queueMessages = await getQueueMessages<{ hlabNum: string }>(process.env.FACILITY_MISSING_PRINT_FAX_QUEUE);
+    const queue = process.env.FACILITY_MISSING_PRINT_FAX_QUEUE;
+    const queueMessages = (await getQueueMessages<{ id: number }>(queue)).map((message) => message.body);
 
     // remove any duplicate facility hlab numbers
     const uniqHlabNums = uniq(queueMessages.map((message) => message.hlabNum));

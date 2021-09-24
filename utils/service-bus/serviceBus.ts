@@ -1,24 +1,37 @@
 import { Context } from '@azure/functions';
-import { ServiceBusClient, ServiceBusReceivedMessage } from '@azure/service-bus';
+import { ServiceBusClient, ServiceBusReceivedMessage, ServiceBusSender, ServiceBusReceiver } from '@azure/service-bus';
+import LimitMessageRetryHandler from './LimitMessageRetryHandler';
 
 export interface MessageRetryHandler {
-  tryRetry(message: ServiceBusReceivedMessage): Promise<void>;
+  tryRetry(...message: ServiceBusReceivedMessage[]): Promise<void>;
 }
 
-export interface RetryableMessageMetadata {
-  retryCount: number;
-}
+const sendersCache: { [queueOrTopic: string]: ServiceBusSender } = {};
+const receiversCache: { [queueOrTopic: string]: ServiceBusReceiver } = {};
+
+const getReceiver = (queueOrTopic: string): ServiceBusReceiver => {
+  const sbClient = new ServiceBusClient(process.env['AzureWebJobsServiceBus']);
+  const receiver = receiversCache[queueOrTopic] ?? sbClient.createReceiver(queueOrTopic, { receiveMode: 'peekLock' });
+  receiversCache[queueOrTopic] = receiver;
+  return receiver;
+};
+
+const getSender = (queueOrTopic: string): ServiceBusSender => {
+  const sbClient = new ServiceBusClient(process.env['AzureWebJobsServiceBus']);
+  const sender = sendersCache[queueOrTopic] ?? sbClient.createSender(queueOrTopic);
+  sendersCache[queueOrTopic] = sender;
+  return sender;
+};
 
 export const getQueueMessages = async <T = any>(
   queue: string,
   context?: Context,
   maxMessage = 10,
-): Promise<Array<T>> => {
-  const sbClient = new ServiceBusClient(process.env['AzureWebJobsServiceBus']);
-  const data: T[] = [];
+): Promise<Array<ServiceBusReceivedMessage>> => {
+  const data: ServiceBusReceivedMessage[] = [];
 
   try {
-    const receiver = sbClient.createReceiver(queue, { receiveMode: 'peekLock' });
+    const receiver = getReceiver(queue);
     let isDone = false;
 
     while (!isDone) {
@@ -28,16 +41,20 @@ export const getQueueMessages = async <T = any>(
         isDone = true;
       } else {
         for (const message of messages) {
-          if (message && message.body) {
-            data.push(message.body);
+          if (message) {
+            data.push(message);
           }
         }
       }
     }
-
-    await receiver.close();
   } catch (err) {
     context?.log.error('[SERVICE_BUS] Error occurred: ', err);
   }
   return data;
+};
+
+export const getMessageRetryHandler = (topicOrQueue: string, context?: Context): MessageRetryHandler => {
+  const receiver = getReceiver(topicOrQueue);
+  const sender = getSender(topicOrQueue);
+  return new LimitMessageRetryHandler(receiver, sender, context);
 };

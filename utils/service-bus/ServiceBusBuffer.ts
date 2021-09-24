@@ -113,7 +113,6 @@ export default class ServiceBusBuffer {
     const sender = this.sendersCache[topic] ?? sbClient.createSender(topic);
     this.sendersCache[topic] = sender;
     for (const message of messages) {
-      console.log('SENDER FUCK', JSON.stringify(sender));
       await sender.sendMessages({ body: message });
     }
     // not close the sender to reuse the connection later

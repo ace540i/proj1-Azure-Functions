@@ -1,27 +1,45 @@
-import { ServiceBusReceivedMessage, ServiceBusReceiver, ServiceBusSender, ServiceBusMessage } from '@azure/service-bus';
+import { Context } from '@azure/functions';
+import { ServiceBusMessage, ServiceBusReceivedMessage, ServiceBusReceiver, ServiceBusSender } from '@azure/service-bus';
 import moment from 'moment';
-import { MessageRetryHandler, RetryableMessageMetadata } from './serviceBus';
+import { MessageRetryHandler } from './serviceBus';
 
-export default class LimitMessageRetryHandler<T> implements MessageRetryHandler {
-  constructor(private receiver: ServiceBusReceiver, private sender: ServiceBusSender, private limit = 10) {}
+interface RetryableMessageMetadata {
+  retryCount: number;
+}
+export default class LimitMessageRetryHandler implements MessageRetryHandler {
+  constructor(
+    private receiver: ServiceBusReceiver,
+    private sender: ServiceBusSender,
+    public context?: Context,
+    private limit = 10,
+  ) {}
 
-  async tryRetry(message: ServiceBusReceivedMessage): Promise<void> {
-    const applicationProperties: RetryableMessageMetadata = (message.applicationProperties as unknown) as RetryableMessageMetadata;
-    let retryCount = applicationProperties.retryCount ?? 0;
-    if (retryCount >= this.limit) {
-      await this.receiver.deadLetterMessage(message);
+  async tryRetry(...messages: ServiceBusReceivedMessage[]): Promise<void> {
+    try {
+      for (const message of messages) {
+        const applicationProperties: RetryableMessageMetadata = (message.applicationProperties as unknown) as RetryableMessageMetadata;
+        let retryCount = applicationProperties?.retryCount ?? 0;
+
+        if (retryCount >= this.limit) {
+          await this.receiver.deadLetterMessage(message);
+        }
+        ++retryCount;
+        const exponentialBackoffMinutes = retryCount * 2;
+        const newMessage: ServiceBusMessage = {
+          body: message.body,
+          applicationProperties: {
+            retryCount,
+          },
+        };
+        await this.receiver.completeMessage(message);
+        await this.sender.scheduleMessages(
+          newMessage,
+          moment(message.enqueuedTimeUtc).add(exponentialBackoffMinutes, 'm').toDate(),
+        );
+      }
+    } catch (error) {
+      this.context?.log.error('error retrying message:', error);
+      throw error;
     }
-    ++retryCount;
-    const exponentialBackoffMinutes = retryCount ? retryCount * 5 : 5;
-    const newMessage: ServiceBusMessage = {
-      body: message.body,
-      applicationProperties: {
-        retryCount,
-      },
-    };
-    await this.sender.scheduleMessages(
-      newMessage,
-      moment(message.enqueuedTimeUtc).add(exponentialBackoffMinutes, 'm').toDate(),
-    );
   }
 }

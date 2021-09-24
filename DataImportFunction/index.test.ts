@@ -9,8 +9,8 @@ import * as parseResults from './utils/parse-results';
  * due to the creation of functions module scoped servicebus buffer instance
  */
 /* eslint-disable */
-import { getServiceBusBufferMocks } from '../test-data/utils/serviceBus';
-const serviceBusBufferInstance = getServiceBusBufferMocks();
+import { getServiceBusBufferMock } from '../test-data/utils/service-bus';
+const serviceBusBufferInstance = getServiceBusBufferMock();
 import dataImporter from './index';
 /* eslint-enable */
 jest.mock('../utils/service-bus/ServiceBusBuffer', () => {

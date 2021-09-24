@@ -11,7 +11,7 @@ jest.mock('@azure/service-bus', () => ({
   ServiceBusClient: jest.fn().mockImplementation(() => serviceBusClientInstance),
 }));
 
-describe.only('ServiceBusBuffer', () => {
+describe('ServiceBusBuffer', () => {
   let serviceBusBuffer: ServiceBusBuffer;
   beforeEach(() => {
     serviceBusClientInstance.createSender.mockClear();

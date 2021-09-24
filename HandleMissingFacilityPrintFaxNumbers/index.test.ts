@@ -1,5 +1,6 @@
 import { Context } from '@azure/functions';
 import * as api from '../services/api-client';
+import { getMessages } from '../test-data/utils/service-bus';
 import * as serviceBus from '../utils/service-bus/serviceBus';
 import handleMissingFacilityPrintFaxNumbers from './index';
 
@@ -34,7 +35,7 @@ describe('Function: Handle Missing Facility Print Fax Numbers', () => {
     process.env.FACILITY_MISSING_PRINT_FAX_QUEUE = 'test';
     const spyGetQueueMessages = jest
       .spyOn(serviceBus, 'getQueueMessages')
-      .mockResolvedValue([{ hlabNum: '123' }, { hlabNum: '123' }, { hlabNum: '456' }]);
+      .mockResolvedValue(getMessages([{ hlabNum: '123' }, { hlabNum: '123' }, { hlabNum: '456' }]));
     const spyEmailMissingFacilityPrintFaxNumbers = jest
       .spyOn(api, 'emailMissingFacilityPrintFaxNumbers')
       .mockResolvedValue({ status: 'success' });

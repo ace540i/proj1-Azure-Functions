@@ -8,7 +8,7 @@ import { groupProblemIds } from './utils/group-problems';
 const generatePlDdovPdf: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate summary DDOV PDF');
   const queue = process.env.PL_REPORT_DDOV_QUEUE;
-  const queueMessages = await getQueueMessages<{ id: number }>(queue);
+  const queueMessages = (await getQueueMessages<{ id: number }>(queue)).map((message) => message.body);
 
   const { pdfIds, doneProblems } = await groupProblemIds(context, queueMessages);
 

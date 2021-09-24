@@ -8,7 +8,7 @@ import { groupProblemIds } from './utils/group-problems';
 const generatePlNctpPdf: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate PL NCTP PDF');
   const queue = process.env.PL_REPORT_NCTP_QUEUE;
-  const queueMessages = await getQueueMessages<{ id: number }>(queue);
+  const queueMessages = (await getQueueMessages<{ id: number }>(queue)).map((message) => message.body);
 
   const { pdfIds, doneIds } = await groupProblemIds(context, queueMessages);
 
