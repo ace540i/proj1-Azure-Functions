@@ -1,18 +1,23 @@
-import { Context } from '@azure/functions';
+import { Context, AzureFunction } from '@azure/functions';
 import * as apiClient from '../services/api-client';
-import { getMessages } from '../test-data/utils/service-bus';
+import { getMessages, getMessageRetryHandlerMock } from '../test-data/utils/service-bus';
 import * as serviceBus from '../utils/service-bus/serviceBus';
-import handleGenerateSummaryPdf from './index';
-
-process.env.REPORT_SUMMARY_QUEUE = 'report-summary-queue';
 
 describe('Function: Handle Generate Summary PDF', () => {
+  const messageRetryHandlerMock = getMessageRetryHandlerMock();
+  jest.spyOn(serviceBus, 'getMessageRetryHandler').mockReturnValue(messageRetryHandlerMock);
   const context: Context = ({
     log: {
       info: jest.fn(),
       error: jest.fn(),
     },
   } as unknown) as Context;
+  let handleGenerateSummaryPdf: AzureFunction;
+  beforeAll(async () => {
+    process.env.REPORT_SUMMARY_QUEUE = 'report-summary-queue'; // BAD should be handled diferently
+    const { default: defaultExport } = await import('./index');
+    handleGenerateSummaryPdf = defaultExport;
+  });
 
   it('should call api with alerts ID for each facility', async () => {
     // given
@@ -68,5 +73,31 @@ describe('Function: Handle Generate Summary PDF', () => {
       }),
     );
     expect(spy.completeMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it('should retry messages on error', async (done) => {
+    // given
+
+    const queueMessages = getMessages([
+      {
+        hlabNum: 'A100200',
+        id: 123,
+      },
+    ]);
+    const spy = {
+      getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue(queueMessages),
+      generateSummaryPdf: jest.spyOn(apiClient, 'generateSummaryPdf').mockRejectedValue(new Error('test')),
+      tryRetry: messageRetryHandlerMock.tryRetry,
+    };
+
+    // when
+    try {
+      await handleGenerateSummaryPdf(context);
+      done.fail(); // not supposed to happen
+    } catch (error) {
+      // then
+      expect(spy.tryRetry).toHaveBeenCalledWith(...queueMessages);
+      done();
+    }
   });
 });

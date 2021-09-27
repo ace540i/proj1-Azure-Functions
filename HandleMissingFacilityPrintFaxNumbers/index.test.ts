@@ -1,16 +1,24 @@
-import { Context } from '@azure/functions';
+import { AzureFunction, Context } from '@azure/functions';
 import * as api from '../services/api-client';
-import { getMessages } from '../test-data/utils/service-bus';
+import { getMessageRetryHandlerMock, getMessages } from '../test-data/utils/service-bus';
 import * as serviceBus from '../utils/service-bus/serviceBus';
-import handleMissingFacilityPrintFaxNumbers from './index';
 
 describe('Function: Handle Missing Facility Print Fax Numbers', () => {
+  const messageRetryHandlerMock = getMessageRetryHandlerMock();
+  jest.spyOn(serviceBus, 'getMessageRetryHandler').mockReturnValue(messageRetryHandlerMock);
   const context: Context = ({
     log: {
       info: jest.fn(),
       error: jest.fn(),
     },
   } as unknown) as Context;
+
+  let handleMissingFacilityPrintFaxNumbers: AzureFunction;
+  beforeAll(async () => {
+    process.env.REPORT_SUMMARY_QUEUE = 'report-summary-queue'; // BAD should be handled diferently
+    const { default: defaultExport } = await import('./index');
+    handleMissingFacilityPrintFaxNumbers = defaultExport;
+  });
 
   afterEach(() => {
     jest.clearAllMocks();
@@ -51,5 +59,23 @@ describe('Function: Handle Missing Facility Print Fax Numbers', () => {
     expect(spyEmailMissingFacilityPrintFaxNumbers).toHaveBeenCalledTimes(1);
     expect(spyEmailMissingFacilityPrintFaxNumbers).toHaveBeenCalledWith(['123', '456']);
     expect(spyCompleteMessages).toHaveBeenCalledTimes(1);
+  });
+
+  it('should retry queue messages on error', async (done) => {
+    // given
+    process.env.FACILITY_MISSING_PRINT_FAX_QUEUE = 'test';
+    const queueMessages = getMessages([{ hlabNum: '123' }, { hlabNum: '123' }, { hlabNum: '456' }]);
+    jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue(queueMessages);
+    jest.spyOn(api, 'emailMissingFacilityPrintFaxNumbers').mockRejectedValue(new Error('test'));
+
+    // when
+    try {
+      await handleMissingFacilityPrintFaxNumbers(context);
+      done.fail(); //not supposed to happen
+    } catch (error) {
+      // then
+      expect(messageRetryHandlerMock.tryRetry).toHaveBeenCalledWith(...queueMessages);
+      done();
+    }
   });
 });

@@ -72,4 +72,20 @@ describe('Function: Handle Generate PL MPD PDF', () => {
     expect(spy.loggerWarn).toBeCalledTimes(1);
     expect(spy.completeMessage).toHaveBeenCalled();
   });
+
+  it('should retry on error', async () => {
+    const queueMessages = getMessages([{ id: 123 }, { id: 456 }]);
+    const spy = {
+      getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue(queueMessages),
+      groupProblemIds: jest.spyOn(groupProblems, 'groupProblemIds').mockResolvedValue({ pdfIds: [123, 456] }),
+      generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
+      PlPdfService: jest.spyOn(PlPdfService, 'generatePdf').mockRejectedValue(new Error('test')),
+      loggerInfo: jest.spyOn(context.log, 'info'),
+      tryRetry: messageRetryHandlerMock.tryRetry,
+    };
+
+    await generatePlMpdPdf(context);
+
+    expect(spy.tryRetry).toHaveBeenCalledWith(...queueMessages);
+  });
 });

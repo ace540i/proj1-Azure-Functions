@@ -1,18 +1,25 @@
-import { Context } from '@azure/functions';
+import { AzureFunction, Context } from '@azure/functions';
 import { mock } from 'jest-mock-extended';
 import * as apiClient from '../services/api-client';
 import PlPdfService from '../services/PlPdfService';
-import { getMessages } from '../test-data/utils/service-bus';
+import { getMessageRetryHandlerMock, getMessages } from '../test-data/utils/service-bus';
 import { ICreatePlPdf, ProblemReportEnum, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
 import * as serviceBus from '../utils/service-bus/serviceBus';
-import generatePlTntPdf from './index';
 import * as groupProblems from './utils/group-problems';
 
 describe('Function: Handle Generate PL TNT PDF', () => {
+  const messageRetryHandlerMock = getMessageRetryHandlerMock();
+  jest.spyOn(serviceBus, 'getMessageRetryHandler').mockReturnValue(messageRetryHandlerMock);
   const context = mock<Context>();
   context.log.warn = jest.fn();
   context.log.info = jest.fn();
-
+  // describe cant be async so dynamic module import is done in beforeAll
+  let generatePlTntPdf: AzureFunction;
+  beforeAll(async () => {
+    process.env.PL_REPORT_TNT_QUEUE = 'test'; // BAD should be handled diferently
+    const { default: defaultExport } = await import('./index');
+    generatePlTntPdf = defaultExport;
+  });
   afterEach(() => {
     jest.clearAllMocks();
   });
@@ -22,8 +29,6 @@ describe('Function: Handle Generate PL TNT PDF', () => {
       ids: [123, 456],
       type: ProblemReportEnum.TNT,
     };
-
-    process.env.PL_REPORT_TNT_QUEUE = 'test';
 
     const spy = {
       getQueueMessages: jest
@@ -51,8 +56,6 @@ describe('Function: Handle Generate PL TNT PDF', () => {
   });
 
   it('should resolve problems ID and not generate reports', async () => {
-    process.env.PL_REPORT_TNT_QUEUE = 'test';
-
     const spy = {
       getQueueMessages: jest
         .spyOn(serviceBus, 'getQueueMessages')
@@ -84,8 +87,6 @@ describe('Function: Handle Generate PL TNT PDF', () => {
   });
 
   it('should not call api if no problem is in the queue', async () => {
-    process.env.PL_REPORT_TNT_QUEUE = 'test';
-
     const spy = {
       getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([]),
       groupProblemIds: jest.spyOn(groupProblems, 'groupProblemIds').mockResolvedValue({ pdfIds: [], doneIds: [] }),
@@ -105,5 +106,22 @@ describe('Function: Handle Generate PL TNT PDF', () => {
     expect(spy.loggerInfo).toBeCalledTimes(1);
     expect(spy.loggerWarn).toBeCalledTimes(1);
     expect(spy.completeMessage).toHaveBeenCalled();
+  });
+
+  it('should retry messages on error', async () => {
+    const queueMessages = getMessages([{ id: 123 }, { id: 456 }]);
+    const spy = {
+      getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue(queueMessages),
+      groupProblemIds: jest
+        .spyOn(groupProblems, 'groupProblemIds')
+        .mockResolvedValue({ pdfIds: [123, 456], doneIds: [] }),
+      generatePdf: jest.spyOn(PlPdfService, 'generatePdf').mockRejectedValue(new Error('test')),
+      tryRetry: messageRetryHandlerMock.tryRetry,
+    };
+
+    await generatePlTntPdf(context);
+
+    expect(spy.getQueueMessages).toHaveBeenCalled();
+    expect(spy.tryRetry).toHaveBeenCalledWith(...queueMessages);
   });
 });
