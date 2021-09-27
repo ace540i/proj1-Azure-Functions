@@ -1,7 +1,7 @@
 import { AzureFunction, Context } from '@azure/functions';
 import PlPdfService from '../services/PlPdfService';
 import { ProblemReportEnum } from '../types';
-import { getMessageRetryHandler, getQueueMessages } from '../utils/service-bus/serviceBus';
+import { completeMessages, getMessageRetryHandler, getQueueMessages } from '../utils/service-bus/serviceBus';
 const QUEUE = process.env.PL_REPORT_ECMPD_QUEUE;
 const messageRetryHandler = getMessageRetryHandler(QUEUE);
 const generatePlEcmpdPdf: AzureFunction = async function (context: Context): Promise<void> {
@@ -11,6 +11,7 @@ const generatePlEcmpdPdf: AzureFunction = async function (context: Context): Pro
   const ids = queueMessages.map((message) => message.body.id);
   try {
     await PlPdfService.generatePdf(context, ids, queue, ProblemReportEnum.ECMPD);
+    await completeMessages(QUEUE, ...queueMessages);
   } catch (error) {
     messageRetryHandler.tryRetry(...queueMessages);
   }

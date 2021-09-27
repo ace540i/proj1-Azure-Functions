@@ -40,6 +40,7 @@ describe('Function: Handle Generate Summary PL PDF', () => {
       patchProblemStatus: jest.spyOn(apiClient, 'patchProblemStatus').mockResolvedValue([]),
       generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
+      completeMessages: jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue(),
       loggerInfo: jest.spyOn(context.log, 'info'),
     };
 
@@ -51,6 +52,7 @@ describe('Function: Handle Generate Summary PL PDF', () => {
     expect(spy.getQueueMessages).toHaveBeenCalled();
     expect(spy.generatePlPdf).toHaveBeenCalledWith(pdf);
     expect(spy.loggerInfo).toBeCalledTimes(3);
+    expect(spy.completeMessages).toHaveBeenCalled();
   });
 
   it('should resolve problems ID and not generate reports', async () => {
@@ -68,6 +70,7 @@ describe('Function: Handle Generate Summary PL PDF', () => {
       patchProblemStatus: jest.spyOn(apiClient, 'patchProblemStatus').mockResolvedValue([]),
       generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
+      completeMessages: jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue(),
       loggerInfo: jest.spyOn(context.log, 'info'),
     };
 
@@ -90,6 +93,7 @@ describe('Function: Handle Generate Summary PL PDF', () => {
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.DDOV);
     expect(spy.generatePlPdf).toHaveBeenCalledTimes(0);
     expect(spy.loggerInfo).toBeCalledTimes(2);
+    expect(spy.completeMessages).toHaveBeenCalled();
   });
 
   it('should not call api if no problem is in the queue', async () => {
@@ -100,6 +104,7 @@ describe('Function: Handle Generate Summary PL PDF', () => {
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
       loggerInfo: jest.spyOn(context.log, 'info'),
       loggerWarn: jest.spyOn(context.log, 'warn'),
+      completeMessages: jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue(),
     };
 
     await handleGeneratePlDdovPdf(context);
@@ -110,20 +115,19 @@ describe('Function: Handle Generate Summary PL PDF', () => {
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.DDOV);
     expect(spy.loggerInfo).toBeCalledTimes(1);
     expect(spy.loggerWarn).toBeCalledTimes(1);
+    expect(spy.completeMessages).toHaveBeenCalled();
   });
 
   it('should retry the messages on error', async () => {
     const messages = getMessages([{ id: 123 }, { id: 456 }]);
-    const spy = {
-      getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue(messages),
-      groupProblemIds: jest
-        .spyOn(groupProblems, 'groupProblemIds')
-        .mockResolvedValue({ pdfIds: [123], doneProblems: [{ id: 456, newDate: '' }] }),
-      patchProblemStatus: jest.spyOn(apiClient, 'patchProblemStatus').mockRejectedValue(new Error('test')),
-      generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
-      PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
-      loggerInfo: jest.spyOn(context.log, 'info'),
-    };
+    jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue(messages);
+    jest
+      .spyOn(groupProblems, 'groupProblemIds')
+      .mockResolvedValue({ pdfIds: [123], doneProblems: [{ id: 456, newDate: '' }] });
+    jest.spyOn(apiClient, 'patchProblemStatus').mockRejectedValue(new Error('test'));
+    jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true);
+    jest.spyOn(PlPdfService, 'generatePdf');
+    jest.spyOn(context.log, 'info');
     await handleGeneratePlDdovPdf(context);
 
     expect(messageRetryHandlerMock.tryRetry).toHaveBeenCalledWith(...messages);

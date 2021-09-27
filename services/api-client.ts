@@ -28,7 +28,7 @@ import {
   IProblemTypeLookup,
   ProblemStatusEnum,
   ProblemStatusReasonEnum,
-  ProblemTypesEnum
+  ProblemTypesEnum,
 } from '../types';
 import { IApplicationException } from '../types/IApplicationException';
 import { INonEligibleTest } from '../types/INonEligibleTest';
@@ -38,11 +38,15 @@ import { IRightFax, IRightFaxJob, RightFax } from '../types/RightFax';
 const baseUrl = trimEnd(process.env.API_BASE_URL, '/');
 const rightFaxBaseUrl = trimEnd(process.env.RIGHT_FAX_API_BASE_URL, '/');
 
-/* used when performance is needed on a per request basis */
-const httpAgent = new HttpAgent({ keepAlive: true });
-const httpsAgent = new HttpsAgent({ keepAlive: true });
+/* limit the number of http connections created (avoid repeting long process)
+ * creationg a pool of connection (256 per host per client)
+ */
+const httpAgent = new HttpAgent({ keepAlive: true, keepAliveMsecs: 30000 });
+const httpsAgent = new HttpsAgent({ keepAlive: true, keepAliveMsecs: 30000 });
 const httpClient = axios.create({
   baseURL: baseUrl,
+  httpAgent,
+  httpsAgent,
 });
 
 const rightFaxApiClient = axios.create({
@@ -139,8 +143,6 @@ export const getFacilityByHlabNumAndAccountNum = async (
   try {
     const { data } = await httpClient.get<IFacilityDetails>(`/api/v1/facilities/account/${hlabNum}/${hlabAccountNum}`, {
       adapter: cacheAndReuseAdapter,
-      httpAgent,
-      httpsAgent,
     });
     return data;
   } catch (e) {
@@ -250,8 +252,7 @@ export const getUnReportedHCVAlerts = async (): Promise<{ id: number; hlabFacili
   }
 };
 
-export const searchExistingAlert = async (
-  key: string): Promise<IAlertDTO | null> => {
+export const searchExistingAlert = async (key: string): Promise<IAlertDTO | null> => {
   try {
     const { data } = await httpClient.get(`/api/v1/alerts/search/alert`, {
       params: {
@@ -280,14 +281,7 @@ export const updateAlert = async (id: number, alert: ICreateAlertDTO): Promise<I
 
 export const createOrReplaceAlerts = async (alerts: ICreateAlertDTO[]): Promise<IAlertDTO[]> => {
   try {
-    const { data } = await httpClient.patch(
-      `/api/v1/alerts`,
-      { alerts },
-      {
-        httpAgent,
-        httpsAgent,
-      },
-    );
+    const { data } = await httpClient.patch(`/api/v1/alerts`, { alerts });
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
@@ -311,11 +305,7 @@ export const createOrReplaceTestResults = async (
   testResults: IACTestResult[],
 ): Promise<IACTestResult[]> => {
   try {
-    const { data } = await httpClient.patch(
-      `/api/v1/test-results/`,
-      { alertId, testResults },
-      { httpAgent, httpsAgent },
-    );
+    const { data } = await httpClient.patch(`/api/v1/test-results/`, { alertId, testResults });
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
@@ -535,7 +525,7 @@ export const updateNonEligibleProblem = async (
   }
 };
 
-export const generateImmediatePdf = async (pdf: ICreateImmediatePdf): Promise<RightFax[]> => {
+export const generateImmediatePdf = async (pdf: ICreateImmediatePdf): Promise<RightFax[] | null> => {
   try {
     const { data } = await httpClient.post(`/api/v1/alerts/pdf/immediate`, pdf);
     return data;

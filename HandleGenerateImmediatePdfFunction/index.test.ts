@@ -1,6 +1,6 @@
-import { Context, AzureFunction } from '@azure/functions';
+import { AzureFunction, Context } from '@azure/functions';
 import * as apiClient from '../services/api-client';
-import { getMessages, getServiceBusBufferMock, getMessageRetryHandlerMock } from '../test-data/utils/service-bus';
+import { getMessageRetryHandlerMock, getMessages, getServiceBusBufferMock } from '../test-data/utils/service-bus';
 import { RightFax } from '../types/RightFax';
 import * as serviceBus from '../utils/service-bus/serviceBus';
 /*
@@ -56,6 +56,7 @@ describe('Function: Handle Generate Immediate PDF', () => {
       ]),
     ),
     messageRetrySpy,
+    completeMessages: jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue(),
     generateImmediatePdf: jest.spyOn(apiClient, 'generateImmediatePdf').mockResolvedValue([{}] as RightFax[]),
   };
 
@@ -88,6 +89,7 @@ describe('Function: Handle Generate Immediate PDF', () => {
         alerts: [111, 112],
       }),
     );
+    expect(spy.completeMessages).toHaveBeenCalled();
   });
 
   it('should send rightfax data to service bus', async () => {
