@@ -20,6 +20,7 @@ describe('Function: Handle Missing Facility Print Fax Numbers', () => {
     // given
     process.env.FACILITY_MISSING_PRINT_FAX_QUEUE = 'test';
     const spyGetQueueMessages = jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([]);
+    const spyCompleteMessages = jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue();
     const spyEmailMissingFacilityPrintFaxNumbers = jest.spyOn(api, 'emailMissingFacilityPrintFaxNumbers');
 
     // when
@@ -28,6 +29,7 @@ describe('Function: Handle Missing Facility Print Fax Numbers', () => {
     // then
     expect(spyGetQueueMessages).toHaveBeenCalledTimes(1);
     expect(spyEmailMissingFacilityPrintFaxNumbers).toHaveBeenCalledTimes(0);
+    expect(spyCompleteMessages).not.toHaveBeenCalled();
   });
 
   it('should call email api with only uniq hlabNumbers from queue message', async () => {
@@ -39,6 +41,7 @@ describe('Function: Handle Missing Facility Print Fax Numbers', () => {
     const spyEmailMissingFacilityPrintFaxNumbers = jest
       .spyOn(api, 'emailMissingFacilityPrintFaxNumbers')
       .mockResolvedValue({ status: 'success' });
+    const spyCompleteMessages = jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue();
 
     // when
     await handleMissingFacilityPrintFaxNumbers(context);
@@ -47,5 +50,6 @@ describe('Function: Handle Missing Facility Print Fax Numbers', () => {
     expect(spyGetQueueMessages).toHaveBeenCalledTimes(1);
     expect(spyEmailMissingFacilityPrintFaxNumbers).toHaveBeenCalledTimes(1);
     expect(spyEmailMissingFacilityPrintFaxNumbers).toHaveBeenCalledWith(['123', '456']);
+    expect(spyCompleteMessages).toHaveBeenCalledTimes(1);
   });
 });

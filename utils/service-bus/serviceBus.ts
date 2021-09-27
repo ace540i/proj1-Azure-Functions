@@ -58,3 +58,13 @@ export const getMessageRetryHandler = (topicOrQueue: string, context?: Context):
   const sender = getSender(topicOrQueue);
   return new LimitMessageRetryHandler(receiver, sender, context);
 };
+
+export const completeMessages = async (
+  topicOrQueue: string,
+  ...messages: ServiceBusReceivedMessage[]
+): Promise<void> => {
+  const receiver = getReceiver(topicOrQueue);
+  for (const message of messages) {
+    await receiver.completeMessage(message);
+  }
+};

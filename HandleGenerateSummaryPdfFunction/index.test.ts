@@ -43,6 +43,7 @@ describe('Function: Handle Generate Summary PDF', () => {
         ]),
       ),
       generateSummaryPdf: jest.spyOn(apiClient, 'generateSummaryPdf').mockResolvedValue(true),
+      completeMessage: jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue(),
     };
 
     // when
@@ -66,5 +67,6 @@ describe('Function: Handle Generate Summary PDF', () => {
         alerts: [111, 112],
       }),
     );
+    expect(spy.completeMessage).toHaveBeenCalledTimes(1);
   });
 });
