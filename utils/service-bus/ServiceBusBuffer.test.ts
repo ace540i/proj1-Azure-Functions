@@ -14,10 +14,11 @@ jest.mock('@azure/service-bus', () => ({
 describe('ServiceBusBuffer', () => {
   let serviceBusBuffer: ServiceBusBuffer;
   beforeEach(() => {
-    serviceBusClientInstance.createSender.mockClear();
-    serviceBusSender.sendMessages.mockClear();
     serviceBusSender.sendMessages.mockImplementation(() => Promise.resolve());
     serviceBusBuffer = new ServiceBusBuffer();
+  });
+  afterEach(() => {
+    jest.clearAllMocks();
   });
   describe('sendToServiceBusTopic()-execute()', () => {
     it('should send the message to the topic', async () => {

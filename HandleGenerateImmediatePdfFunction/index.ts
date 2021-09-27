@@ -1,34 +1,37 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { groupBy } from 'lodash';
+import { ServiceBusReceivedMessage } from '@azure/service-bus';
+import { Dictionary, groupBy } from 'lodash';
 import * as apiClient from '../services/api-client';
 import { ICreateImmediatePdf } from '../types';
 import { RightFax } from '../types/RightFax';
-import { getQueueMessages } from '../utils/service-bus/serviceBus';
+import { getMessageRetryHandler, getQueueMessages, MessageRetryHandler } from '../utils/service-bus/serviceBus';
 import ServiceBusBuffer from '../utils/service-bus/ServiceBusBuffer';
-import { GenerateImmediateReportMessage, GroupedImmediateQueueMessages } from './types';
+import { GenerateImmediateReportMessage } from './types';
 const QUEUE = process.env.IMMEDIATE_REPORT_QUEUE;
 const serviceBusBuffer: ServiceBusBuffer = new ServiceBusBuffer();
+const messageRetryHandler: MessageRetryHandler = getMessageRetryHandler(QUEUE);
+console.log(messageRetryHandler);
 const HandleGenerateImmediatePdfFunction: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate immediate PDF');
   serviceBusBuffer.context = context;
-  const queueMessages: GenerateImmediateReportMessage[] = (await getQueueMessages(QUEUE)).map(
-    (message) => message.body,
-  );
+  messageRetryHandler.context = context;
+  const queueMessages: ServiceBusReceivedMessage[] = await getQueueMessages(QUEUE);
   try {
     if (!queueMessages.length) {
       context.log.info('No queue messages for immediate PDF creation');
     }
 
-    const messagesByFacility: GroupedImmediateQueueMessages = groupBy(queueMessages, 'hlabNum');
+    const messagesByFacility: Dictionary<ServiceBusReceivedMessage[]> = groupBy(queueMessages, 'body.hlabNum');
     serviceBusBuffer.context = context;
     for (const hlabNum in messagesByFacility) {
       const pdf: ICreateImmediatePdf = {
-        hlabNum,
+        hlabNum: hlabNum,
         alerts: [],
       };
       for (const message of messagesByFacility[hlabNum]) {
-        if (!pdf.alerts.includes(message.id)) {
-          pdf.alerts.push(message.id);
+        const body: GenerateImmediateReportMessage = message.body;
+        if (!pdf.alerts.includes(body.id)) {
+          pdf.alerts.push(body.id);
         }
       }
 
@@ -51,6 +54,8 @@ const HandleGenerateImmediatePdfFunction: AzureFunction = async function (contex
     }
     await serviceBusBuffer.execute();
   } catch (e) {
+    // idempotency required in th API
+    await messageRetryHandler.tryRetry(...queueMessages);
     context.log.error('[ERROR] Unable to generate PDF.', e.message);
 
     try {

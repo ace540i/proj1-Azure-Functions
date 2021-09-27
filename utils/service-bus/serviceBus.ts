@@ -4,6 +4,7 @@ import LimitMessageRetryHandler from './LimitMessageRetryHandler';
 
 export interface MessageRetryHandler {
   tryRetry(...message: ServiceBusReceivedMessage[]): Promise<void>;
+  context?: Context;
 }
 
 const sendersCache: { [queueOrTopic: string]: ServiceBusSender } = {};

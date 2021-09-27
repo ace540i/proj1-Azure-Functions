@@ -1,17 +1,26 @@
-import { Context } from '@azure/functions';
+import { AzureFunction, Context } from '@azure/functions';
 import { mock } from 'jest-mock-extended';
 import * as apiClient from '../services/api-client';
 import PlPdfService from '../services/PlPdfService';
-import { getMessages } from '../test-data/utils/service-bus';
+import { getMessageRetryHandlerMock, getMessages } from '../test-data/utils/service-bus';
 import { ICreatePlPdf, ProblemReportEnum } from '../types';
 import * as serviceBus from '../utils/service-bus/serviceBus';
-import generatePlMpdPdf from './index';
 import * as groupProblems from './utils/group-problems';
 
 describe('Function: Handle Generate PL MPD PDF', () => {
+  const messageRetryHandlerMock = getMessageRetryHandlerMock();
+  jest.spyOn(serviceBus, 'getMessageRetryHandler').mockReturnValue(messageRetryHandlerMock);
   const context = mock<Context>();
   context.log.warn = jest.fn();
   context.log.info = jest.fn();
+
+  // describe cant be async so dynamic module import is done in beforeAll
+  let generatePlMpdPdf: AzureFunction;
+  beforeAll(async () => {
+    process.env.PL_REPORT_MPD_QUEUE = 'test'; // BAD should be handled diferently
+    const { default: defaultExport } = await import('./index');
+    generatePlMpdPdf = defaultExport;
+  });
 
   afterEach(() => {
     jest.clearAllMocks();
@@ -22,8 +31,6 @@ describe('Function: Handle Generate PL MPD PDF', () => {
       ids: [123, 456],
       type: ProblemReportEnum.MPD,
     };
-
-    process.env.PL_REPORT_MPD_QUEUE = 'test';
 
     const spy = {
       getQueueMessages: jest
@@ -45,8 +52,6 @@ describe('Function: Handle Generate PL MPD PDF', () => {
   });
 
   it('should not call api if no problem is in the queue', async () => {
-    process.env.PL_REPORT_MPD_QUEUE = 'test';
-
     const spy = {
       getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([]),
       groupProblemIds: jest.spyOn(groupProblems, 'groupProblemIds').mockResolvedValue({ pdfIds: [] }),

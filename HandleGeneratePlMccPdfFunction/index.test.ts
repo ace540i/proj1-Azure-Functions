@@ -1,17 +1,26 @@
-import { Context } from '@azure/functions';
+import { AzureFunction, Context } from '@azure/functions';
 import { mock } from 'jest-mock-extended';
 import * as apiClient from '../services/api-client';
 import PlPdfService from '../services/PlPdfService';
-import { getMessages } from '../test-data/utils/service-bus';
+import { getMessageRetryHandlerMock, getMessages } from '../test-data/utils/service-bus';
 import { ICreatePlPdf, ProblemReportEnum, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
 import * as serviceBus from '../utils/service-bus/serviceBus';
-import generatePlMccPdf from './index';
 import * as groupProblems from './utils/group-problems';
 
 describe('Function: Handle Generate PL MCC PDF', () => {
+  const messageRetryHandlerMock = getMessageRetryHandlerMock();
+  jest.spyOn(serviceBus, 'getMessageRetryHandler').mockReturnValue(messageRetryHandlerMock);
   const context = mock<Context>();
   context.log.warn = jest.fn();
   context.log.info = jest.fn();
+
+  // describe cant be async so dynamic module import is done in beforeAll
+  let generatePlMccPdf: AzureFunction;
+  beforeAll(async () => {
+    process.env.PL_REPORT_MCC_QUEUE = 'test'; // BAD should be handled diferently
+    const { default: defaultExport } = await import('./index');
+    generatePlMccPdf = defaultExport;
+  });
 
   afterEach(() => {
     jest.clearAllMocks();
@@ -22,8 +31,6 @@ describe('Function: Handle Generate PL MCC PDF', () => {
       ids: [123, 456],
       type: ProblemReportEnum.MCC,
     };
-
-    process.env.PL_REPORT_MCC_QUEUE = 'test';
 
     const spy = {
       getQueueMessages: jest
@@ -49,8 +56,6 @@ describe('Function: Handle Generate PL MCC PDF', () => {
   });
 
   it('should resolve problems ID and not generate reports', async () => {
-    process.env.PL_REPORT_MCC_QUEUE = 'test';
-
     const spy = {
       getQueueMessages: jest
         .spyOn(serviceBus, 'getQueueMessages')
@@ -80,8 +85,6 @@ describe('Function: Handle Generate PL MCC PDF', () => {
   });
 
   it('should not call api if no problem is in the queue', async () => {
-    process.env.PL_REPORT_MCC_QUEUE = 'test';
-
     const spy = {
       getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([]),
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
