@@ -3,7 +3,7 @@ import { groupBy } from 'lodash';
 import * as apiClient from '../services/api-client';
 import { ICreateImmediatePdf } from '../types';
 import { RightFax } from '../types/RightFax';
-import { getQueueMessages } from '../utils/service-bus/serviceBus';
+import { completeMessages, getQueueMessages } from '../utils/service-bus/serviceBus';
 import ServiceBusBuffer from '../utils/service-bus/ServiceBusBuffer';
 import { GenerateImmediateReportMessage, GroupedImmediateQueueMessages } from './types';
 const QUEUE = process.env.IMMEDIATE_REPORT_QUEUE;
@@ -11,15 +11,14 @@ const serviceBusBuffer: ServiceBusBuffer = new ServiceBusBuffer();
 const HandleGenerateImmediatePdfFunction: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate immediate PDF');
   serviceBusBuffer.context = context;
-  const queueMessages: GenerateImmediateReportMessage[] = (await getQueueMessages(QUEUE)).map(
-    (message) => message.body,
-  );
+  const queueMessages = await getQueueMessages(QUEUE);
+  const messages: GenerateImmediateReportMessage[] = queueMessages.map((queueMessage) => queueMessage.body);
   try {
     if (!queueMessages.length) {
       context.log.info('No queue messages for immediate PDF creation');
     }
 
-    const messagesByFacility: GroupedImmediateQueueMessages = groupBy(queueMessages, 'hlabNum');
+    const messagesByFacility: GroupedImmediateQueueMessages = groupBy(messages, 'hlabNum');
     serviceBusBuffer.context = context;
     for (const hlabNum in messagesByFacility) {
       const pdf: ICreateImmediatePdf = {
@@ -50,6 +49,7 @@ const HandleGenerateImmediatePdfFunction: AzureFunction = async function (contex
       }
     }
     await serviceBusBuffer.execute();
+    completeMessages(QUEUE, ...queueMessages);
   } catch (e) {
     context.log.error('[ERROR] Unable to generate PDF.', e.message);
 

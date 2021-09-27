@@ -36,6 +36,7 @@ describe('Function: Handle Generate PL MCC PDF', () => {
       patchProblemStatus: jest.spyOn(apiClient, 'patchProblemStatus').mockResolvedValue([]),
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
       loggerInfo: jest.spyOn(context.log, 'info'),
+      completeMessages: jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue(),
     };
 
     await generatePlMccPdf(context);
@@ -46,6 +47,7 @@ describe('Function: Handle Generate PL MCC PDF', () => {
     expect(spy.patchProblemStatus).toHaveBeenCalledTimes(0);
     expect(spy.generatePlPdf).toHaveBeenCalledWith(pdf);
     expect(spy.loggerInfo).toBeCalledTimes(3);
+    expect(spy.completeMessages).toHaveBeenCalled();
   });
 
   it('should resolve problems ID and not generate reports', async () => {
@@ -62,6 +64,7 @@ describe('Function: Handle Generate PL MCC PDF', () => {
       patchProblemStatus: jest.spyOn(apiClient, 'patchProblemStatus').mockResolvedValue([]),
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
       loggerInfo: jest.spyOn(context.log, 'info'),
+      completeMessages: jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue(),
     };
 
     await generatePlMccPdf(context);
@@ -77,6 +80,7 @@ describe('Function: Handle Generate PL MCC PDF', () => {
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.MCC);
     expect(spy.generatePlPdf).toHaveBeenCalledTimes(0);
     expect(spy.loggerInfo).toBeCalledTimes(2);
+    expect(spy.completeMessages).toHaveBeenCalled();
   });
 
   it('should not call api if no problem is in the queue', async () => {
@@ -89,6 +93,7 @@ describe('Function: Handle Generate PL MCC PDF', () => {
       patchProblemStatus: jest.spyOn(apiClient, 'patchProblemStatus').mockResolvedValue([]),
       loggerInfo: jest.spyOn(context.log, 'info'),
       loggerWarn: jest.spyOn(context.log, 'warn'),
+      completeMessages: jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue(),
     };
 
     await generatePlMccPdf(context);
@@ -99,5 +104,6 @@ describe('Function: Handle Generate PL MCC PDF', () => {
     expect(spy.patchProblemStatus).toHaveBeenCalledTimes(0);
     expect(spy.loggerInfo).toBeCalledTimes(1);
     expect(spy.loggerWarn).toBeCalledTimes(1);
+    expect(spy.completeMessages).toHaveBeenCalled();
   });
 });

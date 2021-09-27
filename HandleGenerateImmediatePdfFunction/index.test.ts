@@ -51,6 +51,7 @@ describe('Function: Handle Generate Immediate PDF', () => {
         },
       ]),
     ),
+    completeMessages: jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue(),
     generateImmediatePdf: jest.spyOn(apiClient, 'generateImmediatePdf').mockResolvedValue([{}] as RightFax[]),
   };
 
@@ -80,6 +81,7 @@ describe('Function: Handle Generate Immediate PDF', () => {
         alerts: [111, 112],
       }),
     );
+    expect(spy.completeMessages).toHaveBeenCalled();
   });
 
   it('should send rightfax data to service bus', async () => {

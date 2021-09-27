@@ -36,6 +36,7 @@ describe('Function: Handle Generate PL NO Problem PDF', () => {
       generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
       loggerInfo: jest.spyOn(context.log, 'info'),
+      completeMessage: jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue(),
     };
 
     await generatePlNoPdf(context);
@@ -46,6 +47,7 @@ describe('Function: Handle Generate PL NO Problem PDF', () => {
     expect(spy.getQueueMessages).toHaveBeenCalled();
     expect(spy.generatePlPdf).toHaveBeenCalledWith(pdf);
     expect(spy.loggerInfo).toBeCalledTimes(3);
+    expect(spy.completeMessage).toHaveBeenCalled();
   });
 
   it('should update problems ID to update status and not generate reports', async () => {
@@ -62,6 +64,7 @@ describe('Function: Handle Generate PL NO Problem PDF', () => {
       patchProblemStatus: jest.spyOn(apiClient, 'patchProblemStatus').mockResolvedValue([]),
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
       loggerInfo: jest.spyOn(context.log, 'info'),
+      completeMessage: jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue(),
     };
 
     await generatePlNoPdf(context);
@@ -78,6 +81,7 @@ describe('Function: Handle Generate PL NO Problem PDF', () => {
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.NO);
     expect(spy.generatePlPdf).toHaveBeenCalledTimes(0);
     expect(spy.loggerInfo).toBeCalledTimes(2);
+    expect(spy.completeMessage).toHaveBeenCalled();
   });
 
   it('should not call api if no problem is in the queue', async () => {
@@ -90,6 +94,7 @@ describe('Function: Handle Generate PL NO Problem PDF', () => {
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
       loggerInfo: jest.spyOn(context.log, 'info'),
       loggerWarn: jest.spyOn(context.log, 'warn'),
+      completeMessage: jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue(),
     };
 
     await generatePlNoPdf(context);
@@ -100,5 +105,6 @@ describe('Function: Handle Generate PL NO Problem PDF', () => {
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.NO);
     expect(spy.loggerInfo).toBeCalledTimes(1);
     expect(spy.loggerWarn).toBeCalledTimes(1);
+    expect(spy.completeMessage).toHaveBeenCalled();
   });
 });

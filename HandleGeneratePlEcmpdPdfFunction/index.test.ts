@@ -31,6 +31,7 @@ describe('Function: Handle Generate PL ECMPD PDF', () => {
       generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
       loggerInfo: jest.spyOn(context.log, 'info'),
+      completeMessages: jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue(),
     };
 
     await generatePlEcmpdPdf(context);
@@ -39,6 +40,7 @@ describe('Function: Handle Generate PL ECMPD PDF', () => {
     expect(spy.getQueueMessages).toHaveBeenCalled();
     expect(spy.generatePlPdf).toHaveBeenCalledWith(pdf);
     expect(spy.loggerInfo).toBeCalledTimes(3);
+    expect(spy.completeMessages).toHaveBeenCalled();
   });
 
   it('should not call api if no problem is in the queue', async () => {
@@ -49,6 +51,7 @@ describe('Function: Handle Generate PL ECMPD PDF', () => {
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
       loggerInfo: jest.spyOn(context.log, 'info'),
       loggerWarn: jest.spyOn(context.log, 'warn'),
+      completeMessages: jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue(),
     };
 
     await generatePlEcmpdPdf(context);
@@ -57,5 +60,6 @@ describe('Function: Handle Generate PL ECMPD PDF', () => {
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.ECMPD);
     expect(spy.loggerInfo).toBeCalledTimes(1);
     expect(spy.loggerWarn).toBeCalledTimes(1);
+    expect(spy.completeMessages).toHaveBeenCalled();
   });
 });

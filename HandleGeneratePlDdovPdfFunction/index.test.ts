@@ -35,6 +35,7 @@ describe('Function: Handle Generate Summary PL PDF', () => {
       patchProblemStatus: jest.spyOn(apiClient, 'patchProblemStatus').mockResolvedValue([]),
       generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
+      completeMessages: jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue(),
       loggerInfo: jest.spyOn(context.log, 'info'),
     };
 
@@ -46,6 +47,7 @@ describe('Function: Handle Generate Summary PL PDF', () => {
     expect(spy.getQueueMessages).toHaveBeenCalled();
     expect(spy.generatePlPdf).toHaveBeenCalledWith(pdf);
     expect(spy.loggerInfo).toBeCalledTimes(3);
+    expect(spy.completeMessages).toHaveBeenCalled();
   });
 
   it('should resolve problems ID and not generate reports', async () => {
@@ -65,6 +67,7 @@ describe('Function: Handle Generate Summary PL PDF', () => {
       patchProblemStatus: jest.spyOn(apiClient, 'patchProblemStatus').mockResolvedValue([]),
       generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
+      completeMessages: jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue(),
       loggerInfo: jest.spyOn(context.log, 'info'),
     };
 
@@ -87,6 +90,7 @@ describe('Function: Handle Generate Summary PL PDF', () => {
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.DDOV);
     expect(spy.generatePlPdf).toHaveBeenCalledTimes(0);
     expect(spy.loggerInfo).toBeCalledTimes(2);
+    expect(spy.completeMessages).toHaveBeenCalled();
   });
 
   it('should not call api if no problem is in the queue', async () => {
@@ -99,6 +103,7 @@ describe('Function: Handle Generate Summary PL PDF', () => {
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
       loggerInfo: jest.spyOn(context.log, 'info'),
       loggerWarn: jest.spyOn(context.log, 'warn'),
+      completeMessages: jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue(),
     };
 
     await handleGenerateSummaryPlPdf(context);
@@ -109,5 +114,6 @@ describe('Function: Handle Generate Summary PL PDF', () => {
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.DDOV);
     expect(spy.loggerInfo).toBeCalledTimes(1);
     expect(spy.loggerWarn).toBeCalledTimes(1);
+    expect(spy.completeMessages).toHaveBeenCalled();
   });
 });
