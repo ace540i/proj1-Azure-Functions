@@ -2,13 +2,13 @@ import { AzureFunction, Context } from '@azure/functions';
 import * as apiClient from '../services/api-client';
 import PlPdfService from '../services/PlPdfService';
 import { ProblemReportEnum, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
-import { completeMessages, getQueueMessages, getMessageRetryHandler } from '../utils/service-bus/serviceBus';
+import { getMessageLifecycleHandler } from '../utils/service-bus/serviceBus';
 import { groupProblemIds } from './utils/group-problems';
 const QUEUE = process.env.PL_REPORT_TNT_QUEUE;
-const messageRetryHandler = getMessageRetryHandler(QUEUE);
+const messageLifecycleHandler = getMessageLifecycleHandler(QUEUE);
 const generatePlTntPdf: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate PL TNT PDF');
-  const queueMessages = await getQueueMessages<{ id: number }>(QUEUE);
+  const queueMessages = await messageLifecycleHandler.getMessages();
   const messages = queueMessages.map((message) => message.body);
   try {
     const { pdfIds, doneIds } = await groupProblemIds(context, messages);
@@ -24,9 +24,9 @@ const generatePlTntPdf: AzureFunction = async function (context: Context): Promi
     }
 
     await PlPdfService.generatePdf(context, pdfIds, QUEUE, ProblemReportEnum.TNT);
-    await completeMessages(QUEUE, ...queueMessages);
+    await messageLifecycleHandler.completeMessages();
   } catch (error) {
-    messageRetryHandler.tryRetry(...queueMessages);
+    messageLifecycleHandler.tryRetry();
   }
 };
 

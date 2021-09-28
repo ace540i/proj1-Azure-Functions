@@ -2,14 +2,14 @@ import { AzureFunction, Context } from '@azure/functions';
 import { groupBy } from 'lodash';
 import * as apiClient from '../services/api-client';
 import { ICreateSummaryPdf } from '../types';
-import { completeMessages, getQueueMessages, getMessageRetryHandler } from '../utils/service-bus/serviceBus';
+import { getMessageLifecycleHandler } from '../utils/service-bus/serviceBus';
 import { GroupedSummaryQueueMessages } from './types';
 const QUEUE = process.env.REPORT_SUMMARY_QUEUE;
-const messageRetryHandler = getMessageRetryHandler(QUEUE);
+const messageLifecycleHandler = getMessageLifecycleHandler(QUEUE);
 const HandleGenerateSummaryPdfFunction: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate summary PDF');
 
-  const queueMessages = await getQueueMessages<{ id: number }>(QUEUE);
+  const queueMessages = await messageLifecycleHandler.getMessages();
   try {
     const messages = queueMessages.map((message) => message.body);
     if (!queueMessages.length) {
@@ -37,10 +37,10 @@ const HandleGenerateSummaryPdfFunction: AzureFunction = async function (context:
         context.log.info('No PDF to create');
       }
     }
-    await completeMessages(QUEUE, ...queueMessages);
+    await messageLifecycleHandler.completeMessages();
   } catch (e) {
     context.log.error('[ERROR] Unable to generate PDF.', e.message);
-    messageRetryHandler.tryRetry(...queueMessages);
+    messageLifecycleHandler.tryRetry();
     try {
       await apiClient.logException({
         process: 'HandleGenerateSummaryPdfFunction',

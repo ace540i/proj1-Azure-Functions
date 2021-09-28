@@ -2,14 +2,14 @@ import { AzureFunction, Context } from '@azure/functions';
 import * as apiClient from '../services/api-client';
 import PlPdfService from '../services/PlPdfService';
 import { ProblemReportEnum, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
-import { completeMessages, getMessageRetryHandler, getQueueMessages } from '../utils/service-bus/serviceBus';
+import { getMessageLifecycleHandler } from '../utils/service-bus/serviceBus';
 import { groupProblemIds } from './utils/group-problems';
 const QUEUE = process.env.PL_REPORT_MCC_QUEUE;
-const messageRetryHandler = getMessageRetryHandler(QUEUE);
+const messageLifecycleHandler = getMessageLifecycleHandler(QUEUE);
 const generatePlMccPdf: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate PL MCC PDF');
 
-  const queueMessages = await getQueueMessages<{ id: number }>(QUEUE);
+  const queueMessages = await messageLifecycleHandler.getMessages();
   const messages = queueMessages.map((queueMessage) => queueMessage.body);
   const { pdfIds, doneIds } = await groupProblemIds(context, messages);
   try {
@@ -24,9 +24,9 @@ const generatePlMccPdf: AzureFunction = async function (context: Context): Promi
     }
     await PlPdfService.generatePdf(context, pdfIds, QUEUE, ProblemReportEnum.MCC);
 
-    await completeMessages(QUEUE, ...queueMessages);
+    await messageLifecycleHandler.completeMessages();
   } catch (error) {
-    await messageRetryHandler.tryRetry(...queueMessages);
+    await messageLifecycleHandler.tryRetry();
   }
 };
 

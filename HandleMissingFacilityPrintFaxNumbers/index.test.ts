@@ -1,11 +1,11 @@
 import { AzureFunction, Context } from '@azure/functions';
 import * as api from '../services/api-client';
-import { getMessageRetryHandlerMock, getMessages } from '../test-data/utils/service-bus';
+import { getMessageLifecycleHandlerMock, getMessages } from '../test-data/utils/service-bus';
 import * as serviceBus from '../utils/service-bus/serviceBus';
 
 describe('Function: Handle Missing Facility Print Fax Numbers', () => {
-  const messageRetryHandlerMock = getMessageRetryHandlerMock();
-  jest.spyOn(serviceBus, 'getMessageRetryHandler').mockReturnValue(messageRetryHandlerMock);
+  const messageLifecycleHandlerMock = getMessageLifecycleHandlerMock();
+  jest.spyOn(serviceBus, 'getMessageLifecycleHandler').mockReturnValue(messageLifecycleHandlerMock);
   const context: Context = ({
     log: {
       info: jest.fn(),
@@ -27,8 +27,8 @@ describe('Function: Handle Missing Facility Print Fax Numbers', () => {
   it('should not call email api if no queue message are available', async () => {
     // given
     process.env.FACILITY_MISSING_PRINT_FAX_QUEUE = 'test';
-    const spyGetQueueMessages = jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([]);
-    const spyCompleteMessages = jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue();
+    const spyGetQueueMessages = messageLifecycleHandlerMock.getMessages.mockResolvedValue([]);
+    const spyCompleteMessages = messageLifecycleHandlerMock.completeMessages.mockResolvedValue();
     const spyEmailMissingFacilityPrintFaxNumbers = jest.spyOn(api, 'emailMissingFacilityPrintFaxNumbers');
 
     // when
@@ -43,13 +43,13 @@ describe('Function: Handle Missing Facility Print Fax Numbers', () => {
   it('should call email api with only uniq hlabNumbers from queue message', async () => {
     // given
     process.env.FACILITY_MISSING_PRINT_FAX_QUEUE = 'test';
-    const spyGetQueueMessages = jest
-      .spyOn(serviceBus, 'getQueueMessages')
-      .mockResolvedValue(getMessages([{ hlabNum: '123' }, { hlabNum: '123' }, { hlabNum: '456' }]));
+    const spyGetQueueMessages = messageLifecycleHandlerMock.getMessages.mockResolvedValue(
+      getMessages([{ hlabNum: '123' }, { hlabNum: '123' }, { hlabNum: '456' }]),
+    );
     const spyEmailMissingFacilityPrintFaxNumbers = jest
       .spyOn(api, 'emailMissingFacilityPrintFaxNumbers')
       .mockResolvedValue({ status: 'success' });
-    const spyCompleteMessages = jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue();
+    const spyCompleteMessages = messageLifecycleHandlerMock.completeMessages.mockResolvedValue();
 
     // when
     await handleMissingFacilityPrintFaxNumbers(context);
@@ -65,7 +65,7 @@ describe('Function: Handle Missing Facility Print Fax Numbers', () => {
     // given
     process.env.FACILITY_MISSING_PRINT_FAX_QUEUE = 'test';
     const queueMessages = getMessages([{ hlabNum: '123' }, { hlabNum: '123' }, { hlabNum: '456' }]);
-    jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue(queueMessages);
+    messageLifecycleHandlerMock.getMessages.mockResolvedValue(queueMessages);
     jest.spyOn(api, 'emailMissingFacilityPrintFaxNumbers').mockRejectedValue(new Error('test'));
 
     // when
@@ -74,7 +74,7 @@ describe('Function: Handle Missing Facility Print Fax Numbers', () => {
       done.fail(); //not supposed to happen
     } catch (error) {
       // then
-      expect(messageRetryHandlerMock.tryRetry).toHaveBeenCalledWith(...queueMessages);
+      expect(messageLifecycleHandlerMock.tryRetry).toHaveBeenCalled();
       done();
     }
   });

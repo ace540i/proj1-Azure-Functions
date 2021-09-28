@@ -1,71 +1,45 @@
 import { Context } from '@azure/functions';
 import { ServiceBusClient, ServiceBusReceivedMessage, ServiceBusSender, ServiceBusReceiver } from '@azure/service-bus';
-import LimitMessageRetryHandler from './LimitMessageRetryHandler';
+import LimitedRetryableTopicQueueLifecycleHandler from './LimitedRetryableTopicQueueLifecycleHandler';
 
-export interface MessageRetryHandler {
-  tryRetry(...message: ServiceBusReceivedMessage[]): Promise<void>;
+export interface MessageLifecycleHandler {
+  tryRetry(): Promise<void>;
   context?: Context;
+  getMessages(maxMessage?: number): Promise<ServiceBusReceivedMessage[]>;
+  completeMessages(): Promise<void>;
 }
 
 const sendersCache: { [queueOrTopic: string]: ServiceBusSender } = {};
 const receiversCache: { [queueOrTopic: string]: ServiceBusReceiver } = {};
 
-const getReceiver = (queueOrTopic: string): ServiceBusReceiver => {
+export const getReceiver = (queueOrTopic: string, souscription?: string): ServiceBusReceiver => {
   const sbClient = new ServiceBusClient(process.env['AzureWebJobsServiceBus']);
-  const receiver = receiversCache[queueOrTopic] ?? sbClient.createReceiver(queueOrTopic, { receiveMode: 'peekLock' });
-  receiversCache[queueOrTopic] = receiver;
+  const key = `${queueOrTopic}-${souscription}`;
+  let receiver = receiversCache[key];
+  if (!receiver) {
+    // one call without condition can be done with undefined souscription probably but sound more readable that way
+    if (souscription) {
+      receiver = sbClient.createReceiver(queueOrTopic, souscription, { receiveMode: 'peekLock' });
+    } else {
+      receiver = sbClient.createReceiver(queueOrTopic, { receiveMode: 'peekLock' });
+    }
+  }
+
+  receiversCache[key] = receiver;
   return receiver;
 };
 
-const getSender = (queueOrTopic: string): ServiceBusSender => {
+export const getSender = (queueOrTopic: string): ServiceBusSender => {
   const sbClient = new ServiceBusClient(process.env['AzureWebJobsServiceBus']);
   const sender = sendersCache[queueOrTopic] ?? sbClient.createSender(queueOrTopic);
   sendersCache[queueOrTopic] = sender;
   return sender;
 };
 
-export const getQueueMessages = async <T = any>(
-  queue: string,
-  context?: Context,
-  maxMessage = 10,
-): Promise<Array<ServiceBusReceivedMessage>> => {
-  const data: ServiceBusReceivedMessage[] = [];
-
-  try {
-    const receiver = getReceiver(queue);
-    let isDone = false;
-
-    while (!isDone) {
-      const messages = await receiver.receiveMessages(maxMessage);
-
-      if (messages.length === 0) {
-        isDone = true;
-      } else {
-        for (const message of messages) {
-          if (message) {
-            data.push(message);
-          }
-        }
-      }
-    }
-  } catch (err) {
-    context?.log.error('[SERVICE_BUS] Error occurred: ', err);
-  }
-  return data;
-};
-
-export const getMessageRetryHandler = (topicOrQueue: string, context?: Context): MessageRetryHandler => {
-  const receiver = getReceiver(topicOrQueue);
-  const sender = getSender(topicOrQueue);
-  return new LimitMessageRetryHandler(receiver, sender, context);
-};
-
-export const completeMessages = async (
+export const getMessageLifecycleHandler = (
   topicOrQueue: string,
-  ...messages: ServiceBusReceivedMessage[]
-): Promise<void> => {
-  const receiver = getReceiver(topicOrQueue);
-  for (const message of messages) {
-    await receiver.completeMessage(message);
-  }
+  souscription?: string,
+  context?: Context,
+): MessageLifecycleHandler => {
+  return new LimitedRetryableTopicQueueLifecycleHandler(topicOrQueue, souscription, context, 10);
 };

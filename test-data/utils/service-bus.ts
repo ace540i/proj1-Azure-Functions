@@ -1,6 +1,6 @@
 import { ServiceBusClient, ServiceBusReceivedMessage, ServiceBusReceiver, ServiceBusSender } from '@azure/service-bus';
 import ServiceBusBuffer from '../../utils/service-bus/ServiceBusBuffer';
-import { MessageRetryHandler } from '../../utils/service-bus/serviceBus';
+import { MessageLifecycleHandler } from '../../utils/service-bus/serviceBus';
 
 export const getServiceBusBufferMock = (): jest.Mocked<Partial<ServiceBusBuffer>> => ({
   sendToServiceBusTopic: jest.fn(),
@@ -29,8 +29,10 @@ export const getServiceBusClientMock = (): jest.Mocked<Partial<ServiceBusClient>
   createReceiver: jest.fn(),
 });
 
-export const getMessageRetryHandlerMock = (): jest.Mocked<MessageRetryHandler> => ({
+export const getMessageLifecycleHandlerMock = (): jest.Mocked<MessageLifecycleHandler> => ({
   tryRetry: jest.fn(),
+  completeMessages: jest.fn(),
+  getMessages: jest.fn(),
 });
 
 export const getMessages = (bodies: any[]): ServiceBusReceivedMessage[] =>

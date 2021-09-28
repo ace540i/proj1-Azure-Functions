@@ -2,14 +2,14 @@ import { AzureFunction, Context } from '@azure/functions';
 import { mock } from 'jest-mock-extended';
 import * as apiClient from '../services/api-client';
 import PlPdfService from '../services/PlPdfService';
-import { getMessageRetryHandlerMock, getMessages } from '../test-data/utils/service-bus';
+import { getMessageLifecycleHandlerMock, getMessages } from '../test-data/utils/service-bus';
 import { ICreatePlPdf, ProblemReportEnum } from '../types';
 import * as serviceBus from '../utils/service-bus/serviceBus';
 import * as groupProblems from './utils/group-problems';
 
 describe('Function: Handle Generate PL MPD PDF', () => {
-  const messageRetryHandlerMock = getMessageRetryHandlerMock();
-  jest.spyOn(serviceBus, 'getMessageRetryHandler').mockReturnValue(messageRetryHandlerMock);
+  const messageLifecycleHandlerMock = getMessageLifecycleHandlerMock();
+  jest.spyOn(serviceBus, 'getMessageLifecycleHandler').mockReturnValue(messageLifecycleHandlerMock);
   const context = mock<Context>();
   context.log.warn = jest.fn();
   context.log.info = jest.fn();
@@ -33,14 +33,14 @@ describe('Function: Handle Generate PL MPD PDF', () => {
     };
 
     const spy = {
-      getQueueMessages: jest
-        .spyOn(serviceBus, 'getQueueMessages')
-        .mockResolvedValue(getMessages([{ id: 123 }, { id: 456 }])),
+      getQueueMessages: messageLifecycleHandlerMock.getMessages.mockResolvedValue(
+        getMessages([{ id: 123 }, { id: 456 }]),
+      ),
       groupProblemIds: jest.spyOn(groupProblems, 'groupProblemIds').mockResolvedValue({ pdfIds: [123, 456] }),
       generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
       loggerInfo: jest.spyOn(context.log, 'info'),
-      completeMessage: jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue(),
+      completeMessage: messageLifecycleHandlerMock.completeMessages.mockResolvedValue(),
     };
 
     await generatePlMpdPdf(context);
@@ -55,12 +55,12 @@ describe('Function: Handle Generate PL MPD PDF', () => {
 
   it('should not call api if no problem is in the queue', async () => {
     const spy = {
-      getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([]),
+      getQueueMessages: messageLifecycleHandlerMock.getMessages.mockResolvedValue([]),
       groupProblemIds: jest.spyOn(groupProblems, 'groupProblemIds').mockResolvedValue({ pdfIds: [] }),
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
       loggerInfo: jest.spyOn(context.log, 'info'),
       loggerWarn: jest.spyOn(context.log, 'warn'),
-      completeMessage: jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue(),
+      completeMessage: messageLifecycleHandlerMock.completeMessages.mockResolvedValue(),
     };
 
     await generatePlMpdPdf(context);
@@ -76,16 +76,16 @@ describe('Function: Handle Generate PL MPD PDF', () => {
   it('should retry on error', async () => {
     const queueMessages = getMessages([{ id: 123 }, { id: 456 }]);
     const spy = {
-      getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue(queueMessages),
+      getQueueMessages: messageLifecycleHandlerMock.getMessages.mockResolvedValue(queueMessages),
       groupProblemIds: jest.spyOn(groupProblems, 'groupProblemIds').mockResolvedValue({ pdfIds: [123, 456] }),
       generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf').mockRejectedValue(new Error('test')),
       loggerInfo: jest.spyOn(context.log, 'info'),
-      tryRetry: messageRetryHandlerMock.tryRetry,
+      tryRetry: messageLifecycleHandlerMock.tryRetry,
     };
 
     await generatePlMpdPdf(context);
 
-    expect(spy.tryRetry).toHaveBeenCalledWith(...queueMessages);
+    expect(spy.tryRetry).toHaveBeenCalled();
   });
 });

@@ -3,22 +3,16 @@ import { groupBy } from 'lodash';
 import * as apiClient from '../services/api-client';
 import { ICreateImmediatePdf } from '../types';
 import { RightFax } from '../types/RightFax';
-import {
-  completeMessages,
-  getMessageRetryHandler,
-  getQueueMessages,
-  MessageRetryHandler,
-} from '../utils/service-bus/serviceBus';
+import { getMessageLifecycleHandler, MessageLifecycleHandler } from '../utils/service-bus/serviceBus';
 import ServiceBusBuffer from '../utils/service-bus/ServiceBusBuffer';
 import { GenerateImmediateReportMessage, GroupedImmediateQueueMessages } from './types';
 const QUEUE = process.env.IMMEDIATE_REPORT_QUEUE;
 const serviceBusBuffer: ServiceBusBuffer = new ServiceBusBuffer();
-const messageRetryHandler: MessageRetryHandler = getMessageRetryHandler(QUEUE);
-console.log(messageRetryHandler);
+const messageLifecycleHandler: MessageLifecycleHandler = getMessageLifecycleHandler(QUEUE);
 const HandleGenerateImmediatePdfFunction: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate immediate PDF');
   serviceBusBuffer.context = context;
-  const queueMessages = await getQueueMessages(QUEUE);
+  const queueMessages = await messageLifecycleHandler.getMessages();
   const messages: GenerateImmediateReportMessage[] = queueMessages.map((queueMessage) => queueMessage.body);
   try {
     if (!queueMessages.length) {
@@ -56,10 +50,10 @@ const HandleGenerateImmediatePdfFunction: AzureFunction = async function (contex
       }
     }
     await serviceBusBuffer.execute();
-    completeMessages(QUEUE, ...queueMessages);
+    await messageLifecycleHandler.completeMessages();
   } catch (e) {
     // idempotency required in th API
-    await messageRetryHandler.tryRetry(...queueMessages);
+    await messageLifecycleHandler.tryRetry();
     context.log.error('[ERROR] Unable to generate PDF.', e.message);
 
     try {

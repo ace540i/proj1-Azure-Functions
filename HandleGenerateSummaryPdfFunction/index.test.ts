@@ -1,11 +1,11 @@
 import { Context, AzureFunction } from '@azure/functions';
 import * as apiClient from '../services/api-client';
-import { getMessages, getMessageRetryHandlerMock } from '../test-data/utils/service-bus';
+import { getMessages, getMessageLifecycleHandlerMock } from '../test-data/utils/service-bus';
 import * as serviceBus from '../utils/service-bus/serviceBus';
 
 describe('Function: Handle Generate Summary PDF', () => {
-  const messageRetryHandlerMock = getMessageRetryHandlerMock();
-  jest.spyOn(serviceBus, 'getMessageRetryHandler').mockReturnValue(messageRetryHandlerMock);
+  const messageLifecycleHandlerMock = getMessageLifecycleHandlerMock();
+  jest.spyOn(serviceBus, 'getMessageLifecycleHandler').mockReturnValue(messageLifecycleHandlerMock);
   const context: Context = ({
     log: {
       info: jest.fn(),
@@ -23,7 +23,7 @@ describe('Function: Handle Generate Summary PDF', () => {
     // given
 
     const spy = {
-      getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue(
+      getQueueMessages: messageLifecycleHandlerMock.getMessages.mockResolvedValue(
         getMessages([
           {
             hlabNum: 'A100200',
@@ -48,7 +48,7 @@ describe('Function: Handle Generate Summary PDF', () => {
         ]),
       ),
       generateSummaryPdf: jest.spyOn(apiClient, 'generateSummaryPdf').mockResolvedValue(true),
-      completeMessage: jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue(),
+      completeMessage: messageLifecycleHandlerMock.completeMessages.mockResolvedValue(),
     };
 
     // when
@@ -85,9 +85,9 @@ describe('Function: Handle Generate Summary PDF', () => {
       },
     ]);
     const spy = {
-      getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue(queueMessages),
+      getQueueMessages: messageLifecycleHandlerMock.getMessages.mockResolvedValue(queueMessages),
       generateSummaryPdf: jest.spyOn(apiClient, 'generateSummaryPdf').mockRejectedValue(new Error('test')),
-      tryRetry: messageRetryHandlerMock.tryRetry,
+      tryRetry: messageLifecycleHandlerMock.tryRetry,
     };
 
     // when
@@ -96,7 +96,7 @@ describe('Function: Handle Generate Summary PDF', () => {
       done.fail(); // not supposed to happen
     } catch (error) {
       // then
-      expect(spy.tryRetry).toHaveBeenCalledWith(...queueMessages);
+      expect(spy.tryRetry).toHaveBeenCalled();
       done();
     }
   });

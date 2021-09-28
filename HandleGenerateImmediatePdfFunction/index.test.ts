@@ -1,6 +1,6 @@
 import { AzureFunction, Context } from '@azure/functions';
 import * as apiClient from '../services/api-client';
-import { getMessageRetryHandlerMock, getMessages, getServiceBusBufferMock } from '../test-data/utils/service-bus';
+import { getMessageLifecycleHandlerMock, getMessages, getServiceBusBufferMock } from '../test-data/utils/service-bus';
 import { RightFax } from '../types/RightFax';
 import * as serviceBus from '../utils/service-bus/serviceBus';
 /*
@@ -16,8 +16,8 @@ jest.mock('../utils/service-bus/ServiceBusBuffer', () => {
 process.env.RIGHT_FAX_JOB_REPORT_TOPIC = 'sbt-rightfax-job';
 
 describe('Function: Handle Generate Immediate PDF', () => {
-  const messageRetryHandlerMock = getMessageRetryHandlerMock();
-  const messageRetrySpy = jest.spyOn(serviceBus, 'getMessageRetryHandler').mockReturnValue(messageRetryHandlerMock);
+  const messageLifecycleHandlerMock = getMessageLifecycleHandlerMock();
+  jest.spyOn(serviceBus, 'getMessageLifecycleHandler').mockReturnValue(messageLifecycleHandlerMock);
   // describe cant be async so dynamic module import is done in beforeAll
   let handleGenerateImmediatePdf: AzureFunction;
   beforeAll(async () => {
@@ -33,7 +33,7 @@ describe('Function: Handle Generate Immediate PDF', () => {
   } as unknown) as Context;
 
   const spy = {
-    getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue(
+    getQueueMessages: messageLifecycleHandlerMock.getMessages.mockResolvedValue(
       getMessages([
         { hlabNum: 'A100200', id: 123 },
 
@@ -55,17 +55,12 @@ describe('Function: Handle Generate Immediate PDF', () => {
         },
       ]),
     ),
-    messageRetrySpy,
-    completeMessages: jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue(),
+    completeMessages: messageLifecycleHandlerMock.completeMessages.mockResolvedValue(),
     generateImmediatePdf: jest.spyOn(apiClient, 'generateImmediatePdf').mockResolvedValue([{}] as RightFax[]),
   };
 
-  beforeEach(() => {
-    serviceBusBufferInstance.sendToServiceBusTopic.mockReset();
-    serviceBusBufferInstance.execute.mockReset();
-    spy.generateImmediatePdf.mockClear();
-    spy.getQueueMessages.mockClear();
-    spy.messageRetrySpy.mockReset().mockImplementation();
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   it('should call api method with alert IDs, template and container name', async () => {
@@ -112,7 +107,7 @@ describe('Function: Handle Generate Immediate PDF', () => {
       done.fail(); // should fail in the function
     } catch (error) {
       // then
-      expect(messageRetryHandlerMock.tryRetry).toHaveBeenCalledTimes(1);
+      expect(messageLifecycleHandlerMock.tryRetry).toHaveBeenCalledTimes(1);
       done();
     }
   });

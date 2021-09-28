@@ -2,13 +2,13 @@ import { AzureFunction, Context } from '@azure/functions';
 import * as apiClient from '../services/api-client';
 import PlPdfService from '../services/PlPdfService';
 import { ProblemReportEnum, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
-import { completeMessages, getMessageRetryHandler, getQueueMessages } from '../utils/service-bus/serviceBus';
+import { getMessageLifecycleHandler } from '../utils/service-bus/serviceBus';
 import { groupProblemIds } from './utils/group-problems';
 const QUEUE = process.env.PL_REPORT_DDOV_QUEUE;
-const messageRetryHandler = getMessageRetryHandler(QUEUE);
+const messageLifecycleHandler = getMessageLifecycleHandler(QUEUE);
 const generatePlDdovPdf: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate summary DDOV PDF');
-  const queueMessages = await getQueueMessages<{ id: number }>(QUEUE);
+  const queueMessages = await messageLifecycleHandler.getMessages();
   const messages = queueMessages.map((queueMessage) => queueMessage.body);
   const { pdfIds, doneProblems } = await groupProblemIds(context, messages);
   try {
@@ -25,9 +25,9 @@ const generatePlDdovPdf: AzureFunction = async function (context: Context): Prom
     }
 
     await PlPdfService.generatePdf(context, pdfIds, QUEUE, ProblemReportEnum.DDOV);
-    await completeMessages(QUEUE, ...queueMessages);
+    await messageLifecycleHandler.completeMessages();
   } catch (error) {
-    await messageRetryHandler.tryRetry(...queueMessages);
+    await messageLifecycleHandler.tryRetry();
   }
 };
 
