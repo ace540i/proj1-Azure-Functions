@@ -65,17 +65,15 @@ const tierClassificationFunction: AzureFunction = async function (context: Conte
   try {
     let messages: ServiceBusMessage[];
     let count = 0;
-    let alertsToCreate = [];
     do {
       messages = await messageLifecycleHandler.getMessages(
         BATCH_SIZE < INVOCATION_LIMIT - count ? BATCH_SIZE : INVOCATION_LIMIT - count,
       );
       const groupedResultsArr: ResultDataDTO[][] = messages.map((msg) => msg.body);
       // concurently create new alerts and process others maintaining order
-      await Promise.all([
-        processAlerts(context, alertsToCreate),
-        buildAlertFromMessages(context, groupedResultsArr).then((value) => (alertsToCreate = value)),
-      ]);
+
+      const alertsToCreate = await buildAlertFromMessages(context, groupedResultsArr);
+      await processAlerts(context, alertsToCreate);
       /*
        * save all pending messages in the service bus queues / topics
        * will create one connection by queue / topic
@@ -85,10 +83,6 @@ const tierClassificationFunction: AzureFunction = async function (context: Conte
       count = count + messages?.length;
       context.log.info(`Invocation message count: ${count}`);
     } while (messages?.length > 0 && count < INVOCATION_LIMIT);
-    if (alertsToCreate.length > 0) {
-      // remaining alerts to create
-      await processAlerts(context, alertsToCreate);
-    }
   } catch (e) {
     messageLifecycleHandler.tryRetry();
     context.log.error('Error receiving messages: ', e);
