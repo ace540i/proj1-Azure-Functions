@@ -44,40 +44,40 @@ export default class ResultClassifier {
 
   /**
    * 1. For each result a Value Tier and a Custom Tier is determined.
-
-      Value Tier (based on value and abnormal flags)
-      1 - Based on the values in the Tier spreadsheet, determine the value tier. 
-      2 - If there is no result value in the Tier spreadsheet, then check the Abnormal flag.
-                  AL, AH are considered Value T2
-                  EL, EH are considered Value T3
-
-      Custom Tier
-      Results with Custom Alert comments are considered Custom T2
-      Results with Custom Exception comments are considered Custom T3
-
-      2. The higher of the two tiers (Value and Custom) is the tier of the alert.
-          See exception rules below.
-
-      Exception Rules (refer to US 751)
-      For analyte code 124 (Magnesium), when evaluating for tier:
-          If patient type is AC (1) or ES (2),
-          And if result is classified as a Tier 4, but has a Custom Exception that would normally make it a Tier 3,
-          Then assign Tier 4 instead.
-      For analyte code 102 (Creatinine), when evaluating for tier
-          If patient type is AC (1) or ES (2),
-          And if result is classified as a Tier 4, but has a Custom Exception that would normally make it a Tier 3,
-          Then assign Tier 4 instead.
-      For analyte code 310 (HCVab), when evaluating for tier
-          If patient type is AC (1) or ES (2),
-          And if result is classified as a Tier 4, but has a Custom Exception that would normally make it a Tier 3,
-          Then assign Tier 4 instead.
-   * 
-   * @param resultItem 
-   * @param resultGroup 
-   * @param facilityType 
-   * @param patientType 
-   * @param context 
-   * @param key 
+   *
+   *   Value Tier (based on value and abnormal flags)
+   *   1 - Based on the values in the Tier spreadsheet, determine the value tier.
+   *   2 - If there is no result value in the Tier spreadsheet, then check the Abnormal flag.
+   *               AL, AH are considered Value T2
+   *               EL, EH are considered Value T3
+   *
+   *   Custom Tier
+   *   Results with Custom Alert comments are considered Custom T2
+   *   Results with Custom Exception comments are considered Custom T3
+   *
+   *   2. The higher of the two tiers (Value and Custom) is the tier of the alert.
+   *       See exception rules below.
+   *
+   *   Exception Rules (refer to US 751)
+   *   For analyte code 124 (Magnesium), when evaluating for tier:
+   *       If patient type is AC (1) or ES (2),
+   *       And if result is classified as a Tier 4, but has a Custom Exception that would normally make it a Tier 3,
+   *       Then assign Tier 4 instead.
+   *   For analyte code 102 (Creatinine), when evaluating for tier
+   *       If patient type is AC (1) or ES (2),
+   *       And if result is classified as a Tier 4, but has a Custom Exception that would normally make it a Tier 3,
+   *       Then assign Tier 4 instead.
+   *   For analyte code 310 (HCVab), when evaluating for tier
+   *       If patient type is AC (1) or ES (2),
+   *       And if result is classified as a Tier 4, but has a Custom Exception that would normally make it a Tier 3,
+   *       Then assign Tier 4 instead.
+   *
+   * @param resultItem
+   * @param resultGroup
+   * @param facilityType
+   * @param patientType
+   * @param context
+   * @param key
    */
   async classify(
     resultItem: ResultDataDTO,
