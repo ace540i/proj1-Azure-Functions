@@ -38,11 +38,18 @@ import { IRightFax, IRightFaxJob, RightFax } from '../types/RightFax';
 const baseUrl = trimEnd(process.env.API_BASE_URL, '/');
 const rightFaxBaseUrl = trimEnd(process.env.RIGHT_FAX_API_BASE_URL, '/');
 
-/* limit the number of http connections created (avoid repeting long process)
- * creationg a pool of connection (256 per host per client)
+/*
+ * limit the number of http connections created (avoid repeting long process)
+ * creationg a pool of connection (48 max per host per client)
  */
-const httpAgent = new HttpAgent({ keepAlive: true, keepAliveMsecs: 30000 });
-const httpsAgent = new HttpsAgent({ keepAlive: true, keepAliveMsecs: 30000 });
+const pooledAgentOptions = {
+  keepAlive: true,
+  keepAliveMsecs: 30000,
+  maxSockets: 48,
+  maxFreeSockets: 15,
+};
+const httpAgent = new HttpAgent(pooledAgentOptions);
+const httpsAgent = new HttpsAgent(pooledAgentOptions);
 const httpClient = axios.create({
   baseURL: baseUrl,
   httpAgent,
