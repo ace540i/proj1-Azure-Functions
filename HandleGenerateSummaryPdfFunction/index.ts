@@ -2,7 +2,7 @@ import { AzureFunction, Context } from '@azure/functions';
 import { groupBy } from 'lodash';
 import * as apiClient from '../services/api-client';
 import { ICreateSummaryPdf } from '../types';
-import { completeMessages, getQueueMessages } from '../utils/service-bus/serviceBus';
+import { completeMessages, getLatestQueueMessages } from '../utils/service-bus/serviceBus';
 import { GroupedSummaryQueueMessages } from './types';
 
 const HandleGenerateSummaryPdfFunction: AzureFunction = async function (context: Context): Promise<void> {
@@ -10,7 +10,7 @@ const HandleGenerateSummaryPdfFunction: AzureFunction = async function (context:
 
   try {
     const queue = process.env.REPORT_SUMMARY_QUEUE;
-    const queueMessages = await getQueueMessages<{ id: number }>(queue);
+    const queueMessages = await getLatestQueueMessages<{ id: number }>(queue);
     const messages = queueMessages.map((message) => message.body);
     if (!queueMessages.length) {
       context.log.info('No queue messages for summary PDF creation');

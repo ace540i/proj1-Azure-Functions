@@ -18,7 +18,7 @@ describe('Function: Handle Generate Summary PDF', () => {
     // given
 
     const spy = {
-      getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue(
+      getLatestQueueMessages: jest.spyOn(serviceBus, 'getLatestQueueMessages').mockResolvedValue(
         getMessages([
           {
             hlabNum: 'A100200',
@@ -51,7 +51,7 @@ describe('Function: Handle Generate Summary PDF', () => {
 
     // then
 
-    expect(spy.getQueueMessages).toHaveBeenCalledTimes(1);
+    expect(spy.getLatestQueueMessages).toHaveBeenCalledTimes(1);
     expect(spy.generateSummaryPdf).toHaveBeenCalledTimes(2);
 
     expect(spy.generateSummaryPdf).toHaveBeenCalledWith(

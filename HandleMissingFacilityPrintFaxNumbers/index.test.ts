@@ -19,7 +19,7 @@ describe('Function: Handle Missing Facility Print Fax Numbers', () => {
   it('should not call email api if no queue message are available', async () => {
     // given
     process.env.FACILITY_MISSING_PRINT_FAX_QUEUE = 'test';
-    const spyGetQueueMessages = jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([]);
+    const spygetLatestQueueMessages = jest.spyOn(serviceBus, 'getLatestQueueMessages').mockResolvedValue([]);
     const spyCompleteMessages = jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue();
     const spyEmailMissingFacilityPrintFaxNumbers = jest.spyOn(api, 'emailMissingFacilityPrintFaxNumbers');
 
@@ -27,7 +27,7 @@ describe('Function: Handle Missing Facility Print Fax Numbers', () => {
     await handleMissingFacilityPrintFaxNumbers(context);
 
     // then
-    expect(spyGetQueueMessages).toHaveBeenCalledTimes(1);
+    expect(spygetLatestQueueMessages).toHaveBeenCalledTimes(1);
     expect(spyEmailMissingFacilityPrintFaxNumbers).toHaveBeenCalledTimes(0);
     expect(spyCompleteMessages).not.toHaveBeenCalled();
   });
@@ -35,8 +35,8 @@ describe('Function: Handle Missing Facility Print Fax Numbers', () => {
   it('should call email api with only uniq hlabNumbers from queue message', async () => {
     // given
     process.env.FACILITY_MISSING_PRINT_FAX_QUEUE = 'test';
-    const spyGetQueueMessages = jest
-      .spyOn(serviceBus, 'getQueueMessages')
+    const spygetLatestQueueMessages = jest
+      .spyOn(serviceBus, 'getLatestQueueMessages')
       .mockResolvedValue(getMessages([{ hlabNum: '123' }, { hlabNum: '123' }, { hlabNum: '456' }]));
     const spyEmailMissingFacilityPrintFaxNumbers = jest
       .spyOn(api, 'emailMissingFacilityPrintFaxNumbers')
@@ -47,7 +47,7 @@ describe('Function: Handle Missing Facility Print Fax Numbers', () => {
     await handleMissingFacilityPrintFaxNumbers(context);
 
     // then
-    expect(spyGetQueueMessages).toHaveBeenCalledTimes(1);
+    expect(spygetLatestQueueMessages).toHaveBeenCalledTimes(1);
     expect(spyEmailMissingFacilityPrintFaxNumbers).toHaveBeenCalledTimes(1);
     expect(spyEmailMissingFacilityPrintFaxNumbers).toHaveBeenCalledWith(['123', '456']);
     expect(spyCompleteMessages).toHaveBeenCalledTimes(1);

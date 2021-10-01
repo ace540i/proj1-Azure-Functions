@@ -25,8 +25,8 @@ describe('Function: Handle Generate PL ECMPD PDF', () => {
     process.env.PL_REPORT_ECMPD_QUEUE = 'test';
 
     const spy = {
-      getQueueMessages: jest
-        .spyOn(serviceBus, 'getQueueMessages')
+      getLatestQueueMessages: jest
+        .spyOn(serviceBus, 'getLatestQueueMessages')
         .mockResolvedValue(getMessages([{ id: 123 }, { id: 456 }])),
       generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
@@ -37,7 +37,7 @@ describe('Function: Handle Generate PL ECMPD PDF', () => {
     await generatePlEcmpdPdf(context);
 
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [123, 456], 'test', ProblemReportEnum.ECMPD);
-    expect(spy.getQueueMessages).toHaveBeenCalled();
+    expect(spy.getLatestQueueMessages).toHaveBeenCalled();
     expect(spy.generatePlPdf).toHaveBeenCalledWith(pdf);
     expect(spy.loggerInfo).toBeCalledTimes(3);
     expect(spy.completeMessages).toHaveBeenCalled();
@@ -47,7 +47,7 @@ describe('Function: Handle Generate PL ECMPD PDF', () => {
     process.env.PL_REPORT_ECMPD_QUEUE = 'test';
 
     const spy = {
-      getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([]),
+      getLatestQueueMessages: jest.spyOn(serviceBus, 'getLatestQueueMessages').mockResolvedValue([]),
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
       loggerInfo: jest.spyOn(context.log, 'info'),
       loggerWarn: jest.spyOn(context.log, 'warn'),
@@ -56,7 +56,7 @@ describe('Function: Handle Generate PL ECMPD PDF', () => {
 
     await generatePlEcmpdPdf(context);
 
-    expect(spy.getQueueMessages).toHaveBeenCalled();
+    expect(spy.getLatestQueueMessages).toHaveBeenCalled();
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.ECMPD);
     expect(spy.loggerInfo).toBeCalledTimes(1);
     expect(spy.loggerWarn).toBeCalledTimes(1);

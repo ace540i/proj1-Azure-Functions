@@ -29,7 +29,7 @@ describe('Function: Handle Generate Immediate PDF', () => {
   } as unknown) as Context;
 
   const spy = {
-    getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue(
+    getLatestQueueMessages: jest.spyOn(serviceBus, 'getLatestQueueMessages').mockResolvedValue(
       getMessages([
         { hlabNum: 'A100200', id: 123 },
 
@@ -65,7 +65,7 @@ describe('Function: Handle Generate Immediate PDF', () => {
     await handleGenerateImmediatePdf(context);
 
     // then
-    expect(spy.getQueueMessages).toHaveBeenCalledTimes(1);
+    expect(spy.getLatestQueueMessages).toHaveBeenCalledTimes(1);
     expect(spy.generateImmediatePdf).toHaveBeenCalledTimes(2);
 
     expect(spy.generateImmediatePdf).toHaveBeenCalledWith(
