@@ -2,13 +2,13 @@ import { AzureFunction, Context } from '@azure/functions';
 import * as apiClient from '../services/api-client';
 import PlPdfService from '../services/PlPdfService';
 import { ProblemReportEnum, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
-import { completeMessages, getQueueMessages } from '../utils/service-bus/serviceBus';
+import { completeMessages, getLatestQueueMessages } from '../utils/service-bus/serviceBus';
 import { groupProblemIds } from './utils/group-problems';
 
 const generatePlMccPdf: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate PL MCC PDF');
   const queue = process.env.PL_REPORT_MCC_QUEUE;
-  const queueMessages = await getQueueMessages<{ id: number }>(queue);
+  const queueMessages = await getLatestQueueMessages<{ id: number }>(queue);
   const messages = queueMessages.map((queueMessage) => queueMessage.body);
   const { pdfIds, doneIds } = await groupProblemIds(context, messages);
 

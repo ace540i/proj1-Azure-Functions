@@ -23,9 +23,10 @@ const getSender = (queueOrTopic: string): ServiceBusSender => {
   return sender;
 };
 
-export const getQueueMessages = async <T = any>(
+export const getLatestQueueMessages = async <T = any>(
   queue: string,
   context?: Context,
+  maxEnqueuedTimeUtc = new Date(),
   maxMessage = 10,
 ): Promise<Array<ServiceBusReceivedMessage>> => {
   const data: ServiceBusReceivedMessage[] = [];
@@ -34,19 +35,22 @@ export const getQueueMessages = async <T = any>(
     const receiver = getReceiver(queue);
     let isDone = false;
 
-    while (!isDone) {
+    do {
       const messages = await receiver.receiveMessages(maxMessage);
-
-      if (messages.length === 0) {
-        isDone = true;
-      } else {
-        for (const message of messages) {
-          if (message) {
-            data.push(message);
-          }
+      for (const message of messages) {
+        if (message) {
+          data.push(message);
         }
       }
-    }
+      const mostRecentMessageTime = messages[messages.length - 1]?.enqueuedTimeUtc;
+      /*
+       * some messages in the received batch can exceed the date,
+       * just want to avoid infinite loading
+       */
+      if (messages.length === 0 || (mostRecentMessageTime && mostRecentMessageTime > maxEnqueuedTimeUtc)) {
+        isDone = true;
+      }
+    } while (!isDone);
   } catch (err) {
     context?.log.error('[SERVICE_BUS] Error occurred: ', err);
   }

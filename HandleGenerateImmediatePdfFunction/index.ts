@@ -3,7 +3,7 @@ import { groupBy } from 'lodash';
 import * as apiClient from '../services/api-client';
 import { ICreateImmediatePdf } from '../types';
 import { RightFax } from '../types/RightFax';
-import { completeMessages, getQueueMessages } from '../utils/service-bus/serviceBus';
+import { completeMessages, getLatestQueueMessages } from '../utils/service-bus/serviceBus';
 import ServiceBusBuffer from '../utils/service-bus/ServiceBusBuffer';
 import { GenerateImmediateReportMessage, GroupedImmediateQueueMessages } from './types';
 const QUEUE = process.env.IMMEDIATE_REPORT_QUEUE;
@@ -11,7 +11,7 @@ const serviceBusBuffer: ServiceBusBuffer = new ServiceBusBuffer();
 const HandleGenerateImmediatePdfFunction: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate immediate PDF');
   serviceBusBuffer.context = context;
-  const queueMessages = await getQueueMessages(QUEUE);
+  const queueMessages = await getLatestQueueMessages(QUEUE);
   const messages: GenerateImmediateReportMessage[] = queueMessages.map((queueMessage) => queueMessage.body);
   try {
     if (!queueMessages.length) {

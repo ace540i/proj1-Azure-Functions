@@ -2,7 +2,7 @@ import { AzureFunction, Context } from '@azure/functions';
 import { uniq } from 'lodash';
 import * as apiClient from '../services/api-client';
 import { emailMissingFacilityPrintFaxNumbers } from '../services/api-client';
-import { completeMessages, getQueueMessages } from '../utils/service-bus/serviceBus';
+import { completeMessages, getLatestQueueMessages } from '../utils/service-bus/serviceBus';
 
 const handleMissingFacilityPrintFaxNumbers: AzureFunction = async function (context: Context): Promise<void> {
   try {
@@ -10,7 +10,7 @@ const handleMissingFacilityPrintFaxNumbers: AzureFunction = async function (cont
       'ServiceBus queue trigger function for sending email for Facilities with missing print and fax numbers',
     );
     const queue = process.env.FACILITY_MISSING_PRINT_FAX_QUEUE;
-    const queueMessages = await getQueueMessages<{ id: number }>(queue);
+    const queueMessages = await getLatestQueueMessages<{ id: number }>(queue);
     const messages = queueMessages.map((queueMessage) => queueMessage.body);
     // remove any duplicate facility hlab numbers
     const uniqHlabNums = uniq(messages.map((message) => message.hlabNum));

@@ -26,8 +26,8 @@ describe('Function: Handle Generate PL MPD PDF', () => {
     process.env.PL_REPORT_MPD_QUEUE = 'test';
 
     const spy = {
-      getQueueMessages: jest
-        .spyOn(serviceBus, 'getQueueMessages')
+      getLatestQueueMessages: jest
+        .spyOn(serviceBus, 'getLatestQueueMessages')
         .mockResolvedValue(getMessages([{ id: 123 }, { id: 456 }])),
       groupProblemIds: jest.spyOn(groupProblems, 'groupProblemIds').mockResolvedValue({ pdfIds: [123, 456] }),
       generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
@@ -40,7 +40,7 @@ describe('Function: Handle Generate PL MPD PDF', () => {
 
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [123, 456], 'test', ProblemReportEnum.MPD);
     expect(spy.groupProblemIds).toHaveBeenCalledWith([{ id: 123 }, { id: 456 }]);
-    expect(spy.getQueueMessages).toHaveBeenCalled();
+    expect(spy.getLatestQueueMessages).toHaveBeenCalled();
     expect(spy.generatePlPdf).toHaveBeenCalledWith(pdf);
     expect(spy.loggerInfo).toBeCalledTimes(3);
     expect(spy.completeMessage).toHaveBeenCalled();
@@ -50,7 +50,7 @@ describe('Function: Handle Generate PL MPD PDF', () => {
     process.env.PL_REPORT_MPD_QUEUE = 'test';
 
     const spy = {
-      getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([]),
+      getLatestQueueMessages: jest.spyOn(serviceBus, 'getLatestQueueMessages').mockResolvedValue([]),
       groupProblemIds: jest.spyOn(groupProblems, 'groupProblemIds').mockResolvedValue({ pdfIds: [] }),
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
       loggerInfo: jest.spyOn(context.log, 'info'),
@@ -60,7 +60,7 @@ describe('Function: Handle Generate PL MPD PDF', () => {
 
     await generatePlMpdPdf(context);
 
-    expect(spy.getQueueMessages).toHaveBeenCalled();
+    expect(spy.getLatestQueueMessages).toHaveBeenCalled();
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.MPD);
     expect(spy.groupProblemIds).toHaveBeenCalledWith([]);
     expect(spy.loggerInfo).toBeCalledTimes(1);

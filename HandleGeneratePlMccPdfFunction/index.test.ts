@@ -26,8 +26,8 @@ describe('Function: Handle Generate PL MCC PDF', () => {
     process.env.PL_REPORT_MCC_QUEUE = 'test';
 
     const spy = {
-      getQueueMessages: jest
-        .spyOn(serviceBus, 'getQueueMessages')
+      getLatestQueueMessages: jest
+        .spyOn(serviceBus, 'getLatestQueueMessages')
         .mockResolvedValue(getMessages([{ id: 123 }, { id: 456 }])),
       generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
       groupProblemIds: jest
@@ -42,7 +42,7 @@ describe('Function: Handle Generate PL MCC PDF', () => {
     await generatePlMccPdf(context);
 
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [123, 456], 'test', ProblemReportEnum.MCC);
-    expect(spy.getQueueMessages).toHaveBeenCalled();
+    expect(spy.getLatestQueueMessages).toHaveBeenCalled();
     expect(spy.groupProblemIds).toHaveBeenCalledWith(context, [{ id: 123 }, { id: 456 }]);
     expect(spy.patchProblemStatus).toHaveBeenCalledTimes(0);
     expect(spy.generatePlPdf).toHaveBeenCalledWith(pdf);
@@ -54,8 +54,8 @@ describe('Function: Handle Generate PL MCC PDF', () => {
     process.env.PL_REPORT_MCC_QUEUE = 'test';
 
     const spy = {
-      getQueueMessages: jest
-        .spyOn(serviceBus, 'getQueueMessages')
+      getLatestQueueMessages: jest
+        .spyOn(serviceBus, 'getLatestQueueMessages')
         .mockResolvedValue(getMessages([{ id: 123 }, { id: 456 }])),
       generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
       groupProblemIds: jest
@@ -69,7 +69,7 @@ describe('Function: Handle Generate PL MCC PDF', () => {
 
     await generatePlMccPdf(context);
 
-    expect(spy.getQueueMessages).toHaveBeenCalled();
+    expect(spy.getLatestQueueMessages).toHaveBeenCalled();
     expect(spy.groupProblemIds).toHaveBeenCalledWith(context, [{ id: 123 }, { id: 456 }]);
     expect(spy.patchProblemStatus).toHaveBeenCalledWith({
       problemIds: [123, 456],
@@ -87,7 +87,7 @@ describe('Function: Handle Generate PL MCC PDF', () => {
     process.env.PL_REPORT_MCC_QUEUE = 'test';
 
     const spy = {
-      getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([]),
+      getLatestQueueMessages: jest.spyOn(serviceBus, 'getLatestQueueMessages').mockResolvedValue([]),
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
       groupProblemIds: jest.spyOn(groupProblems, 'groupProblemIds').mockResolvedValue({ pdfIds: [], doneIds: [] }),
       patchProblemStatus: jest.spyOn(apiClient, 'patchProblemStatus').mockResolvedValue([]),
@@ -98,7 +98,7 @@ describe('Function: Handle Generate PL MCC PDF', () => {
 
     await generatePlMccPdf(context);
 
-    expect(spy.getQueueMessages).toHaveBeenCalled();
+    expect(spy.getLatestQueueMessages).toHaveBeenCalled();
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.MCC);
     expect(spy.groupProblemIds).toHaveBeenCalledWith(context, []);
     expect(spy.patchProblemStatus).toHaveBeenCalledTimes(0);
