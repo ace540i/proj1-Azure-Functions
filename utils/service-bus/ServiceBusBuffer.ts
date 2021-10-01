@@ -1,5 +1,5 @@
 import { Context } from '@azure/functions';
-import { ServiceBusClient, ServiceBusSender } from '@azure/service-bus';
+import { ServiceBusClient, ServiceBusSender, ServiceBusMessageBatch } from '@azure/service-bus';
 
 /**
  * buffer service bus messages until ready to send them all together
@@ -85,12 +85,12 @@ export default class ServiceBusBuffer {
     // topic
     try {
       for (const [topic, records] of this.topicBufferMap.entries()) {
-        await this.sendMessagesToTopic(sbClient, topic, records);
+        await this.sendMessagesToTopicOrQueue(sbClient, topic, records);
       }
 
       // queue
       for (const [queue, records] of this.queueBufferMap.entries()) {
-        await this.sendMessagesToQueue(sbClient, queue, records);
+        await this.sendMessagesToTopicOrQueue(sbClient, queue, records);
       }
     } catch (err) {
       this.context?.log.error('[SERVICE_BUS] Error occurred: ', err);
@@ -105,32 +105,40 @@ export default class ServiceBusBuffer {
   /**
    * send messages to a topic
    */
-  private async sendMessagesToTopic(
+  private async sendMessagesToTopicOrQueue(
     sbClient: ServiceBusClient,
-    topic: string,
+    topicOrQueue: string,
     messages: Record<string, string | number | Date>[],
   ) {
-    const sender = this.sendersCache[topic] ?? sbClient.createSender(topic);
-    this.sendersCache[topic] = sender;
-    for (const message of messages) {
-      await sender.sendMessages({ body: message });
+    const sender = this.sendersCache[topicOrQueue] ?? sbClient.createSender(topicOrQueue);
+    this.sendersCache[topicOrQueue] = sender;
+    const batchMessages = await this.createBatchMessages(sender, messages);
+    for (const batchMessage of batchMessages) {
+      await sender.sendMessages(batchMessage);
     }
     // not close the sender to reuse the connection later
   }
 
   /**
-   * send messages to the queue
+   * create batch messages from message bodies
+   * @param sender the sender to use to create the batch messages
+   * @param messages the messages bodies
    */
-  private async sendMessagesToQueue(
-    sbClient: ServiceBusClient,
-    queue: string,
+  private async createBatchMessages(
+    sender: ServiceBusSender,
     messages: Record<string, string | number | Date>[],
-  ) {
-    const sender = this.sendersCache[queue] ?? sbClient.createSender(queue);
-    this.sendersCache[queue] = sender;
+  ): Promise<ServiceBusMessageBatch[]> {
+    const batchMessages: ServiceBusMessageBatch[] = [];
+    let batchMessage = await sender.createMessageBatch();
     for (const message of messages) {
-      await sender.sendMessages({ body: message });
+      const isAdded = batchMessage.tryAddMessage({ body: message });
+      if (!isAdded) {
+        batchMessages.push(batchMessage);
+        batchMessage = await sender.createMessageBatch();
+        batchMessage.tryAddMessage({ body: message });
+      }
     }
-    // not close the sender to reuse the connection later
+    batchMessages.push(batchMessage);
+    return batchMessages;
   }
 }
