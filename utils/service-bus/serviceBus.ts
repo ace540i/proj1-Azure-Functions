@@ -1,19 +1,52 @@
 import { Context } from '@azure/functions';
 import { ServiceBusClient, ServiceBusReceivedMessage, ServiceBusSender, ServiceBusReceiver } from '@azure/service-bus';
 import LimitMessageRetryHandler from './LimitMessageRetryHandler';
-
+const CONNECTION_PEEK_MESSAGE_LIMIT = 1000;
 export interface MessageRetryHandler {
   tryRetry(...message: ServiceBusReceivedMessage[]): Promise<void>;
 }
 
 const sendersCache: { [queueOrTopic: string]: ServiceBusSender } = {};
-const receiversCache: { [queueOrTopic: string]: ServiceBusReceiver } = {};
+const receiversCache: { [queueOrTopic: string]: ServiceBusReceiver[] } = {};
 
-const getReceiver = (queueOrTopic: string): ServiceBusReceiver => {
-  const sbClient = new ServiceBusClient(process.env['AzureWebJobsServiceBus']);
-  const receiver = receiversCache[queueOrTopic] ?? sbClient.createReceiver(queueOrTopic, { receiveMode: 'peekLock' });
-  receiversCache[queueOrTopic] = receiver;
-  return receiver;
+/**
+ * return the first receiver to be used to receive message between starting from startOffset
+ * offsets starting from 0
+ * As a single receiver can proceed only 1000 unsettled messages at a time, multiple receivers are required
+ * This functions returns the one reauired for receiving the startOffset index element of a message batch
+ * indicating which is the last index he can proceed
+ * @param queueOrTopic
+ * @param endOffset
+ * @param startOffset
+ */
+const getFirstOffsetReceiver = (
+  queueOrTopic: string,
+  startOffset = 0,
+): {
+  receiver: ServiceBusReceiver;
+  lastIndex: number;
+} => {
+  const startOffsetNthReceiver = Math.floor(startOffset / CONNECTION_PEEK_MESSAGE_LIMIT);
+  const receiverIndex = startOffsetNthReceiver;
+  const cachedReceivers = receiversCache[queueOrTopic];
+  // each receiver can maintain a limited number of 2000 unsettled messages
+  if (cachedReceivers && cachedReceivers[receiverIndex]) {
+    return {
+      receiver: cachedReceivers[receiverIndex],
+      lastIndex: (receiverIndex + 1) * CONNECTION_PEEK_MESSAGE_LIMIT - 1,
+    };
+  } else {
+    // overstep the limit creating a new connection(with its own receiver)
+    const updatedCachedReceivers = cachedReceivers ?? [];
+    const sbClient = new ServiceBusClient(process.env['AzureWebJobsServiceBus']);
+    const receiver = sbClient.createReceiver(queueOrTopic, {
+      receiveMode: 'peekLock',
+      maxAutoLockRenewalDurationInMs: 1800000,
+    });
+    updatedCachedReceivers.push(receiver);
+    receiversCache[queueOrTopic] = updatedCachedReceivers;
+    return { receiver, lastIndex: updatedCachedReceivers.length * CONNECTION_PEEK_MESSAGE_LIMIT - 1 };
+  }
 };
 
 const getSender = (queueOrTopic: string): ServiceBusSender => {
@@ -32,11 +65,12 @@ export const getLatestQueueMessages = async <T = any>(
   const data: ServiceBusReceivedMessage[] = [];
 
   try {
-    const receiver = getReceiver(queue);
     let isDone = false;
 
     do {
-      const messages = await receiver.receiveMessages(maxMessage);
+      const { receiver, lastIndex } = getFirstOffsetReceiver(queue, data.length);
+      const batchSize = data.length - 1 + maxMessage <= lastIndex ? maxMessage : lastIndex - (data.length - 1);
+      const messages = await receiver.receiveMessages(batchSize);
       for (const message of messages) {
         if (message) {
           data.push(message);
@@ -58,17 +92,18 @@ export const getLatestQueueMessages = async <T = any>(
 };
 
 export const getMessageRetryHandler = (topicOrQueue: string, context?: Context): MessageRetryHandler => {
-  const receiver = getReceiver(topicOrQueue);
+  const receivers = getFirstOffsetReceiver(topicOrQueue, 0);
   const sender = getSender(topicOrQueue);
-  return new LimitMessageRetryHandler(receiver, sender, context);
+  // unused temporary code
+  return new LimitMessageRetryHandler(receivers[0], sender, context);
 };
 
 export const completeMessages = async (
   topicOrQueue: string,
   ...messages: ServiceBusReceivedMessage[]
 ): Promise<void> => {
-  const receiver = getReceiver(topicOrQueue);
-  for (const message of messages) {
-    await receiver.completeMessage(message);
+  for (let i = 0; i < messages.length; i++) {
+    const { receiver } = getFirstOffsetReceiver(topicOrQueue, i);
+    await receiver.completeMessage(messages[i]);
   }
 };
