@@ -10,7 +10,7 @@ const HandleGenerateSummaryPdfFunction: AzureFunction = async function (context:
 
   try {
     const queue = process.env.REPORT_SUMMARY_QUEUE;
-    const queueMessages = await getLatestQueueMessages<{ id: number }>(queue);
+    const queueMessages = await getLatestQueueMessages<{ id: number }>(queue, context);
     const messages = queueMessages.map((message) => message.body);
     if (!queueMessages.length) {
       context.log.info('No queue messages for summary PDF creation');

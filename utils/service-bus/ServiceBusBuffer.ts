@@ -129,16 +129,18 @@ export default class ServiceBusBuffer {
     messages: Record<string, string | number | Date>[],
   ): Promise<ServiceBusMessageBatch[]> {
     const batchMessages: ServiceBusMessageBatch[] = [];
-    let batchMessage = await sender.createMessageBatch();
-    for (const message of messages) {
-      const isAdded = batchMessage.tryAddMessage({ body: message });
-      if (!isAdded) {
-        batchMessages.push(batchMessage);
-        batchMessage = await sender.createMessageBatch();
-        batchMessage.tryAddMessage({ body: message });
+    if (messages.length > 0) {
+      let batchMessage = await sender.createMessageBatch();
+      for (const message of messages) {
+        const isAdded = batchMessage.tryAddMessage({ body: message });
+        if (!isAdded) {
+          batchMessages.push(batchMessage);
+          batchMessage = await sender.createMessageBatch();
+          batchMessage.tryAddMessage({ body: message });
+        }
       }
+      batchMessages.push(batchMessage);
     }
-    batchMessages.push(batchMessage);
     return batchMessages;
   }
 }

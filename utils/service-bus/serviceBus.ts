@@ -1,7 +1,14 @@
 import { Context } from '@azure/functions';
-import { ServiceBusClient, ServiceBusReceivedMessage, ServiceBusSender, ServiceBusReceiver } from '@azure/service-bus';
+import {
+  delay,
+  ServiceBusClient,
+  ServiceBusReceivedMessage,
+  ServiceBusReceiver,
+  ServiceBusSender,
+} from '@azure/service-bus';
 import LimitMessageRetryHandler from './LimitMessageRetryHandler';
 const CONNECTION_PEEK_MESSAGE_LIMIT = 1000;
+const MESSAGE_COUNT_LIMIT = 15000;
 export interface MessageRetryHandler {
   tryRetry(...message: ServiceBusReceivedMessage[]): Promise<void>;
 }
@@ -29,7 +36,7 @@ const getFirstOffsetReceiver = (
   const startOffsetNthReceiver = Math.floor(startOffset / CONNECTION_PEEK_MESSAGE_LIMIT);
   const receiverIndex = startOffsetNthReceiver;
   const cachedReceivers = receiversCache[queueOrTopic];
-  // each receiver can maintain a limited number of 2000 unsettled messages
+  // each receiver can maintain a limited number of 1000 unsettled messages
   if (cachedReceivers && cachedReceivers[receiverIndex]) {
     return {
       receiver: cachedReceivers[receiverIndex],
@@ -66,7 +73,6 @@ export const getLatestQueueMessages = async <T = any>(
 
   try {
     let isDone = false;
-
     do {
       const { receiver, lastIndex } = getFirstOffsetReceiver(queue, data.length);
       const batchSize = data.length - 1 + maxMessage <= lastIndex ? maxMessage : lastIndex - (data.length - 1);
@@ -76,12 +82,17 @@ export const getLatestQueueMessages = async <T = any>(
           data.push(message);
         }
       }
+      await delay(12);
       const mostRecentMessageTime = messages[messages.length - 1]?.enqueuedTimeUtc;
       /*
        * some messages in the received batch can exceed the date,
        * just want to avoid infinite loading
        */
-      if (messages.length === 0 || (mostRecentMessageTime && mostRecentMessageTime > maxEnqueuedTimeUtc)) {
+      if (
+        messages.length === 0 ||
+        (mostRecentMessageTime && mostRecentMessageTime > maxEnqueuedTimeUtc) ||
+        data.length > MESSAGE_COUNT_LIMIT
+      ) {
         isDone = true;
       }
     } while (!isDone);
@@ -104,6 +115,11 @@ export const completeMessages = async (
 ): Promise<void> => {
   for (let i = 0; i < messages.length; i++) {
     const { receiver } = getFirstOffsetReceiver(topicOrQueue, i);
-    await receiver.completeMessage(messages[i]);
+    try {
+      await receiver.completeMessage(messages[i]);
+      await delay(12);
+    } catch (e) {
+      console.error('error completing messages', e);
+    }
   }
 };
