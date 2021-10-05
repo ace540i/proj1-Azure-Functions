@@ -17,23 +17,22 @@ const sendersCache: { [queueOrTopic: string]: ServiceBusSender } = {};
 const receiversCache: { [queueOrTopic: string]: ServiceBusReceiver[] } = {};
 
 /**
- * return the first receiver to be used to receive message between starting from startOffset
- * offsets starting from 0
+ * return the next receiver to be used to receive nth message from a service bus entity(queueorTopic)
  * As a single receiver can proceed only 1000 unsettled messages at a time, multiple receivers are required
- * This functions returns the one reauired for receiving the startOffset index element of a message batch
+ * This functions returns the one required for receiving the nthMessage index element of a message batch
  * indicating which is the last index he can proceed
  * @param queueOrTopic
- * @param endOffset
- * @param startOffset
+ * @param nthMessageIndex the next nthMessage 0 based index
+ * @returns the next usable receiver
  */
-const getFirstOffsetReceiver = (
+const getNextMessageReceiver = (
   queueOrTopic: string,
-  startOffset = 0,
+  nthMessageIndex = 0,
 ): {
   receiver: ServiceBusReceiver;
   lastIndex: number;
 } => {
-  const startOffsetNthReceiver = Math.floor(startOffset / CONNECTION_PEEK_MESSAGE_LIMIT);
+  const startOffsetNthReceiver = Math.floor(nthMessageIndex / CONNECTION_PEEK_MESSAGE_LIMIT);
   const receiverIndex = startOffsetNthReceiver;
   const cachedReceivers = receiversCache[queueOrTopic];
   // each receiver can maintain a limited number of 1000 unsettled messages
@@ -74,7 +73,7 @@ export const getLatestQueueMessages = async <T = any>(
   try {
     let isDone = false;
     do {
-      const { receiver, lastIndex } = getFirstOffsetReceiver(queue, data.length);
+      const { receiver, lastIndex } = getNextMessageReceiver(queue, data.length);
       const batchSize = data.length - 1 + maxMessage <= lastIndex ? maxMessage : lastIndex - (data.length - 1);
       const messages = await receiver.receiveMessages(batchSize);
       for (const message of messages) {
@@ -82,6 +81,7 @@ export const getLatestQueueMessages = async <T = any>(
           data.push(message);
         }
       }
+      // add a 12ms delay here to limit the service bus throughput under 1000 operations / second
       await delay(12);
       const mostRecentMessageTime = messages[messages.length - 1]?.enqueuedTimeUtc;
       /*
@@ -103,7 +103,7 @@ export const getLatestQueueMessages = async <T = any>(
 };
 
 export const getMessageRetryHandler = (topicOrQueue: string, context?: Context): MessageRetryHandler => {
-  const receivers = getFirstOffsetReceiver(topicOrQueue, 0);
+  const receivers = getNextMessageReceiver(topicOrQueue, 0);
   const sender = getSender(topicOrQueue);
   // unused temporary code
   return new LimitMessageRetryHandler(receivers[0], sender, context);
@@ -114,9 +114,10 @@ export const completeMessages = async (
   ...messages: ServiceBusReceivedMessage[]
 ): Promise<void> => {
   for (let i = 0; i < messages.length; i++) {
-    const { receiver } = getFirstOffsetReceiver(topicOrQueue, i);
+    const { receiver } = getNextMessageReceiver(topicOrQueue, i);
     try {
       await receiver.completeMessage(messages[i]);
+      // add a 12ms delay here to limit the service bus throughput under 1000 operations / second
       await delay(12);
     } catch (e) {
       console.error('error completing messages', e);
