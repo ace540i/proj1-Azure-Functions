@@ -61,6 +61,7 @@ const tierClassificationFunction: AzureFunction = async function (context: Conte
     const receiver = sBusClient.createReceiver(
       process.env.TIER_CLASSIFICATION_TOPIC,
       process.env.TIER_CLASSIFICATION_SUBSCRIPTION,
+      { receiveMode: 'receiveAndDelete' }, // temporary use it until retry is ready
     );
     let messages: ServiceBusMessage[];
     let count = 0;
