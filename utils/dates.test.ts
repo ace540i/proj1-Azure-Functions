@@ -30,7 +30,7 @@ describe('Utils', () => {
       const output = await getImportStartDateTime(HubDataImportParamsEnum.AlertCall);
 
       // then
-      expect(output).toBe('2021-01-12T10:14:13.000Z');
+      expect(output).toBe('2021-01-12T10:15:13.000Z');
     });
 
     it('should return ENV defined start date if property is defined and no valid date found', async () => {

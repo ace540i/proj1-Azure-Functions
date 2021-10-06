@@ -25,45 +25,14 @@ export const pullAndProcessDataFromORDS = async (
       itemCountLimit: DATA_IMPORT_INVOCATION_LIMIT,
       callback: (results, context) => sendToServiceBusCallback(results, context),
       // Query logic implemented below:
-      // RELEASE_DATE_TIME>202104150000 and
-      // ((
-      //   LAST_UPDATE_TIME is NULL and
-      //    CREATION_TIME>=to_date('14-JUN-21 9:47:14 AM','DD-MON-YY hh:mi:ssam')
-      //  ) or
-      //    (NOT LAST_UPDATE_TIME is NULL
-      //    and LAST_UPDATE_TIME>=to_date('14-JUN-21 9:47:14 AM','DD-MON-YY hh:mi:ssam')))
-      // 2021-06-14T04:00:00.000Z
+      // should always check for last_updated_date only.
+      // using Other parameters release_date_time, created_date could result in missing alerts
       queryParams: JSON.stringify({
-        release_date_time: {
-          $gt: {
+        last_updated_date: {
+          $gte: {
             $date: startDate,
           },
         },
-        $or: [
-          {
-            $and: [
-              {
-                last_updated_date: {
-                  $null: null,
-                },
-              },
-              {
-                created_date: {
-                  $gte: {
-                    $date: startDate,
-                  },
-                },
-              },
-            ],
-          },
-          {
-            last_updated_date: {
-              $gte: {
-                $date: startDate,
-              },
-            },
-          },
-        ],
       }),
       importDataType,
     });

@@ -1,11 +1,24 @@
 import { trimEnd } from 'lodash';
 import axios from 'axios';
+import { Agent as HttpsAgent } from 'https';
 import { ICorpPhysicianDTO } from '../types';
 
 const baseUrl = trimEnd(process.env.CORP_BASE_URL, '/');
 
+/*
+ * limit the number of http connections created (avoid repeting long process)
+ * creationg a pool of connection (5 max per host per client)
+ */
+const pooledAgentOptions = {
+  keepAlive: true,
+  keepAliveMsecs: 30000,
+};
+
+const httpsAgent = new HttpsAgent(pooledAgentOptions);
+
 const httpClient = axios.create({
   baseURL: baseUrl,
+  httpsAgent,
 });
 
 httpClient.defaults.headers.common['Content-Type'] = 'application/x-www-form-urlencoded';

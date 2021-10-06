@@ -42,6 +42,43 @@ export default class ResultClassifier {
     return this.reasoningSteps;
   }
 
+  /**
+   * 1. For each result a Value Tier and a Custom Tier is determined.
+   *
+   *   Value Tier (based on value and abnormal flags)
+   *   1 - Based on the values in the Tier spreadsheet, determine the value tier.
+   *   2 - If there is no result value in the Tier spreadsheet, then check the Abnormal flag.
+   *               AL, AH are considered Value T2
+   *               EL, EH are considered Value T3
+   *
+   *   Custom Tier
+   *   Results with Custom Alert comments are considered Custom T2
+   *   Results with Custom Exception comments are considered Custom T3
+   *
+   *   2. The higher of the two tiers (Value and Custom) is the tier of the alert.
+   *       See exception rules below.
+   *
+   *   Exception Rules (refer to US 751)
+   *   For analyte code 124 (Magnesium), when evaluating for tier:
+   *       If patient type is AC (1) or ES (2),
+   *       And if result is classified as a Tier 4, but has a Custom Exception that would normally make it a Tier 3,
+   *       Then assign Tier 4 instead.
+   *   For analyte code 102 (Creatinine), when evaluating for tier
+   *       If patient type is AC (1) or ES (2),
+   *       And if result is classified as a Tier 4, but has a Custom Exception that would normally make it a Tier 3,
+   *       Then assign Tier 4 instead.
+   *   For analyte code 310 (HCVab), when evaluating for tier
+   *       If patient type is AC (1) or ES (2),
+   *       And if result is classified as a Tier 4, but has a Custom Exception that would normally make it a Tier 3,
+   *       Then assign Tier 4 instead.
+   *
+   * @param resultItem
+   * @param resultGroup
+   * @param facilityType
+   * @param patientType
+   * @param context
+   * @param key
+   */
   async classify(
     resultItem: ResultDataDTO,
     resultGroup: ResultDataDTO[],
@@ -50,17 +87,20 @@ export default class ResultClassifier {
     context?: Context,
     key?: string,
   ): Promise<void> {
-    context?.log.info('start evaluateAbnormalTier: ', key);
-    this.evaluateAbnormalTier(resultItem);
-    context?.log.info('end evaluateAbnormalTier: ', key);
+    context?.log.info('start evaluateComputedTier: ', key);
+    await this.evaluateComputedTier(resultItem, resultGroup, facilityType, patientType, context, key);
+    context?.log.info('end evaluateComputedTier: ', key);
+
+    //evaluate abnormal tier only if vlaue based tier is not classified
+    if (this.computedTier === 0) {
+      context?.log.info('start evaluateAbnormalTier: ', key);
+      this.evaluateAbnormalTier(resultItem);
+      context?.log.info('end evaluateAbnormalTier: ', key);
+    }
 
     context?.log.info('start evaluateCustomTier: ', key);
     this.evaluateCustomTier(resultItem);
     context?.log.info('end evaluateCustomTier: ', key);
-
-    context?.log.info('start evaluateComputedTier: ', key);
-    await this.evaluateComputedTier(resultItem, resultGroup, facilityType, patientType, context, key);
-    context?.log.info('end evaluateComputedTier: ', key);
 
     const highestTier = this.getHighestTier();
     const highestTierLevel = highestTier ? highestTier.tierLevel : 0;
@@ -86,10 +126,16 @@ export default class ResultClassifier {
   protected getHighestTier(): TierResult | null {
     const tiers: TierResult[] = [];
 
+    //only one of the computed or abnormal tiers is considered as valueflag tier
     if (this.computedTier > 0) {
       tiers.push({
         tierType: 'computed',
         tierLevel: this.computedTier,
+      });
+    } else if (this.abnormalTier > 0) {
+      tiers.push({
+        tierType: 'abnormal',
+        tierLevel: this.abnormalTier,
       });
     }
 
@@ -97,13 +143,6 @@ export default class ResultClassifier {
       tiers.push({
         tierType: 'custom',
         tierLevel: this.customTier,
-      });
-    }
-
-    if (this.abnormalTier > 0) {
-      tiers.push({
-        tierType: 'abnormal',
-        tierLevel: this.abnormalTier,
       });
     }
 
