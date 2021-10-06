@@ -1,18 +1,23 @@
-import { ServiceBusReceivedMessage, ServiceBusReceiver, ServiceBusSender } from '@azure/service-bus';
+import { ServiceBusReceivedMessage } from '@azure/service-bus';
 import { getMessages, getServiceBusReceiverMock, getServiceBusSenderMock } from '../../test-data/utils/service-bus';
 import LimitedRetryableTopicQueueLifecycleHandler from './LimitedRetryableTopicQueueLifecycleHandler';
-import * as serviceBus from './serviceBus';
+
+const serviceBusReceiverMock = getServiceBusReceiverMock();
+const serviceBusSenderMock = getServiceBusSenderMock();
+const serviceBusClientInstance = {
+  createSender: jest.fn().mockReturnValue(serviceBusSenderMock),
+  createReceiver: jest.fn().mockReturnValue(serviceBusReceiverMock),
+};
+
+jest.mock('@azure/service-bus', () => ({
+  ServiceBusClient: jest.fn().mockImplementation(() => serviceBusClientInstance),
+  delay: jest.fn().mockImplementation(() => Promise.resolve()),
+}));
 
 describe('LimitedRetryableTopicQueueLifecycleHandler', () => {
   let messageLifecycleHandler: LimitedRetryableTopicQueueLifecycleHandler;
-  let serviceBusSenderMock: jest.Mocked<ServiceBusSender>;
-  let serviceBusReceiverMock: jest.Mocked<ServiceBusReceiver>;
   const testQueue = 'test-Queue';
   beforeEach(() => {
-    serviceBusReceiverMock = getServiceBusReceiverMock();
-    serviceBusSenderMock = getServiceBusSenderMock();
-    jest.spyOn(serviceBus, 'getReceiver').mockReturnValue(serviceBusReceiverMock);
-    jest.spyOn(serviceBus, 'getSender').mockReturnValue(serviceBusSenderMock);
     messageLifecycleHandler = new LimitedRetryableTopicQueueLifecycleHandler(testQueue, 'souscription', undefined, 10);
   });
   afterEach(() => {
@@ -22,31 +27,26 @@ describe('LimitedRetryableTopicQueueLifecycleHandler', () => {
     it('should return the messages when limit is fixed', async () => {
       const firstMessages = getMessages(
         new Array(10).fill(0).map((_value, index) => ({
-          body: {
-            a: index,
-            b: -index,
-          },
+          a: index,
+          b: -index,
         })),
       );
       const secondMessages = firstMessages;
-      const lastMessages = firstMessages;
 
-      // 3 batges with same data just for testing purpose but the last messages are not supposed to be received
+      // 2 batges with same data just for testing purpose
       serviceBusReceiverMock.receiveMessages.mockResolvedValueOnce(firstMessages);
       serviceBusReceiverMock.receiveMessages.mockResolvedValueOnce(secondMessages);
-      serviceBusReceiverMock.receiveMessages.mockResolvedValueOnce(lastMessages);
 
       const queueMessages = await messageLifecycleHandler.getMessages(20);
+      expect(serviceBusReceiverMock.receiveMessages).toHaveBeenCalledTimes(2);
       expect(queueMessages).toEqual([...firstMessages, ...secondMessages]);
     });
 
-    it('should all the queue/topic messages when the batchSize is not specified', async () => {
+    it('should receive all the queue/topic messages when the maxMessages limit is not specified', async () => {
       const firstMessages = getMessages(
         new Array(10).fill(0).map((_value, index) => ({
-          body: {
-            a: index,
-            b: -index,
-          },
+          a: index,
+          b: -index,
         })),
       );
       const lastMessages = firstMessages;
@@ -56,6 +56,7 @@ describe('LimitedRetryableTopicQueueLifecycleHandler', () => {
       serviceBusReceiverMock.receiveMessages.mockResolvedValueOnce([]);
 
       const queueMessages = await messageLifecycleHandler.getMessages();
+      expect(serviceBusReceiverMock.receiveMessages).toHaveBeenCalledTimes(3);
       expect(queueMessages).toEqual([...firstMessages, ...lastMessages]);
     });
   });
@@ -63,10 +64,8 @@ describe('LimitedRetryableTopicQueueLifecycleHandler', () => {
     it('should send a new delayed scheduled message when the message has not reached the retry limit', async () => {
       const messages = getMessages([
         {
-          body: {
-            a: 1,
-            b: 3,
-          },
+          a: 1,
+          b: 3,
         },
       ]);
       serviceBusReceiverMock.receiveMessages.mockResolvedValue(messages);
@@ -108,10 +107,8 @@ describe('LimitedRetryableTopicQueueLifecycleHandler', () => {
     it('should complete all the currently processed queue messages', async () => {
       const queueMessages = getMessages(
         new Array(10).fill(0).map((_value, index) => ({
-          body: {
-            a: index,
-            b: -index,
-          },
+          a: index,
+          b: -index,
         })),
       );
       serviceBusReceiverMock.receiveMessages.mockResolvedValueOnce(queueMessages);
