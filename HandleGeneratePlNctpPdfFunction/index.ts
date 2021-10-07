@@ -27,6 +27,7 @@ const generatePlNctpPdf: AzureFunction = async function (context: Context): Prom
     await messageLifecycleHandler.completeMessages();
   } catch (error) {
     await messageLifecycleHandler.tryRetry();
+    throw error;
   }
 };
 

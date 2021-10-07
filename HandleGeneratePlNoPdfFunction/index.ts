@@ -27,6 +27,7 @@ const generatePlNoPdf: AzureFunction = async function (context: Context): Promis
     await messageLifecycleHandler.completeMessages();
   } catch (error) {
     messageLifecycleHandler.tryRetry();
+    throw error;
   }
 };
 

@@ -110,19 +110,25 @@ describe('Function: Handle Generate PL MCC PDF', () => {
     expect(spy.completeMessages).toHaveBeenCalled();
   });
 
-  it('should retry on error', async () => {
+  it('should retry on error', async (done) => {
     const messages = getMessages([{ id: 123 }, { id: 456 }]);
+    const testError = new Error('test');
     const spy = {
       getQueueMessages: messageLifecycleHandlerMock.getMessages.mockResolvedValue(messages),
       generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
       groupProblemIds: jest
         .spyOn(groupProblems, 'groupProblemIds')
         .mockResolvedValue({ pdfIds: [123, 456], doneIds: [456] }),
-      patchProblemStatus: jest.spyOn(apiClient, 'patchProblemStatus').mockRejectedValue(new Error('test')),
+      patchProblemStatus: jest.spyOn(apiClient, 'patchProblemStatus').mockRejectedValue(testError),
       tryRetry: messageLifecycleHandlerMock.tryRetry,
     };
-
-    await generatePlMccPdf(context);
-    expect(spy.tryRetry).toHaveBeenCalled();
+    try {
+      await generatePlMccPdf(context);
+      done.fail();
+    } catch (error) {
+      expect(error).toEqual(testError);
+      expect(spy.tryRetry).toHaveBeenCalled();
+      done();
+    }
   });
 });

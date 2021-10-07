@@ -27,6 +27,7 @@ const generatePlMccPdf: AzureFunction = async function (context: Context): Promi
     await messageLifecycleHandler.completeMessages();
   } catch (error) {
     await messageLifecycleHandler.tryRetry();
+    throw error;
   }
 };
 

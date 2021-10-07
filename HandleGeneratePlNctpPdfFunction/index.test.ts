@@ -109,20 +109,25 @@ describe('Function: Handle Generate PL NCTP PDF', () => {
     expect(spy.completeMessage).toHaveBeenCalled();
   });
 
-  it('should retry on error', async () => {
+  it('should retry on error', async (done) => {
     const queueMessages = getMessages([{ id: 123 }, { id: 456 }]);
+    const testError = new Error('test');
     const spy = {
       getQueueMessages: messageLifecycleHandlerMock.getMessages.mockResolvedValue(queueMessages),
       generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
       groupProblemIds: jest
         .spyOn(groupProblems, 'groupProblemIds')
         .mockResolvedValue({ pdfIds: [123, 456], doneIds: [] }),
-      generatePdf: jest.spyOn(PlPdfService, 'generatePdf').mockRejectedValue(new Error('test')),
+      generatePdf: jest.spyOn(PlPdfService, 'generatePdf').mockRejectedValue(testError),
       tryRetry: messageLifecycleHandlerMock.tryRetry,
     };
-
-    await generatePlNctpPdf(context);
-
-    expect(spy.tryRetry).toHaveBeenCalled();
+    try {
+      await generatePlNctpPdf(context);
+      done.fail();
+    } catch (error) {
+      expect(error).toEqual(testError);
+      expect(spy.tryRetry).toHaveBeenCalled();
+      done();
+    }
   });
 });

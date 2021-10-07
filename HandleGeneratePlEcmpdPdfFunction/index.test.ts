@@ -67,15 +67,23 @@ describe('Function: Handle Generate PL ECMPD PDF', () => {
     expect(spy.completeMessages).toHaveBeenCalled();
   });
 
-  it('should retry messages on error', async () => {
+  it('should retry messages on error', async (done) => {
     const messages = getMessages([{ id: 123 }, { id: 456 }]);
     const spy = {
       getQueueMessages: messageLifecycleHandlerMock.getMessages.mockResolvedValue(messages),
       generatePdf: jest.spyOn(PlPdfService, 'generatePdf'),
       loggerInfo: jest.spyOn(context.log, 'info'),
     };
-    spy.generatePdf.mockRejectedValue(new Error('test'));
-    await generatePlEcmpdPdf(context);
-    expect(messageLifecycleHandlerMock.tryRetry).toHaveBeenCalled();
+    const testError = new Error('test');
+    spy.generatePdf.mockRejectedValue(testError);
+    try {
+      await generatePlEcmpdPdf(context);
+      done.fail();
+    } catch (error) {
+      // then
+      expect(error).toEqual(testError);
+      expect(messageLifecycleHandlerMock.tryRetry).toHaveBeenCalled();
+      done();
+    }
   });
 });

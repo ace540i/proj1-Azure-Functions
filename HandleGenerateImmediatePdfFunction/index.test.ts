@@ -101,12 +101,14 @@ describe('Function: Handle Generate Immediate PDF', () => {
 
   it('should retry all the messages when an error occur', async (done) => {
     // when
-    spy.generateImmediatePdf.mockRejectedValue(new Error('test'));
+    const testError = new Error('test');
+    spy.generateImmediatePdf.mockRejectedValue(testError);
     try {
       await handleGenerateImmediatePdf(context);
       done.fail(); // should fail in the function
     } catch (error) {
       // then
+      expect(error).toEqual(testError);
       expect(messageLifecycleHandlerMock.tryRetry).toHaveBeenCalledTimes(1);
       done();
     }

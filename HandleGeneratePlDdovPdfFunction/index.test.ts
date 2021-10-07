@@ -118,18 +118,24 @@ describe('Function: Handle Generate Summary PL PDF', () => {
     expect(spy.completeMessages).toHaveBeenCalled();
   });
 
-  it('should retry the messages on error', async () => {
+  it('should retry the messages on error', async (done) => {
     const messages = getMessages([{ id: 123 }, { id: 456 }]);
     messageLifecycleHandlerMock.getMessages.mockResolvedValue(messages);
     jest
       .spyOn(groupProblems, 'groupProblemIds')
       .mockResolvedValue({ pdfIds: [123], doneProblems: [{ id: 456, newDate: '' }] });
-    jest.spyOn(apiClient, 'patchProblemStatus').mockRejectedValue(new Error('test'));
+    const testError = new Error('test');
+    jest.spyOn(apiClient, 'patchProblemStatus').mockRejectedValue(testError);
     jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true);
     jest.spyOn(PlPdfService, 'generatePdf');
     jest.spyOn(context.log, 'info');
-    await handleGeneratePlDdovPdf(context);
-
-    expect(messageLifecycleHandlerMock.tryRetry).toHaveBeenCalled();
+    try {
+      await handleGeneratePlDdovPdf(context);
+      done.fail();
+    } catch (error) {
+      expect(error).toEqual(testError);
+      expect(messageLifecycleHandlerMock.tryRetry).toHaveBeenCalled();
+      done();
+    }
   });
 });

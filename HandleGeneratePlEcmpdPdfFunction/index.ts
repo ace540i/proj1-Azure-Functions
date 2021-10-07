@@ -14,6 +14,7 @@ const generatePlEcmpdPdf: AzureFunction = async function (context: Context): Pro
     await messageLifecycleHandler.completeMessages();
   } catch (error) {
     messageLifecycleHandler.tryRetry();
+    throw error;
   }
 };
 
