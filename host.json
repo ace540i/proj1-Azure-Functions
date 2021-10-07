@@ -8,9 +8,14 @@
       }
     }
   },
+  "retry": {
+    "strategy": "fixedDelay",
+    "delayInterval": "00:01:00",
+    "maxRetryCount": -1
+  },
   "extensionBundle": {
     "id": "Microsoft.Azure.Functions.ExtensionBundle",
-    "version": "[1.*, 2.0.0)"
+    "version": "[2.*, 3.0.0)"
   },
   "extensions": {
     "serviceBus": {
