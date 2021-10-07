@@ -1,6 +1,6 @@
 import { Context } from '@azure/functions';
 import { ServiceBusReceivedMessage } from '@azure/service-bus';
-import LimitedRetryableTopicQueueLifecycleHandler from './LimitedRetryableTopicQueueLifecycleHandler';
+import InfiniteRetryableTopicQueueLifecycleHandler from './InfiniteRetryableTopicQueueLifecycleHandler';
 
 export interface MessageLifecycleHandler {
   tryRetry(): Promise<void>;
@@ -14,5 +14,5 @@ export const getMessageLifecycleHandler = (
   souscription?: string,
   context?: Context,
 ): MessageLifecycleHandler => {
-  return new LimitedRetryableTopicQueueLifecycleHandler(topicOrQueue, souscription, context, 10);
+  return new InfiniteRetryableTopicQueueLifecycleHandler(topicOrQueue, souscription, context);
 };

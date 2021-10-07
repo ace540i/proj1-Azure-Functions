@@ -1,6 +1,5 @@
-import { ServiceBusReceivedMessage } from '@azure/service-bus';
 import { getMessages, getServiceBusReceiverMock, getServiceBusSenderMock } from '../../test-data/utils/service-bus';
-import LimitedRetryableTopicQueueLifecycleHandler from './LimitedRetryableTopicQueueLifecycleHandler';
+import InfiniteRetryableTopicQueueLifecycleHandler from './InfiniteRetryableTopicQueueLifecycleHandler';
 
 const serviceBusReceiverMock = getServiceBusReceiverMock();
 const serviceBusSenderMock = getServiceBusSenderMock();
@@ -14,11 +13,11 @@ jest.mock('@azure/service-bus', () => ({
   delay: jest.fn().mockImplementation(() => Promise.resolve()),
 }));
 
-describe('LimitedRetryableTopicQueueLifecycleHandler', () => {
-  let messageLifecycleHandler: LimitedRetryableTopicQueueLifecycleHandler;
+describe('InfiniteRetryableTopicQueueLifecycleHandler', () => {
+  let messageLifecycleHandler: InfiniteRetryableTopicQueueLifecycleHandler;
   const testQueue = 'test-Queue';
   beforeEach(() => {
-    messageLifecycleHandler = new LimitedRetryableTopicQueueLifecycleHandler(testQueue, 'souscription', undefined, 10);
+    messageLifecycleHandler = new InfiniteRetryableTopicQueueLifecycleHandler(testQueue, 'souscription', undefined);
   });
   afterEach(() => {
     jest.clearAllMocks();
@@ -61,7 +60,7 @@ describe('LimitedRetryableTopicQueueLifecycleHandler', () => {
     });
   });
   describe('tryRetry()', () => {
-    it('should send a new delayed scheduled message when the message has not reached the retry limit', async () => {
+    it('should send a new message', async () => {
       const messages = getMessages([
         {
           a: 1,
@@ -73,33 +72,9 @@ describe('LimitedRetryableTopicQueueLifecycleHandler', () => {
       await messageLifecycleHandler.getMessages(10);
       await messageLifecycleHandler.tryRetry();
       expect(serviceBusReceiverMock.completeMessage).toHaveBeenCalledWith(messages[0]);
-      expect(serviceBusSenderMock.scheduleMessages).toHaveBeenCalledWith(
-        {
-          body: messages[0].body,
-          applicationProperties: {
-            retryCount: 1,
-          },
-        },
-        expect.any(Date),
-      );
-    });
-
-    it('should send the message to the deadLetter queue when the message has reached the retry limit', async () => {
-      const messages = [
-        ({
-          body: {
-            a: 1,
-            b: 3,
-          },
-          applicationProperties: {
-            retryCount: 10,
-          },
-        } as unknown) as ServiceBusReceivedMessage,
-      ];
-      serviceBusReceiverMock.receiveMessages.mockResolvedValue(messages);
-      await messageLifecycleHandler.getMessages(10);
-      await messageLifecycleHandler.tryRetry();
-      expect(serviceBusReceiverMock.deadLetterMessage).toHaveBeenCalledWith(messages[0]);
+      expect(serviceBusSenderMock.sendMessages).toHaveBeenCalledWith({
+        body: messages[0].body,
+      });
     });
   });
 
@@ -114,8 +89,8 @@ describe('LimitedRetryableTopicQueueLifecycleHandler', () => {
       serviceBusReceiverMock.receiveMessages.mockResolvedValueOnce(queueMessages);
       await messageLifecycleHandler.getMessages(10);
       await messageLifecycleHandler.completeMessages();
-      queueMessages.forEach((queueMessage) =>
-        expect(serviceBusReceiverMock.completeMessage).toHaveBeenCalledWith(queueMessage),
+      queueMessages.forEach((queueMessage, index) =>
+        expect(serviceBusReceiverMock.completeMessage).toHaveBeenNthCalledWith(index + 1, queueMessage),
       );
     });
   });
