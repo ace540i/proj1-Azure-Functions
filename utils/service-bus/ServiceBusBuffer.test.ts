@@ -19,6 +19,7 @@ jest.mock('@azure/service-bus', () => ({
 describe('ServiceBusBuffer', () => {
   let serviceBusBuffer: ServiceBusBuffer;
   beforeEach(() => {
+    serviceBusSender.sendMessages.mockImplementation(() => Promise.resolve());
     serviceBusBuffer = new ServiceBusBuffer();
   });
   afterEach(() => {

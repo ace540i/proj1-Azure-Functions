@@ -24,7 +24,7 @@ export class TierClassificationCacheManager implements ITierClassificationCacheM
    * @param context
    * @param key
    */
-  public async loadCacheData(context?: Context, key?: number) {
+  public async loadCacheData(context?: Context, key?: number): Promise<void> {
     if (!this.isCacheLoaded && !this.isCacheLoading) {
       this.isCacheLoading = true;
       context?.log.info('cache is loading');
@@ -36,7 +36,7 @@ export class TierClassificationCacheManager implements ITierClassificationCacheM
       context?.log.info('cache is loaded');
     }
     if (!this.isExpirationListened) {
-      cache.on('expired', (key: string, value: unknown) => {
+      cache.on('expired', (key: string) => {
         if (
           key.includes(EXCEPTION_RULES_CACHE_KEY) ||
           key.includes(CLASSIFICATION_RULES_CACHE_KEY) ||

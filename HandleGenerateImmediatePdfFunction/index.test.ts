@@ -1,6 +1,6 @@
-import { Context } from '@azure/functions';
+import { AzureFunction, Context } from '@azure/functions';
 import * as apiClient from '../services/api-client';
-import { getMessages } from '../test-data/utils/service-bus';
+import { getMessageLifecycleHandlerMock, getMessages, getServiceBusBufferMock } from '../test-data/utils/service-bus';
 import { RightFax } from '../types/RightFax';
 import * as serviceBus from '../utils/service-bus/serviceBus';
 /*
@@ -8,19 +8,23 @@ import * as serviceBus from '../utils/service-bus/serviceBus';
  * due to the creation of functions module scoped servicebus buffer instance
  */
 /* eslint-disable */
-const serviceBusBufferInstance = {
-  sendToServiceBusTopic: jest.fn(),
-  execute: jest.fn(),
-};
-import handleGenerateImmediatePdf from './index';
+const serviceBusBufferInstance = getServiceBusBufferMock();
 /* eslint-enable */
 jest.mock('../utils/service-bus/ServiceBusBuffer', () => {
   return jest.fn().mockImplementation(() => serviceBusBufferInstance);
 });
-
 process.env.RIGHT_FAX_JOB_REPORT_TOPIC = 'sbt-rightfax-job';
 
 describe('Function: Handle Generate Immediate PDF', () => {
+  const messageLifecycleHandlerMock = getMessageLifecycleHandlerMock();
+  jest.spyOn(serviceBus, 'getMessageLifecycleHandler').mockReturnValue(messageLifecycleHandlerMock);
+  // describe cant be async so dynamic module import is done in beforeAll
+  let handleGenerateImmediatePdf: AzureFunction;
+  beforeAll(async () => {
+    const { default: defaultExport } = await import('./index');
+    handleGenerateImmediatePdf = defaultExport;
+  });
+
   const context: Context = ({
     log: {
       info: jest.fn(),
@@ -29,7 +33,7 @@ describe('Function: Handle Generate Immediate PDF', () => {
   } as unknown) as Context;
 
   const spy = {
-    getLatestQueueMessages: jest.spyOn(serviceBus, 'getLatestQueueMessages').mockResolvedValue(
+    getQueueMessages: messageLifecycleHandlerMock.getMessages.mockResolvedValue(
       getMessages([
         { hlabNum: 'A100200', id: 123 },
 
@@ -51,13 +55,12 @@ describe('Function: Handle Generate Immediate PDF', () => {
         },
       ]),
     ),
-    completeMessages: jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue(),
+    completeMessages: messageLifecycleHandlerMock.completeMessages.mockResolvedValue(),
     generateImmediatePdf: jest.spyOn(apiClient, 'generateImmediatePdf').mockResolvedValue([{}] as RightFax[]),
   };
 
-  beforeEach(() => {
-    serviceBusBufferInstance.sendToServiceBusTopic.mockReset();
-    serviceBusBufferInstance.execute.mockReset();
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   it('should call api method with alert IDs, template and container name', async () => {
@@ -65,7 +68,7 @@ describe('Function: Handle Generate Immediate PDF', () => {
     await handleGenerateImmediatePdf(context);
 
     // then
-    expect(spy.getLatestQueueMessages).toHaveBeenCalledTimes(1);
+    expect(spy.getQueueMessages).toHaveBeenCalledTimes(1);
     expect(spy.generateImmediatePdf).toHaveBeenCalledTimes(2);
 
     expect(spy.generateImmediatePdf).toHaveBeenCalledWith(
@@ -94,5 +97,20 @@ describe('Function: Handle Generate Immediate PDF', () => {
       'sbt-rightfax-job',
       expect.arrayContaining([expect.anything()]),
     );
+  });
+
+  it('should retry all the messages when an error occur', async (done) => {
+    // when
+    const testError = new Error('test');
+    spy.generateImmediatePdf.mockRejectedValue(testError);
+    try {
+      await handleGenerateImmediatePdf(context);
+      done.fail(); // should fail in the function
+    } catch (error) {
+      // then
+      expect(error).toEqual(testError);
+      expect(messageLifecycleHandlerMock.tryRetry).toHaveBeenCalledTimes(1);
+      done();
+    }
   });
 });

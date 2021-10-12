@@ -2,15 +2,16 @@ import { AzureFunction, Context } from '@azure/functions';
 import { uniq } from 'lodash';
 import * as apiClient from '../services/api-client';
 import { emailMissingFacilityPrintFaxNumbers } from '../services/api-client';
-import { completeMessages, getLatestQueueMessages } from '../utils/service-bus/serviceBus';
-
+import { getMessageLifecycleHandler } from '../utils/service-bus/serviceBus';
+const QUEUE = process.env.FACILITY_MISSING_PRINT_FAX_QUEUE;
+const messageLifecycleHandler = getMessageLifecycleHandler(QUEUE);
 const handleMissingFacilityPrintFaxNumbers: AzureFunction = async function (context: Context): Promise<void> {
+  context.log.info(
+    'ServiceBus queue trigger function for sending email for Facilities with missing print and fax numbers',
+  );
+
+  const queueMessages = await messageLifecycleHandler.getMessages();
   try {
-    context.log.info(
-      'ServiceBus queue trigger function for sending email for Facilities with missing print and fax numbers',
-    );
-    const queue = process.env.FACILITY_MISSING_PRINT_FAX_QUEUE;
-    const queueMessages = await getLatestQueueMessages<{ id: number }>(queue);
     const messages = queueMessages.map((queueMessage) => queueMessage.body);
     // remove any duplicate facility hlab numbers
     const uniqHlabNums = uniq(messages.map((message) => message.hlabNum));
@@ -22,10 +23,10 @@ const handleMissingFacilityPrintFaxNumbers: AzureFunction = async function (cont
 
     // send email for facilities with missing fax and printers
     await emailMissingFacilityPrintFaxNumbers(uniqHlabNums);
-    await completeMessages(queue, ...queueMessages);
+    await messageLifecycleHandler.completeMessages();
   } catch (e) {
     context.log.error('[ERROR] Unable to email the facilities with missing fax and printers.', e.message);
-
+    messageLifecycleHandler.tryRetry();
     try {
       await apiClient.logException({
         process: 'HandleMissingFacilityPrintFaxNumbers',

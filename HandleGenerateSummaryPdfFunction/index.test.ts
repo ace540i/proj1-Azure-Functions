@@ -1,24 +1,29 @@
-import { Context } from '@azure/functions';
+import { Context, AzureFunction } from '@azure/functions';
 import * as apiClient from '../services/api-client';
-import { getMessages } from '../test-data/utils/service-bus';
+import { getMessages, getMessageLifecycleHandlerMock } from '../test-data/utils/service-bus';
 import * as serviceBus from '../utils/service-bus/serviceBus';
-import handleGenerateSummaryPdf from './index';
-
-process.env.REPORT_SUMMARY_QUEUE = 'report-summary-queue';
 
 describe('Function: Handle Generate Summary PDF', () => {
+  const messageLifecycleHandlerMock = getMessageLifecycleHandlerMock();
+  jest.spyOn(serviceBus, 'getMessageLifecycleHandler').mockReturnValue(messageLifecycleHandlerMock);
   const context: Context = ({
     log: {
       info: jest.fn(),
       error: jest.fn(),
     },
   } as unknown) as Context;
+  let handleGenerateSummaryPdf: AzureFunction;
+  beforeAll(async () => {
+    process.env.REPORT_SUMMARY_QUEUE = 'report-summary-queue'; // BAD should be handled diferently
+    const { default: defaultExport } = await import('./index');
+    handleGenerateSummaryPdf = defaultExport;
+  });
 
   it('should call api with alerts ID for each facility', async () => {
     // given
 
     const spy = {
-      getLatestQueueMessages: jest.spyOn(serviceBus, 'getLatestQueueMessages').mockResolvedValue(
+      getQueueMessages: messageLifecycleHandlerMock.getMessages.mockResolvedValue(
         getMessages([
           {
             hlabNum: 'A100200',
@@ -43,7 +48,7 @@ describe('Function: Handle Generate Summary PDF', () => {
         ]),
       ),
       generateSummaryPdf: jest.spyOn(apiClient, 'generateSummaryPdf').mockResolvedValue(true),
-      completeMessage: jest.spyOn(serviceBus, 'completeMessages').mockResolvedValue(),
+      completeMessage: messageLifecycleHandlerMock.completeMessages.mockResolvedValue(),
     };
 
     // when
@@ -51,7 +56,7 @@ describe('Function: Handle Generate Summary PDF', () => {
 
     // then
 
-    expect(spy.getLatestQueueMessages).toHaveBeenCalledTimes(1);
+    expect(spy.getQueueMessages).toHaveBeenCalledTimes(1);
     expect(spy.generateSummaryPdf).toHaveBeenCalledTimes(2);
 
     expect(spy.generateSummaryPdf).toHaveBeenCalledWith(
@@ -68,5 +73,31 @@ describe('Function: Handle Generate Summary PDF', () => {
       }),
     );
     expect(spy.completeMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it('should retry messages on error', async (done) => {
+    // given
+
+    const queueMessages = getMessages([
+      {
+        hlabNum: 'A100200',
+        id: 123,
+      },
+    ]);
+    const spy = {
+      getQueueMessages: messageLifecycleHandlerMock.getMessages.mockResolvedValue(queueMessages),
+      generateSummaryPdf: jest.spyOn(apiClient, 'generateSummaryPdf').mockRejectedValue(new Error('test')),
+      tryRetry: messageLifecycleHandlerMock.tryRetry,
+    };
+
+    // when
+    try {
+      await handleGenerateSummaryPdf(context);
+      done.fail(); // not supposed to happen
+    } catch (error) {
+      // then
+      expect(spy.tryRetry).toHaveBeenCalled();
+      done();
+    }
   });
 });

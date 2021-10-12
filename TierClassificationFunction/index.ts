@@ -1,5 +1,5 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { ServiceBusClient, ServiceBusMessage } from '@azure/service-bus';
+import { ServiceBusMessage } from '@azure/service-bus';
 import { chunk, compact, filter, flatten } from 'lodash';
 import * as apiClient from '../services/api-client';
 import {
@@ -11,6 +11,7 @@ import {
   ResultDataDTO,
 } from '../types';
 import { getAlertUniqueKey } from '../utils/alerts';
+import { getMessageLifecycleHandler } from '../utils/service-bus/serviceBus';
 import ServiceBusBuffer from '../utils/service-bus/ServiceBusBuffer';
 import { PatientTypeEnum } from './types';
 import {
@@ -45,7 +46,11 @@ const INVOCATION_LIMIT = process.env.TIER_CLASSIFICATION_INVOCATION_LIMIT
  */
 const MAX_CLASSIFICATION_PROMISES = 30;
 const MAX_ALERT_PROMISES = 3;
-let serviceBusBuffer: ServiceBusBuffer | null = null; // initialized at each start
+const serviceBusBuffer: ServiceBusBuffer = new ServiceBusBuffer(); // initialized at each start
+const messageLifecycleHandler = getMessageLifecycleHandler(
+  process.env.TIER_CLASSIFICATION_TOPIC,
+  process.env.TIER_CLASSIFICATION_SUBSCRIPTION,
+);
 const tierClassificationFunction: AzureFunction = async function (context: Context, myTimer: any): Promise<void> {
   const timeStamp = new Date().toISOString();
 
@@ -55,41 +60,31 @@ const tierClassificationFunction: AzureFunction = async function (context: Conte
   context.log.info('TierClassificationByTimer function started!', timeStamp);
   // load cache for the cold start
   await tierClassificationCacheManager.loadCacheData(context, Date.now());
-  serviceBusBuffer = serviceBusBuffer ?? new ServiceBusBuffer(context);
+  serviceBusBuffer.context = context;
+  messageLifecycleHandler.context = context;
   try {
-    const sBusClient = new ServiceBusClient(process.env.AzureWebJobsServiceBus);
-    const receiver = sBusClient.createReceiver(
-      process.env.TIER_CLASSIFICATION_TOPIC,
-      process.env.TIER_CLASSIFICATION_SUBSCRIPTION,
-      { receiveMode: 'receiveAndDelete' }, // temporary use it until retry is ready
-    );
     let messages: ServiceBusMessage[];
     let count = 0;
-    let alertsToCreate = [];
     do {
-      messages = await receiver.receiveMessages(
+      messages = await messageLifecycleHandler.getMessages(
         BATCH_SIZE < INVOCATION_LIMIT - count ? BATCH_SIZE : INVOCATION_LIMIT - count,
-        { maxWaitTimeInMs: 15000 },
       );
       const groupedResultsArr: ResultDataDTO[][] = messages.map((msg) => msg.body);
       // concurently create new alerts and process others maintaining order
-      await Promise.all([
-        processAlerts(context, alertsToCreate),
-        buildAlertFromMessages(context, groupedResultsArr).then((value) => (alertsToCreate = value)),
-      ]);
+
+      const alertsToCreate = await buildAlertFromMessages(context, groupedResultsArr);
+      await processAlerts(context, alertsToCreate);
       /*
        * save all pending messages in the service bus queues / topics
        * will create one connection by queue / topic
        */
       await serviceBusBuffer.execute();
+      await messageLifecycleHandler.completeMessages();
       count = count + messages?.length;
       context.log.info(`Invocation message count: ${count}`);
     } while (messages?.length > 0 && count < INVOCATION_LIMIT);
-    if (alertsToCreate.length > 0) {
-      // remaining alerts to create
-      await processAlerts(context, alertsToCreate);
-    }
   } catch (e) {
+    messageLifecycleHandler.tryRetry();
     context.log.error('Error receiving messages: ', e);
   }
   context.log.info('TierClassificationByTimer function completed!', new Date().toISOString());
