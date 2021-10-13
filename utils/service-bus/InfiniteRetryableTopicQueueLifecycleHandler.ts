@@ -8,6 +8,7 @@ import {
   ServiceBusReceiverOptions,
   ServiceBusSender,
 } from '@azure/service-bus';
+import { chunk } from 'lodash';
 import { MessageLifecycleHandler } from './serviceBus';
 
 /* eslint-disable prettier/prettier */
@@ -89,16 +90,21 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
    */
   async completeMessages(): Promise<void> {
     const failing: ServiceBusReceivedMessage[] = [];
-    for (let i = 0; i < this.queueMessages.length; i++) {
-      const message = this.queueMessages[i];
-      try {
-        const { receiver } = this.getNextMessageReceiver(i);
-        await receiver.completeMessage(message);
-        // add a 12ms delay here to limit the service bus throughput under 1000 operations / second
-        await delay(12);
-      } catch (error) {
-        failing.push(message);
-      }
+    const chunkSize = InfiniteRetryableTopicQueueLifecycleHandler.BATCH_SIZE;
+    const messageChunks = chunk(this.queueMessages, chunkSize);
+    for (let i = 0; i < messageChunks.length; i++) {
+      await Promise.all(
+        messageChunks[i].map(async (message, index) => {
+          try {
+            const { receiver } = this.getNextMessageReceiver(i * chunkSize + index);
+            await receiver.completeMessage(message);
+            // add a 12ms delay here to limit the service bus throughput under 1000 operations / second
+            await delay(12);
+          } catch (error) {
+            failing.push(message);
+          }
+        }),
+      );
     }
     this.queueMessages = [];
     if (failing.length > 0) {
@@ -113,17 +119,22 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
    * @2 complete the previously created messages
    */
   async tryRetry(): Promise<void> {
+    const chunkSize = InfiniteRetryableTopicQueueLifecycleHandler.BATCH_SIZE;
+    const messageChunks = chunk(this.queueMessages, chunkSize);
     try {
-      for (let i = 0; i < this.queueMessages.length; i++) {
-        const message = this.queueMessages[i];
-        const { receiver } = this.getNextMessageReceiver(i);
-        const newMessage: ServiceBusMessage = {
-          body: message.body,
-        };
-        await this.sender.sendMessages(newMessage);
-        await receiver.completeMessage(message);
-        await delay(12);
-        this.queueMessages.splice(i, 1);
+      for (let i = 0; i < messageChunks.length; i++) {
+        await Promise.all(
+          messageChunks[i].map(async (message, index) => {
+            const { receiver } = this.getNextMessageReceiver(i * chunkSize + index);
+            const newMessage: ServiceBusMessage = {
+              body: message.body,
+            };
+            await this.sender.sendMessages(newMessage);
+            await receiver.completeMessage(message);
+            await delay(12);
+            this.queueMessages.splice(i, 1);
+          }),
+        );
       }
     } catch (error) {
       this.context?.log.error('error retrying message:', error);
