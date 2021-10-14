@@ -30,13 +30,7 @@ export const saveNonEligibleTest = async (
       timeCreated: moment().toISOString(),
     };
 
-    let result = await apiClient.searchNonEligibleTest(nonEligibleTest);
-
-    if (result) {
-      result = await apiClient.updateNonEligibleTest(nonEligibleTest, (result as Record<string, string>).id);
-    } else {
-      result = await apiClient.createNonEligibleTest(nonEligibleTest);
-    }
+    const result = await apiClient.createOrReplaceNonEligibleTest(nonEligibleTest);
 
     return result;
   } catch (e) {
