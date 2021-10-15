@@ -7,11 +7,11 @@ import { TestResultTiers } from './types';
 export const handleResultsWithOperator = (subResult: ResultDataDTO): ResultDataDTO => {
   let textualResultFull: string = subResult.textualResultFull;
 
-  if (subResult.textualResultFull.indexOf('>') > -1) {
+  if (subResult.textualResultFull?.indexOf('>') > -1) {
     textualResultFull = String(Number(trim(textualResultFull, '>< ')) + 0.001);
   }
 
-  if (subResult.textualResultFull.indexOf('<') > -1) {
+  if (subResult.textualResultFull?.indexOf('<') > -1) {
     textualResultFull = String(Number(trim(textualResultFull, '>< ')) - 0.001);
   }
 
