@@ -26,7 +26,7 @@ const generatePlNoPdf: AzureFunction = async function (context: Context): Promis
     await PlPdfService.generatePdf(context, pdfIds, QUEUE, ProblemReportEnum.NO);
     await messageLifecycleHandler.completeMessages();
   } catch (error) {
-    messageLifecycleHandler.tryRetry();
+    await messageLifecycleHandler.tryRetry();
     throw error;
   }
 };

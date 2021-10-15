@@ -15,7 +15,7 @@ const generatePlMpdPdf: AzureFunction = async function (context: Context): Promi
     await PlPdfService.generatePdf(context, pdfIds, QUEUE, ProblemReportEnum.MPD);
     await messageLifecycleHandler.completeMessages();
   } catch (error) {
-    messageLifecycleHandler.tryRetry();
+    await messageLifecycleHandler.tryRetry();
     throw error;
   }
 };

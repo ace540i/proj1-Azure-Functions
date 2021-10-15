@@ -26,7 +26,7 @@ const handleMissingFacilityPrintFaxNumbers: AzureFunction = async function (cont
     await messageLifecycleHandler.completeMessages();
   } catch (e) {
     context.log.error('[ERROR] Unable to email the facilities with missing fax and printers.', e.message);
-    messageLifecycleHandler.tryRetry();
+    await messageLifecycleHandler.tryRetry();
     try {
       await apiClient.logException({
         process: 'HandleMissingFacilityPrintFaxNumbers',
