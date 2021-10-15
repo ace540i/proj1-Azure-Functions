@@ -40,7 +40,7 @@ const HandleGenerateSummaryPdfFunction: AzureFunction = async function (context:
     await messageLifecycleHandler.completeMessages();
   } catch (e) {
     context.log.error('[ERROR] Unable to generate PDF.', e.message);
-    messageLifecycleHandler.tryRetry();
+    await messageLifecycleHandler.tryRetry();
     try {
       await apiClient.logException({
         process: 'HandleGenerateSummaryPdfFunction',

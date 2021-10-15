@@ -84,7 +84,7 @@ const tierClassificationFunction: AzureFunction = async function (context: Conte
       context.log.verbose(`Invocation message count: ${count}`);
     } while (messages.length > 0 && count < INVOCATION_LIMIT);
   } catch (error) {
-    messageLifecycleHandler.tryRetry();
+    await messageLifecycleHandler.tryRetry();
     context.log.error('Error receiving messages: ', error);
     throw error;
   }

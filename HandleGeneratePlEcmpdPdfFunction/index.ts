@@ -13,7 +13,7 @@ const generatePlEcmpdPdf: AzureFunction = async function (context: Context): Pro
     await PlPdfService.generatePdf(context, ids, queue, ProblemReportEnum.ECMPD);
     await messageLifecycleHandler.completeMessages();
   } catch (error) {
-    messageLifecycleHandler.tryRetry();
+    await messageLifecycleHandler.tryRetry();
     throw error;
   }
 };
