@@ -214,7 +214,7 @@ export default class ResultClassifier {
 
     context?.log.info('start getSubtestClassification: ', key);
     const tier = await getSubtestClassification(resultItem, engineRules, resultGroup);
-    context?.log.info('end getSubtestClassification: ', key);
+    context?.log.info('end getSubtestClassification: ', key, ', tier: ', tier);
 
     if (tier > 0) {
       this.computedTier = tier;

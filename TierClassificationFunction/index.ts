@@ -125,6 +125,7 @@ const classifySubGroup = async (
   await classifier.classify(groupedResults, facilityType, patientType, context, key);
   context.log.verbose('end classifySubGroup/classify: ', key);
   const highestTier: TierResult = classifier.getHighestTier();
+  context.log.verbose('highestTier classifySubGroup/classify: ', highestTier);
   const reasoningSteps = classifier.getReasoningSteps();
 
   // Step 3 : check for corrected flag
