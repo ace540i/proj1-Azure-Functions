@@ -92,6 +92,7 @@ const getAllItems = async <T extends Dictionary<any>>(params: FetchParams<T>, co
 
   let url = '';
   let response: { data: ORDSResponse };
+  context.log.info(`invocationLimit : ${itemCountLimit}...`);
   do {
     url = `${process.env.ORDS_BASE_URL}/${subRoute}?limit=${limit}&offset=${offset}${q}`;
     context.log.info(`getting next set of records with url : ${url}...`);
@@ -103,25 +104,26 @@ const getAllItems = async <T extends Dictionary<any>>(params: FetchParams<T>, co
 
     if (callback) {
       context.log.info(`Fetched ${items.length} number of records`);
-      context.log.info(`Start import function callback`);
+      context.log.verbose(`Start import function callback`);
       await callback(items, context);
-      context.log.info(`End import function callback`);
+      context.log.verbose(`End import function callback`);
     }
 
     offset += limit;
     finalList = [...finalList, ...items];
+
+    //update HubParams table after every fetch from source DB
+    if (importDataType && finalList.length > 0) {
+      const [latestResult] = orderBy(finalList, ['lastUpdatedDate'], ['desc']);
+
+      context.log.info(
+        `Updating last updated time value in HubDataImportParams ${latestResult.lastUpdatedDate} for data type ${importDataType}`,
+      );
+      await patchHubDataImportParamLastUpdatedDate(importDataType, {
+        lastUpdatedDate: latestResult.lastUpdatedDate,
+      });
+    }
   } while (response.data.hasMore && offset - offsetLimit < 0);
-
-  if (importDataType && finalList.length > 0) {
-    const [latestResult] = orderBy(finalList, ['lastUpdatedDate'], ['desc']);
-
-    context.log.info(
-      `Updating last updated time value in HubDataImportParams ${latestResult.lastUpdatedDate} for data type ${importDataType}`,
-    );
-    await patchHubDataImportParamLastUpdatedDate(importDataType, {
-      lastUpdatedDate: latestResult.lastUpdatedDate,
-    });
-  }
 
   return finalList;
 };

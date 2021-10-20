@@ -9,7 +9,10 @@ import { groupResults } from './group-results';
 import { parseResults } from './parse-results';
 
 const serviceBusBuffer: ServiceBusBuffer = new ServiceBusBuffer();
-const DATA_IMPORT_INVOCATION_LIMIT = +process.env.DATA_IMPORT_INVOCATION_LIMIT ?? 5000;
+//const DATA_IMPORT_INVOCATION_LIMIT = +process.env.DATA_IMPORT_INVOCATION_LIMIT ?? 5000;
+const DATA_IMPORT_INVOCATION_LIMIT = process.env.DATA_IMPORT_INVOCATION_LIMIT
+  ? +process.env.DATA_IMPORT_INVOCATION_LIMIT
+  : 5000;
 export const pullAndProcessDataFromORDS = async (
   ordsRoute: string,
   importDataType: HubDataImportParamsEnum,
@@ -47,11 +50,11 @@ export const sendToServiceBusCallback = async (results: ResultDataDTO[], context
   context.log.info('Found following number of test results: ', results.length);
 
   for (const result of results) {
-    context.log.info(`Fetched requisitionId ${result.requisitionId} with order test code ${result.orderTestCode}`);
+    context.log.verbose(`Fetched requisitionId ${result.requisitionId} with order test code ${result.orderTestCode}`);
   }
 
   // Step 2 : apply rules to get lists of cancelled, eligible,non-eligible tests and specimen conditions
-  context.log.info(`parsing results`);
+  context.log.verbose(`parsing results`);
   const { canceledTests, eligibleTests, nonEligibleTests, specimenConditions, correctedResults } = await parseResults(
     results,
     loadingRules as ILoadingRule[],
@@ -72,7 +75,7 @@ export const sendToServiceBusCallback = async (results: ResultDataDTO[], context
   );
 
   // Step 3 : group micro test results together
-  context.log.info(`grouping results`);
+  context.log.verbose(`grouping results`);
   const groupedCanceledTests = groupResults(canceledTests);
   const groupedEligibleTests = groupResults(eligibleTests);
   const groupedNonEligibleTests = groupResults(nonEligibleTests);
