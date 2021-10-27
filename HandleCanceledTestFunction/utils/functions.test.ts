@@ -19,8 +19,10 @@ jest.mock('../../utils/service-bus/ServiceBusBuffer', () => {
 describe('HandleCanceledTest / utils / functions', () => {
   const context: Context = ({
     log: {
+      verbose: jest.fn(),
       info: jest.fn(),
       error: jest.fn(),
+      warn: jest.fn(),
     },
   } as unknown) as Context;
 

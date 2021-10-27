@@ -8,8 +8,10 @@ describe('Function: Handle Missing Facility Print Fax Numbers', () => {
   jest.spyOn(serviceBus, 'getMessageLifecycleHandler').mockReturnValue(messageLifecycleHandlerMock);
   const context: Context = ({
     log: {
+      verbose: jest.fn(),
       info: jest.fn(),
       error: jest.fn(),
+      warn: jest.fn(),
     },
   } as unknown) as Context;
 

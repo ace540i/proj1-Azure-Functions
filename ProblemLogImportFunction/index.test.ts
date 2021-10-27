@@ -96,6 +96,7 @@ describe('Function: Problem Log Import', () => {
       verbose: jest.fn(),
       info: jest.fn(),
       error: jest.fn(),
+      warn: jest.fn(),
     },
   } as unknown) as Context;
 
