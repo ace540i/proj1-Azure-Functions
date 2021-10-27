@@ -93,6 +93,7 @@ describe('Function: Problem Log Import', () => {
 
   const context: Context = ({
     log: {
+      verbose: jest.fn(),
       info: jest.fn(),
       error: jest.fn(),
     },
