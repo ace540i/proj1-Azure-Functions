@@ -6,6 +6,7 @@ import { HLabCancelData, IFacilityDetails } from '../../types';
 describe('Function: Handle Cancellation Report / Utils', () => {
   const context: Context = ({
     log: {
+      verbose: jest.fn(),
       info: jest.fn(),
       error: jest.fn(),
       warn: jest.fn(),

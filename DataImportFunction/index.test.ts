@@ -19,8 +19,10 @@ jest.mock('../utils/service-bus/ServiceBusBuffer', () => {
 describe('RR Data Import function', () => {
   const context: Context = ({
     log: {
+      verbose: jest.fn(),
       info: jest.fn(),
       error: jest.fn(),
+      warn: jest.fn(),
     },
   } as unknown) as Context;
 
