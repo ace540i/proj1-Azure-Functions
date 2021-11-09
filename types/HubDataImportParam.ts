@@ -1,7 +1,9 @@
 export interface IHubDataImportParamDTO {
-  id: number;
+  id?: number;
   importDataType: string;
-  lastUpdatedDate: string | null;
+  sourceLastUpdatedDate: string | null;
+  offSetLastUpdatedDate: string | null;
+  lastOffSet: number | 0;
 }
 
 export enum HubDataImportParamsEnum {

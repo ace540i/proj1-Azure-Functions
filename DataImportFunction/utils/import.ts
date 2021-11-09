@@ -1,7 +1,7 @@
 import { Context } from '@azure/functions';
 import { processNewItemsFromRepository } from '../../services/api-ords';
 import { logLoadingRulesResults } from '../../TierClassificationFunction/utils/logger';
-import { HubDataImportParamsEnum, ResultDataDTO } from '../../types';
+import { IHubDataImportParamDTO, ResultDataDTO } from '../../types';
 import ServiceBusBuffer from '../../utils/service-bus/ServiceBusBuffer';
 import loadingRules from '../rules/loading-rules.json';
 import { ILoadingRule } from '../types';
@@ -9,38 +9,28 @@ import { groupResults } from './group-results';
 import { parseResults } from './parse-results';
 
 const serviceBusBuffer: ServiceBusBuffer = new ServiceBusBuffer();
-//const DATA_IMPORT_INVOCATION_LIMIT = +process.env.DATA_IMPORT_INVOCATION_LIMIT ?? 5000;
 const DATA_IMPORT_INVOCATION_LIMIT = process.env.DATA_IMPORT_INVOCATION_LIMIT
   ? +process.env.DATA_IMPORT_INVOCATION_LIMIT
   : 5000;
 export const pullAndProcessDataFromORDS = async (
   ordsRoute: string,
-  importDataType: HubDataImportParamsEnum,
-  startDate: string,
+  hubDataImportParams: IHubDataImportParamDTO,
   context: Context,
 ): Promise<void> => {
   try {
-    context.log.info('Fetching items updated after: ', startDate);
+    context.log.info('Fetching items updated after: ', hubDataImportParams.sourceLastUpdatedDate);
     serviceBusBuffer.context = context;
     await processNewItemsFromRepository<ResultDataDTO>({
       subRoute: ordsRoute,
       context,
       itemCountLimit: DATA_IMPORT_INVOCATION_LIMIT,
       callback: (results, context) => sendToServiceBusCallback(results, context),
-      // Query logic implemented below:
-      // should always check for last_updated_date only.
-      // using Other parameters release_date_time, created_date could result in missing alerts
-      queryParams: JSON.stringify({
-        last_updated_date: {
-          $gte: {
-            $date: startDate,
-          },
-        },
-      }),
-      importDataType,
+      hubDataImportParams,
     });
   } catch (e) {
-    context.log.error(`Error while fetching data from ORDS with startDate ${startDate}.`);
+    context.log.error(
+      `Error while fetching data from ORDS with startDate ${hubDataImportParams.sourceLastUpdatedDate}.`,
+    );
     context.log.error(e);
     throw e;
   }

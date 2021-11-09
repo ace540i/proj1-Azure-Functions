@@ -1,6 +1,7 @@
 import { Context } from '@azure/functions';
+import moment from 'moment-timezone';
 import * as apiOrds from '../services/api-ords';
-import { ResultDataDTO } from '../types';
+import { ResultDataDTO, IHubDataImportParamDTO } from '../types';
 import * as utils from '../utils/dates';
 
 import * as parseResults from './utils/parse-results';
@@ -16,6 +17,15 @@ import dataImporter from './index';
 jest.mock('../utils/service-bus/ServiceBusBuffer', () => {
   return jest.fn().mockImplementation(() => serviceBusBufferInstance);
 });
+/*
+jest.mock('moment-timezone', () => {
+  return (input) => {
+    const currentTime = '2020-01-10T15:02:37.123-04:00';
+    const param = input ? input : currentTime;
+    return jest.requireActual('moment-timezone')(param);
+  };
+});
+*/
 describe('RR Data Import function', () => {
   const context: Context = ({
     log: {
@@ -26,8 +36,21 @@ describe('RR Data Import function', () => {
     },
   } as unknown) as Context;
 
+  //
+  const hubParams: IHubDataImportParamDTO = {
+    importDataType: 'AlertCall',
+    sourceLastUpdatedDate: moment
+      .utc()
+      .subtract(4 * 60 + 20, 'minutes')
+      .toISOString(),
+    offSetLastUpdatedDate: moment
+      .utc()
+      .subtract(4 * 60 + 20, 'minutes')
+      .toISOString(),
+    lastOffSet: 0,
+  };
   const mockApi = {
-    getImportStartDateTime: jest.spyOn(utils, 'getImportStartDateTime').mockResolvedValue('2020-01-01T12:00:00.000Z'),
+    getImportHubParams: jest.spyOn(utils, 'getImportHubParams').mockResolvedValue(hubParams),
   };
 
   process.env.NON_ELIGIBLE_TEST_TOPIC = 'sbt-noneligible-test';
@@ -72,7 +95,7 @@ describe('RR Data Import function', () => {
 
     // then
 
-    expect(mockApi.getImportStartDateTime).toHaveBeenCalled();
+    expect(mockApi.getImportHubParams).toHaveBeenCalled();
     expect(serviceBusBufferInstance.sendBatchToServiceBusTopic).toHaveBeenCalledWith('sbt-corrected-result', [
       [
         {
@@ -98,6 +121,7 @@ describe('RR Data Import function', () => {
       ],
     ]);
 
-    expect(serviceBusBufferInstance.execute).toHaveBeenCalledTimes(1);
+    //since default invocation limit is set to 5000 it can repeat the calls for 5 times
+    expect(serviceBusBufferInstance.execute).toHaveBeenCalledTimes(5);
   });
 });
