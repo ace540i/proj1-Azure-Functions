@@ -1,4 +1,4 @@
-import { getHubDefaultDateISO, getImportStartDateTime, getSubtractedDateTimeISO, getYesterdayISO } from './dates';
+import { getHubDefaultDateISO, getImportHubParams, getSubtractedDateTimeISO, getYesterdayISO } from './dates';
 import { HubDataImportParamsEnum, IHubDataImportParamDTO } from '../types';
 import * as apiClient from '../services/api-client';
 
@@ -19,30 +19,43 @@ describe('Utils', () => {
 
   describe('Method: getImportStartDateTime()', () => {
     it('should return HubDataImportParam lastUpdatedDate if exists', async () => {
-      // given
-      mockApi.getHubDataImportParamByType.mockResolvedValue({
+      const hubParams: IHubDataImportParamDTO = {
         id: 123,
-        lastUpdatedDate: '2021-01-12T10:15:13.000Z',
+
+        sourceLastUpdatedDate: '2021-01-12T10:15:13.000Z',
+        offSetLastUpdatedDate: '2021-01-12T10:15:13.000Z',
         importDataType: HubDataImportParamsEnum.AlertCall,
-      } as IHubDataImportParamDTO);
+        lastOffSet: 0,
+      };
+      // given
+      mockApi.getHubDataImportParamByType.mockResolvedValue(hubParams);
 
       // when
-      const output = await getImportStartDateTime(HubDataImportParamsEnum.AlertCall);
+      const output = await getImportHubParams(HubDataImportParamsEnum.AlertCall);
 
       // then
-      expect(output).toBe('2021-01-12T10:15:13.000Z');
+      expect(output).toBe(hubParams);
     });
 
     it('should return ENV defined start date if property is defined and no valid date found', async () => {
       // given
       process.env.HUB_FETCH_START_HOUR = '48';
       mockApi.getHubDataImportParamByType.mockReset().mockRejectedValue(null);
-
       // when
-      const output = await getImportStartDateTime(HubDataImportParamsEnum.AlertCall);
+      const output = await getImportHubParams(HubDataImportParamsEnum.AlertCall);
 
+      //sourceLastUpdatedDate is determined based on
+      // process.env.HUB_FETCH_START_HOUR and currentTime = '2020-08-05T15:02:37.123-04:00'
+      const hubParams: IHubDataImportParamDTO = {
+        id: 1,
+        sourceLastUpdatedDate: '2020-08-03T00:00:00.000Z',
+        offSetLastUpdatedDate: '2020-08-03T00:00:00.000Z',
+        importDataType: 'AlertCall',
+        lastOffSet: 0,
+      };
+      console.log('output: ', output);
       // then
-      expect(output).toBe('2020-08-03T00:00:00.000Z');
+      expect(output).toEqual(hubParams);
     });
 
     it('should return yesterday if user defined start date is not defined and no valid date found', async () => {
@@ -51,10 +64,19 @@ describe('Utils', () => {
       mockApi.getHubDataImportParamByType.mockReset().mockRejectedValue(null);
 
       // when
-      const output = await getImportStartDateTime(HubDataImportParamsEnum.AlertCall);
+      const output = await getImportHubParams(HubDataImportParamsEnum.AlertCall);
 
+      //sourceLastUpdatedDate is determined based on
+      //process.env.HUB_FETCH_START_HOUR and currentTime = '2020-08-05T15:02:37.123-04:00'
+      const hubParams: IHubDataImportParamDTO = {
+        id: 1,
+        sourceLastUpdatedDate: '2020-08-04T00:00:00.000Z',
+        offSetLastUpdatedDate: '2020-08-04T00:00:00.000Z',
+        importDataType: 'AlertCall',
+        lastOffSet: 0,
+      };
       // then
-      expect(output).toBe('2020-08-04T00:00:00.000Z');
+      expect(output).toEqual(hubParams);
     });
   });
 
