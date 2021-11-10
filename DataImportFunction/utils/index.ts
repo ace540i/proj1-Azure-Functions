@@ -8,7 +8,3 @@ export const getLastRunTimeISO = (lastExecutionTime: string | null, frequencyInM
 export const getCurrentTimeISO = (): string => {
   return moment().utc().seconds(0).milliseconds(0).toISOString();
 };
-
-export const getDateTimeISO = (date: string): string => {
-  return moment(date).utc().seconds(0).milliseconds(0).toISOString();
-};

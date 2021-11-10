@@ -1,5 +1,5 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { ReceiveMode, ServiceBusClient, ServiceBusMessage } from '@azure/service-bus';
+import { ServiceBusMessage } from '@azure/service-bus';
 import { chunk, compact, filter, flatten } from 'lodash';
 import * as apiClient from '../services/api-client';
 import {
@@ -11,6 +11,7 @@ import {
   ResultDataDTO,
 } from '../types';
 import { getAlertUniqueKey } from '../utils/alerts';
+import { getMessageLifecycleHandler } from '../utils/service-bus/serviceBus';
 import ServiceBusBuffer from '../utils/service-bus/ServiceBusBuffer';
 import { PatientTypeEnum } from './types';
 import {
@@ -45,8 +46,11 @@ const INVOCATION_LIMIT = process.env.TIER_CLASSIFICATION_INVOCATION_LIMIT
  */
 const MAX_CLASSIFICATION_PROMISES = 30;
 const MAX_ALERT_PROMISES = 3;
-const MAX_ALERTS_PAYLOAD_LENGTH = 10;
-let serviceBusBuffer: ServiceBusBuffer | null = null; // initialized at each start
+const serviceBusBuffer: ServiceBusBuffer = new ServiceBusBuffer(); // initialized at each start
+const messageLifecycleHandler = getMessageLifecycleHandler(
+  process.env.TIER_CLASSIFICATION_TOPIC,
+  process.env.TIER_CLASSIFICATION_SUBSCRIPTION,
+);
 const tierClassificationFunction: AzureFunction = async function (context: Context, myTimer: any): Promise<void> {
   const timeStamp = new Date().toISOString();
 
@@ -56,43 +60,33 @@ const tierClassificationFunction: AzureFunction = async function (context: Conte
   context.log.info('TierClassificationByTimer function started!', timeStamp);
   // load cache for the cold start
   await tierClassificationCacheManager.loadCacheData(context, Date.now());
-  serviceBusBuffer = new ServiceBusBuffer();
+  serviceBusBuffer.context = context;
+  messageLifecycleHandler.context = context;
   try {
-    const sBusClient = ServiceBusClient.createFromConnectionString(process.env.AzureWebJobsServiceBus);
-    const subClient = sBusClient.createSubscriptionClient(
-      process.env.TIER_CLASSIFICATION_TOPIC,
-      process.env.TIER_CLASSIFICATION_SUBSCRIPTION,
-    );
-
-    const receiver = subClient.createReceiver(ReceiveMode.receiveAndDelete);
     let messages: ServiceBusMessage[];
     let count = 0;
-    let alertsToCreate = [];
     do {
-      messages = await receiver.receiveMessages(
+      messages = await messageLifecycleHandler.getMessages(
         BATCH_SIZE < INVOCATION_LIMIT - count ? BATCH_SIZE : INVOCATION_LIMIT - count,
-        15,
       );
       const groupedResultsArr: ResultDataDTO[][] = messages.map((msg) => msg.body);
       // concurently create new alerts and process others maintaining order
-      await Promise.all([
-        processAlerts(context, alertsToCreate),
-        buildAlertFromMessages(context, groupedResultsArr).then((value) => (alertsToCreate = value)),
-      ]);
+
+      const alertsToCreate = await buildAlertFromMessages(context, groupedResultsArr);
+      await processAlerts(context, alertsToCreate);
       /*
-       * save all pending messages in the service bus queues / topics without waiting for completion
+       * save all pending messages in the service bus queues / topics
        * will create one connection by queue / topic
        */
-      serviceBusBuffer.execute();
-      count = count + messages?.length;
-      context.log.info(`Invocation message count: ${count}`);
-    } while (messages?.length > 0 && count < INVOCATION_LIMIT);
-    if (alertsToCreate.length > 0) {
-      // remaining alerts to create
-      await processAlerts(context, alertsToCreate);
-    }
-  } catch (e) {
-    context.log.error('Error receiving messages: ', e);
+      await serviceBusBuffer.execute();
+      await messageLifecycleHandler.completeMessages();
+      count = count + messages.length;
+      context.log.verbose(`Invocation message count: ${count}`);
+    } while (messages.length > 0 && count < INVOCATION_LIMIT);
+  } catch (error) {
+    await messageLifecycleHandler.tryRetry();
+    context.log.error('Error receiving messages: ', error);
+    throw error;
   }
   context.log.info('TierClassificationByTimer function completed!', new Date().toISOString());
 };
@@ -101,13 +95,11 @@ const buildAlertFromMessages = async function (
   context: Context,
   groupedResults: ResultDataDTO[][],
 ): Promise<IAlertDataWithResults[]> {
-  const startTime = Date.now();
-  context.log.info(`Generating arrays for grouped results of length ${groupedResults.length}`);
+  context.log.verbose(`Generating arrays for grouped results of length ${groupedResults.length}`);
 
   const alerts: IAlertDataWithResults[] = flatten(
     filter(await generateAlerts(groupedResults, context), (items) => items.length > 0),
   );
-  context.log.info(`${groupedResults.length} messages processed in ${Date.now() - startTime} ms`);
   return alerts;
 };
 
@@ -120,7 +112,7 @@ const classifySubGroup = async (
 ): Promise<IIdentifiedAlertDataWithResults | undefined> => {
   // there are multiple results here only for micro
   const key = getAlertUniqueKey(groupedResults[0]);
-  context.log.info('[classifySubGroup] start: ', key);
+  context.log.verbose('[classifySubGroup] start: ', key);
 
   const tags: string[] = computeTags(facility, groupedResults);
   let alertType = AlertTypesEnum.NORMAL;
@@ -129,10 +121,11 @@ const classifySubGroup = async (
 
   const classifier = new ResultGroupClassifier();
 
-  context.log.info('start classifySubGroup/classify: ', key);
+  context.log.verbose('start classifySubGroup/classify: ', key);
   await classifier.classify(groupedResults, facilityType, patientType, context, key);
-  context.log.info('end classifySubGroup/classify: ', key);
+  context.log.verbose('end classifySubGroup/classify: ', key);
   const highestTier: TierResult = classifier.getHighestTier();
+  context.log.verbose('highestTier classifySubGroup/classify: ', highestTier);
   const reasoningSteps = classifier.getReasoningSteps();
 
   // Step 3 : check for corrected flag
@@ -146,14 +139,14 @@ const classifySubGroup = async (
   // Step 4A: If no Tier found, ignore the test - send it to 'non-eligible' service bus topic
 
   if (!highestTier) {
-    context.log.info('Sending to non-eligible topic');
-    context.log.info('Starting Send to non-eligible topic: ', key);
+    context.log.verbose('Sending to non-eligible topic');
+    context.log.verbose('Starting Send to non-eligible topic: ', key);
     serviceBusBuffer.sendToServiceBusTopic(process.env.NON_ELIGIBLE_TEST_TOPIC, {
       reason: 'Test results not classified.',
       resultData: groupedResults,
     });
-    context.log.info('Completed Sending to non-eligible topic: ', key);
-    context.log.info('[classifySubGroup] complete: ', key);
+    context.log.verbose('Completed Sending to non-eligible topic: ', key);
+    context.log.verbose('[classifySubGroup] complete: ', key);
     return;
   }
 
@@ -172,8 +165,8 @@ const classifySubGroup = async (
     hlabFacilityAccountNumber: `${facility.facilityNum}${facility.location}`,
     callBackByTime: await computeCallbackTime(highestTier.tierLevel, patientType, facility, context, key),
   };
-  context.log.info('end creating alert object: ', key);
-  context.log.info('Sending alert with tier: ', highestTier.tierLevel);
+  context.log.verbose('end creating alert object: ', key);
+  context.log.verbose('Sending alert with tier: ', highestTier.tierLevel);
 
   // Step 4C: apply exceptions for culture results updated after moved to DONE status
 
@@ -195,7 +188,11 @@ const generateAlerts = async (
         groupedResultsChunk.map(
           async (results): Promise<IAlertDataWithResults[] | undefined> => {
             const key = getAlertUniqueKey(results[0]);
-            context.log.info('[ServiceBus] start Tier Classification function received message', key, results?.length);
+            context.log.verbose(
+              '[ServiceBus] start Tier Classification function received message',
+              key,
+              results?.length,
+            );
 
             if (!(Array.isArray(results) && results.length > 0)) {
               context.log.error('Given result data is not a valid array.');
@@ -213,10 +210,10 @@ const generateAlerts = async (
             let patientType: number;
 
             try {
-              context.log.info('start getFacilityByHlabNumAndAccountNum: ', key);
+              context.log.verbose('start getFacilityByHlabNumAndAccountNum: ', key);
               //  we are using promise.all so this does not avoid all duplicated api call
               facility = await apiClient.getFacilityByHlabNumAndAccountNum(facilityId, facilityAccountId);
-              context.log.info('end getFacilityByHlabNumAndAccountNum: ', key);
+              context.log.verbose('end getFacilityByHlabNumAndAccountNum: ', key);
               facilityType = getFacilityTypeValue(facility.intExtStudy as string);
               patientType = getPatientTypeValue(results[0].patientType);
             } catch (e) {
@@ -240,7 +237,7 @@ const generateAlerts = async (
             // Remove all possible undefined entries
             alerts = compact(alerts);
 
-            context.log.info('[ServiceBus] end Tier Classification function completed message', key);
+            context.log.verbose('[ServiceBus] end Tier Classification function completed message', key);
             return alerts;
           },
         ),
@@ -254,7 +251,7 @@ const generateReports = (alert: IAlertDTO, hlabNum: string, patientType: number,
   const hasValidTiers = alert.tier === 1 || alert.tier === 2;
   if (patientType !== PatientTypeEnum.SF && hasValidTiers) {
     context.log.info(`Send alert: ${alert.id} to IMMEDIATE_REPORT_QUEUE`);
-    serviceBusBuffer.sendToServiceBusTopic(process.env.IMMEDIATE_REPORT_QUEUE, {
+    serviceBusBuffer.sendToServiceBusQueue(process.env.IMMEDIATE_REPORT_QUEUE, {
       id: alert.id,
       hlabNum,
     });
@@ -275,10 +272,7 @@ const generateReports = (alert: IAlertDTO, hlabNum: string, patientType: number,
  * @param alerts the alerts to be cerated
  */
 const processAlerts = async (context: Context, alerts: IIdentifiedAlertDataWithResults[]): Promise<void> => {
-  let testResultTotalTime = 0;
-  let alertTotalTime = 0;
-  let totalTestResults = 0;
-  context.log.info(`Processing alerts of length ${alerts.length}`);
+  context.log.verbose(`Processing alerts of length ${alerts.length}`);
 
   if (!alerts.length) {
     context.log.warn('No alerts to generate in PLAC DB');
@@ -298,16 +292,14 @@ const processAlerts = async (context: Context, alerts: IIdentifiedAlertDataWithR
        */
       await Promise.all(
         groupedAlertChunk.map(async (alertChunk) => {
-          const alertStartTime = Date.now();
           // Batch create/update alerts
           const savedAlerts = await apiClient.createOrReplaceAlerts(alertChunk);
-          alertTotalTime += Date.now() - alertStartTime;
 
           if (!savedAlerts.length) {
             context.log.warn('No alerts was generated in PLAC DB');
             return;
           }
-          const testResultStartTime = Date.now();
+
           await Promise.all(
             savedAlerts.map(async (alert, index) => {
               // Generate immediate and/or summary pdf reports
@@ -318,19 +310,13 @@ const processAlerts = async (context: Context, alerts: IIdentifiedAlertDataWithR
               if (!matchedAlertPayload?.testResults?.length) {
                 return;
               }
-
               // Create or Update alert's test results
-              totalTestResults += matchedAlertPayload.testResults?.length;
               return apiClient.createOrReplaceTestResults(alert.id, matchedAlertPayload.testResults);
             }),
           );
-          testResultTotalTime += Date.now() - testResultStartTime;
         }),
       );
     }
-    context.log.info(
-      `${alerts.length} alerts processed in ${alertTotalTime} ms and ${totalTestResults} test results in ${testResultTotalTime} m`,
-    );
   } catch (e) {
     context.log.error('[ERROR] Unable to create alert for given test.', e.message);
 

@@ -1,73 +1,36 @@
 import { Context } from '@azure/functions';
-import { HubDataImportParamsEnum, ResultDataDTO } from '../../types';
 import { processNewItemsFromRepository } from '../../services/api-ords';
-import { parseResults } from './parse-results';
+import { logLoadingRulesResults } from '../../TierClassificationFunction/utils/logger';
+import { IHubDataImportParamDTO, ResultDataDTO } from '../../types';
+import ServiceBusBuffer from '../../utils/service-bus/ServiceBusBuffer';
 import loadingRules from '../rules/loading-rules.json';
 import { ILoadingRule } from '../types';
 import { groupResults } from './group-results';
-import { sendBatchToServiceBus, sendCanceledToServiceBus } from '../../utils/service-bus/serviceBus';
-import { logLoadingRulesResults } from '../../TierClassificationFunction/utils/logger';
+import { parseResults } from './parse-results';
 
-const DATA_IMPORT_INVOCATION_LIMIT = +process.env.DATA_IMPORT_INVOCATION_LIMIT ?? 5000;
+const serviceBusBuffer: ServiceBusBuffer = new ServiceBusBuffer();
+const DATA_IMPORT_INVOCATION_LIMIT = process.env.DATA_IMPORT_INVOCATION_LIMIT
+  ? +process.env.DATA_IMPORT_INVOCATION_LIMIT
+  : 5000;
 export const pullAndProcessDataFromORDS = async (
   ordsRoute: string,
-  importDataType: HubDataImportParamsEnum,
-  startDate: string,
+  hubDataImportParams: IHubDataImportParamDTO,
   context: Context,
 ): Promise<void> => {
   try {
-    context.log.info('Fetching items updated after: ', startDate);
-
+    context.log.info('Fetching items updated after: ', hubDataImportParams.sourceLastUpdatedDate);
+    serviceBusBuffer.context = context;
     await processNewItemsFromRepository<ResultDataDTO>({
       subRoute: ordsRoute,
       context,
       itemCountLimit: DATA_IMPORT_INVOCATION_LIMIT,
       callback: (results, context) => sendToServiceBusCallback(results, context),
-      // Query logic implemented below:
-      // RELEASE_DATE_TIME>202104150000 and
-      // ((
-      //   LAST_UPDATE_TIME is NULL and
-      //    CREATION_TIME>=to_date('14-JUN-21 9:47:14 AM','DD-MON-YY hh:mi:ssam')
-      //  ) or
-      //    (NOT LAST_UPDATE_TIME is NULL
-      //    and LAST_UPDATE_TIME>=to_date('14-JUN-21 9:47:14 AM','DD-MON-YY hh:mi:ssam')))
-      // 2021-06-14T04:00:00.000Z
-      queryParams: JSON.stringify({
-        release_date_time: {
-          $gt: {
-            $date: startDate,
-          },
-        },
-        $or: [
-          {
-            $and: [
-              {
-                last_updated_date: {
-                  $null: null,
-                },
-              },
-              {
-                created_date: {
-                  $gte: {
-                    $date: startDate,
-                  },
-                },
-              },
-            ],
-          },
-          {
-            last_updated_date: {
-              $gte: {
-                $date: startDate,
-              },
-            },
-          },
-        ],
-      }),
-      importDataType,
+      hubDataImportParams,
     });
   } catch (e) {
-    context.log.error(`Error while fetching data from ORDS with startDate ${startDate}.`);
+    context.log.error(
+      `Error while fetching data from ORDS with startDate ${hubDataImportParams.sourceLastUpdatedDate}.`,
+    );
     context.log.error(e);
     throw e;
   }
@@ -77,11 +40,11 @@ export const sendToServiceBusCallback = async (results: ResultDataDTO[], context
   context.log.info('Found following number of test results: ', results.length);
 
   for (const result of results) {
-    context.log.info(`Fetched requisitionId ${result.requisitionId} with order test code ${result.orderTestCode}`);
+    context.log.verbose(`Fetched requisitionId ${result.requisitionId} with order test code ${result.orderTestCode}`);
   }
 
   // Step 2 : apply rules to get lists of cancelled, eligible,non-eligible tests and specimen conditions
-  context.log.info(`parsing results`);
+  context.log.verbose(`parsing results`);
   const { canceledTests, eligibleTests, nonEligibleTests, specimenConditions, correctedResults } = await parseResults(
     results,
     loadingRules as ILoadingRule[],
@@ -102,7 +65,7 @@ export const sendToServiceBusCallback = async (results: ResultDataDTO[], context
   );
 
   // Step 3 : group micro test results together
-  context.log.info(`grouping results`);
+  context.log.verbose(`grouping results`);
   const groupedCanceledTests = groupResults(canceledTests);
   const groupedEligibleTests = groupResults(eligibleTests);
   const groupedNonEligibleTests = groupResults(nonEligibleTests);
@@ -116,12 +79,17 @@ export const sendToServiceBusCallback = async (results: ResultDataDTO[], context
   logLoadingRulesResults(context, groupedCanceledTests, groupedEligibleTests, groupedNonEligibleTests);
 
   // Step 4 : send all tests to Azure Service Bus, starting with eligible tests
-
-  await Promise.all([
-    sendBatchToServiceBus(groupedEligibleTests, process.env.TIER_CLASSIFICATION_TOPIC),
-    sendBatchToServiceBus(groupedNonEligibleTests, process.env.NON_ELIGIBLE_TEST_TOPIC),
-    sendCanceledToServiceBus(groupedCanceledTests),
-    sendBatchToServiceBus(specimenConditions, process.env.SPECIMEN_CONDITION_TOPIC),
-    sendBatchToServiceBus(groupedCorrectedResults, process.env.CORRECTED_RESULT_TOPIC),
-  ]);
+  serviceBusBuffer.sendBatchToServiceBusTopic(process.env.TIER_CLASSIFICATION_TOPIC, groupedEligibleTests);
+  const groupedNonEligibleTestWithReason = groupedNonEligibleTests.map((nonEligibleTests) => ({
+    reason: 'No loading rule for this test',
+    resultData: nonEligibleTests,
+  }));
+  serviceBusBuffer.sendBatchToServiceBusTopic(process.env.NON_ELIGIBLE_TEST_TOPIC, groupedNonEligibleTestWithReason);
+  serviceBusBuffer.sendBatchToServiceBusTopic(
+    process.env.CANCELED_TEST_TOPIC,
+    groupedCanceledTests.map((group) => ({ resultData: group })),
+  );
+  serviceBusBuffer.sendBatchToServiceBusTopic(process.env.SPECIMEN_CONDITION_TOPIC, specimenConditions);
+  serviceBusBuffer.sendBatchToServiceBusTopic(process.env.CORRECTED_RESULT_TOPIC, groupedCorrectedResults);
+  await serviceBusBuffer.execute();
 };

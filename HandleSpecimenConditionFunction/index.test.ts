@@ -7,8 +7,10 @@ import { ISpecimenCondition } from '../types/ISpecimenCondition';
 describe('Function: Handle Specimen Condition', () => {
   const context: Context = ({
     log: {
+      verbose: jest.fn(),
       info: jest.fn(),
       error: jest.fn(),
+      warn: jest.fn(),
     },
   } as unknown) as Context;
 

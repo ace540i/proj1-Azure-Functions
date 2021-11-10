@@ -2,12 +2,18 @@ import { Context } from '@azure/functions';
 import { omit } from 'lodash';
 import * as apiClient from '../services/api-client';
 import * as apiOrds from '../services/api-ords';
-import problemLogDataImporter from './index';
 import { IProblemHubDataDTO, IProblemTypeLookup, IProblemTypeLookupInfo } from '../types';
+/*
+ * need to be instancied before  importing tested functions
+ * due to the creation of functions module scoped servicebus buffer instance
+ */
+/* eslint-disable */
 const serviceBusBufferInstance = {
   sendToServiceBusTopic: jest.fn(),
   execute: jest.fn(),
 };
+import problemLogDataImporter from './index';
+/* eslint-enable */
 jest.mock('../utils/service-bus/ServiceBusBuffer', () => {
   return jest.fn().mockImplementation(() => serviceBusBufferInstance);
 });
@@ -87,8 +93,10 @@ describe('Function: Problem Log Import', () => {
 
   const context: Context = ({
     log: {
+      verbose: jest.fn(),
       info: jest.fn(),
       error: jest.fn(),
+      warn: jest.fn(),
     },
   } as unknown) as Context;
 

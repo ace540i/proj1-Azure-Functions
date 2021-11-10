@@ -3,9 +3,11 @@ import moment from 'moment-timezone';
 import * as apiClient from '../services/api-client';
 import { getActiveRightFaxJobs, getRightFaxStatus, updateRightFaxJobStatus } from '../services/api-client';
 import { IRightFax, IRightFaxItem, IRightFaxJob, RightFaxStatusEnum } from '../types/RightFax';
-import { sendToServiceBusTopic } from '../utils/service-bus/serviceBus';
+import ServiceBusBuffer from '../utils/service-bus/ServiceBusBuffer';
+const serviceBusBuffer = new ServiceBusBuffer();
 
 const handleRightFaxJobStatus: AzureFunction = async function (context: Context): Promise<void> {
+  serviceBusBuffer.context = context;
   try {
     context.log.info('Start job: ', moment().utc().seconds(0).milliseconds(0).toISOString());
 
@@ -28,7 +30,7 @@ const handleRightFaxJobStatus: AzureFunction = async function (context: Context)
           }
 
           if (item.Condition === RightFaxStatusEnum.FAILED) {
-            await sendToServiceBusTopic(process.env.RIGHT_FAX_FAILED_TOPIC, {
+            serviceBusBuffer.sendToServiceBusTopic(process.env.RIGHT_FAX_FAILED_TOPIC, {
               destination: job.destination,
               jobType: job.jobType,
               content: job.fileName,
@@ -41,7 +43,7 @@ const handleRightFaxJobStatus: AzureFunction = async function (context: Context)
         context.log.warn(`Skip job ${job.id}: no jobIdentifier`);
       }
     }
-
+    await serviceBusBuffer.execute();
     context.log.info('Finish job: ', moment().utc().seconds(0).milliseconds(0).toISOString());
   } catch (e) {
     context.log.error('[ERROR] Unable to run the rightFax job status update.', e.message);

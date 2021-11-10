@@ -1,23 +1,22 @@
 import { AzureFunction, Context } from '@azure/functions';
 import { groupBy } from 'lodash';
-import { ICreateSummaryPdf } from '../types';
 import * as apiClient from '../services/api-client';
-import { getQueueMessages } from '../utils/service-bus/serviceBus';
-import { GroupedSummaryQueueMessages, SummaryQueueMessage } from './types';
-
+import { ICreateSummaryPdf } from '../types';
+import { getMessageLifecycleHandler } from '../utils/service-bus/serviceBus';
+import { GroupedSummaryQueueMessages } from './types';
+const QUEUE = process.env.REPORT_SUMMARY_QUEUE;
+const messageLifecycleHandler = getMessageLifecycleHandler(QUEUE);
 const HandleGenerateSummaryPdfFunction: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate summary PDF');
 
+  const queueMessages = await messageLifecycleHandler.getMessages();
   try {
-    const queueMessages: SummaryQueueMessage[] = await getQueueMessages<SummaryQueueMessage>(
-      process.env.REPORT_SUMMARY_QUEUE,
-    );
-
+    const messages = queueMessages.map((message) => message.body);
     if (!queueMessages.length) {
       context.log.info('No queue messages for summary PDF creation');
     }
 
-    const messagesByFacility: GroupedSummaryQueueMessages = groupBy(queueMessages, 'hlabNum');
+    const messagesByFacility: GroupedSummaryQueueMessages = groupBy(messages, 'hlabNum');
 
     for (const hlabNum in messagesByFacility) {
       const pdf: ICreateSummaryPdf = {
@@ -38,9 +37,10 @@ const HandleGenerateSummaryPdfFunction: AzureFunction = async function (context:
         context.log.info('No PDF to create');
       }
     }
+    await messageLifecycleHandler.completeMessages();
   } catch (e) {
     context.log.error('[ERROR] Unable to generate PDF.', e.message);
-
+    await messageLifecycleHandler.tryRetry();
     try {
       await apiClient.logException({
         process: 'HandleGenerateSummaryPdfFunction',

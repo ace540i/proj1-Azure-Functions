@@ -1,16 +1,26 @@
-import { Context } from '@azure/functions';
+import { AzureFunction, Context } from '@azure/functions';
 import { mock } from 'jest-mock-extended';
-import generatePlMccPdf from './index';
 import * as apiClient from '../services/api-client';
+import PlPdfService from '../services/PlPdfService';
+import { getMessageLifecycleHandlerMock, getMessages } from '../test-data/utils/service-bus';
+import { ICreatePlPdf, ProblemReportEnum, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
 import * as serviceBus from '../utils/service-bus/serviceBus';
 import * as groupProblems from './utils/group-problems';
-import { ICreatePlPdf, ProblemReportEnum, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
-import PlPdfService from '../services/PlPdfService';
 
 describe('Function: Handle Generate PL MCC PDF', () => {
+  const messageLifecycleHandlerMock = getMessageLifecycleHandlerMock();
+  jest.spyOn(serviceBus, 'getMessageLifecycleHandler').mockReturnValue(messageLifecycleHandlerMock);
   const context = mock<Context>();
   context.log.warn = jest.fn();
   context.log.info = jest.fn();
+
+  // describe cant be async so dynamic module import is done in beforeAll
+  let generatePlMccPdf: AzureFunction;
+  beforeAll(async () => {
+    process.env.PL_REPORT_MCC_QUEUE = 'test'; // BAD should be handled diferently
+    const { default: defaultExport } = await import('./index');
+    generatePlMccPdf = defaultExport;
+  });
 
   afterEach(() => {
     jest.clearAllMocks();
@@ -22,10 +32,10 @@ describe('Function: Handle Generate PL MCC PDF', () => {
       type: ProblemReportEnum.MCC,
     };
 
-    process.env.PL_REPORT_MCC_QUEUE = 'test';
-
     const spy = {
-      getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([{ id: 123 }, { id: 456 }]),
+      getQueueMessages: messageLifecycleHandlerMock.getMessages.mockResolvedValue(
+        getMessages([{ id: 123 }, { id: 456 }]),
+      ),
       generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
       groupProblemIds: jest
         .spyOn(groupProblems, 'groupProblemIds')
@@ -33,6 +43,7 @@ describe('Function: Handle Generate PL MCC PDF', () => {
       patchProblemStatus: jest.spyOn(apiClient, 'patchProblemStatus').mockResolvedValue([]),
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
       loggerInfo: jest.spyOn(context.log, 'info'),
+      completeMessages: messageLifecycleHandlerMock.completeMessages.mockResolvedValue(),
     };
 
     await generatePlMccPdf(context);
@@ -43,13 +54,14 @@ describe('Function: Handle Generate PL MCC PDF', () => {
     expect(spy.patchProblemStatus).toHaveBeenCalledTimes(0);
     expect(spy.generatePlPdf).toHaveBeenCalledWith(pdf);
     expect(spy.loggerInfo).toBeCalledTimes(3);
+    expect(spy.completeMessages).toHaveBeenCalled();
   });
 
   it('should resolve problems ID and not generate reports', async () => {
-    process.env.PL_REPORT_MCC_QUEUE = 'test';
-
     const spy = {
-      getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([{ id: 123 }, { id: 456 }]),
+      getQueueMessages: messageLifecycleHandlerMock.getMessages.mockResolvedValue(
+        getMessages([{ id: 123 }, { id: 456 }]),
+      ),
       generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
       groupProblemIds: jest
         .spyOn(groupProblems, 'groupProblemIds')
@@ -57,6 +69,7 @@ describe('Function: Handle Generate PL MCC PDF', () => {
       patchProblemStatus: jest.spyOn(apiClient, 'patchProblemStatus').mockResolvedValue([]),
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
       loggerInfo: jest.spyOn(context.log, 'info'),
+      completeMessages: messageLifecycleHandlerMock.completeMessages.mockResolvedValue(),
     };
 
     await generatePlMccPdf(context);
@@ -72,18 +85,18 @@ describe('Function: Handle Generate PL MCC PDF', () => {
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.MCC);
     expect(spy.generatePlPdf).toHaveBeenCalledTimes(0);
     expect(spy.loggerInfo).toBeCalledTimes(2);
+    expect(spy.completeMessages).toHaveBeenCalled();
   });
 
   it('should not call api if no problem is in the queue', async () => {
-    process.env.PL_REPORT_MCC_QUEUE = 'test';
-
     const spy = {
-      getQueueMessages: jest.spyOn(serviceBus, 'getQueueMessages').mockResolvedValue([]),
+      getQueueMessages: messageLifecycleHandlerMock.getMessages.mockResolvedValue([]),
       PlPdfService: jest.spyOn(PlPdfService, 'generatePdf'),
       groupProblemIds: jest.spyOn(groupProblems, 'groupProblemIds').mockResolvedValue({ pdfIds: [], doneIds: [] }),
       patchProblemStatus: jest.spyOn(apiClient, 'patchProblemStatus').mockResolvedValue([]),
       loggerInfo: jest.spyOn(context.log, 'info'),
       loggerWarn: jest.spyOn(context.log, 'warn'),
+      completeMessages: messageLifecycleHandlerMock.completeMessages.mockResolvedValue(),
     };
 
     await generatePlMccPdf(context);
@@ -94,5 +107,28 @@ describe('Function: Handle Generate PL MCC PDF', () => {
     expect(spy.patchProblemStatus).toHaveBeenCalledTimes(0);
     expect(spy.loggerInfo).toBeCalledTimes(1);
     expect(spy.loggerWarn).toBeCalledTimes(1);
+    expect(spy.completeMessages).toHaveBeenCalled();
+  });
+
+  it('should retry on error', async (done) => {
+    const messages = getMessages([{ id: 123 }, { id: 456 }]);
+    const testError = new Error('test');
+    const spy = {
+      getQueueMessages: messageLifecycleHandlerMock.getMessages.mockResolvedValue(messages),
+      generatePlPdf: jest.spyOn(apiClient, 'generatePlPdf').mockResolvedValue(true),
+      groupProblemIds: jest
+        .spyOn(groupProblems, 'groupProblemIds')
+        .mockResolvedValue({ pdfIds: [123, 456], doneIds: [456] }),
+      patchProblemStatus: jest.spyOn(apiClient, 'patchProblemStatus').mockRejectedValue(testError),
+      tryRetry: messageLifecycleHandlerMock.tryRetry,
+    };
+    try {
+      await generatePlMccPdf(context);
+      done.fail();
+    } catch (error) {
+      expect(error).toEqual(testError);
+      expect(spy.tryRetry).toHaveBeenCalled();
+      done();
+    }
   });
 });

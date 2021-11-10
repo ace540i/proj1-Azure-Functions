@@ -27,16 +27,10 @@ export const saveNonEligibleTest = async (
       rrEntityJson: JSON.stringify(nonEligibleMessage.resultData),
       rejectionReason: nonEligibleMessage.reason,
       lastUpdatedTime: moment.utc(lastUpdatedItem.lastUpdatedDate).toISOString(),
-      timeCreated: moment.utc(lastUpdatedItem.createdBy).toISOString(),
+      timeCreated: moment().toISOString(),
     };
 
-    let result = await apiClient.searchNonEligibleTest(nonEligibleTest);
-
-    if (result) {
-      result = await apiClient.updateNonEligibleTest(nonEligibleTest, (result as Record<string, string>).id);
-    } else {
-      result = await apiClient.createNonEligibleTest(nonEligibleTest);
-    }
+    const result = await apiClient.createOrReplaceNonEligibleTest(nonEligibleTest);
 
     return result;
   } catch (e) {

@@ -35,8 +35,7 @@ describe('Method: saveNonEligibleTest()', () => {
   });
 
   it('should create new non eligible test if is not found on api', async () => {
-    const spySearch = jest.spyOn(apiClient, 'searchNonEligibleTest').mockResolvedValue(null);
-    const spy = jest.spyOn(apiClient, 'createNonEligibleTest').mockResolvedValue(nonEligibleTestApi);
+    const spy = jest.spyOn(apiClient, 'createOrReplaceNonEligibleTest').mockResolvedValue(nonEligibleTestApi);
 
     const nonEligibleMessage: INonEligibleMessage = {
       reason: 'No classification rule found.',
@@ -45,36 +44,7 @@ describe('Method: saveNonEligibleTest()', () => {
 
     const data = await placDB.saveNonEligibleTest(nonEligibleMessage);
 
-    expect(spySearch).toBeCalled();
     expect(spy).toBeCalled();
     expect(data).toMatchObject(nonEligibleTestApi);
-  });
-
-  it('should update non eligible test if is found on api', async () => {
-    const spySearch = jest.spyOn(apiClient, 'searchNonEligibleTest').mockResolvedValue(nonEligibleTestApi);
-    const spy = jest.spyOn(apiClient, 'updateNonEligibleTest').mockResolvedValue(nonEligibleTestApi);
-
-    const nonEligibleMessage: INonEligibleMessage = {
-      reason: 'No classification rule found.',
-      resultData: [(nonEligibleTest as unknown) as ResultDataDTO],
-    };
-
-    const data = await placDB.saveNonEligibleTest(nonEligibleMessage);
-
-    expect(spySearch).toBeCalled();
-    expect(spy).toBeCalled();
-    expect(data).toMatchObject(nonEligibleTestApi);
-  });
-
-  it('should throw Error if we get an error on the api', async () => {
-    const spy = jest.spyOn(apiClient, 'searchNonEligibleTest').mockRejectedValue(new Error('Error API'));
-
-    const nonEligibleMessage: INonEligibleMessage = {
-      reason: 'No classification rule found.',
-      resultData: [(nonEligibleTest as unknown) as ResultDataDTO],
-    };
-
-    expect(spy).toBeCalled();
-    await expect(async () => await placDB.saveNonEligibleTest(nonEligibleMessage)).rejects.toThrow('Error API');
   });
 });

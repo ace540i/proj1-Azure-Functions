@@ -1,4 +1,5 @@
-import { ServiceBusClient } from '@azure/service-bus';
+import { Context } from '@azure/functions';
+import { ServiceBusClient, ServiceBusSender, ServiceBusMessageBatch } from '@azure/service-bus';
 
 /**
  * buffer service bus messages until ready to send them all together
@@ -7,8 +8,10 @@ import { ServiceBusClient } from '@azure/service-bus';
  * its simpler that way
  */
 export default class ServiceBusBuffer {
-  private static instance: ServiceBusBuffer | null = null;
+  private sendersCache: { [topicOrQueue: string]: ServiceBusSender } = {};
+
   constructor(
+    public context?: Context,
     private topicBufferMap: Map<string, Record<string, string | number | Date>[]> = new Map(),
     private queueBufferMap: Map<string, Record<string, string | number | Date>[]> = new Map(),
   ) {}
@@ -77,33 +80,67 @@ export default class ServiceBusBuffer {
    * send all bufferized messages to the service bus queues and topics
    *
    */
-  public async execute() {
-    const sbClient = ServiceBusClient.createFromConnectionString(process.env['AzureWebJobsServiceBus']);
+  public async execute(): Promise<void> {
+    const sbClient = new ServiceBusClient(process.env['AzureWebJobsServiceBus']);
     // topic
     try {
       for (const [topic, records] of this.topicBufferMap.entries()) {
-        const topicClient = sbClient.createTopicClient(topic);
-        const sender = topicClient.createSender();
-        await sender.sendBatch(records.map((record) => ({ body: record })));
-
-        await topicClient.close();
+        await this.sendMessagesToTopicOrQueue(sbClient, topic, records);
       }
 
       // queue
-      for (const [topic, records] of this.queueBufferMap.entries()) {
-        const queueClient = sbClient.createQueueClient(topic);
-        const sender = queueClient.createSender();
-        await sender.sendBatch(records.map((record) => ({ body: record })));
-
-        await queueClient.close();
+      for (const [queue, records] of this.queueBufferMap.entries()) {
+        await this.sendMessagesToTopicOrQueue(sbClient, queue, records);
       }
     } catch (err) {
-      console.error('[SERVICE_BUS] Error occurred: ', err);
-      console.error('---------------- ', { ...err });
+      this.context?.log.error('[SERVICE_BUS] Error occurred: ', err);
+      this.context?.log.error('---------------- ', { ...err });
     } finally {
       this.queueBufferMap.clear();
       this.topicBufferMap.clear();
     }
     // as a singleton instance must be cleared between execution
+  }
+
+  /**
+   * send messages to a topic
+   */
+  private async sendMessagesToTopicOrQueue(
+    sbClient: ServiceBusClient,
+    topicOrQueue: string,
+    messages: Record<string, string | number | Date>[],
+  ) {
+    const sender = this.sendersCache[topicOrQueue] ?? sbClient.createSender(topicOrQueue);
+    this.sendersCache[topicOrQueue] = sender;
+    const batchMessages = await this.createBatchMessages(sender, messages);
+    for (const batchMessage of batchMessages) {
+      await sender.sendMessages(batchMessage);
+    }
+    // not close the sender to reuse the connection later
+  }
+
+  /**
+   * create batch messages from message bodies
+   * @param sender the sender to use to create the batch messages
+   * @param messages the messages bodies
+   */
+  private async createBatchMessages(
+    sender: ServiceBusSender,
+    messages: Record<string, string | number | Date>[],
+  ): Promise<ServiceBusMessageBatch[]> {
+    const batchMessages: ServiceBusMessageBatch[] = [];
+    if (messages.length > 0) {
+      let batchMessage = await sender.createMessageBatch();
+      for (const message of messages) {
+        const isAdded = batchMessage.tryAddMessage({ body: message });
+        if (!isAdded) {
+          batchMessages.push(batchMessage);
+          batchMessage = await sender.createMessageBatch();
+          batchMessage.tryAddMessage({ body: message });
+        }
+      }
+      batchMessages.push(batchMessage);
+    }
+    return batchMessages;
   }
 }

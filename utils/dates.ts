@@ -1,19 +1,35 @@
 import moment from 'moment-timezone';
 import { HubDataImportParamsEnum } from '../types';
 import { getHubDataImportParamByType } from '../services/api-client';
+import { IHubDataImportParamDTO } from '../types';
 
-export const getImportStartDateTime = async (type: HubDataImportParamsEnum): Promise<string> => {
+export const getImportHubParams = async (type: HubDataImportParamsEnum): Promise<IHubDataImportParamDTO> => {
   try {
     const hubDataImportParam = await getHubDataImportParamByType(type);
-
-    if (!hubDataImportParam?.lastUpdatedDate) {
-      return getHubDefaultDateISO();
+    if (!hubDataImportParam?.offSetLastUpdatedDate) {
+      return getDefaultHubParams(type);
     }
-
-    return formatStartDateTimeISO(moment(hubDataImportParam.lastUpdatedDate).subtract(1, 'minutes').format());
+    hubDataImportParam.sourceLastUpdatedDate = formatStartDateTimeISO(
+      moment(hubDataImportParam.sourceLastUpdatedDate).format(),
+    );
+    hubDataImportParam.offSetLastUpdatedDate = formatStartDateTimeISO(
+      moment(hubDataImportParam.offSetLastUpdatedDate).format(),
+    );
+    return hubDataImportParam;
   } catch (e) {
-    return getHubDefaultDateISO();
+    return getDefaultHubParams(type);
   }
+};
+
+const getDefaultHubParams = (type: HubDataImportParamsEnum): IHubDataImportParamDTO => {
+  const defaultDateISO = getHubDefaultDateISO();
+  return {
+    id: 1,
+    importDataType: type,
+    sourceLastUpdatedDate: defaultDateISO,
+    offSetLastUpdatedDate: defaultDateISO,
+    lastOffSet: 0,
+  };
 };
 
 export const getHubDefaultDateISO = (): string => {
@@ -50,4 +66,8 @@ export const getMostRecentDate = (dateTime1: string | undefined, dateTime2: stri
 
 export const formatStartDateTimeISO = (dateTime: string): string => {
   return moment(dateTime).tz('UTC').toISOString();
+};
+
+export const getDateTimeISO = (date: string): string => {
+  return moment(date).utc().seconds(0).milliseconds(0).toISOString();
 };

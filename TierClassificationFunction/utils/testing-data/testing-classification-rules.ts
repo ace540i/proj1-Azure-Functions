@@ -152,3 +152,20 @@ export const rulesFor767T3: IEngineRule[] = [
     },
   },
 ];
+
+export const rulesFor58: IEngineRule[] = [
+  {
+    conditions: {
+      all: [
+        {
+          fact: 'textualResultFull',
+          operator: 'greaterThan',
+          value: 8,
+        },
+      ],
+    },
+    event: {
+      type: 'classify_tier2',
+    },
+  },
+];

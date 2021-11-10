@@ -1,29 +1,31 @@
 import { AzureFunction, Context } from '@azure/functions';
 import { groupBy } from 'lodash';
-import { ICreateImmediatePdf } from '../types';
 import * as apiClient from '../services/api-client';
+import { ICreateImmediatePdf } from '../types';
 import { RightFax } from '../types/RightFax';
-import { getQueueMessages, sendToServiceBusTopic } from '../utils/service-bus/serviceBus';
+import { getMessageLifecycleHandler, MessageLifecycleHandler } from '../utils/service-bus/serviceBus';
+import ServiceBusBuffer from '../utils/service-bus/ServiceBusBuffer';
 import { GenerateImmediateReportMessage, GroupedImmediateQueueMessages } from './types';
-
+const QUEUE = process.env.IMMEDIATE_REPORT_QUEUE;
+const serviceBusBuffer: ServiceBusBuffer = new ServiceBusBuffer();
+const messageLifecycleHandler: MessageLifecycleHandler = getMessageLifecycleHandler(QUEUE);
 const HandleGenerateImmediatePdfFunction: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate immediate PDF');
-
+  serviceBusBuffer.context = context;
+  const queueMessages = await messageLifecycleHandler.getMessages();
+  const messages: GenerateImmediateReportMessage[] = queueMessages.map((queueMessage) => queueMessage.body);
   try {
-    const queueMessages: GenerateImmediateReportMessage[] = await getQueueMessages(process.env.IMMEDIATE_REPORT_QUEUE);
-
     if (!queueMessages.length) {
       context.log.info('No queue messages for immediate PDF creation');
     }
 
-    const messagesByFacility: GroupedImmediateQueueMessages = groupBy(queueMessages, 'hlabNum');
-
+    const messagesByFacility: GroupedImmediateQueueMessages = groupBy(messages, 'hlabNum');
+    serviceBusBuffer.context = context;
     for (const hlabNum in messagesByFacility) {
       const pdf: ICreateImmediatePdf = {
-        hlabNum,
+        hlabNum: hlabNum,
         alerts: [],
       };
-
       for (const message of messagesByFacility[hlabNum]) {
         if (!pdf.alerts.includes(message.id)) {
           pdf.alerts.push(message.id);
@@ -39,15 +41,19 @@ const HandleGenerateImmediatePdfFunction: AzureFunction = async function (contex
 
         if (!rightFaxData.length) {
           context.log.info(`No RightFax data to print. Unable to find print/fax info for immediate report`);
-          return;
+          continue;
         }
 
-        await sendToServiceBusTopic(process.env.RIGHT_FAX_JOB_REPORT_TOPIC, rightFaxData);
+        serviceBusBuffer.sendToServiceBusTopic(process.env.RIGHT_FAX_JOB_REPORT_TOPIC, rightFaxData);
       } else {
         context.log.info('No PDF to create');
       }
     }
+    await serviceBusBuffer.execute();
+    await messageLifecycleHandler.completeMessages();
   } catch (e) {
+    // idempotency required in th API
+    await messageLifecycleHandler.tryRetry();
     context.log.error('[ERROR] Unable to generate PDF.', e.message);
 
     try {

@@ -1,17 +1,23 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { ProblemReportEnum } from '../types';
 import PlPdfService from '../services/PlPdfService';
-import { getQueueMessages } from '../utils/service-bus/serviceBus';
+import { ProblemReportEnum } from '../types';
+import { getMessageLifecycleHandler } from '../utils/service-bus/serviceBus';
 import { groupProblemIds } from './utils/group-problems';
-
+const QUEUE = process.env.PL_REPORT_MPD_QUEUE;
+const messageLifecycleHandler = getMessageLifecycleHandler(QUEUE);
 const generatePlMpdPdf: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate PL MPD PDF');
-  const queue = process.env.PL_REPORT_MPD_QUEUE;
-  const queueMessages = await getQueueMessages<{ id: number }>(queue);
+  const queueMessages = await messageLifecycleHandler.getMessages();
+  const messages = queueMessages.map((msg) => msg.body);
 
-  const { pdfIds } = await groupProblemIds(queueMessages);
-
-  await PlPdfService.generatePdf(context, pdfIds, queue, ProblemReportEnum.MPD);
+  const { pdfIds } = await groupProblemIds(messages);
+  try {
+    await PlPdfService.generatePdf(context, pdfIds, QUEUE, ProblemReportEnum.MPD);
+    await messageLifecycleHandler.completeMessages();
+  } catch (error) {
+    await messageLifecycleHandler.tryRetry();
+    throw error;
+  }
 };
 
 export default generatePlMpdPdf;

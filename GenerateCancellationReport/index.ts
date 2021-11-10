@@ -3,24 +3,20 @@ import { groupBy } from 'lodash';
 import { processFacilityGroup } from './utils';
 import { HLabCancelData, HubDataImportParamsEnum } from '../types';
 import { processNewItemsFromRepository } from '../services/api-ords';
-import { getImportStartDateTime } from '../utils/dates';
+import { getImportHubParams } from '../utils/dates';
 
 const generateCancellationReport: AzureFunction = async function (context: Context): Promise<void> {
   const timeStamp = new Date().toISOString();
   context.log.info('Executing function GenerateCancellationReport at:', timeStamp);
 
-  const startTime = await getImportStartDateTime(HubDataImportParamsEnum.Cancellations);
-  context.log.info('Fetching cancellation data using start date: ', startTime);
+  const hubDataImportParams = await getImportHubParams(HubDataImportParamsEnum.Cancellations);
+  context.log.info('Fetching cancellation data using start date: ', hubDataImportParams.sourceLastUpdatedDate);
 
   await processNewItemsFromRepository<HLabCancelData>({
     subRoute: process.env.ORDS_HLAB_CANCEL_DATA_ENDPOINT,
     context,
     callback: sendToServiceBusCallback,
-    queryParams: JSON.stringify({
-      queue_name: { $eq: 'RPT' },
-      last_updated_date: { $gte: { $date: startTime } },
-    }),
-    importDataType: HubDataImportParamsEnum.Cancellations,
+    hubDataImportParams,
   });
 };
 
