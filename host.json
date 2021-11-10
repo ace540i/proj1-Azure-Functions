@@ -8,9 +8,8 @@
       }
     },
     "logLevel": {
-      "default": "Debug"
-    }  
-
+      "default": "Information"
+    }
   },
   "retry": {
     "strategy": "fixedDelay",

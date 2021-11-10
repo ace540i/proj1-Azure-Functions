@@ -45,16 +45,10 @@ __pycache__/
 # Development workspace files
 .DS_Store
 .idea/
+.vscode/
 
 yarn-error.log
 
 coverage/
 
 local/
-.vscode/extensions.json
-.vscode/launch.json
-.vscode/settings.json
-.vscode/tasks.json
-.gitignore
-yarn.lock
-host.json
