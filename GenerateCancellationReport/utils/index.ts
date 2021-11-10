@@ -34,11 +34,21 @@ const mapToCancellationReportData = (
     medicalDirector: locationInformation.director,
     facilityAddress: locationInformation.address,
     facilityPhoneNumber: locationInformation.phoneNumber,
-    printTime: moment().tz('America/New_York').format('M/D/YYYY hh:mm:ss A z'),
+    printTime: moment().tz(getTZByLoc(location)).format('M/D/YYYY hh:mm:ss A z'),
     items: mapReportItems(cancelDataItems),
   };
 };
-
+const getTZByLoc = (loc: string): string => {
+  switch (loc) {
+    case 'S':
+      return 'America/Chicago';
+    case 'W':
+      return 'America/Los_Angeles';
+    case 'E':
+    default:
+      return 'America/New_York';
+  }
+};
 const mapReportItems = (cancelDataItems: HLabCancelData[]): CancellationReportGroup[] => {
   const groups: CancellationReportGroup[] = [];
 

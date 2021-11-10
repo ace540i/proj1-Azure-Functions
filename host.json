@@ -6,7 +6,11 @@
         "isEnabled": true,
         "excludedTypes": "Request"
       }
-    }
+    },
+    "logLevel": {
+      "default": "Debug"
+    }  
+
   },
   "extensionBundle": {
     "id": "Microsoft.Azure.Functions.ExtensionBundle",
