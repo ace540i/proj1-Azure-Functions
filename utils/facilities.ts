@@ -50,7 +50,7 @@ export const facilityMacroInformation: Record<'east' | 'west' | 'south', Locatio
   },
   south: {
     director: 'Alex Ryder, MD',
-    address: '',
-    phoneNumber: '',
+    address: '1280 Stateline Road East, Southaven, MS 38671',
+    phoneNumber: '1-877-334-0021',
   },
 };
