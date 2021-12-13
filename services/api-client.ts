@@ -127,6 +127,15 @@ export const fetchActiveFacilityByHlabNum = async (hlabNum: string): Promise<IFa
   }
 };
 
+export const fetchPrimaryFacilityByHlabNum = async (hlabNum: string): Promise<IFacilityDetails> => {
+  try {
+    const { data } = await httpClient.get<IFacilityDetails>(`/api/v1/facilities/${hlabNum}/primary`);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
 export const fetchFacilityDetailByLocation = async (hlabNum: string, location: string): Promise<IFacilityDetails> => {
   try {
     const { data } = await httpClient.get<IFacilityDetails>(`/api/v1/facilities/locations/${location}/${hlabNum}`);
