@@ -4,11 +4,7 @@
       "name": "mySbMsg",
       "type": "timerTrigger",
       "direction": "in",
-      "topicName": "sbt-summary-report",
-      "subscriptionName": "sbs-summary-report",
-      "connection": "AzureWebJobsServiceBus",
-      "queueName": "report-summary-queue",
-      "schedule": "0 0 */4 * * *"
+      "schedule": "0 0 5,11,17,23 * * *"
     }
   ],
   "scriptFile": "../dist/HandleGenerateSummaryPdfFunction/index.js"

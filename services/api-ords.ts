@@ -125,7 +125,7 @@ const getAllItems = async <T extends Dictionary<any>>(params: FetchParams<T>, co
     finalList = [...finalList, ...items];
 
     //update HubParams table after every fetch from source DB
-    if (hubDataImportParams.importDataType && finalList.length > 0) {
+    if (hubDataImportParams && hubDataImportParams.importDataType && finalList.length > 0) {
       const [latestResult] = orderBy(finalList, ['lastUpdatedDate'], ['desc']);
       const countLatestResultItems = finalList.filter(
         (lastItem) => lastItem.lastUpdatedDate === latestResult.lastUpdatedDate,
@@ -146,7 +146,7 @@ const getAllItems = async <T extends Dictionary<any>>(params: FetchParams<T>, co
     }
     //if there are no more records with current filters
     // then check if it can extend the time window to look for more records
-    if (!response.data.hasMore) {
+    if (!response.data.hasMore && hubDataImportParams) {
       iterationByTime++;
       checkForMoreAlerts = shouldCheckForMoreAlerts(hubDataImportParams, context, iterationByTime);
       if (checkForMoreAlerts) {
@@ -167,7 +167,10 @@ const getAllItems = async <T extends Dictionary<any>>(params: FetchParams<T>, co
  * @param iteration
  */
 const updateOffSetDate = async (hubDataImportParams: IHubDataImportParamDTO, context): Promise<void> => {
-  if (moment(hubDataImportParams.sourceLastUpdatedDate).isAfter(moment(hubDataImportParams.offSetLastUpdatedDate))) {
+  if (
+    hubDataImportParams &&
+    moment(hubDataImportParams.sourceLastUpdatedDate).isAfter(moment(hubDataImportParams.offSetLastUpdatedDate))
+  ) {
     context.log.info(
       'Updating offset date to source date: ',
       hubDataImportParams.offSetLastUpdatedDate,
@@ -190,7 +193,7 @@ const shouldCheckForMoreAlerts = (
   context: Context,
   iteration: number,
 ): boolean => {
-  return hubDataImportParams.importDataType !== HubDataImportParamsEnum.AlertCall
+  return !hubDataImportParams || hubDataImportParams.importDataType !== HubDataImportParamsEnum.AlertCall
     ? false
     : moment(getAlertCallStartDate(hubDataImportParams, context))
         .add(iteration * alertCallDateIncrement, 'minutes')
@@ -203,7 +206,9 @@ const shouldCheckForMoreAlerts = (
  * @param context
  */
 const getInitialOffSet = (hubDataImportParams: IHubDataImportParamDTO): number => {
-  return moment(hubDataImportParams.sourceLastUpdatedDate).isAfter(moment(hubDataImportParams.offSetLastUpdatedDate))
+  return !hubDataImportParams ||
+    (hubDataImportParams &&
+      moment(hubDataImportParams.sourceLastUpdatedDate).isAfter(moment(hubDataImportParams.offSetLastUpdatedDate)))
     ? 0
     : hubDataImportParams.lastOffSet;
 };
@@ -233,6 +238,9 @@ const getAlertCallStartDate = (hubDataImportParams: IHubDataImportParamDTO, cont
 };
 
 const getQueryParams = (hubDataImportParams: IHubDataImportParamDTO, context: Context, iteration: number): string => {
+  if (!hubDataImportParams) {
+    return undefined;
+  }
   let queryParams = '';
   if (hubDataImportParams.importDataType === HubDataImportParamsEnum.AlertCall) {
     const startDate = getAlertCallStartDate(hubDataImportParams, context);
