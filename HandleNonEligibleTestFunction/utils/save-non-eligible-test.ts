@@ -17,17 +17,19 @@ export const saveNonEligibleTest = async (
 
   try {
     const [lastUpdatedItem] = orderBy(nonEligibleMessage.resultData, ['lastUpdateTime'], ['desc']);
+    const [resultData] = nonEligibleMessage.resultData;
 
     const nonEligibleTest: INonEligibleTest = {
-      requisitionId: nonEligibleMessage.resultData[0].requisitionId,
-      accessionNo: nonEligibleMessage.resultData[0].accessionNumber,
-      receivingFacility1: nonEligibleMessage.resultData[0].hlabNumber,
-      patientId: nonEligibleMessage.resultData[0].patientId,
-      compoundTestCode: nonEligibleMessage.resultData[0].orderTestCode,
+      sourceAlertKey: resultData.alertCallDataPk.toString(),
+      requisitionId: resultData.requisitionId,
+      accessionNo: resultData.accessionNumber,
+      receivingFacility1: resultData.hlabNumber,
+      patientId: resultData.patientId,
+      compoundTestCode: resultData.orderTestCode,
       rrEntityJson: JSON.stringify(nonEligibleMessage.resultData),
       rejectionReason: nonEligibleMessage.reason,
       lastUpdatedTime: moment.utc(lastUpdatedItem.lastUpdatedDate).toISOString(),
-      timeCreated: moment().toISOString(),
+      timeCreated: moment.utc(resultData.createdDate).toISOString(),
     };
 
     const result = await apiClient.createOrReplaceNonEligibleTest(nonEligibleTest);

@@ -17,6 +17,7 @@ const handleNonEligibleTest: AzureFunction = async function (
   nonEligibleMessage: INonEligibleMessage,
 ): Promise<void> {
   context.log.info('ServiceBus topic NonEligibleTest trigger function processing message', nonEligibleMessage);
+
   try {
     const result = await saveNonEligibleTest(nonEligibleMessage);
 
