@@ -29,6 +29,7 @@ export enum ProblemTypesEnum {
   TNT = 27,
   TWOA = 28,
   UAC = 29,
+  IDK = 30,
 }
 
 export const ProblemTypesValues = [
@@ -62,4 +63,5 @@ export const ProblemTypesValues = [
   'TNT',
   'TWOA',
   'UAC',
+  'IDK',
 ];
