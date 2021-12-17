@@ -2,16 +2,18 @@ import * as placDB from './save-non-eligible-test';
 import { INonEligibleMessage, ResultDataDTO } from '../../types';
 import * as apiClient from '../../services/api-client';
 
-const nonEligibleTest: Record<string, string> = {
+const nonEligibleTest: Record<string, string | number> = {
+  sourceAlertKey: 'A30000',
   requisitionId: 'REQ1234',
   accessionNo: 'ACC00987',
   receivingFacility1: 'A103770',
   patientId: '213',
   compoundTestCode: '123',
+  alertCallDataPk: 1,
 };
 
 const nonEligibleTestApi: Record<string, string | number> = {
-  id: 12,
+  sourceAlertKey: 'A30000',
   requisitionId: 'REQ1234',
   accessionNumber: 'ACC00987',
   facilityId: 'A103770',

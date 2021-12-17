@@ -1,5 +1,5 @@
 export interface INonEligibleTest {
-  id?: string;
+  sourceAlertKey: string;
   requisitionId: string;
   accessionNo: string;
   receivingFacility1: string;

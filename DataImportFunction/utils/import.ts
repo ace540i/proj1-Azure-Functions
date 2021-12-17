@@ -43,7 +43,7 @@ export const sendToServiceBusCallback = async (results: ResultDataDTO[], context
     context.log.verbose(`Fetched requisitionId ${result.requisitionId} with order test code ${result.orderTestCode}`);
   }
 
-  // Step 2 : apply rules to get lists of cancelled, eligible,non-eligible tests and specimen conditions
+  // Step 2 : apply rules to get lists of cancelled, eligible, non-eligible tests and specimen conditions
   context.log.verbose(`parsing results`);
   const { canceledTests, eligibleTests, nonEligibleTests, specimenConditions, correctedResults } = await parseResults(
     results,
