@@ -9,6 +9,7 @@ import {
   IFacilityDetails,
   IIdentifiedAlertDataWithResults,
   ResultDataDTO,
+  IACTestResult,
 } from '../types';
 import { getAlertUniqueKey } from '../utils/alerts';
 import { getMessageLifecycleHandler } from '../utils/service-bus/serviceBus';
@@ -310,6 +311,14 @@ const processAlerts = async (context: Context, alerts: IIdentifiedAlertDataWithR
               if (!matchedAlertPayload?.testResults?.length) {
                 return;
               }
+
+              // Send HCV alerts to HCV queue
+              if (isHCVAlert(matchedAlertPayload.testResults)) {
+                serviceBusBuffer.sendToServiceBusQueue(process.env.REPORT_HCV_QUEUE, {
+                  id: alert.id,
+                });
+              }
+
               // Create or Update alert's test results
               return apiClient.createOrReplaceTestResults(alert.id, matchedAlertPayload.testResults);
             }),
@@ -344,6 +353,12 @@ const processAlerts = async (context: Context, alerts: IIdentifiedAlertDataWithR
     // Make sure to rethrow the exception so that Azure can handle it
     throw e;
   }
+};
+
+const isHCVAlert = (testResults: IACTestResult[]): boolean => {
+  const HCV_CODE = '310';
+  const HCVTestResultFound = testResults.find((testResult) => testResult.resultTestCode === HCV_CODE);
+  return HCVTestResultFound ? true : false;
 };
 
 export default tierClassificationFunction;
