@@ -316,6 +316,7 @@ const processAlerts = async (context: Context, alerts: IIdentifiedAlertDataWithR
               if (isHCVAlert(matchedAlertPayload.testResults)) {
                 serviceBusBuffer.sendToServiceBusQueue(process.env.REPORT_HCV_QUEUE, {
                   id: alert.id,
+                  hlabNum: alert.hlabFacilityNumber,
                 });
               }
 
