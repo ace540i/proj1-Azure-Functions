@@ -18,8 +18,6 @@ const timerTrigger: AzureFunction = async function (context: Context, myTimer: a
   }
 
   try {
-    console.log('Sending request...');
-
     const data: IIncontactCallLogDTO[] = await listCallLogsByStatus([
       InContactCallStatusEnum.INITIATED,
       InContactCallStatusEnum.PENDING,

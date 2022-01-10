@@ -5,8 +5,7 @@ export interface IIncontactCallLogDTO {
   userEmail: string | null;
   calledPhoneNumber: string | null;
   contactId: number | null;
-  statusCode: number | null;
-  errorMessage: string | null;
   timeCreated: string | null;
+  progressNotes: string | null;
   lastUpdatedTime: string | null;
 }
