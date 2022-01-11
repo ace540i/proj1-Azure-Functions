@@ -205,7 +205,7 @@ const generateAlerts = async (
             const facilityId = results[0].hlabNumber;
             const facilityAccountId = results[0].accountNumber
               ? `${results[0].accountNumber}${results[0].labLocation}`
-              : `${''}${results[0].labLocation}`;
+              : `${results[0].labLocation}`;
 
             let facility: IFacilityDetails | undefined;
             let facilityType: number;
