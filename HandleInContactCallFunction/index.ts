@@ -11,10 +11,10 @@ const stateTranslator = {
 const timerTrigger: AzureFunction = async function (context: Context, myTimer: any): Promise<void> {
   const timeStamp = new Date().toISOString();
 
-  console.log('Run function inContact');
+  context.log.info('Runing function HandleInContactCallFunction');
 
   if (myTimer.isPastDue) {
-    context.log('Timer function is running late!');
+    context.log.info('Timer function is running late!');
   }
 
   try {
@@ -44,10 +44,10 @@ const timerTrigger: AzureFunction = async function (context: Context, myTimer: a
 
     context.log.verbose(`Received response for inContact calls endpoint: ${JSON.stringify(data)}`);
   } catch (error) {
-    context.log.verbose(`Error while executing call logs fetch: ${JSON.stringify(error.message)}`);
+    context.log.error(`Error while executing call logs fetch: ${JSON.stringify(error.message)}`);
   }
 
-  context.log('Timer trigger function ran!', timeStamp);
+  context.log.info('Timer trigger function ran!', timeStamp);
 };
 
 export default timerTrigger;
