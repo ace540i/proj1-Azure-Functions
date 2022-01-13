@@ -20,6 +20,7 @@ export const pullAndProcessDataFromORDS = async (
   try {
     context.log.info('Fetching items updated after: ', hubDataImportParams.sourceLastUpdatedDate);
     serviceBusBuffer.context = context;
+
     await processNewItemsFromRepository<ResultDataDTO>({
       subRoute: ordsRoute,
       context,
