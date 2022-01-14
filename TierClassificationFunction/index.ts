@@ -9,6 +9,7 @@ import {
   IFacilityDetails,
   IIdentifiedAlertDataWithResults,
   ResultDataDTO,
+  IACTestResult,
 } from '../types';
 import { getAlertUniqueKey } from '../utils/alerts';
 import { getMessageLifecycleHandler } from '../utils/service-bus/serviceBus';
@@ -51,6 +52,8 @@ const messageLifecycleHandler = getMessageLifecycleHandler(
   process.env.TIER_CLASSIFICATION_TOPIC,
   process.env.TIER_CLASSIFICATION_SUBSCRIPTION,
 );
+const REPORT_HCV_QUEUE_DEFAULT = 'report-hcv-queue';
+
 const tierClassificationFunction: AzureFunction = async function (context: Context, myTimer: any): Promise<void> {
   const timeStamp = new Date().toISOString();
 
@@ -312,6 +315,15 @@ const processAlerts = async (context: Context, alerts: IIdentifiedAlertDataWithR
               if (!matchedAlertPayload?.testResults?.length) {
                 return;
               }
+
+              // Send HCV alerts to HCV queue
+              if (isHCVAlert(matchedAlertPayload.testResults)) {
+                serviceBusBuffer.sendToServiceBusQueue(process.env.REPORT_HCV_QUEUE || REPORT_HCV_QUEUE_DEFAULT, {
+                  id: alert.id,
+                  hlabFacilityNumber: alert.hlabFacilityNumber,
+                });
+              }
+
               // Create or Update alert's test results
               return apiClient.createOrReplaceTestResults(alert.id, matchedAlertPayload.testResults);
             }),
@@ -346,6 +358,12 @@ const processAlerts = async (context: Context, alerts: IIdentifiedAlertDataWithR
     // Make sure to rethrow the exception so that Azure can handle it
     throw e;
   }
+};
+
+const isHCVAlert = (testResults: IACTestResult[]): boolean => {
+  const HCV_CODE = '310';
+  const HCVTestResultFound = testResults.find((testResult) => testResult.resultTestCode === HCV_CODE);
+  return HCVTestResultFound ? true : false;
 };
 
 export default tierClassificationFunction;
