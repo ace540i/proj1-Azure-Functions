@@ -52,6 +52,8 @@ const messageLifecycleHandler = getMessageLifecycleHandler(
   process.env.TIER_CLASSIFICATION_TOPIC,
   process.env.TIER_CLASSIFICATION_SUBSCRIPTION,
 );
+const REPORT_HCV_QUEUE_DEFAULT = 'report-hcv-queue';
+
 const tierClassificationFunction: AzureFunction = async function (context: Context, myTimer: any): Promise<void> {
   const timeStamp = new Date().toISOString();
 
@@ -314,7 +316,7 @@ const processAlerts = async (context: Context, alerts: IIdentifiedAlertDataWithR
 
               // Send HCV alerts to HCV queue
               if (isHCVAlert(matchedAlertPayload.testResults)) {
-                serviceBusBuffer.sendToServiceBusQueue(process.env.REPORT_HCV_QUEUE, {
+                serviceBusBuffer.sendToServiceBusQueue(process.env.REPORT_HCV_QUEUE || REPORT_HCV_QUEUE_DEFAULT, {
                   id: alert.id,
                   hlabFacilityNumber: alert.hlabFacilityNumber,
                 });
