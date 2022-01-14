@@ -4,7 +4,7 @@ import { getMessageLifecycleHandler } from '../utils/service-bus/serviceBus';
 import { generateHCVReport } from '../utils/alerts';
 const QUEUE = process.env.REPORT_HCV_QUEUE;
 const messageLifecycleHandler = getMessageLifecycleHandler(QUEUE);
-const HandleGenerateHCVReportQueueBasedFunction: AzureFunction = async function (context: Context): Promise<void> {
+const HandleGenerateHCVReportFunction: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate HCV report');
 
   const queueMessages = await messageLifecycleHandler.getMessages();
@@ -20,7 +20,7 @@ const HandleGenerateHCVReportQueueBasedFunction: AzureFunction = async function 
     await messageLifecycleHandler.tryRetry();
     try {
       await apiClient.logException({
-        process: 'HandleGenerateHCVReportQueueBasedFunction',
+        process: 'HandleGenerateHCVReportFunction',
         errorText: 'An exception occurred while generating HCV Report',
         errorData: {
           message: e.message,
@@ -35,4 +35,4 @@ const HandleGenerateHCVReportQueueBasedFunction: AzureFunction = async function 
   }
 };
 
-export default HandleGenerateHCVReportQueueBasedFunction;
+export default HandleGenerateHCVReportFunction;
