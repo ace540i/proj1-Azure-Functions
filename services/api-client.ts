@@ -652,3 +652,12 @@ export const updatePhysician = async (id: number, payload: Omit<IPhysicianDTO, '
     throw new Error(`PLAC API Error: ${e.message}`);
   }
 };
+
+export const getAlertsToReport = async (alertIds: number[]): Promise<number[] | null> => {
+  try {
+    const { data } = await httpClient.post(`/api/v1/alerts/search/alerts-to-report`, alertIds);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
