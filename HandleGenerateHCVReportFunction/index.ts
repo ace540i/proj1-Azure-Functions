@@ -14,7 +14,12 @@ const HandleGenerateHCVReportFunction: AzureFunction = async function (context: 
     if (!queueMessages.length) {
       context.log.info('No queue messages for HCV report creation');
     }
-    await generateHCVReport(context, messages);
+    const alertIds: number[] = messages.map((message: { id: number; hlabFacilityNumber: string }) => message.id);
+    const alertsToReportIds = await apiClient.getAlertsToReport(alertIds);
+    const newMessages: { id: number; hlabFacilityNumber: string }[] = messages.filter((message) =>
+      alertsToReportIds.includes(message.id),
+    );
+    await generateHCVReport(context, newMessages);
   } catch (e) {
     context.log.error('[ERROR] Unable to generate PDF.', e.message);
     await messageLifecycleHandler.tryRetry();
