@@ -28,7 +28,7 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
   private static MAX_WAIT_TIME_MS = 15000;
   private static BATCH_SIZE = 10;
   private static CONNECTION_PEEK_MESSAGE_LIMIT = 1000;
-  private static MESSAGE_COUNT_LIMIT = 15000;
+  private static MESSAGE_COUNT_LIMIT = 10;
   private queueMessages?: ServiceBusReceivedMessage[];
   private receiversCache: { [queueOrTopic: string]: ServiceBusReceiver[] } = {};
   private sender: ServiceBusSender;
