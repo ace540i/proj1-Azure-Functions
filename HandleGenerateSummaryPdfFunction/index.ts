@@ -7,17 +7,13 @@ import { GroupedSummaryQueueMessages } from './types';
 const QUEUE = process.env.REPORT_SUMMARY_QUEUE;
 const messageLifecycleHandler = getMessageLifecycleHandler(QUEUE);
 
-const MAX_QUEUE_PREFIX = process.env.GENERATE_SUMMARY_MSG_QUEUE_BASE_NAME;
+const MSG_QUEUE_LIMIT = parseInt(process.env.SUMMARY_MSG_QUEUE_LIMIT) || Infinity;
 
 const HandleGenerateSummaryPdfFunction: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate summary PDF');
+  context.log.info(`Max number of messages to be fetched from the queue: ${MSG_QUEUE_LIMIT}`);
 
-  const executionHour: number = new Date().getUTCHours();
-  const maxMessage: number = parseInt(process.env[MAX_QUEUE_PREFIX + executionHour]) || Infinity;
-
-  context.log.info(`Max number of messages to be fetched from the queue: ${maxMessage}`);
-
-  const queueMessages = await messageLifecycleHandler.getMessages(maxMessage);
+  const queueMessages = await messageLifecycleHandler.getMessages(MSG_QUEUE_LIMIT);
 
   try {
     const messages = queueMessages.map((message) => message.body);
