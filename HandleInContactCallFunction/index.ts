@@ -4,8 +4,12 @@ import { IIncontactCallLogDTO } from '../types/InContactCallLog';
 import { InContactCallStatusEnum } from '../types/InContactCallStatusEnum';
 
 const stateTranslator = {
-  CallBack: InContactCallStatusEnum.ON_HOLD,
-  EndContact: InContactCallStatusEnum.COMPLETED,
+  CallBack: InContactCallStatusEnum.CALL_BACK,
+  EndContact: InContactCallStatusEnum.COMPLETE,
+  Routing: InContactCallStatusEnum.ROUTING,
+  Outbound: InContactCallStatusEnum.OUTBOUND,
+  Active: InContactCallStatusEnum.ACTIVE, // during the call
+  Hold: InContactCallStatusEnum.ON_HOLD, // during the call
 };
 
 const timerTrigger: AzureFunction = async function (context: Context, myTimer: any): Promise<void> {
@@ -20,10 +24,12 @@ const timerTrigger: AzureFunction = async function (context: Context, myTimer: a
   try {
     const data: IIncontactCallLogDTO[] = await listCallLogsByStatus([
       InContactCallStatusEnum.INITIATED,
-      InContactCallStatusEnum.PENDING,
+      InContactCallStatusEnum.ROUTING,
       InContactCallStatusEnum.ONGOING,
+      InContactCallStatusEnum.OUTBOUND,
       InContactCallStatusEnum.ON_HOLD,
       InContactCallStatusEnum.REQUESTED,
+      InContactCallStatusEnum.ACTIVE,
     ]);
 
     await Promise.all(
