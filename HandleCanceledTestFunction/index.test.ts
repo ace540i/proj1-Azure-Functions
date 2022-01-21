@@ -17,6 +17,7 @@ const testItem = {
 } as ResultDataDTO;
 
 const testItems = [testItem];
+const someGoodReason = 'The released value of xxx was canceled on 12/23/23 12:34';
 
 describe('HandleCanceledTest', () => {
   const context: Context = ({
@@ -73,7 +74,7 @@ describe('HandleCanceledTest', () => {
         resultData: [
           {
             ...testItem,
-            orderControlReason: 'Some good reason',
+            orderControlReason: someGoodReason,
           },
         ],
       });
@@ -85,7 +86,7 @@ describe('HandleCanceledTest', () => {
         expect.arrayContaining([
           {
             ...testItem,
-            orderControlReason: 'Some good reason',
+            orderControlReason: someGoodReason,
           },
         ]),
       );
@@ -148,11 +149,11 @@ describe('HandleCanceledTest', () => {
         resultData: [
           {
             ...covidTestItem,
-            orderControlReason: 'Some good reason',
+            orderControlReason: someGoodReason,
           },
           {
             ...testItem,
-            orderControlReason: 'Some good reason',
+            orderControlReason: someGoodReason,
           },
         ],
       });
