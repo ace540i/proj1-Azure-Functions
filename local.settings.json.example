@@ -27,6 +27,7 @@
     "SUMMARY_SUBSCIPTION_NAME": "sbs-summary-report",
     "IMMEDIATE_REPORT_QUEUE": "report-immediate-queue",
     "REPORT_SUMMARY_QUEUE": "report-summary-queue",
+    "REPORT_HCV_QUEUE": "report-hcv-queue",
     "PL_REPORT_DDOV_QUEUE": "pl-report-ddov-queue",
     "PL_REPORT_NCTP_QUEUE": "pl-report-nctp-queue",
     "PL_REPORT_TNT_QUEUE": "pl-report-tnt-queue",

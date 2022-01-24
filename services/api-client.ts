@@ -31,6 +31,8 @@ import {
   ProblemTypesEnum,
 } from '../types';
 import { IApplicationException } from '../types/IApplicationException';
+import { IIncontactCallLogDTO } from '../types/InContactCallLog';
+import { InContactCallStatusEnum } from '../types/InContactCallStatusEnum';
 import { INonEligibleTest } from '../types/INonEligibleTest';
 import { ISpecimenCondition } from '../types/ISpecimenCondition';
 import { IRightFax, IRightFaxJob, RightFax } from '../types/RightFax';
@@ -653,9 +655,40 @@ export const updatePhysician = async (id: number, payload: Omit<IPhysicianDTO, '
   }
 };
 
-export const getAlertsToReport = async (alertIds: number[]): Promise<number[] | null> => {
+export const listCallLogsByStatus = async (payload: InContactCallStatusEnum[]): Promise<IIncontactCallLogDTO[]> => {
   try {
-    const { data } = await httpClient.post(`/api/v1/alerts/search/alerts-to-report`, alertIds);
+    let params = '';
+
+    payload.forEach((callStatus: InContactCallStatusEnum, index: number) => {
+      params += `callStatus=${callStatus}`;
+
+      if (index !== payload.length - 1) {
+        params += '&';
+      }
+    });
+
+    const { data } = await httpClient.get('/api/v1/facilities/calls?' + params);
+
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const getInContactDetails = async (contactId: number): Promise<any> => {
+  try {
+    const { data } = await httpClient.get(`/api/v1/facilities/calls/${contactId}`);
+
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const updateCallLog = async (payload: any): Promise<any> => {
+  try {
+    const { data } = await httpClient.post('/api/v1/facilities/updateCall', payload);
+
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
