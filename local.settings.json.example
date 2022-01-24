@@ -51,6 +51,7 @@
     "ORDS_PROBLEM_LOG_MCC_CODES_ENDPOINT": "problem_log_mcc_codes",
     "HUB_FETCH_START_HOUR": "",
     "CORP_BASE_URL": "https://enterpriseservices.fmcna.com",
-    "CORP_BEARER_TOKEN": ""
+    "CORP_BEARER_TOKEN": "",
+    "SUMMARY_MSG_QUEUE_LIMIT": 20000
   }
 }
