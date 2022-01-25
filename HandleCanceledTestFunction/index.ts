@@ -18,7 +18,9 @@ const handleCanceledTest: AzureFunction = async function (
   }
 
   const orderControlReason = resultData[0].orderControlReason || '';
+  const resultComment = resultData[0].resultComment || '';
   const isStraightCancellation = resultData[0].resultStatus === 'X';
+  const regexContainReleaseDate = /(The released value of)(.*?)(was canceled on)/gim;
 
   if (
     isCancellationReasonReportable(orderControlReason) &&
@@ -34,7 +36,8 @@ const handleCanceledTest: AzureFunction = async function (
     if (
       regularResults.length > 0 &&
       !isStraightCancellation &&
-      !toLower(orderControlReason).includes('canceled by client')
+      !toLower(orderControlReason).includes('canceled by client') &&
+      regexContainReleaseDate.test(resultComment)
     ) {
       await loadResultData(context, regularResults);
       return;
