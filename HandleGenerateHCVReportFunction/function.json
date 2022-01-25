@@ -4,7 +4,7 @@
       "name": "mySbMsg",
       "type": "timerTrigger",
       "direction": "in",
-      "schedule": "0 0 5,11,17,23 * * *"
+      "schedule": "0 0 5 * * *"
     }
   ],
   "scriptFile": "../dist/HandleGenerateHCVReportFunction/index.js"
