@@ -2,7 +2,7 @@ import { AzureFunction, Context } from '@azure/functions';
 import * as apiClient from '../services/api-client';
 import { getMessageLifecycleHandler } from '../utils/service-bus/serviceBus';
 import { generateHCVReport } from '../utils/alerts';
-const QUEUE = process.env.REPORT_HCV_QUEUE;
+const QUEUE = process.env.REPORT_HCV_QUEUE || 'report-hcv-queue';
 const messageLifecycleHandler = getMessageLifecycleHandler(QUEUE);
 const HandleGenerateHCVReportFunction: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate HCV report');
