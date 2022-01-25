@@ -84,9 +84,9 @@ export const getTestResult = (): IACTestResult => ({
 //HCV Test data
 export const getHCVTestResult = () => [
   {
-    alertCallDataPk: 25,
-    requisitionId: 'FOO0025',
-    patientId: '13FOO025',
+    alertCallDataPk: 15,
+    requisitionId: 'FOO00HCV1',
+    patientId: '13FOO0HCV1',
     accessionNumber: 'ACC031987',
     orderTestCode: '310',
     resultTestCode: '310',
@@ -121,7 +121,7 @@ export const getHCVTestResult = () => [
     resultComment:
       'Verified by repeat analysis. HCV RNA Quantitative Real - Time PCR is recommended.The above test result was obtained using Siemens Atellica IM chemiluminescent method.Results obtained with different assay methods or kits cannot be used interchangeably. Reactive and Equivocal Hep C results are reported to the State Department of Health as required in accordance with applicable state law.Custom Alert ',
     collectionDateTime: '2022-01-01T01:00:00.000Z',
-    lastUpdatedDate: '2022-01-21T12:31:46.000Z',
+    lastUpdatedDate: '2022-01-25T10:12:46.000Z',
     reportNotes: null,
     patientType: 'ES',
     orderingPhysicianNpi: '1801864020',
@@ -142,9 +142,9 @@ export const getHCVTestResult = () => [
 // case: HCV HlabFacilityId got updated
 export const getHCVTestResultHlabFacilityUpdated = () => [
   {
-    alertCallDataPk: 25,
-    requisitionId: 'FOO0025',
-    patientId: '13FOO025',
+    alertCallDataPk: 15,
+    requisitionId: 'FOO00HCV1',
+    patientId: '13FOO0HCV1',
     accessionNumber: 'ACC031987',
     orderTestCode: '310',
     resultTestCode: '310',
@@ -179,7 +179,7 @@ export const getHCVTestResultHlabFacilityUpdated = () => [
     resultComment:
       'Verified by repeat analysis. HCV RNA Quantitative Real - Time PCR is recommended.The above test result was obtained using Siemens Atellica IM chemiluminescent method.Results obtained with different assay methods or kits cannot be used interchangeably. Reactive and Equivocal Hep C results are reported to the State Department of Health as required in accordance with applicable state law.Custom Alert ',
     collectionDateTime: '2022-01-01T01:00:00.000Z',
-    lastUpdatedDate: '2022-01-21T14:34:46.000Z',
+    lastUpdatedDate: '2022-01-25T10:38:46.000Z',
     reportNotes: null,
     patientType: 'ES',
     orderingPhysicianNpi: '1801864020',
@@ -373,9 +373,9 @@ export const getMicroTestResult = () => [
 export const getMicroWithMorTestResult = () => [
   {
     alertCallDataPk: 13,
-    requisitionId: 'FOO004',
+    requisitionId: 'FOO001',
     patientId: '8000011111',
-    accessionNumber: '60FOO004',
+    accessionNumber: '60FOO001',
     orderTestCode: '750',
     resultTestCode: '750R',
     orderTestName: 'Culture, Blood',
@@ -408,7 +408,7 @@ export const getMicroWithMorTestResult = () => [
     bodyId: null,
     resultComment: null,
     collectionDateTime: '2022-01-01T01:00:00.000Z',
-    lastUpdatedDate: '2022-01-05T02:06:46.000Z',
+    lastUpdatedDate: '2022-01-25T09:49:46.000Z',
     reportNotes: null,
     patientType: 'ES',
     orderingPhysicianNpi: '1801864020',
@@ -426,9 +426,9 @@ export const getMicroWithMorTestResult = () => [
   },
   {
     alertCallDataPk: 14,
-    requisitionId: 'FOO004',
+    requisitionId: 'FOO001',
     patientId: '8000011111',
-    accessionNumber: '60FOO004',
+    accessionNumber: '60FOO001',
     orderTestCode: '750',
     resultTestCode: '750C',
     orderTestName: 'Culture, Blood',
@@ -461,7 +461,7 @@ export const getMicroWithMorTestResult = () => [
     bodyId: null,
     resultComment: null,
     collectionDateTime: '2022-01-01T01:00:00.000Z',
-    lastUpdatedDate: '2022-01-19T02:23:26.000Z',
+    lastUpdatedDate: '2022-01-25T10:01:00.000Z',
     reportNotes: null,
     patientType: 'ES',
     orderingPhysicianNpi: '1801864020',
