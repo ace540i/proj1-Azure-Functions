@@ -25,6 +25,8 @@ export const getSpectraOperatingHours = async (context?: Context, key?: string):
   const nextSpectraHours: IOperatingHoursDTO = await fetchCSOperatingHours(tomorrow);
   context?.log.info('end getSpectraOperatingHours/fetchCSOperatingHours for tomorrow: ', key);
 
+  if (!currentSpectraHours || !nextSpectraHours) throw new Error('currentSpectraHours or nextSpectraHours not found');
+
   // set current Spectra Close Time
   const currentLocalSpectraCloseTime = convertUTCDateAndTimeToLocalTime(
     cloneDeep(today),
