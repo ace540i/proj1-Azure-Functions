@@ -292,6 +292,32 @@ describe('Method: parseResults()', () => {
           textualResultFull: '2',
           hlabNumber: 'A100443',
         },
+        // This one should be ignored due to resultTestCode
+        {
+          requisitionId: 'REQ-222',
+          patientId: 'PAT-123',
+          accessionNumber: 'ACC-123',
+          orderTestCode: '124',
+          testCategory: 'CHEM',
+          resultTestCode: '736B',
+          orderTestName: 'Calcium',
+          resultTestName: 'Calcium',
+          textualResultFull: '2',
+          hlabNumber: 'A100443',
+        },
+        // This one should be loaded
+        {
+          requisitionId: 'REQ-222',
+          patientId: 'PAT-123',
+          accessionNumber: 'ACC-123',
+          orderTestCode: '124',
+          testCategory: 'CHEM',
+          resultTestCode: '736N',
+          orderTestName: 'Calcium',
+          resultTestName: 'Calcium',
+          textualResultFull: '2',
+          hlabNumber: 'A100443',
+        },
         // This one should be ignored due to combination of test code and result
         {
           requisitionId: 'REQ-333',
@@ -337,9 +363,21 @@ describe('Method: parseResults()', () => {
       const result = await parseResults(testItems, actualLoadingRules as ILoadingRule[]);
 
       // then
-      expect(result.eligibleTests.length).toBe(2);
+      expect(result.eligibleTests.length).toBe(3);
 
       expect(result.eligibleTests).toEqual([
+        {
+          requisitionId: 'REQ-222',
+          patientId: 'PAT-123',
+          accessionNumber: 'ACC-123',
+          orderTestCode: '124',
+          testCategory: 'CHEM',
+          resultTestCode: '736N',
+          orderTestName: 'Calcium',
+          resultTestName: 'Calcium',
+          textualResultFull: '2',
+          hlabNumber: 'A100443',
+        },
         {
           requisitionId: 'REQ-444',
           patientId: 'PAT-444',
