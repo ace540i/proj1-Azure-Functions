@@ -12,6 +12,7 @@ export const processFacilityGroup = async (context: Context, cancelDataItems: HL
 
   try {
     facility = await apiClient.fetchActiveFacilityByHlabNum(cancelDataItems[0].hlabNumber);
+    if (!facility) throw new Error('facility is not found');
   } catch (e) {
     context.log.warn(`No active facility found for hlabNumber ${hlabNumber}, skipping report.`);
     return;
