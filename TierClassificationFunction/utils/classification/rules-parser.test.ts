@@ -3,6 +3,7 @@ import * as testingExceptionRules from '../testing-data/testing-exception-rules'
 import { getExceptionTier, getSubtestClassification } from './rules-parser';
 import { ResultDataDTO } from '../../../types';
 import { TestResultTiers } from './types';
+import * as apiClient from '../../../services/api-client';
 
 describe('Classification Methods', () => {
   describe('Method: getSubtestClassification()', () => {
@@ -353,6 +354,33 @@ describe('Classification Methods', () => {
 
         // then
         expect(output).toBe(4);
+      });
+
+      it('should return Tier 5 for Rule#5 if Negative result and part of Azura corporation', async () => {
+        // given
+
+        const mock: any = Promise.resolve(true);
+        jest.spyOn(apiClient, 'belongsToCorporations').mockReturnValue(mock);
+
+        const resultData = {
+          patientType: 'SF',
+          resultTestCode: 'RZ83',
+          textualResultFull: 'Negative',
+          hlabNumber: 'A101789',
+        };
+
+        const resultGroup = [{}];
+        const rules = testRules.rulesForCovidStaffNegReport;
+
+        // when
+        const output = await getSubtestClassification(
+          resultData as ResultDataDTO,
+          rules,
+          resultGroup as ResultDataDTO[],
+        );
+
+        // then
+        expect(output).toBe(5);
       });
 
       it('should return Tier 3 for Rule#3 if Isolate or Gram Stain and result is Methicillin or Vancomycin', async () => {

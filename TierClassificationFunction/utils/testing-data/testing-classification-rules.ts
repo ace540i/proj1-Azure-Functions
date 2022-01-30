@@ -126,6 +126,23 @@ export const rulesFor767T4: IEngineRule[] = [
   },
 ];
 
+export const rulesForCovidStaffNegReport: IEngineRule[] = [
+  {
+    conditions: {
+      all: [
+        {
+          fact: 'isCovidStaffNegReportable',
+          operator: 'equal',
+          value: true,
+        },
+      ],
+    },
+    event: {
+      type: 'classify_tier5',
+    },
+  },
+];
+
 export const rulesFor767T3: IEngineRule[] = [
   {
     conditions: {
