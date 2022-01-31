@@ -17,13 +17,13 @@ export const getSpectraOperatingHours = async (context?: Context, key?: string):
   if (cachedValue) {
     return cachedValue;
   }
-  context?.log.info('start getSpectraOperatingHours/fetchCSOperatingHours for today: ', key);
+  context?.log.verbose('start getSpectraOperatingHours/fetchCSOperatingHours for today: ', key);
   const currentSpectraHours: IOperatingHoursDTO = await fetchCSOperatingHours(today);
-  context?.log.info('end getSpectraOperatingHours/fetchCSOperatingHours for today: ', key);
+  context?.log.verbose('end getSpectraOperatingHours/fetchCSOperatingHours for today: ', key);
 
-  context?.log.info('start getSpectraOperatingHours/fetchCSOperatingHours for tomorrow: ', key);
+  context?.log.verbose('start getSpectraOperatingHours/fetchCSOperatingHours for tomorrow: ', key);
   const nextSpectraHours: IOperatingHoursDTO = await fetchCSOperatingHours(tomorrow);
-  context?.log.info('end getSpectraOperatingHours/fetchCSOperatingHours for tomorrow: ', key);
+  context?.log.verbose('end getSpectraOperatingHours/fetchCSOperatingHours for tomorrow: ', key);
 
   if (!currentSpectraHours || !nextSpectraHours) throw new Error('currentSpectraHours or nextSpectraHours not found');
 
