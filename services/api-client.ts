@@ -337,10 +337,6 @@ export const getExistingSpecimenCondition = async (
     );
     return data;
   } catch (e) {
-    if (e.response && e.response.status === 404) {
-      return null;
-    }
-
     throw new Error(`PLAC API Error: ${e.message}`);
   }
 };
