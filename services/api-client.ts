@@ -444,10 +444,6 @@ export const getExistingProblem = async (problem: ICreateProblemLogDTO): Promise
     );
     return data;
   } catch (e) {
-    if (e.response && e.response.status === 404) {
-      return null;
-    }
-
     throw new Error(`PLAC API Error: ${e.message}`);
   }
 };
@@ -491,10 +487,6 @@ export const searchNonEligibleProblem = async (
     );
     return data;
   } catch (e) {
-    if (e.response.status === 404) {
-      return null;
-    }
-
     throw new Error(`PLAC API Error: ${e.message}`);
   }
 };
