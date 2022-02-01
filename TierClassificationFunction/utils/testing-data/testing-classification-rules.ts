@@ -138,7 +138,7 @@ export const rulesForCovidStaffNegReport: IEngineRule[] = [
       ],
     },
     event: {
-      type: 'classify_tier5',
+      type: 'classify_tier2',
     },
   },
 ];

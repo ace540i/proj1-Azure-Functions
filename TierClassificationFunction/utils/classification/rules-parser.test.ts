@@ -380,7 +380,7 @@ describe('Classification Methods', () => {
         );
 
         // then
-        expect(output).toBe(5);
+        expect(output).toBe(2);
       });
 
       it('should return Tier 3 for Rule#3 if Isolate or Gram Stain and result is Methicillin or Vancomycin', async () => {

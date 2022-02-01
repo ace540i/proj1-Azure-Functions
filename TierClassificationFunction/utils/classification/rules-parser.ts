@@ -98,7 +98,6 @@ export const getTierFromEventType = (event: TClassificationEventType): number =>
     classify_tier2: 2,
     classify_tier3: 3,
     classify_tier4: 4,
-    classify_tier5: 5,
   };
 
   return events[event] || 0;
