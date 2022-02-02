@@ -356,7 +356,7 @@ describe('Classification Methods', () => {
         expect(output).toBe(4);
       });
 
-      it('should return Tier 5 for Rule#5 if Negative result and part of Azura corporation', async () => {
+      it('should return Tier 2 for Rule#2 if Negative result and part of Azura corporation', async () => {
         // given
 
         const mock: any = Promise.resolve(true);
