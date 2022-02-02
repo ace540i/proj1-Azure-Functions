@@ -712,7 +712,7 @@ export const updateCallLog = async (payload: any): Promise<any> => {
 export const belongsToCorporations = async (hlabNum: string, corporations: string[]): Promise<any> => {
   try {
     const params = arrayToQueryString('corporateAcronyms', corporations);
-    const { data } = await httpClient.post('/api/v1/facilities/belongs-to-corporations?', params);
+    const { data } = await httpClient.get(`/api/v1/facilities/${hlabNum}/belongs-to-corporations?` + params);
 
     return data;
   } catch (e) {
