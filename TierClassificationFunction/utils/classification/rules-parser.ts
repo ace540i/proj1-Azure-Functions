@@ -27,6 +27,7 @@ export const getSubtestClassification = async (
   resultGroup?: ResultDataDTO[],
 ): Promise<number> => {
   const eventType = await parseClassificationRules(rules, handleResultsWithOperator(subResult), resultGroup);
+
   return eventType ? getTierFromEventType(eventType) : 0;
 };
 

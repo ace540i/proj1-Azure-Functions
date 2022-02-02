@@ -643,6 +643,20 @@ export const updatePhysician = async (id: number, payload: Omit<IPhysicianDTO, '
   }
 };
 
+const arrayToQueryString = (key: string, payload: string[]): string => {
+  let params = '';
+
+  payload.forEach((item: string, index: number) => {
+    params += `${key}=${item}`;
+
+    if (index !== payload.length - 1) {
+      params += '&';
+    }
+  });
+
+  return params;
+};
+
 export const listCallLogsByStatus = async (payload: InContactCallStatusEnum[]): Promise<IIncontactCallLogDTO[]> => {
   try {
     let params = '';
@@ -676,6 +690,17 @@ export const getInContactDetails = async (contactId: number): Promise<any> => {
 export const updateCallLog = async (payload: any): Promise<any> => {
   try {
     const { data } = await httpClient.post('/api/v1/facilities/updateCall', payload);
+
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
+export const belongsToCorporations = async (hlabNum: string, corporations: string[]): Promise<any> => {
+  try {
+    const params = arrayToQueryString('corporateAcronyms', corporations);
+    const { data } = await httpClient.get(`/api/v1/facilities/${hlabNum}/belongs-to-corporations?` + params);
 
     return data;
   } catch (e) {

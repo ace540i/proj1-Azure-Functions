@@ -1,6 +1,7 @@
-import { DynamicFactCallback, Engine } from 'json-rules-engine';
+import { Almanac, DynamicFactCallback, Engine } from 'json-rules-engine';
 import { find, get } from 'lodash';
 import moment from 'moment-timezone';
+import { belongsToCorporations } from '../services/api-client';
 import { ResultDataDTO } from '../types';
 
 export type IRuleEngineOperator = (factValue: string, jsonValue: string | string[]) => boolean;
@@ -47,6 +48,17 @@ const customFacts: Record<string, DynamicFactCallback> = {
 
     const age = patientDob && collectionDateTime ? moment(collectionDateTime).diff(moment(patientDob), 'years') : -1;
     return age;
+  },
+
+  isCovidStaffNegReportable: async (params: ResultDataDTO, almanac: Almanac) => {
+    const corporateAcronyms = ['Azura', 'Spectra', 'GMQS'];
+    const patientType: string = await almanac.factValue('patientType');
+    const resultTestCode: string = await almanac.factValue('resultTestCode');
+    const textualResultFull: string = await almanac.factValue('textualResultFull');
+    const hlabNumber: string = await almanac.factValue('hlabNumber');
+    const inCorporations: boolean = await belongsToCorporations(hlabNumber, corporateAcronyms);
+
+    return inCorporations && textualResultFull === 'Negative' && patientType === 'SF' && resultTestCode === 'RZ83';
   },
 };
 
