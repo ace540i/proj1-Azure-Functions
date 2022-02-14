@@ -1,4 +1,3 @@
-import moment from 'moment-timezone';
 import { AzureFunction, Context } from '@azure/functions';
 import { pick } from 'lodash';
 import { ResultDataDTO } from '../types';
