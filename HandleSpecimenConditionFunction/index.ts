@@ -20,6 +20,7 @@ const handleSpecimenCondition: AzureFunction = async function (
     resultTestCode: resultData.resultTestCode,
     specimenName: resultData.orderTestName,
     comment: resultData.textualResultFull,
+    hubTimeCreated: resultData.createdDate,
     hubTimeUpdated: resultData.lastUpdatedDate,
   };
 
@@ -43,7 +44,7 @@ const handleSpecimenCondition: AzureFunction = async function (
       return;
     }
 
-    await apiClient.createSpecimenCondition({ hubTimeCreated: resultData.createdDate, ...payload });
+    await apiClient.createSpecimenCondition(payload);
   } catch (e) {
     context.log.error('[ERROR] Unable to create specimen condition.', e.message);
     throw e;
