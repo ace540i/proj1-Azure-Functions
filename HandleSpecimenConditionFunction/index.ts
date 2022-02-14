@@ -1,3 +1,4 @@
+import moment from 'moment-timezone';
 import { AzureFunction, Context } from '@azure/functions';
 import { pick } from 'lodash';
 import { ResultDataDTO } from '../types';
@@ -19,6 +20,7 @@ const handleSpecimenCondition: AzureFunction = async function (
     resultTestCode: resultData.resultTestCode,
     specimenName: resultData.orderTestName,
     comment: resultData.textualResultFull,
+    timeUpdated: moment.utc().toISOString(),
   };
 
   try {
@@ -40,7 +42,7 @@ const handleSpecimenCondition: AzureFunction = async function (
       return;
     }
 
-    await apiClient.createSpecimenCondition(payload);
+    await apiClient.createSpecimenCondition({ timeCreated: moment.utc().toISOString(), ...payload });
   } catch (e) {
     context.log.error('[ERROR] Unable to create specimen condition.', e.message);
     throw e;

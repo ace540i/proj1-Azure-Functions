@@ -7,4 +7,6 @@ export interface ISpecimenCondition {
   resultTestCode: string;
   comment: string;
   specimenName: string;
+  timeCreated?: string;
+  timeUpdated: string;
 }
