@@ -341,9 +341,7 @@ export const getExistingSpecimenCondition = async (
   }
 };
 
-export const getExistingSpecimenConditionBySpecConditionKey = async (
-  specimenConditionKey: number,
-): Promise<ISpecimenCondition> => {
+export const getSpecimenConditionBySpecCondKey = async (specimenConditionKey: number): Promise<ISpecimenCondition> => {
   try {
     const { data } = await httpClient.get(`/api/v1/specimen-conditions/specimenConditionKey/${specimenConditionKey}`);
     return data;

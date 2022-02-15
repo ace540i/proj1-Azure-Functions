@@ -25,9 +25,7 @@ const handleSpecimenCondition: AzureFunction = async function (
   };
 
   try {
-    const existingSpecimenCondition = await apiClient.getExistingSpecimenConditionBySpecConditionKey(
-      payload.specimenConditionKey,
-    );
+    const existingSpecimenCondition = await apiClient.getSpecimenConditionBySpecCondKey(payload.specimenConditionKey);
 
     if (existingSpecimenCondition) {
       await apiClient.updateSpecimenCondition({
