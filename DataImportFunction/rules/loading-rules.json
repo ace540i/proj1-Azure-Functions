@@ -88,7 +88,7 @@
         {
           "fact": "resultTestCode",
           "operator": "in",
-          "value": ["107J", "108J", "736B"]
+          "value": ["107J", "108J", "736B", "851M", "851N", "80W"]
         }
       ]
     },
