@@ -151,7 +151,11 @@ describe('HandleCanceledTest', () => {
           {
             ...covidTestItem,
             orderControlReason: 'Some good reason',
-            resultComment: 'the released value of was canceled on 234 343',
+          },
+          {
+            ...testItem,
+            orderControlReason: 'Some good reason',
+            resultComment: 'SOME data \n\r the released value of was canceled on 234 343',
           },
           {
             ...testItem,

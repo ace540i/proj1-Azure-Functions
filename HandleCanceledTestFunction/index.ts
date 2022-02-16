@@ -20,7 +20,7 @@ const handleCanceledTest: AzureFunction = async function (
   const orderControlReason = resultData[0].orderControlReason || '';
   const resultComment = resultData[0].resultComment || '';
   const isStraightCancellation = resultData[0].resultStatus === 'X';
-  const regexContainReleaseDate = /(The released value of)(.*?)(was canceled on)/gim;
+  const regexContainReleaseDate = /(The released value of)(.*?)(was canceled on)/i;
 
   if (
     isCancellationReasonReportable(orderControlReason) &&
@@ -33,13 +33,14 @@ const handleCanceledTest: AzureFunction = async function (
       await loadResultData(context, covidResults);
     }
 
+    const validRegularResults = regularResults.filter((value) => regexContainReleaseDate.test(value.resultComment));
+
     if (
-      regularResults.length > 0 &&
+      validRegularResults.length > 0 &&
       !isStraightCancellation &&
-      !toLower(orderControlReason).includes('canceled by client') &&
-      regexContainReleaseDate.test(resultComment)
+      !toLower(orderControlReason).includes('canceled by client')
     ) {
-      await loadResultData(context, regularResults);
+      await loadResultData(context, validRegularResults);
       return;
     }
   }
