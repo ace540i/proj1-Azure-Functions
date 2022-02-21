@@ -54,3 +54,10 @@ export const facilityMacroInformation: Record<'east' | 'west' | 'south', Locatio
     phoneNumber: '1-877-334-0021',
   },
 };
+
+export const EXLUDED_CORPORATIONS_ACRONYMS: string[] = [];
+
+// This hack is helpful to have multiple values of the constants during testing
+export const exludedCorporationsAcronyms = () => {
+  return EXLUDED_CORPORATIONS_ACRONYMS;
+};
