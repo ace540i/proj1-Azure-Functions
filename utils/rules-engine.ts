@@ -3,6 +3,7 @@ import { find, get } from 'lodash';
 import moment from 'moment-timezone';
 import { belongsToCorporations } from '../services/api-client';
 import { ResultDataDTO } from '../types';
+import { exludedCorporationsAcronyms } from './facilities';
 
 export type IRuleEngineOperator = (factValue: string, jsonValue: string | string[]) => boolean;
 
@@ -51,12 +52,16 @@ const customFacts: Record<string, DynamicFactCallback> = {
   },
 
   isCovidStaffNegReportable: async (params: ResultDataDTO, almanac: Almanac) => {
-    const corporateAcronyms = ['Azura', 'Spectra', 'GMQS'];
+    const EXLUDED_CORPORATIONS_ACRONYMS = exludedCorporationsAcronyms();
+
     const patientType: string = await almanac.factValue('patientType');
     const resultTestCode: string = await almanac.factValue('resultTestCode');
     const textualResultFull: string = await almanac.factValue('textualResultFull');
     const hlabNumber: string = await almanac.factValue('hlabNumber');
-    const inCorporations: boolean = await belongsToCorporations(hlabNumber, corporateAcronyms);
+    const inCorporations: boolean =
+      EXLUDED_CORPORATIONS_ACRONYMS.length > 0
+        ? await belongsToCorporations(hlabNumber, EXLUDED_CORPORATIONS_ACRONYMS)
+        : false;
 
     return inCorporations && textualResultFull === 'Negative' && patientType === 'SF' && resultTestCode === 'RZ83';
   },
