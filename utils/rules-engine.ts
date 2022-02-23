@@ -1,4 +1,4 @@
-import { Almanac, DynamicFactCallback, Engine } from 'json-rules-engine';
+import { Almanac, DynamicFactCallback, Engine, RuleProperties } from 'json-rules-engine';
 import { find, get } from 'lodash';
 import moment from 'moment-timezone';
 import { belongsToCorporations } from '../services/api-client';
@@ -64,8 +64,8 @@ const customFacts: Record<string, DynamicFactCallback> = {
 
 const pathResolver = (object: Record<string, any>, path: string): unknown => get(object, path);
 
-export const getRulesEngine = (): Engine => {
-  const engine = new Engine([], {
+export const getRulesEngine = (rules?: RuleProperties[]): Engine => {
+  const engine = new Engine(rules ?? [], {
     pathResolver,
   });
 

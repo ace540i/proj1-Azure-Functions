@@ -3,19 +3,9 @@ import { ILoadingRule, TLoadingRulesResult } from '../types';
 import { getRulesEngine } from '../../utils/rules-engine';
 
 export const parseRules = async (rules: ILoadingRule[], item: Partial<ResultDataDTO>): Promise<TLoadingRulesResult> => {
-  if (rules && rules.length > 0) {
-    for (const rule of rules) {
-      const engine = getRulesEngine();
+  const engine = getRulesEngine(rules);
 
-      engine.addRule(rule);
+  const { events } = await engine.run(item);
 
-      const { events } = await engine.run(item);
-
-      if (events && events.length > 0) {
-        return events[0].type as TLoadingRulesResult;
-      }
-    }
-  }
-
-  return 'ignore';
+  return events && events.length > 0 ? (events[0]?.type as TLoadingRulesResult) : 'ignore';
 };

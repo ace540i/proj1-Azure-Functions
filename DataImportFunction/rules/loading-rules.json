@@ -1,7 +1,23 @@
 [
   {
-    "name": "test-specimen-condition-code",
+    "name": "test-not-micro",
     "priority": 5,
+    "conditions": {
+      "all": [
+        {
+          "fact": "testCategory",
+          "operator": "notEqual",
+          "value": "MICRO"
+        }
+      ]
+    },
+    "event": {
+      "type": "load"
+    }
+  },
+  {
+    "name": "test-specimen-condition-code",
+    "priority": 10,
     "conditions": {
       "any": [
         {
@@ -33,114 +49,8 @@
     }
   },
   {
-    "name": "test-canceled-status",
-    "priority": 10,
-    "conditions": {
-      "all": [
-        {
-          "fact": "textualResultFull",
-          "operator": "in",
-          "value": ["CANCELLED", "CANCELED"]
-        }
-      ]
-    },
-    "event": {
-      "type": "cancel"
-    }
-  },
-  {
-    "name": "test-ignored-facilities",
-    "priority": 20,
-    "conditions": {
-      "any": [
-        {
-          "fact": "hlabNumber",
-          "operator": "in",
-          "value": []
-        }
-      ]
-    },
-    "event": {
-      "type": "ignore"
-    }
-  },
-  {
-    "name": "test-ignored-results",
-    "priority": 30,
-    "conditions": {
-      "any": [
-        {
-          "fact": "textualResultFull",
-          "operator": "in",
-          "value": ["PENDING", "COMPLETE", "Complete", "Pending"]
-        }
-      ]
-    },
-    "event": {
-      "type": "ignore"
-    }
-  },
-  {
-    "name": "test-ignored-code-with-result",
-    "priority": 40,
-    "conditions": {
-      "all": [
-        {
-          "fact": "resultTestCode",
-          "operator": "in",
-          "value": ["710", "712"]
-        },
-        {
-          "fact": "resultTestName",
-          "operator": "in",
-          "value": ["Amorphous Sediments", "Appearance", "Bacteria"]
-        }
-      ]
-    },
-    "event": {
-      "type": "ignore"
-    }
-  },
-  {
-    "name": "test-ignored-code-without-result",
-    "priority": 50,
-    "conditions": {
-      "all": [
-        {
-          "fact": "resultTestCode",
-          "operator": "in",
-          "value": ["749"]
-        },
-        {
-          "fact": "resultTestName",
-          "operator": "notIn",
-          "value": ["WBC"]
-        }
-      ]
-    },
-    "event": {
-      "type": "ignore"
-    }
-  },
-  {
-    "name": "test-not-micro",
-    "priority": 60,
-    "conditions": {
-      "all": [
-        {
-          "fact": "testCategory",
-          "operator": "notEqual",
-          "value": "MICRO"
-        }
-      ]
-    },
-    "event": {
-      "type": "load"
-    }
-  },
-  {
     "name": "test-micro-result-name",
-    "priority": 70,
+    "priority": 20,
     "conditions": {
       "all": [
         {
@@ -156,7 +66,7 @@
   },
   {
     "name": "test-micro-test-754",
-    "priority": 80,
+    "priority": 30,
     "conditions": {
       "all": [
         {
@@ -177,7 +87,7 @@
   },
   {
     "name": "test-micro-test-770",
-    "priority": 90,
+    "priority": 40,
     "conditions": {
       "all": [
         {
@@ -194,6 +104,96 @@
     },
     "event": {
       "type": "load"
+    }
+  },
+  {
+    "name": "test-canceled-status",
+    "priority": 50,
+    "conditions": {
+      "all": [
+        {
+          "fact": "textualResultFull",
+          "operator": "in",
+          "value": ["CANCELLED", "CANCELED"]
+        }
+      ]
+    },
+    "event": {
+      "type": "cancel"
+    }
+  },
+  {
+    "name": "test-ignored-facilities",
+    "priority": 60,
+    "conditions": {
+      "any": [
+        {
+          "fact": "hlabNumber",
+          "operator": "in",
+          "value": []
+        }
+      ]
+    },
+    "event": {
+      "type": "ignore"
+    }
+  },
+  {
+    "name": "test-ignored-results",
+    "priority": 70,
+    "conditions": {
+      "any": [
+        {
+          "fact": "textualResultFull",
+          "operator": "in",
+          "value": ["PENDING", "COMPLETE", "Complete", "Pending"]
+        }
+      ]
+    },
+    "event": {
+      "type": "ignore"
+    }
+  },
+  {
+    "name": "test-ignored-code-with-result",
+    "priority": 80,
+    "conditions": {
+      "all": [
+        {
+          "fact": "resultTestCode",
+          "operator": "in",
+          "value": ["710", "712"]
+        },
+        {
+          "fact": "resultTestName",
+          "operator": "in",
+          "value": ["Amorphous Sediments", "Appearance", "Bacteria"]
+        }
+      ]
+    },
+    "event": {
+      "type": "ignore"
+    }
+  },
+  {
+    "name": "test-ignored-code-without-result",
+    "priority": 90,
+    "conditions": {
+      "all": [
+        {
+          "fact": "resultTestCode",
+          "operator": "in",
+          "value": ["749"]
+        },
+        {
+          "fact": "resultTestName",
+          "operator": "notIn",
+          "value": ["WBC"]
+        }
+      ]
+    },
+    "event": {
+      "type": "ignore"
     }
   },
   {
