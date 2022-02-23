@@ -366,7 +366,7 @@ describe('Classification Methods', () => {
         const mockAcronyms: string[] = ['Azura', 'FMC'];
 
         const spyBelongsToCorporations = jest.spyOn(apiClient, 'belongsToCorporations').mockReturnValue(mock);
-        jest.spyOn(facilitiesUtils, 'exludedCorporationsAcronyms').mockReturnValue(mockAcronyms);
+        jest.spyOn(facilitiesUtils, 'inclusionCorporationsAcronymsList').mockReturnValue(mockAcronyms);
 
         const resultData = {
           patientType: 'SF',
@@ -395,7 +395,7 @@ describe('Classification Methods', () => {
         const mockAcronyms: string[] = [];
 
         const spyBelongsToCorporations = jest.spyOn(apiClient, 'belongsToCorporations').mockReturnValue(mock);
-        jest.spyOn(facilitiesUtils, 'exludedCorporationsAcronyms').mockReturnValue(mockAcronyms);
+        jest.spyOn(facilitiesUtils, 'inclusionCorporationsAcronymsList').mockReturnValue(mockAcronyms);
 
         const resultData = {
           patientType: 'SF',

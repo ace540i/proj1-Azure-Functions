@@ -55,9 +55,10 @@ export const facilityMacroInformation: Record<'east' | 'west' | 'south', Locatio
   },
 };
 
-export const EXLUDED_CORPORATIONS_ACRONYMS: string[] = [];
+//if a facility is part of this list of corporation acronyms, it should be candidate for covid19 negative results
+export const INCLUSION_CORP_ACRONYMS_LIST: string[] = [];
 
 // This hack is helpful to have multiple values of the constants during testing
-export const exludedCorporationsAcronyms = () => {
-  return EXLUDED_CORPORATIONS_ACRONYMS;
+export const inclusionCorporationsAcronymsList = () => {
+  return INCLUSION_CORP_ACRONYMS_LIST;
 };
