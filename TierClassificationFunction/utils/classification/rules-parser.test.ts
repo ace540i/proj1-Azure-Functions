@@ -387,7 +387,7 @@ describe('Classification Methods', () => {
 
         // then
         expect(output).toBe(2);
-        expect(spyBelongsToCorporations).not.toHaveBeenCalled();
+        expect(spyBelongsToCorporations).toHaveBeenCalledTimes(1);
       });
 
       it('should return Tier 0 if Negative results and no custom corporation', async () => {
@@ -416,7 +416,7 @@ describe('Classification Methods', () => {
 
         // then
         expect(output).toBe(0);
-        expect(spyBelongsToCorporations).toHaveBeenCalledTimes(1);
+        expect(spyBelongsToCorporations).not.toHaveBeenCalled();
       });
 
       it('should return Tier 3 for Rule#3 if Isolate or Gram Stain and result is Methicillin or Vancomycin', async () => {
