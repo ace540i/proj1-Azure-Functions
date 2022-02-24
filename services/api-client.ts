@@ -707,3 +707,13 @@ export const belongsToCorporations = async (hlabNum: string, corporations: strin
     throw new Error(`PLAC API Error: ${e.message}`);
   }
 };
+
+export const sendSimpleGenericMail = async (payload: any): Promise<any> => {
+  try {
+    const { data } = await httpClient.post('/api/v1/mail/send-generic/simple', payload);
+
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
