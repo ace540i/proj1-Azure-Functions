@@ -350,6 +350,17 @@ export const getSpecimenConditionBySpecCondKey = async (specimenConditionKey: nu
   }
 };
 
+export const createOrReplaceSpecimenCondition = async (
+  payload: Partial<ISpecimenCondition>,
+): Promise<ISpecimenCondition> => {
+  try {
+    const { data } = await httpClient.patch('/api/v1/specimen-conditions', payload);
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
+
 export const createSpecimenCondition = async (payload: Partial<ISpecimenCondition>): Promise<ISpecimenCondition> => {
   try {
     const { data } = await httpClient.post('/api/v1/specimen-conditions', payload);

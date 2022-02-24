@@ -25,19 +25,9 @@ const handleSpecimenCondition: AzureFunction = async function (
   };
 
   try {
-    const existingSpecimenCondition = await apiClient.getSpecimenConditionBySpecCondKey(payload.specimenConditionKey);
-
-    if (existingSpecimenCondition) {
-      await apiClient.updateSpecimenCondition({
-        ...existingSpecimenCondition,
-        ...payload,
-      });
-      return;
-    }
-
-    await apiClient.createSpecimenCondition(payload);
+    await apiClient.createOrReplaceSpecimenCondition(payload);
   } catch (e) {
-    context.log.error('[ERROR] Unable to create specimen condition.', e.message);
+    context.log.error('[ERROR] Unable to create or update specimen condition.', e.message);
     throw e;
   }
 };
