@@ -18,6 +18,6 @@ export const getMessageLifecycleHandler = (
   return new InfiniteRetryableTopicQueueLifecycleHandler(topicOrQueue, souscription, context);
 };
 
-export const getServiceBusManager = (topicOrQueue?: string, souscription?: string, context?: Context) => {
-  return new ServiceBusManager(topicOrQueue, souscription, context);
+export const getServiceBusManager = (context?: Context): ServiceBusManager => {
+  return new ServiceBusManager(context);
 };

@@ -3,18 +3,16 @@ import { ServiceBusAdministrationClient, TopicRuntimeProperties, QueueRuntimePro
 
 export default class ServiceBusManager {
   private sbAdminClient: ServiceBusAdministrationClient;
-  private topicOrQueue: string;
-  constructor(topicOrQueue?: string, private souscription?: string, public context?: Context) {
+  constructor(public context?: Context) {
     this.sbAdminClient = new ServiceBusAdministrationClient(process.env['AzureWebJobsServiceBus']);
-    this.topicOrQueue = topicOrQueue;
   }
 
-  async getQueueRuntimeProperties(): Promise<QueueRuntimeProperties> {
-    return this.sbAdminClient.getQueueRuntimeProperties(this.topicOrQueue);
+  async getQueueRuntimeProperties(queue: string): Promise<QueueRuntimeProperties> {
+    return this.sbAdminClient.getQueueRuntimeProperties(queue);
   }
 
-  async getTopicRuntimeProperties(): Promise<TopicRuntimeProperties> {
-    return this.sbAdminClient.getTopicRuntimeProperties(this.topicOrQueue);
+  async getTopicRuntimeProperties(topic: string): Promise<TopicRuntimeProperties> {
+    return this.sbAdminClient.getTopicRuntimeProperties(topic);
   }
 
   /**
