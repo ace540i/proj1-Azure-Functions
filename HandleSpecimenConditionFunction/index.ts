@@ -12,6 +12,7 @@ const handleSpecimenCondition: AzureFunction = async function (
   context.log.info('ServiceBus topic trigger function processed message', resultData);
 
   const payload: Partial<ISpecimenCondition> = {
+    specimenConditionKey: resultData.alertCallDataPk,
     requisitionId: resultData.requisitionId,
     accessionNumber: resultData.accessionNumber,
     patientId: resultData.patientId,
@@ -19,30 +20,14 @@ const handleSpecimenCondition: AzureFunction = async function (
     resultTestCode: resultData.resultTestCode,
     specimenName: resultData.orderTestName,
     comment: resultData.textualResultFull,
+    hubTimeCreated: resultData.createdDate,
+    hubTimeUpdated: resultData.lastUpdatedDate,
   };
 
   try {
-    const existingSpecimenCondition = await apiClient.getExistingSpecimenCondition(
-      pick(payload, [
-        'requisitionId',
-        'accessionNumber',
-        'patientId',
-        'orderTestCode',
-        'resultTestCode',
-      ]) as TSpecimenConditionIdentifiers,
-    );
-
-    if (existingSpecimenCondition) {
-      await apiClient.updateSpecimenCondition({
-        ...existingSpecimenCondition,
-        ...payload,
-      });
-      return;
-    }
-
-    await apiClient.createSpecimenCondition(payload);
+    await apiClient.createOrReplaceSpecimenCondition(payload);
   } catch (e) {
-    context.log.error('[ERROR] Unable to create specimen condition.', e.message);
+    context.log.error('[ERROR] Unable to create or update specimen condition.', e.message);
     throw e;
   }
 };

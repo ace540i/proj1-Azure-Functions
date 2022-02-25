@@ -1,4 +1,5 @@
 import { Context } from '@azure/functions';
+import moment from 'moment-timezone';
 import handleSpecimenCondition from './index';
 import * as apiClient from '../services/api-client';
 import { ResultDataDTO } from '../types';
@@ -89,6 +90,7 @@ describe('Function: Handle Specimen Condition', () => {
 
         spyApi.getExistingSpecimenCondition.mockResolvedValue({
           id: 98765,
+          specimenConditionKey: 2,
           requisitionId: 'REQ123',
           accessionNumber: 'ACC456',
           patientId: 'PAT888',
@@ -96,6 +98,7 @@ describe('Function: Handle Specimen Condition', () => {
           resultTestCode: 'SC7',
           specimenName: 'Icteric Sample',
           comment: 'Specimen is icteric. Some test results may be affected.',
+          hubTimeUpdated: moment.utc().toISOString(),
         });
 
         // when
@@ -121,6 +124,7 @@ describe('Function: Handle Specimen Condition', () => {
 
         spyApi.getExistingSpecimenCondition.mockResolvedValue({
           id: 98765,
+          specimenConditionKey: 2,
           requisitionId: 'REQ123',
           accessionNumber: 'ACC456',
           patientId: 'PAT888',
@@ -128,6 +132,7 @@ describe('Function: Handle Specimen Condition', () => {
           resultTestCode: 'SC7',
           specimenName: 'Icteric Sample',
           comment: 'Specimen is icteric. Some test results may be affected.',
+          hubTimeUpdated: moment.utc().toISOString(),
         });
 
         // when
