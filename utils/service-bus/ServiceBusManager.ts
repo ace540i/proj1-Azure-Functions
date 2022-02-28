@@ -11,8 +11,8 @@ export default class ServiceBusManager {
     return this.sbAdminClient.getQueueRuntimeProperties(queue);
   }
 
-  async getTopicRuntimeProperties(topic: string): Promise<TopicRuntimeProperties> {
-    return this.sbAdminClient.getTopicRuntimeProperties(topic);
+  async getTopicRuntimeProperties(topicName: string): Promise<TopicRuntimeProperties> {
+    return this.sbAdminClient.getTopicRuntimeProperties(topicName);
   }
 
   /**
@@ -33,12 +33,22 @@ export default class ServiceBusManager {
     return await this.handlePaginationList(queueListAsPaginationList);
   }
 
-  private async handlePaginationList(paginationList): Promise<string[]> {
+  /**
+   * get subscription list
+   * @returns the subscription list for a given topic
+   */
+  async getSubscriptions(topic: string): Promise<string[]> {
+    const subscriptionListAsPaginationList = this.sbAdminClient.listSubscriptions(topic);
+    return await this.handlePaginationList(subscriptionListAsPaginationList, true);
+  }
+
+  private async handlePaginationList(paginationList, isSubscription?: boolean): Promise<string[]> {
     const itemList: string[] = [];
     let listItem = paginationList.next();
     while (!(await listItem).done) {
       const queueName = (await listItem).value;
-      itemList.push(queueName.name);
+      if (isSubscription) itemList.push(queueName.subscriptionName);
+      else itemList.push(queueName.name);
       listItem = paginationList.next();
     }
     return itemList;
