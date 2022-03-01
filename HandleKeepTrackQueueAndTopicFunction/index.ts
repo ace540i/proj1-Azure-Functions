@@ -8,7 +8,7 @@ import ServiceBusManager from '../utils/service-bus/ServiceBusManager';
 import * as apiClient from '../services/api-client';
 const QUEUE_TOPIC_MAXIMUM_MESSAGES = 1000;
 const QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN = 60; // in miniutes;
-const QUEUE_TOPIC_SIZE = 512; // in MB;
+const QUEUE_TOPIC_SIZE = 10000000; // in Bytes;
 const mail: { message: string; subject: string } = { message: '', subject: 'Queue and Topic Tracking Alert' };
 
 const HandleKeepTrackQueueAndTopicFunction: AzureFunction = async function (context: Context): Promise<void> {
@@ -105,7 +105,7 @@ const handleQueueOrTopicSize = async (
         ? (await serviceBusManager.getQueueRuntimeProperties(queueOrTopicName)).sizeInBytes
         : (await serviceBusManager.getTopicRuntimeProperties(queueOrTopicName)).sizeInBytes;
     if (queueOrTopicSize > QUEUE_TOPIC_SIZE) {
-      const messageToSend = `${subject} size is reached for the ${subject} ${queueOrTopicName}`;
+      const messageToSend = `${subject} size ${QUEUE_TOPIC_SIZE} is reached for the ${subject} ${queueOrTopicName} with size ${queueOrTopicSize}`;
       context.log.info(messageToSend);
       context.log.info('Sending email to spectra.placsupport@fmc-na.com...');
       mail.message = messageToSend;
