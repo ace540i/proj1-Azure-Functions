@@ -62,9 +62,11 @@ const rightFaxApiClient = axios.create({
 httpClient.defaults.headers.common['Content-Type'] = 'application/json';
 httpClient.defaults.headers.common['X-Api-Key'] = process.env.API_KEY;
 
-export const getActiveRightFaxJobs = async (): Promise<IRightFaxJob[]> => {
+export const getActiveRightFaxJobs = async (activeHours: number): Promise<IRightFaxJob[]> => {
   try {
-    const { data } = await httpClient.get<IRightFaxJob[]>('/api/v1/right-fax-jobs/actives');
+    const { data } = await httpClient.get<IRightFaxJob[]>('/api/v1/right-fax-jobs/actives', {
+      params: { activeHours },
+    });
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);

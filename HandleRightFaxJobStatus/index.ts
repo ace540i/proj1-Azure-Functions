@@ -5,13 +5,15 @@ import { getActiveRightFaxJobs, getRightFaxStatus, updateRightFaxJobStatus } fro
 import { IRightFax, IRightFaxItem, IRightFaxJob, RightFaxStatusEnum } from '../types/RightFax';
 import ServiceBusBuffer from '../utils/service-bus/ServiceBusBuffer';
 const serviceBusBuffer = new ServiceBusBuffer();
+const ACTIVE_JOBS_HOURS = 24; // represent the amount of hours during which jobs are active
 
 const handleRightFaxJobStatus: AzureFunction = async function (context: Context): Promise<void> {
   serviceBusBuffer.context = context;
+  const activeHours = ACTIVE_JOBS_HOURS;
   try {
     context.log.info('Start job: ', moment().utc().seconds(0).milliseconds(0).toISOString());
 
-    const jobs: IRightFaxJob[] = await getActiveRightFaxJobs();
+    const jobs: IRightFaxJob[] = await getActiveRightFaxJobs(activeHours);
 
     context.log.info(`Get ${jobs.length} active jobs...`);
 
