@@ -22,7 +22,7 @@ const handleQueueList = async (context: Context, serviceBusManager: ServiceBusMa
   context.log.info('Handling Queue list');
   const queueList: string[] = await serviceBusManager.getQueues();
   for (const queueName of queueList) {
-    await handleMessageMetrics(context, queueName, null, 'queue');
+    await handleMessageMetrics(context, serviceBusManager, 'queue', queueName, null);
   }
 
   await handleQueueOrTopicSize(context, serviceBusManager, queueList, 'queue');
@@ -40,7 +40,7 @@ const handleTopicList = async (context: Context, serviceBusManager: ServiceBusMa
   }
 
   for (const topicAndSub of topicAndSubscriptionList) {
-    await handleMessageMetrics(context, null, topicAndSub, 'topic');
+    await handleMessageMetrics(context, serviceBusManager, 'topic', null, topicAndSub);
   }
 
   await handleQueueOrTopicSize(context, serviceBusManager, topicList, 'topic');
@@ -48,20 +48,21 @@ const handleTopicList = async (context: Context, serviceBusManager: ServiceBusMa
 
 const handleMessageMetrics = async (
   context: Context,
-  queueName: string,
-  topicAndSub: { topic: string; subscription: string },
+  serviceBusManager: ServiceBusManager,
   subject: 'queue' | 'topic',
+  queueName: string,
+  topicAndSub?: { topic: string; subscription: string },
 ) => {
   let queueOrTopicSubName = queueName;
-  if (subject === 'topic') queueOrTopicSubName = `${topicAndSub.topic} with subscription: ${topicAndSub.subscription}`;
-
+  if (subject === 'topic')
+    queueOrTopicSubName = `${topicAndSub?.topic} with subscription: ${topicAndSub?.subscription}`;
   //1- number of messages on any queue/topic exceeds 1000. make this threshold value configurable.
-  const messageLifecycleHandler: MessageLifecycleHandler =
-    subject === 'queue'
-      ? getMessageLifecycleHandler(queueName)
-      : getMessageLifecycleHandler(topicAndSub.topic, topicAndSub.subscription);
-  const queueOrTopicMessages = await messageLifecycleHandler.getMessages();
-  if (queueOrTopicMessages && queueOrTopicMessages.length > QUEUE_TOPIC_MAXIMUM_MESSAGES) {
+  const queueOrTopicMessageCount =
+    subject == 'queue'
+      ? (await serviceBusManager.getQueueRuntimeProperties(queueName)).totalMessageCount
+      : (await serviceBusManager.getSubscriptionRuntimeProperties(topicAndSub?.topic, topicAndSub?.subscription))
+          .totalMessageCount;
+  if (queueOrTopicMessageCount && queueOrTopicMessageCount > QUEUE_TOPIC_MAXIMUM_MESSAGES) {
     const messageToSend = `Maximum messages number reached for the ${subject}: ${queueOrTopicSubName}`;
     context.log.info(messageToSend);
     context.log.info('Sending email to spectra.placsupport@fmc-na.com...');
@@ -72,10 +73,11 @@ const handleMessageMetrics = async (
   }
 
   //2-the oldest message on the queue is more than x mins
-  queueOrTopicMessages &&
-    queueOrTopicMessages.sort(
-      (qMessageA, qMessageB) => qMessageA.enqueuedTimeUtc.getTime() - qMessageB.enqueuedTimeUtc.getTime(),
-    );
+  const messageLifecycleHandler: MessageLifecycleHandler =
+    subject === 'queue'
+      ? getMessageLifecycleHandler(queueName)
+      : getMessageLifecycleHandler(topicAndSub?.topic, topicAndSub?.subscription);
+  const queueOrTopicMessages = await messageLifecycleHandler.getMessages(1); // getting oldest message
   if (
     queueOrTopicMessages.length > 0 &&
     queueOrTopicMessages[0].enqueuedTimeUtc.getUTCMinutes() > QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN
