@@ -27,5 +27,4 @@ export const mappingProblem = {
   checkedOutBy: null,
   hubTimeCreated: (data: Record<string, any>): string => moment.utc(data.createdDate).toISOString(),
   hubLastUpdateTime: (data: Record<string, any>): string => moment.utc(data.lastUpdatedDate).toISOString(),
-  placLastUpdateTime: (data: Record<string, any>): string => moment.utc(data.lastUpdatedDate).toISOString(),
 };
