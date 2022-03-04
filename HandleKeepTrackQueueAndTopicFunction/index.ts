@@ -1,4 +1,5 @@
 import { AzureFunction, Context } from '@azure/functions';
+import moment from 'moment';
 import {
   getMessageLifecycleHandler,
   MessageLifecycleHandler,
@@ -9,6 +10,7 @@ import * as apiClient from '../services/api-client';
 const QUEUE_TOPIC_MAXIMUM_MESSAGES = 1000;
 const QUEUE_TOPIC_MAXIMUM_DEAD_LETTER_MESSAGES = 0;
 const QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN = 60; // in miniutes;
+const QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_TIME = 60000; // in secondes => 1 mn. We use secondes unit to be more accurate when comparing;
 const QUEUE_TOPIC_SIZE = 10000000; // in Bytes;
 const mail: { message: string; subject: string } = { message: '', subject: 'Queue and Topic Tracking Alert' };
 
@@ -74,7 +76,6 @@ const handleMessageMetrics = async (
   }
 
   //2- number of messages on any dead letter queue/topic exceeds 0. make this threshold value configurable.
-
   const queueOrTopicDeadLetterMessageCount =
     subject == 'queue'
       ? (await serviceBusManager.getQueueRuntimeProperties(queueName)).deadLetterMessageCount
@@ -90,25 +91,51 @@ const handleMessageMetrics = async (
     context.log.info(`Maximum deadletter messages not reached for the ${subject}: ${queueOrTopicSubName}`);
   }
 
-  //3-the oldest message on the queue is more than x mins
-  const messageLifecycleHandler: MessageLifecycleHandler =
-    subject === 'queue'
-      ? getMessageLifecycleHandler(queueName)
-      : getMessageLifecycleHandler(topicAndSub?.topic, topicAndSub?.subscription);
-  const queueOrTopicMessages = await messageLifecycleHandler.getMessages(1); // getting oldest message
-  if (
-    queueOrTopicMessages.length > 0 &&
-    queueOrTopicMessages[0].enqueuedTimeUtc.getUTCMinutes() > QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN
-  ) {
-    const messageToSend = `Oldest message on the ${subject} ${queueOrTopicSubName} is more than ${QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN} minutes`;
-    context.log.info(messageToSend);
-    context.log.info('Sending email to spectra.placsupport@fmc-na.com...');
-    mail.message = messageToSend;
-    await apiClient.sendSimpleGenericMail(mail);
-  } else {
-    context.log.info(
-      `Oldest message on the ${subject}: ${queueOrTopicSubName} is less than ${QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN} minutes`,
-    );
+  //3-the oldest message on the queue/topic is more than x mins
+  if (queueOrTopicTotalMessageCount > 0) {
+    const messageLifecycleHandler: MessageLifecycleHandler =
+      subject === 'queue'
+        ? getMessageLifecycleHandler(queueName)
+        : getMessageLifecycleHandler(topicAndSub?.topic, topicAndSub?.subscription);
+    const queueOrTopicMessages = await messageLifecycleHandler.getMessages(1); // getting oldest message
+    if (
+      queueOrTopicMessages.length > 0 &&
+      moment().diff(queueOrTopicMessages[0].enqueuedTimeUtc, 'seconds') > QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN
+    ) {
+      const messageToSend = `Oldest message on the ${subject} ${queueOrTopicSubName} is more than ${QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN} minutes`;
+      context.log.info(messageToSend);
+      context.log.info('Sending email to spectra.placsupport@fmc-na.com...');
+      mail.message = messageToSend;
+      await apiClient.sendSimpleGenericMail(mail);
+    } else {
+      context.log.info(
+        `Oldest message on the ${subject}: ${queueOrTopicSubName} is less than ${QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN} minutes or no message found`,
+      );
+    }
+  }
+
+  //4-the oldest message on the deadletter queue/topic is more than x mins
+  if (queueOrTopicDeadLetterMessageCount > 0) {
+    const messageLifecycleHandler: MessageLifecycleHandler =
+      subject === 'queue'
+        ? getMessageLifecycleHandler(queueName)
+        : getMessageLifecycleHandler(topicAndSub?.topic, topicAndSub?.subscription);
+    const queueOrTopicMessages = await messageLifecycleHandler.getMessages(1, true); // getting oldest message on deadletter queue/topic
+    if (
+      queueOrTopicMessages.length > 0 &&
+      moment().diff(queueOrTopicMessages[0].enqueuedTimeUtc, 'seconds') >
+        QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_TIME
+    ) {
+      const messageToSend = `Oldest deadletter message on the ${subject} ${queueOrTopicSubName} is more than ${QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_TIME} minutes`;
+      context.log.info(messageToSend);
+      context.log.info('Sending email to spectra.placsupport@fmc-na.com...');
+      mail.message = messageToSend;
+      await apiClient.sendSimpleGenericMail(mail);
+    } else {
+      context.log.info(
+        `Oldest deadletter message on the ${subject}: ${queueOrTopicSubName} is less than ${QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_TIME} minutes or no message found`,
+      );
+    }
   }
 };
 

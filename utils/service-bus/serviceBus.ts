@@ -6,7 +6,7 @@ import ServiceBusManager from './ServiceBusManager';
 export interface MessageLifecycleHandler {
   tryRetry(): Promise<void>;
   context?: Context;
-  getMessages(maxMessage?: number): Promise<ServiceBusReceivedMessage[]>;
+  getMessages(maxMessage?: number, isDeadLetteringActive?: boolean): Promise<ServiceBusReceivedMessage[]>;
   completeMessages(): Promise<void>;
 }
 

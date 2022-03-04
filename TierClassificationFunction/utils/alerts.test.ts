@@ -7,7 +7,7 @@ import {
   applyTier1Exception,
   createAlertHistoryItem,
   groupOrderedAlertChangesByIdentifiers,
-  shouldBeIncludedInSummaryReport
+  shouldBeIncludedInSummaryReport,
 } from './alerts';
 import * as callbackTimeUtils from './callback-time/compute-callback-time';
 
@@ -94,7 +94,7 @@ describe('Tier Classification / Utils / Alerts', () => {
           orderTestCode: '777',
           tier: 1,
           orderMethod: 'MICRO',
-          key: '1'
+          key: '1',
         };
 
         spyApi.getExistingAlert.mockReset();
