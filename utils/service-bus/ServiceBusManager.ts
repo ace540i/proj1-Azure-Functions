@@ -1,5 +1,10 @@
 import { Context } from '@azure/functions';
-import { ServiceBusAdministrationClient, TopicRuntimeProperties, QueueRuntimeProperties } from '@azure/service-bus';
+import {
+  ServiceBusAdministrationClient,
+  TopicRuntimeProperties,
+  QueueRuntimeProperties,
+  SubscriptionRuntimeProperties,
+} from '@azure/service-bus';
 
 export default class ServiceBusManager {
   private sbAdminClient: ServiceBusAdministrationClient;
@@ -8,11 +13,18 @@ export default class ServiceBusManager {
   }
 
   async getQueueRuntimeProperties(queue: string): Promise<QueueRuntimeProperties> {
-    return this.sbAdminClient.getQueueRuntimeProperties(queue);
+    return await this.sbAdminClient.getQueueRuntimeProperties(queue);
   }
 
   async getTopicRuntimeProperties(topicName: string): Promise<TopicRuntimeProperties> {
-    return this.sbAdminClient.getTopicRuntimeProperties(topicName);
+    return await this.sbAdminClient.getTopicRuntimeProperties(topicName);
+  }
+
+  async getSubscriptionRuntimeProperties(
+    topicName: string,
+    subscriptionName: string,
+  ): Promise<SubscriptionRuntimeProperties> {
+    return await this.sbAdminClient.getSubscriptionRuntimeProperties(topicName, subscriptionName);
   }
 
   /**
