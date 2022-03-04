@@ -7,6 +7,7 @@ import {
 import ServiceBusManager from '../utils/service-bus/ServiceBusManager';
 import * as apiClient from '../services/api-client';
 const QUEUE_TOPIC_MAXIMUM_MESSAGES = 1000;
+const QUEUE_TOPIC_MAXIMUM_DEAD_LETTER_MESSAGES = 0;
 const QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN = 60; // in miniutes;
 const QUEUE_TOPIC_SIZE = 10000000; // in Bytes;
 const mail: { message: string; subject: string } = { message: '', subject: 'Queue and Topic Tracking Alert' };
@@ -57,22 +58,39 @@ const handleMessageMetrics = async (
   if (subject === 'topic')
     queueOrTopicSubName = `${topicAndSub?.topic} with subscription: ${topicAndSub?.subscription}`;
   //1- number of messages on any queue/topic exceeds 1000. make this threshold value configurable.
-  const queueOrTopicMessageCount =
+  const queueOrTopicTotalMessageCount =
     subject == 'queue'
       ? (await serviceBusManager.getQueueRuntimeProperties(queueName)).totalMessageCount
       : (await serviceBusManager.getSubscriptionRuntimeProperties(topicAndSub?.topic, topicAndSub?.subscription))
           .totalMessageCount;
-  if (queueOrTopicMessageCount && queueOrTopicMessageCount > QUEUE_TOPIC_MAXIMUM_MESSAGES) {
-    const messageToSend = `Maximum messages number reached for the ${subject}: ${queueOrTopicSubName}`;
+  if (queueOrTopicTotalMessageCount > QUEUE_TOPIC_MAXIMUM_MESSAGES) {
+    const messageToSend = `Maximum total messages reached for the ${subject}: ${queueOrTopicSubName}`;
     context.log.info(messageToSend);
     context.log.info('Sending email to spectra.placsupport@fmc-na.com...');
     mail.message = messageToSend;
     await apiClient.sendSimpleGenericMail(mail);
   } else {
-    context.log.info(`Maximum messages number not reached for the ${subject}: ${queueOrTopicSubName}`);
+    context.log.info(`Maximum messages not reached for the ${subject}: ${queueOrTopicSubName}`);
   }
 
-  //2-the oldest message on the queue is more than x mins
+  //2- number of messages on any dead letter queue/topic exceeds 0. make this threshold value configurable.
+
+  const queueOrTopicDeadLetterMessageCount =
+    subject == 'queue'
+      ? (await serviceBusManager.getQueueRuntimeProperties(queueName)).deadLetterMessageCount
+      : (await serviceBusManager.getSubscriptionRuntimeProperties(topicAndSub?.topic, topicAndSub?.subscription))
+          .deadLetterMessageCount;
+  if (queueOrTopicDeadLetterMessageCount > QUEUE_TOPIC_MAXIMUM_DEAD_LETTER_MESSAGES) {
+    const messageToSend = `Maximum deadletter messages reached for the ${subject}: ${queueOrTopicSubName}`;
+    context.log.info(messageToSend);
+    context.log.info('Sending email to spectra.placsupport@fmc-na.com...');
+    mail.message = messageToSend;
+    await apiClient.sendSimpleGenericMail(mail);
+  } else {
+    context.log.info(`Maximum deadletter messages not reached for the ${subject}: ${queueOrTopicSubName}`);
+  }
+
+  //3-the oldest message on the queue is more than x mins
   const messageLifecycleHandler: MessageLifecycleHandler =
     subject === 'queue'
       ? getMessageLifecycleHandler(queueName)
