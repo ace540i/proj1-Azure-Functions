@@ -10,7 +10,7 @@ import * as apiClient from '../services/api-client';
 const QUEUE_TOPIC_MAXIMUM_MESSAGES = 1000;
 const QUEUE_TOPIC_MAXIMUM_DEAD_LETTER_MESSAGES = 0;
 const QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN = 60; // in miniutes;
-const QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_TIME = 60000; // in secondes => 1 mn. We use secondes unit to be more accurate when comparing;
+const QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_TIME = 60000; // in seconds => 1 mn. We use seconds as unit to be more accurate when comparing;
 const QUEUE_TOPIC_SIZE = 10000000; // in Bytes;
 const mail: { message: string; subject: string } = { message: '', subject: 'Queue and Topic Tracking Alert' };
 
