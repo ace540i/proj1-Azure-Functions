@@ -114,7 +114,7 @@ const handleMessageMetrics = async (
     }
   }
 
-  //4-the oldest message on the deadletter queue/topic is more than x mins
+  //4-the oldest message on the deadletter queue/topic is more than x seconds
   if (queueOrTopicDeadLetterMessageCount > 0) {
     const messageLifecycleHandler: MessageLifecycleHandler =
       subject === 'queue'
@@ -126,7 +126,7 @@ const handleMessageMetrics = async (
       moment().diff(queueOrTopicMessages[0].enqueuedTimeUtc, 'seconds') >
         QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_TIME
     ) {
-      const messageToSend = `Oldest deadletter message on the ${subject} ${queueOrTopicSubName} is more than ${QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_TIME} minutes`;
+      const messageToSend = `Oldest deadletter message on the ${subject} ${queueOrTopicSubName} is more than ${QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_TIME} second(s)`;
       context.log.info(messageToSend);
       context.log.info('Sending email to spectra.placsupport@fmc-na.com...');
       mail.message = messageToSend;
@@ -146,7 +146,7 @@ const handleQueueOrTopicSize = async (
   subject: 'queue' | 'topic',
 ) => {
   for (const queueOrTopicName of queueOrTopicList) {
-    //3- the size (MB) is greater than x. make x configurable
+    //5- the size (MB) is greater than x. make x configurable
     const queueOrTopicSize =
       subject == 'queue'
         ? (await serviceBusManager.getQueueRuntimeProperties(queueOrTopicName)).sizeInBytes
