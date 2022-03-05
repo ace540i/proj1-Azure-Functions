@@ -10,7 +10,7 @@ import * as apiClient from '../services/api-client';
 const QUEUE_TOPIC_MAXIMUM_MESSAGES = 1000;
 const QUEUE_TOPIC_MAXIMUM_DEAD_LETTER_MESSAGES = 0;
 const QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN = 60; // in miniutes;
-const QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_TIME = 60000; // in seconds => 1 mn. We use seconds as unit to be more accurate when comparing;
+const QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_TIME = 60; // in seconds => 1 mn. We use seconds as unit to be more accurate when comparing;
 const QUEUE_TOPIC_SIZE = 10000000; // in Bytes;
 const mail: { message: string; subject: string } = { message: '', subject: 'Queue and Topic Tracking Alert' };
 
@@ -100,7 +100,7 @@ const handleMessageMetrics = async (
     const queueOrTopicMessages = await messageLifecycleHandler.getMessages(1); // getting oldest message
     if (
       queueOrTopicMessages.length > 0 &&
-      moment().diff(queueOrTopicMessages[0].enqueuedTimeUtc, 'seconds') > QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN
+      moment().diff(queueOrTopicMessages[0].enqueuedTimeUtc, 'minutes') > QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN
     ) {
       const messageToSend = `Oldest message on the ${subject} ${queueOrTopicSubName} is more than ${QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN} minutes`;
       context.log.info(messageToSend);
