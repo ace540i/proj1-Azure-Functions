@@ -33,6 +33,8 @@ export const getMessageLifecycleHandlerMock = (): jest.Mocked<MessageLifecycleHa
   tryRetry: jest.fn(),
   completeMessages: jest.fn(),
   getMessages: jest.fn(),
+  getMessagesByType: jest.fn(),
+  appendMessages: jest.fn(),
 });
 
 export const getMessages = (bodies: any[]): ServiceBusReceivedMessage[] =>

@@ -8,7 +8,7 @@ import {
   ServiceBusReceiverOptions,
   ServiceBusSender,
 } from '@azure/service-bus';
-import { chunk } from 'lodash';
+import _, { chunk } from 'lodash';
 import { MessageLifecycleHandler } from './serviceBus';
 
 /* eslint-disable prettier/prettier */
@@ -30,13 +30,19 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
   private static CONNECTION_PEEK_MESSAGE_LIMIT = 1000;
   private static MESSAGE_COUNT_LIMIT = 15000;
   private queueMessages?: ServiceBusReceivedMessage[];
+  private successMessages?: ServiceBusReceivedMessage[];
+  private errerMessages?: ServiceBusReceivedMessage[];
   private receiversCache: { [queueOrTopic: string]: ServiceBusReceiver[] } = {};
   private sender: ServiceBusSender;
+
   constructor(private topicOrQueue: string, private souscription?: string, public context?: Context) {
     const sbClient = new ServiceBusClient(process.env['AzureWebJobsServiceBus']);
     // connection created one first use
     this.sender = sbClient.createSender(topicOrQueue);
+    this.successMessages = [];
+    this.errerMessages = [];
   }
+
   /**
    * get and handle messages lifecycle
    * @param maxMessages maximum count of returned messages @default Infinity
@@ -88,10 +94,15 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
   /**
    * complete the currently handled messages
    */
-  async completeMessages(): Promise<void> {
+  async completeMessages(completeOnlySuccessMessages = false): Promise<void> {
     const failing: ServiceBusReceivedMessage[] = [];
     const chunkSize = InfiniteRetryableTopicQueueLifecycleHandler.BATCH_SIZE;
-    const messageChunks = chunk(this.queueMessages, chunkSize);
+    const messages: ServiceBusReceivedMessage[] = completeOnlySuccessMessages
+      ? this.successMessages
+      : this.queueMessages;
+
+    const messageChunks = chunk(messages, chunkSize);
+
     for (let i = 0; i < messageChunks.length; i++) {
       await Promise.all(
         messageChunks[i].map(async (message, index) => {
@@ -106,7 +117,16 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
         }),
       );
     }
-    this.queueMessages = [];
+
+    if (completeOnlySuccessMessages) {
+      this.queueMessages = _.difference(this.queueMessages, this.successMessages);
+    } else {
+      this.queueMessages = [];
+    }
+
+    this.successMessages = [];
+    this.errerMessages = [];
+
     if (failing.length > 0) {
       this.context?.log.error('error completing messages,', failing);
       throw new Error('error completing messages');
@@ -118,9 +138,14 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
    * @1 send a copy of the original messages back to the queue (new messages)
    * @2 complete the previously created messages
    */
-  async tryRetry(): Promise<void> {
+  async tryRetry(retryOnlyFailed = false): Promise<void> {
     const chunkSize = InfiniteRetryableTopicQueueLifecycleHandler.BATCH_SIZE;
-    const messageChunks = chunk(this.queueMessages, chunkSize);
+    const messages: ServiceBusReceivedMessage[] = retryOnlyFailed
+      ? _.difference(this.queueMessages, this.successMessages)
+      : this.queueMessages;
+
+    const messageChunks = chunk(messages, chunkSize);
+
     try {
       for (let i = 0; i < messageChunks.length; i++) {
         await Promise.all(
@@ -129,6 +154,7 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
             const newMessage: ServiceBusMessage = {
               body: message.body,
             };
+
             await this.sender.sendMessages(newMessage);
             await receiver.completeMessage(message);
             await delay(12);
@@ -141,7 +167,30 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
       throw error;
     } finally {
       this.queueMessages = [];
+      this.successMessages = [];
+      this.errerMessages = [];
     }
+  }
+
+  appendMessages(listType: 'errer' | 'success', messages: ServiceBusReceivedMessage[]): void {
+    if (listType === 'errer') {
+      this.errerMessages.push(...messages);
+      return;
+    }
+
+    this.successMessages.push(...messages);
+  }
+
+  getMessagesByType(listType: 'errer' | 'success' | 'total'): ServiceBusReceivedMessage[] {
+    if (listType === 'errer') {
+      return this.errerMessages;
+    }
+
+    if (listType === 'success') {
+      return this.successMessages;
+    }
+
+    return this.queueMessages;
   }
 
   /**
