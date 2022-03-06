@@ -21,7 +21,6 @@ describe('Function: Handle Generate Immediate PDF', () => {
   jest.spyOn(serviceBus, 'getMessageLifecycleHandler').mockReturnValue(messageLifecycleHandlerMock);
   // describe cant be async so dynamic module import is done in beforeAll
   let handleGenerateImmediatePdf: AzureFunction;
-
   beforeAll(async () => {
     const { default: defaultExport } = await import('./index');
     handleGenerateImmediatePdf = defaultExport;
@@ -56,10 +55,6 @@ describe('Function: Handle Generate Immediate PDF', () => {
           hlabNum: 'A123111',
           id: 112,
         },
-        // {
-        //   hlabNum: 'FAIL121',
-        //   id: 911,
-        // },
       ]),
     ),
     completeMessages: messageLifecycleHandlerMock.completeMessages.mockResolvedValue(),
@@ -67,7 +62,6 @@ describe('Function: Handle Generate Immediate PDF', () => {
       (listType) => [] as ServiceBusReceivedMessage[],
     ),
     appendMessages: messageLifecycleHandlerMock.appendMessages.mockImplementation(),
-    // getMessagesByType: jest.spyOn(messageLifecycleHandlerMock, 'getMessagesByType').mockResolvedValue([] as ServiceBusReceivedMessage[]),,
     generateImmediatePdf: jest.spyOn(apiClient, 'generateImmediatePdf').mockResolvedValue([{}] as RightFax[]),
   };
 
@@ -111,20 +105,32 @@ describe('Function: Handle Generate Immediate PDF', () => {
     );
   });
 
-  it('should retry all the messages when an error occur', async (done) => {
+  it('should complete only success messages and retry errer ones', async () => {
     // when
     const testError = new Error('test');
-    spy.generateImmediatePdf.mockRejectedValue(testError);
-    try {
-      await handleGenerateImmediatePdf(context);
-      console.log('done: ', done.fail());
-      // done.fail(); // should fail in the function
-    } catch (error) {
-      // then
-      console.log('error: ', error);
-      // expect(error).toEqual(testError);
-      // expect(messageLifecycleHandlerMock.tryRetry).toHaveBeenCalledTimes(1);
-      // done();
-    }
+
+    spy.generateImmediatePdf.mockImplementation((pdf) => {
+      if (pdf.hlabNum === 'A123111') {
+        console.log(pdf);
+        return Promise.reject(testError);
+      }
+
+      return Promise.resolve([] as RightFax[]);
+    });
+
+    await handleGenerateImmediatePdf(context);
+
+    expect(messageLifecycleHandlerMock.appendMessages).toHaveBeenNthCalledWith(2, 'errer', [
+      { body: { hlabNum: 'A123111', id: 111 } },
+      { body: { hlabNum: 'A123111', id: 112 } },
+    ]);
+    expect(messageLifecycleHandlerMock.appendMessages).toHaveBeenNthCalledWith(1, 'success', [
+      { body: { hlabNum: 'A100200', id: 123 } },
+      { body: { hlabNum: 'A100200', id: 456 } },
+      { body: { hlabNum: 'A100200', id: 678 } },
+    ]);
+
+    expect(messageLifecycleHandlerMock.completeMessages).toHaveBeenCalledWith(true);
+    expect(messageLifecycleHandlerMock.tryRetry).toHaveBeenCalledWith(true);
   });
 });

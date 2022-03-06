@@ -110,7 +110,6 @@ const HandleGenerateImmediatePdfFunction: AzureFunction = async function (contex
       context.log.error('[ERROR] Unable to log exception.');
     }
 
-    console.log('error');
     throw e;
   }
 };
