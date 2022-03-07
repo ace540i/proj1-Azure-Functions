@@ -7,8 +7,8 @@ export interface MessageLifecycleHandler {
   context?: Context;
   getMessages(maxMessage?: number): Promise<ServiceBusReceivedMessage[]>;
   completeMessages(completeOnlySuccessMessages?: boolean): Promise<void>;
-  appendMessages(listType: 'errer' | 'success', messages: ServiceBusReceivedMessage[]): void;
-  getMessagesByType(listType: 'errer' | 'success' | 'total'): ServiceBusReceivedMessage[];
+  appendMessages(listType: 'error' | 'success', messages: ServiceBusReceivedMessage[]): void;
+  getMessagesByType(listType: 'error' | 'success' | 'total'): ServiceBusReceivedMessage[];
 }
 
 export const getMessageLifecycleHandler = (

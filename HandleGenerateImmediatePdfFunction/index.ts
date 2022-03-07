@@ -65,7 +65,7 @@ const HandleGenerateImmediatePdfFunction: AzureFunction = async function (contex
       } catch (error) {
         context.log.error('[ERROR] Unable to generate PDF for hlabNum: ', hlabNum, ' - ', error.message);
         messageLifecycleHandler.appendMessages(
-          'errer',
+          'error',
           queueMessages.filter((message) => message.body.hlabNum === hlabNum),
         );
       }
@@ -76,8 +76,8 @@ const HandleGenerateImmediatePdfFunction: AzureFunction = async function (contex
       messageLifecycleHandler.getMessagesByType('total').length,
       ', Success: ',
       messageLifecycleHandler.getMessagesByType('success').length,
-      ', Errer: ',
-      messageLifecycleHandler.getMessagesByType('errer').length,
+      ', Error: ',
+      messageLifecycleHandler.getMessagesByType('error').length,
     );
 
     await serviceBusBuffer.execute();
@@ -91,8 +91,8 @@ const HandleGenerateImmediatePdfFunction: AzureFunction = async function (contex
       messageLifecycleHandler.getMessagesByType('total').length,
       ', Success: ',
       messageLifecycleHandler.getMessagesByType('success').length,
-      ', Errer: ',
-      messageLifecycleHandler.getMessagesByType('errer').length,
+      ', Error: ',
+      messageLifecycleHandler.getMessagesByType('error').length,
     );
     await messageLifecycleHandler.tryRetry(true);
     context.log.error('[ERROR] Unable to generate PDF.', e.message);

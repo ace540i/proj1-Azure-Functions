@@ -105,7 +105,7 @@ describe('Function: Handle Generate Immediate PDF', () => {
     );
   });
 
-  it('should complete only success messages and retry errer ones', async () => {
+  it('should complete only success messages and retry error ones', async () => {
     // when
     const testError = new Error('test');
 
@@ -120,7 +120,7 @@ describe('Function: Handle Generate Immediate PDF', () => {
 
     await handleGenerateImmediatePdf(context);
 
-    expect(messageLifecycleHandlerMock.appendMessages).toHaveBeenNthCalledWith(2, 'errer', [
+    expect(messageLifecycleHandlerMock.appendMessages).toHaveBeenNthCalledWith(2, 'error', [
       { body: { hlabNum: 'A123111', id: 111 } },
       { body: { hlabNum: 'A123111', id: 112 } },
     ]);

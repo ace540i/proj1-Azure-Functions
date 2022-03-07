@@ -31,7 +31,7 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
   private static MESSAGE_COUNT_LIMIT = 15000;
   private queueMessages?: ServiceBusReceivedMessage[];
   private successMessages?: ServiceBusReceivedMessage[];
-  private errerMessages?: ServiceBusReceivedMessage[];
+  private errorMessages?: ServiceBusReceivedMessage[];
   private receiversCache: { [queueOrTopic: string]: ServiceBusReceiver[] } = {};
   private sender: ServiceBusSender;
 
@@ -40,7 +40,7 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
     // connection created one first use
     this.sender = sbClient.createSender(topicOrQueue);
     this.successMessages = [];
-    this.errerMessages = [];
+    this.errorMessages = [];
   }
 
   /**
@@ -125,7 +125,7 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
     }
 
     this.successMessages = [];
-    this.errerMessages = [];
+    this.errorMessages = [];
 
     if (failing.length > 0) {
       this.context?.log.error('error completing messages,', failing);
@@ -168,22 +168,22 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
     } finally {
       this.queueMessages = [];
       this.successMessages = [];
-      this.errerMessages = [];
+      this.errorMessages = [];
     }
   }
 
-  appendMessages(listType: 'errer' | 'success', messages: ServiceBusReceivedMessage[]): void {
-    if (listType === 'errer') {
-      this.errerMessages.push(...messages);
+  appendMessages(listType: 'error' | 'success', messages: ServiceBusReceivedMessage[]): void {
+    if (listType === 'error') {
+      this.errorMessages.push(...messages);
       return;
     }
 
     this.successMessages.push(...messages);
   }
 
-  getMessagesByType(listType: 'errer' | 'success' | 'total'): ServiceBusReceivedMessage[] {
-    if (listType === 'errer') {
-      return this.errerMessages;
+  getMessagesByType(listType: 'error' | 'success' | 'total'): ServiceBusReceivedMessage[] {
+    if (listType === 'error') {
+      return this.errorMessages;
     }
 
     if (listType === 'success') {
