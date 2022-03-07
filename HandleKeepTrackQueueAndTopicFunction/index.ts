@@ -22,7 +22,7 @@ const HandleKeepTrackQueueAndTopicFunction: AzureFunction = async function (cont
 };
 
 const handleQueueList = async (context: Context, serviceBusManager: ServiceBusManager) => {
-  context.log.info('Handling Queue list');
+  context.log.verbose('Handling Queue list');
   const queueList: string[] = await serviceBusManager.getQueues();
   for (const queueName of queueList) {
     await handleMessageMetrics(context, serviceBusManager, 'queue', queueName, null);
@@ -32,7 +32,7 @@ const handleQueueList = async (context: Context, serviceBusManager: ServiceBusMa
 };
 
 const handleTopicList = async (context: Context, serviceBusManager: ServiceBusManager) => {
-  context.log.info('Handling Topic list');
+  context.log.verbose('Handling Topic list');
   const topicList: string[] = await serviceBusManager.getTopics();
   const topicAndSubscriptionList: { topic: string; subscription: string }[] = [];
   for (const topic of topicList) {
@@ -68,11 +68,10 @@ const handleMessageMetrics = async (
   if (queueOrTopicTotalMessageCount > QUEUE_TOPIC_MAXIMUM_MESSAGES) {
     const messageToSend = `Maximum total messages reached for the ${subject}: ${queueOrTopicSubName}`;
     context.log.info(messageToSend);
-    context.log.info('Sending email to spectra.placsupport@fmc-na.com...');
     mail.message = messageToSend;
     await apiClient.sendSimpleGenericMail(mail);
   } else {
-    context.log.info(`Maximum messages not reached for the ${subject}: ${queueOrTopicSubName}`);
+    context.log.verbose(`Maximum messages not reached for the ${subject}: ${queueOrTopicSubName}`);
   }
 
   //2- number of messages on any dead letter queue/topic exceeds 0. make this threshold value configurable.
@@ -84,11 +83,10 @@ const handleMessageMetrics = async (
   if (queueOrTopicDeadLetterMessageCount > QUEUE_TOPIC_MAXIMUM_DEAD_LETTER_MESSAGES) {
     const messageToSend = `Maximum deadletter messages reached for the ${subject}: ${queueOrTopicSubName}`;
     context.log.info(messageToSend);
-    context.log.info('Sending email to spectra.placsupport@fmc-na.com...');
     mail.message = messageToSend;
     await apiClient.sendSimpleGenericMail(mail);
   } else {
-    context.log.info(`Maximum deadletter messages not reached for the ${subject}: ${queueOrTopicSubName}`);
+    context.log.verbose(`Maximum deadletter messages not reached for the ${subject}: ${queueOrTopicSubName}`);
   }
 
   //3-the oldest message on the queue/topic is more than x mins
@@ -104,11 +102,10 @@ const handleMessageMetrics = async (
     ) {
       const messageToSend = `Oldest message on the ${subject} ${queueOrTopicSubName} is more than ${QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN} minutes`;
       context.log.info(messageToSend);
-      context.log.info('Sending email to spectra.placsupport@fmc-na.com...');
       mail.message = messageToSend;
       await apiClient.sendSimpleGenericMail(mail);
     } else {
-      context.log.info(
+      context.log.verbose(
         `Oldest message on the ${subject}: ${queueOrTopicSubName} is less than ${QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN} minutes or no message found`,
       );
     }
@@ -128,11 +125,10 @@ const handleMessageMetrics = async (
     ) {
       const messageToSend = `Oldest deadletter message on the ${subject} ${queueOrTopicSubName} is more than ${QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_TIME} second(s)`;
       context.log.info(messageToSend);
-      context.log.info('Sending email to spectra.placsupport@fmc-na.com...');
       mail.message = messageToSend;
       await apiClient.sendSimpleGenericMail(mail);
     } else {
-      context.log.info(
+      context.log.verbose(
         `Oldest deadletter message on the ${subject}: ${queueOrTopicSubName} is less than ${QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_TIME} minutes or no message found`,
       );
     }
@@ -154,11 +150,10 @@ const handleQueueOrTopicSize = async (
     if (queueOrTopicSize > QUEUE_TOPIC_SIZE) {
       const messageToSend = `${subject} size ${QUEUE_TOPIC_SIZE} is reached for the ${subject} ${queueOrTopicName} with size ${queueOrTopicSize}`;
       context.log.info(messageToSend);
-      context.log.info('Sending email to spectra.placsupport@fmc-na.com...');
       mail.message = messageToSend;
       await apiClient.sendSimpleGenericMail(mail);
     } else {
-      context.log.info(`${subject} size is not reached for the ${subject} ${queueOrTopicName}`);
+      context.log.verbose(`${subject} size is not reached for the ${subject} ${queueOrTopicName}`);
     }
   }
 };
