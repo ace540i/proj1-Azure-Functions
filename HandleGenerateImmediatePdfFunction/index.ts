@@ -14,6 +14,7 @@ const HandleGenerateImmediatePdfFunction: AzureFunction = async function (contex
   serviceBusBuffer.context = context;
   const queueMessages = await messageLifecycleHandler.getMessages();
   const messages: GenerateImmediateReportMessage[] = queueMessages.map((queueMessage) => queueMessage.body);
+
   try {
     if (!queueMessages.length) {
       context.log.info('No queue messages for immediate PDF creation');
@@ -21,39 +22,79 @@ const HandleGenerateImmediatePdfFunction: AzureFunction = async function (contex
 
     const messagesByFacility: GroupedImmediateQueueMessages = groupBy(messages, 'hlabNum');
     serviceBusBuffer.context = context;
+
     for (const hlabNum in messagesByFacility) {
-      const pdf: ICreateImmediatePdf = {
-        hlabNum: hlabNum,
-        alerts: [],
-      };
-      for (const message of messagesByFacility[hlabNum]) {
-        if (!pdf.alerts.includes(message.id)) {
-          pdf.alerts.push(message.id);
-        }
-      }
+      try {
+        const pdf: ICreateImmediatePdf = {
+          hlabNum: hlabNum,
+          alerts: [],
+        };
 
-      if (pdf.alerts.length > 0) {
-        context.log.info('Create immediate PDF:', hlabNum, pdf);
-        const rightFaxData: RightFax[] = await apiClient.generateImmediatePdf(pdf);
-
-        context.log.info('Generation PDF for:', pdf);
-        context.log.info(`Have generate: ${rightFaxData.length} RightFaxJobs`);
-
-        if (!rightFaxData.length) {
-          context.log.info(`No RightFax data to print. Unable to find print/fax info for immediate report`);
-          continue;
+        for (const message of messagesByFacility[hlabNum]) {
+          if (!pdf.alerts.includes(message.id)) {
+            pdf.alerts.push(message.id);
+          }
         }
 
-        serviceBusBuffer.sendToServiceBusTopic(process.env.RIGHT_FAX_JOB_REPORT_TOPIC, rightFaxData);
-      } else {
-        context.log.info('No PDF to create');
+        if (pdf.alerts.length > 0) {
+          context.log.info('Create immediate PDF:', hlabNum, pdf);
+          const rightFaxData: RightFax[] = await apiClient.generateImmediatePdf(pdf);
+
+          context.log.info('Generation PDF for:', pdf);
+          context.log.info(`Have generate: ${rightFaxData.length} RightFaxJobs`);
+
+          if (!rightFaxData.length) {
+            context.log.info(`No RightFax data to print. Unable to find print/fax info for immediate report`);
+            messageLifecycleHandler.appendMessages(
+              'success',
+              queueMessages.filter((message) => message.body.hlabNum === hlabNum),
+            );
+
+            continue;
+          }
+
+          serviceBusBuffer.sendToServiceBusTopic(process.env.RIGHT_FAX_JOB_REPORT_TOPIC, rightFaxData);
+        } else {
+          context.log.info('No PDF to create');
+        }
+
+        messageLifecycleHandler.appendMessages(
+          'success',
+          queueMessages.filter((message) => message.body.hlabNum === hlabNum),
+        );
+      } catch (error) {
+        context.log.error('[ERROR] Unable to generate PDF for hlabNum: ', hlabNum, ' - ', error.message);
+        messageLifecycleHandler.appendMessages(
+          'error',
+          queueMessages.filter((message) => message.body.hlabNum === hlabNum),
+        );
       }
     }
+
+    context.log.info(
+      'QueueMessages - Total: ',
+      messageLifecycleHandler.getMessagesByType('total').length,
+      ', Success: ',
+      messageLifecycleHandler.getMessagesByType('success').length,
+      ', Error: ',
+      messageLifecycleHandler.getMessagesByType('error').length,
+    );
+
     await serviceBusBuffer.execute();
-    await messageLifecycleHandler.completeMessages();
+
+    await messageLifecycleHandler.completeMessages(true);
+    await messageLifecycleHandler.tryRetry(true);
   } catch (e) {
     // idempotency required in th API
-    await messageLifecycleHandler.tryRetry();
+    context.log.info(
+      'QueueMessages - Total: ',
+      messageLifecycleHandler.getMessagesByType('total').length,
+      ', Success: ',
+      messageLifecycleHandler.getMessagesByType('success').length,
+      ', Error: ',
+      messageLifecycleHandler.getMessagesByType('error').length,
+    );
+    await messageLifecycleHandler.tryRetry(true);
     context.log.error('[ERROR] Unable to generate PDF.', e.message);
 
     try {

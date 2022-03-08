@@ -3,10 +3,12 @@ import { ServiceBusReceivedMessage } from '@azure/service-bus';
 import InfiniteRetryableTopicQueueLifecycleHandler from './InfiniteRetryableTopicQueueLifecycleHandler';
 
 export interface MessageLifecycleHandler {
-  tryRetry(): Promise<void>;
+  tryRetry(retryOnlyFailed?: boolean): Promise<void>;
   context?: Context;
   getMessages(maxMessage?: number): Promise<ServiceBusReceivedMessage[]>;
-  completeMessages(): Promise<void>;
+  completeMessages(completeOnlySuccessMessages?: boolean): Promise<void>;
+  appendMessages(listType: 'error' | 'success', messages: ServiceBusReceivedMessage[]): void;
+  getMessagesByType(listType: 'error' | 'success' | 'total'): ServiceBusReceivedMessage[];
 }
 
 export const getMessageLifecycleHandler = (
