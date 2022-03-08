@@ -15,7 +15,12 @@ const stateTranslator = {
 const timerTrigger: AzureFunction = async function (context: Context, myTimer: any): Promise<void> {
   const timeStamp = new Date().toISOString();
 
-  context.log.info('Runing function HandleInContactCallFunction');
+  context.log('INCONTACT - This is a test ');
+  context.log.verbose('VERBOSE --- Running function HandleInContactCallFunction');
+  context.log.error('ERROR --- Running function HandleInContactCallFunction');
+  context.log.info('Running function HandleInContactCallFunction');
+
+  return;
 
   if (myTimer.isPastDue) {
     context.log.info('Timer function is running late!');
