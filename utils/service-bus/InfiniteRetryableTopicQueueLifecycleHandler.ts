@@ -118,12 +118,7 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
       );
     }
 
-    if (completeOnlySuccessMessages) {
-      this.queueMessages = _.difference(this.queueMessages, this.successMessages);
-    } else {
-      this.queueMessages = [];
-    }
-
+    this.queueMessages = [];
     this.successMessages = [];
     this.errorMessages = [];
 
