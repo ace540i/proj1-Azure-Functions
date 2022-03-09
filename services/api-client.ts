@@ -708,9 +708,9 @@ export const belongsToCorporations = async (hlabNum: string, corporations: strin
   }
 };
 
-export const sendSimpleGenericMail = async (payload: any): Promise<any> => {
+export const sendTrackingQueueTopicMailSummary = async (payload: any): Promise<any> => {
   try {
-    const { data } = await httpClient.post('/api/v1/mail/send-generic/simple', payload);
+    const { data } = await httpClient.post('/api/v1/problems/email/tracking-queue-topic-list', payload);
 
     return data;
   } catch (e) {
