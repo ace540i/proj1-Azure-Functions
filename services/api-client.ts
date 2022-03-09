@@ -718,3 +718,13 @@ export const belongsToCorporations = async (hlabNum: string, corporations: strin
     throw new Error(`PLAC API Error: ${e.message}`);
   }
 };
+
+export const sendTrackingQueueTopicMailSummary = async (payload: any): Promise<any> => {
+  try {
+    const { data } = await httpClient.post('/api/v1/email/tracking-queue-topic-list', payload);
+
+    return data;
+  } catch (e) {
+    throw new Error(`PLAC API Error: ${e.message}`);
+  }
+};
