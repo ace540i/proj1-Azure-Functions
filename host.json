@@ -3,11 +3,7 @@
   "logging": {
     "fileLoggingMode": "always",
     "logLevel": {
-      "default": "Debug",
-      "Host.Results": "Debug",
-      "Function": "Debug",
-      "Function.HandleInContactCallFunction": "Trace",
-      "Host.Aggregator": "Debug"
+      "default": "Trace"
     }
   },
   "retry": {
