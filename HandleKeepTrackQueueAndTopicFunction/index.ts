@@ -1,5 +1,6 @@
 import { AzureFunction, Context } from '@azure/functions';
 import moment from 'moment';
+import { uniq } from 'lodash';
 import {
   getMessageLifecycleHandler,
   MessageLifecycleHandler,
@@ -70,8 +71,9 @@ const handleMessageMetrics = async (
   topicAndSub?: { topic: string; subscription: string },
 ) => {
   let queueOrTopicSubName = queueName;
-  if (subject === 'topic')
-    queueOrTopicSubName = `${topicAndSub?.topic} with subscription: ${topicAndSub?.subscription}`;
+  let queueOrTopicSubDesc = queueName;
+  if (subject === 'topic') queueOrTopicSubName = `${topicAndSub?.subscription} from ${topicAndSub?.topic}`;
+  queueOrTopicSubDesc = `${topicAndSub?.topic} with subscription: ${topicAndSub?.subscription}`;
   //1- number of messages on any queue/topic exceeds 1000. make this threshold value configurable.
   const queueOrTopicTotalMessageCount =
     subject == 'queue'
@@ -79,11 +81,11 @@ const handleMessageMetrics = async (
       : (await serviceBusManager.getSubscriptionRuntimeProperties(topicAndSub?.topic, topicAndSub?.subscription))
           .totalMessageCount;
   if (queueOrTopicTotalMessageCount > QUEUE_TOPIC_MAXIMUM_MESSAGES) {
-    const messageToSend = `Maximum total messages reached for the ${subject}: ${queueOrTopicSubName}`;
-    context.log.info(messageToSend);
+    const messageToDisplay = `Maximum total messages reached for the ${subject}: ${queueOrTopicSubDesc}`;
+    context.log.info(messageToDisplay);
     qt_max_msg_list_to_track.push(queueOrTopicSubName);
   } else {
-    context.log.verbose(`Maximum messages not reached for the ${subject}: ${queueOrTopicSubName}`);
+    context.log.verbose(`Maximum messages not reached for the ${subject}: ${queueOrTopicSubDesc}`);
   }
 
   //2- number of messages on any dead letter queue/topic exceeds 0. make this threshold value configurable.
@@ -93,8 +95,8 @@ const handleMessageMetrics = async (
       : (await serviceBusManager.getSubscriptionRuntimeProperties(topicAndSub?.topic, topicAndSub?.subscription))
           .deadLetterMessageCount;
   if (queueOrTopicDeadLetterMessageCount > QUEUE_TOPIC_MAXIMUM_DEAD_LETTER_MESSAGES) {
-    const messageToSend = `Maximum deadletter messages reached for the ${subject}: ${queueOrTopicSubName}`;
-    context.log.info(messageToSend);
+    const messageToDisplay = `Maximum deadletter messages reached for the ${subject}: ${queueOrTopicSubName}`;
+    context.log.info(messageToDisplay);
     qt_max_deadletter_msg_list_to_track.push(queueOrTopicSubName);
   } else {
     context.log.verbose(`Maximum deadletter messages not reached for the ${subject}: ${queueOrTopicSubName}`);
@@ -111,8 +113,8 @@ const handleMessageMetrics = async (
       queueOrTopicMessages.length > 0 &&
       moment().diff(queueOrTopicMessages[0].enqueuedTimeUtc, 'minutes') > QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN
     ) {
-      const messageToSend = `Oldest message on the ${subject} ${queueOrTopicSubName} is more than ${QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN} minutes`;
-      context.log.info(messageToSend);
+      const messageToDisplay = `Oldest message on the ${subject} ${queueOrTopicSubName} is more than ${QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN} minutes`;
+      context.log.info(messageToDisplay);
       qt_oldest_msg_list_to_track.push(queueOrTopicSubName);
     } else {
       context.log.verbose(
@@ -133,8 +135,8 @@ const handleMessageMetrics = async (
       moment().diff(queueOrTopicMessages[0].enqueuedTimeUtc, 'seconds') >
         QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_TIME
     ) {
-      const messageToSend = `Oldest deadletter message on the ${subject} ${queueOrTopicSubName} is more than ${QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_TIME} second(s)`;
-      context.log.info(messageToSend);
+      const messageToDisplay = `Oldest deadletter message on the ${subject} ${queueOrTopicSubName} is more than ${QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_TIME} second(s)`;
+      context.log.info(messageToDisplay);
       qt_oldest_deadletter_msg_list_to_track.push(queueOrTopicSubName);
     } else {
       context.log.verbose(
@@ -157,8 +159,8 @@ const handleQueueOrTopicSize = async (
         ? (await serviceBusManager.getQueueRuntimeProperties(queueOrTopicName)).sizeInBytes
         : (await serviceBusManager.getTopicRuntimeProperties(queueOrTopicName)).sizeInBytes;
     if (queueOrTopicSize > QUEUE_TOPIC_SIZE) {
-      const messageToSend = `${subject} size ${QUEUE_TOPIC_SIZE} is reached for the ${subject} ${queueOrTopicName} with size ${queueOrTopicSize}`;
-      context.log.info(messageToSend);
+      const messageToDisplay = `${subject} size ${QUEUE_TOPIC_SIZE} is reached for the ${subject} ${queueOrTopicName} with size ${queueOrTopicSize}`;
+      context.log.info(messageToDisplay);
       qt_size_list_to_track.push(queueOrTopicName);
     } else {
       context.log.verbose(`${subject} size is not reached for the ${subject} ${queueOrTopicName}`);
@@ -166,7 +168,7 @@ const handleQueueOrTopicSize = async (
   }
 };
 
-const getTrackingList = async () => {
+const getTrackingList = () => {
   const listToEmail: {
     max_msg_list: string[] | undefined;
     max_deadletter_msg_list: string[] | undefined;
@@ -174,19 +176,17 @@ const getTrackingList = async () => {
     oldest_deadletter_msg_list: string[] | undefined;
     size_list: string[] | undefined;
   } = {
-    max_msg_list: null,
-    max_deadletter_msg_list: null,
-    oldest_msg_list: null,
-    oldest_deadletter_msg_list: null,
-    size_list: null,
+    max_msg_list: [],
+    max_deadletter_msg_list: [],
+    oldest_msg_list: [],
+    oldest_deadletter_msg_list: [],
+    size_list: [],
   };
-  if (qt_max_msg_list_to_track) listToEmail.max_msg_list = qt_max_msg_list_to_track;
-  if (qt_max_deadletter_msg_list_to_track) listToEmail.max_deadletter_msg_list = qt_max_deadletter_msg_list_to_track;
-  if (qt_oldest_msg_list_to_track) listToEmail.oldest_msg_list = qt_oldest_msg_list_to_track;
-  if (qt_oldest_deadletter_msg_list_to_track)
-    listToEmail.oldest_deadletter_msg_list = qt_oldest_deadletter_msg_list_to_track;
-  if (qt_size_list_to_track) listToEmail.size_list = qt_size_list_to_track;
-
+  listToEmail.max_msg_list = uniq(qt_max_msg_list_to_track);
+  listToEmail.max_deadletter_msg_list = uniq(qt_max_deadletter_msg_list_to_track);
+  listToEmail.oldest_msg_list = uniq(qt_oldest_msg_list_to_track);
+  listToEmail.oldest_deadletter_msg_list = uniq(qt_oldest_deadletter_msg_list_to_track);
+  listToEmail.size_list = uniq(qt_size_list_to_track);
   return listToEmail;
 };
 
