@@ -9,7 +9,7 @@
     },
     "fileLoggingMode": "always",
     "logLevel": {
-      "default": "Trace"
+      "default": "Information"
     }
   },
   "retry": {
