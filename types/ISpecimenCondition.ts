@@ -1,5 +1,6 @@
 export interface ISpecimenCondition {
   id: number;
+  specimenConditionKey: number;
   requisitionId: string;
   accessionNumber: string;
   patientId: string;
@@ -7,4 +8,6 @@ export interface ISpecimenCondition {
   resultTestCode: string;
   comment: string;
   specimenName: string;
+  hubTimeCreated?: string;
+  hubTimeUpdated: string;
 }
