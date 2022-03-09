@@ -7,8 +7,9 @@
         "excludedTypes": "Request"
       }
     },
+    "fileLoggingMode": "always",
     "logLevel": {
-      "default": "Debug"
+      "default": "Trace"
     }
   },
   "retry": {
