@@ -6,7 +6,7 @@
       "default": "Debug",
       "Host.Results": "Debug",
       "Function": "Debug",
-      "Function.HandleInContactCallFunction": "Error",
+      "Function.HandleInContactCallFunction": "Trace",
       "Host.Aggregator": "Debug"
     }
   },
