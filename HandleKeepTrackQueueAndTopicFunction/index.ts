@@ -30,9 +30,19 @@ const HandleKeepTrackQueueAndTopicFunction: AzureFunction = async function (cont
   await handleQueueList(context, serviceBusManager);
   await handleTopicList(context, serviceBusManager);
 
-  const trackingListToSend = getQTListToReport();
-  mail.trackingSummaryList = JSON.stringify(trackingListToSend);
-  await apiClient.sendTrackingQueueTopicMailSummary(mail);
+  if (
+    qt_max_msg_list_to_report.length == 0 &&
+    qt_max_deadletter_msg_list_to_report.length == 0 &&
+    qt_oldest_msg_list_to_report.length == 0 &&
+    qt_oldest_deadletter_msg_list_to_report.length == 0 &&
+    qt_size_list_to_report.length == 0
+  ) {
+    context.log.info('Nothing to report, everything looks good!');
+  } else {
+    const trackingListToSend = getQTListToReport();
+    mail.trackingSummaryList = JSON.stringify(trackingListToSend);
+    await apiClient.sendTrackingQueueTopicMailSummary(mail);
+  }
 };
 
 const handleQueueList = async (context: Context, serviceBusManager: ServiceBusManager) => {
