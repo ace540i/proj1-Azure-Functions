@@ -22,15 +22,15 @@ const qt_oldest_deadletter_msg_list_to_report = [];
 const qt_size_list_to_report = [];
 const mail: { trackingSummaryList: string; subject: string } = {
   trackingSummaryList: '',
-  subject: 'Queue and topic summary report',
+  subject: 'Service Bus Resources Summary',
 };
 
-const HandleKeepTrackQueueAndTopicFunction: AzureFunction = async function (context: Context): Promise<void> {
-  context.log.info(
-    `Executing function HandleKeepTrackQueueAndTopicFunction at new Date().toISOString() for ${serviceBusName}`,
-  );
+const ServiceBusResourceMonitorFunction: AzureFunction = async function (context: Context): Promise<void> {
   const serviceBusManager: ServiceBusManager = getServiceBusManager();
   serviceBusName = (await serviceBusManager.getNamespaceProperties()).name;
+  context.log.info(
+    `Executing function ServiceBusResourceMonitorFunction at new Date().toISOString() for ${serviceBusName}`,
+  );
   await handleQueueList(context, serviceBusManager);
   await handleTopicList(context, serviceBusManager);
 
@@ -206,4 +206,4 @@ const getQTListToReport = () => {
   return listToEmail;
 };
 
-export default HandleKeepTrackQueueAndTopicFunction;
+export default ServiceBusResourceMonitorFunction;
