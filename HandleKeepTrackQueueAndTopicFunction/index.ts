@@ -8,6 +8,7 @@ import {
 } from '../utils/service-bus/serviceBus';
 import ServiceBusManager from '../utils/service-bus/ServiceBusManager';
 import * as apiClient from '../services/api-client';
+let serviceBusName = null;
 const QUEUE_TOPIC_MAXIMUM_MESSAGES = 1000;
 const QUEUE_TOPIC_MAXIMUM_DEAD_LETTER_MESSAGES = 0;
 const QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN = 60; // in miniutes;
@@ -21,12 +22,15 @@ const qt_oldest_deadletter_msg_list_to_report = [];
 const qt_size_list_to_report = [];
 const mail: { trackingSummaryList: string; subject: string } = {
   trackingSummaryList: '',
-  subject: 'Queue and Topic Tracking List Summary',
+  subject: 'Queue and topic summary report',
 };
 
 const HandleKeepTrackQueueAndTopicFunction: AzureFunction = async function (context: Context): Promise<void> {
-  context.log.info('Executing function HandleKeepTrackQueueAndTopicFunction at:', new Date().toISOString());
+  context.log.info(
+    `Executing function HandleKeepTrackQueueAndTopicFunction at new Date().toISOString() for ${serviceBusName}`,
+  );
   const serviceBusManager: ServiceBusManager = getServiceBusManager();
+  serviceBusName = (await serviceBusManager.getNamespaceProperties()).name;
   await handleQueueList(context, serviceBusManager);
   await handleTopicList(context, serviceBusManager);
 
@@ -40,13 +44,15 @@ const HandleKeepTrackQueueAndTopicFunction: AzureFunction = async function (cont
     context.log.info('Nothing to report, everything looks good!');
   } else {
     const trackingListToSend = getQTListToReport();
+    if (serviceBusName) mail.subject += ` for ${serviceBusName}`;
     mail.trackingSummaryList = JSON.stringify(trackingListToSend);
+    //emailing summary report
     await apiClient.sendTrackingQueueTopicMailSummary(mail);
   }
 };
 
 const handleQueueList = async (context: Context, serviceBusManager: ServiceBusManager) => {
-  context.log.verbose('Handling Queue list');
+  context.log.verbose(`Handling Queue list for ${serviceBusName}`);
   const queueList: string[] = await serviceBusManager.getQueues();
   for (const queueName of queueList) {
     await handleMessageMetrics(context, serviceBusManager, 'queue', queueName, null);
@@ -56,7 +62,7 @@ const handleQueueList = async (context: Context, serviceBusManager: ServiceBusMa
 };
 
 const handleTopicList = async (context: Context, serviceBusManager: ServiceBusManager) => {
-  context.log.verbose('Handling Topic list');
+  context.log.verbose(`Handling Topic list for ${serviceBusName}`);
   const topicList: string[] = await serviceBusManager.getTopics();
   const topicAndSubscriptionList: { topic: string; subscription: string }[] = [];
   for (const topic of topicList) {
