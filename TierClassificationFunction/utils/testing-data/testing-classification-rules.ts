@@ -186,3 +186,19 @@ export const rulesFor58: IEngineRule[] = [
     },
   },
 ];
+export const rulesFor851G: IEngineRule[] = [
+  {
+    conditions: {
+      all: [
+        {
+          fact: 'textualResultFull',
+          operator: 'greaterThan',
+          value: 0.5,
+        },
+      ],
+    },
+    event: {
+      type: 'classify_tier2',
+    },
+  },
+];
