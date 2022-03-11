@@ -8,35 +8,51 @@ import {
 } from '../utils/service-bus/serviceBus';
 import ServiceBusManager from '../utils/service-bus/ServiceBusManager';
 import * as apiClient from '../services/api-client';
+let serviceBusName = null;
 const QUEUE_TOPIC_MAXIMUM_MESSAGES = 1000;
 const QUEUE_TOPIC_MAXIMUM_DEAD_LETTER_MESSAGES = 0;
 const QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN = 60; // in miniutes;
 const QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_TIME = 60; // in seconds => 1 mn. We use seconds as unit to be more accurate when comparing;
 const QUEUE_TOPIC_SIZE = 10000000; // in Bytes;
 // qt : queue_topic
-const qt_max_msg_list_to_track = [];
-const qt_max_deadletter_msg_list_to_track = [];
-const qt_oldest_msg_list_to_track = [];
-const qt_oldest_deadletter_msg_list_to_track = [];
-const qt_size_list_to_track = [];
+const qt_max_msg_list_to_report = [];
+const qt_max_deadletter_msg_list_to_report = [];
+const qt_oldest_msg_list_to_report = [];
+const qt_oldest_deadletter_msg_list_to_report = [];
+const qt_size_list_to_report = [];
 const mail: { trackingSummaryList: string; subject: string } = {
   trackingSummaryList: '',
-  subject: 'Queue and Topic Tracking List Summary',
+  subject: 'Service Bus Resources Summary',
 };
 
-const HandleKeepTrackQueueAndTopicFunction: AzureFunction = async function (context: Context): Promise<void> {
-  context.log.info('Executing function HandleKeepTrackQueueAndTopicFunction at:', new Date().toISOString());
+const ServiceBusResourceMonitorFunction: AzureFunction = async function (context: Context): Promise<void> {
   const serviceBusManager: ServiceBusManager = getServiceBusManager();
+  serviceBusName = (await serviceBusManager.getNamespaceProperties()).name;
+  context.log.info(
+    `Executing function ServiceBusResourceMonitorFunction at new Date().toISOString() for ${serviceBusName}`,
+  );
   await handleQueueList(context, serviceBusManager);
   await handleTopicList(context, serviceBusManager);
 
-  const trackingListToSend = getTrackingList();
-  mail.trackingSummaryList = JSON.stringify(trackingListToSend);
-  await apiClient.sendTrackingQueueTopicMailSummary(mail);
+  if (
+    qt_max_msg_list_to_report.length == 0 &&
+    qt_max_deadletter_msg_list_to_report.length == 0 &&
+    qt_oldest_msg_list_to_report.length == 0 &&
+    qt_oldest_deadletter_msg_list_to_report.length == 0 &&
+    qt_size_list_to_report.length == 0
+  ) {
+    context.log.info('Nothing to report, everything looks good!');
+  } else {
+    const trackingListToSend = getQTListToReport();
+    if (serviceBusName) mail.subject += ` for ${serviceBusName}`;
+    mail.trackingSummaryList = JSON.stringify(trackingListToSend);
+    //emailing summary report
+    await apiClient.sendTrackingQueueTopicMailSummary(mail);
+  }
 };
 
 const handleQueueList = async (context: Context, serviceBusManager: ServiceBusManager) => {
-  context.log.verbose('Handling Queue list');
+  context.log.verbose(`Handling Queue list for ${serviceBusName}`);
   const queueList: string[] = await serviceBusManager.getQueues();
   for (const queueName of queueList) {
     await handleMessageMetrics(context, serviceBusManager, 'queue', queueName, null);
@@ -46,7 +62,7 @@ const handleQueueList = async (context: Context, serviceBusManager: ServiceBusMa
 };
 
 const handleTopicList = async (context: Context, serviceBusManager: ServiceBusManager) => {
-  context.log.verbose('Handling Topic list');
+  context.log.verbose(`Handling Topic list for ${serviceBusName}`);
   const topicList: string[] = await serviceBusManager.getTopics();
   const topicAndSubscriptionList: { topic: string; subscription: string }[] = [];
   for (const topic of topicList) {
@@ -83,7 +99,7 @@ const handleMessageMetrics = async (
   if (queueOrTopicTotalMessageCount > QUEUE_TOPIC_MAXIMUM_MESSAGES) {
     const messageToDisplay = `Maximum total messages reached for the ${subject}: ${queueOrTopicSubDesc}`;
     context.log.info(messageToDisplay);
-    qt_max_msg_list_to_track.push(queueOrTopicSubName);
+    qt_max_msg_list_to_report.push(queueOrTopicSubName);
   } else {
     context.log.verbose(`Maximum messages not reached for the ${subject}: ${queueOrTopicSubDesc}`);
   }
@@ -97,7 +113,7 @@ const handleMessageMetrics = async (
   if (queueOrTopicDeadLetterMessageCount > QUEUE_TOPIC_MAXIMUM_DEAD_LETTER_MESSAGES) {
     const messageToDisplay = `Maximum deadletter messages reached for the ${subject}: ${queueOrTopicSubName}`;
     context.log.info(messageToDisplay);
-    qt_max_deadletter_msg_list_to_track.push(queueOrTopicSubName);
+    qt_max_deadletter_msg_list_to_report.push(queueOrTopicSubName);
   } else {
     context.log.verbose(`Maximum deadletter messages not reached for the ${subject}: ${queueOrTopicSubName}`);
   }
@@ -115,7 +131,7 @@ const handleMessageMetrics = async (
     ) {
       const messageToDisplay = `Oldest message on the ${subject} ${queueOrTopicSubName} is more than ${QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN} minutes`;
       context.log.info(messageToDisplay);
-      qt_oldest_msg_list_to_track.push(queueOrTopicSubName);
+      qt_oldest_msg_list_to_report.push(queueOrTopicSubName);
     } else {
       context.log.verbose(
         `Oldest message on the ${subject}: ${queueOrTopicSubName} is less than ${QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN} minutes or no message found`,
@@ -137,7 +153,7 @@ const handleMessageMetrics = async (
     ) {
       const messageToDisplay = `Oldest deadletter message on the ${subject} ${queueOrTopicSubName} is more than ${QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_TIME} second(s)`;
       context.log.info(messageToDisplay);
-      qt_oldest_deadletter_msg_list_to_track.push(queueOrTopicSubName);
+      qt_oldest_deadletter_msg_list_to_report.push(queueOrTopicSubName);
     } else {
       context.log.verbose(
         `Oldest deadletter message on the ${subject}: ${queueOrTopicSubName} is less than ${QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_TIME} minutes or no message found`,
@@ -161,14 +177,14 @@ const handleQueueOrTopicSize = async (
     if (queueOrTopicSize > QUEUE_TOPIC_SIZE) {
       const messageToDisplay = `${subject} size ${QUEUE_TOPIC_SIZE} is reached for the ${subject} ${queueOrTopicName} with size ${queueOrTopicSize}`;
       context.log.info(messageToDisplay);
-      qt_size_list_to_track.push(queueOrTopicName);
+      qt_size_list_to_report.push(queueOrTopicName);
     } else {
       context.log.verbose(`${subject} size is not reached for the ${subject} ${queueOrTopicName}`);
     }
   }
 };
 
-const getTrackingList = () => {
+const getQTListToReport = () => {
   const listToEmail: {
     max_msg_list: string[] | undefined;
     max_deadletter_msg_list: string[] | undefined;
@@ -182,12 +198,12 @@ const getTrackingList = () => {
     oldest_deadletter_msg_list: [],
     size_list: [],
   };
-  listToEmail.max_msg_list = uniq(qt_max_msg_list_to_track);
-  listToEmail.max_deadletter_msg_list = uniq(qt_max_deadletter_msg_list_to_track);
-  listToEmail.oldest_msg_list = uniq(qt_oldest_msg_list_to_track);
-  listToEmail.oldest_deadletter_msg_list = uniq(qt_oldest_deadletter_msg_list_to_track);
-  listToEmail.size_list = uniq(qt_size_list_to_track);
+  listToEmail.max_msg_list = uniq(qt_max_msg_list_to_report);
+  listToEmail.max_deadletter_msg_list = uniq(qt_max_deadletter_msg_list_to_report);
+  listToEmail.oldest_msg_list = uniq(qt_oldest_msg_list_to_report);
+  listToEmail.oldest_deadletter_msg_list = uniq(qt_oldest_deadletter_msg_list_to_report);
+  listToEmail.size_list = uniq(qt_size_list_to_report);
   return listToEmail;
 };
 
-export default HandleKeepTrackQueueAndTopicFunction;
+export default ServiceBusResourceMonitorFunction;
