@@ -46,10 +46,10 @@ const ServiceBusResourceMonitorFunction: AzureFunction = async function (context
   ) {
     context.log.info('Nothing to report, everything looks good!');
   } else {
-    const mail: { trackingSummaryList: string; subject: string } = { trackingSummaryList: '', subject: '' };
-    const trackingListToSend = getQTListToReport();
+    const mail: { alertsListToReport: string; subject: string } = { alertsListToReport: '', subject: '' };
+    const alertsListToReport = getAlertsListToReport();
     if (serviceBusName) mail.subject = `Service Bus Resources Summary for ${serviceBusName}`;
-    mail.trackingSummaryList = JSON.stringify(trackingListToSend);
+    mail.alertsListToReport = JSON.stringify(alertsListToReport);
     //emailing summary report
     await apiClient.sendTrackingQueueTopicMailSummary(mail);
   }
@@ -227,25 +227,59 @@ const handleQueueOrTopicSize = async (
   }
 };
 
-const getQTListToReport = () => {
+const getAlertsListToReport = () => {
   const listToEmail: {
-    max_msg_list: string[] | undefined;
-    max_deadletter_msg_list: string[] | undefined;
-    oldest_msg_list: string[] | undefined;
-    oldest_deadletter_msg_list: string[] | undefined;
-    size_list: string[] | undefined;
+    max_msg: {
+      threshold: number;
+      list: string[];
+    };
+    max_deadletter_msg: {
+      threshold: number;
+      list: string[];
+    };
+    oldest_msg: {
+      threshold: string;
+      list: string[];
+    };
+    oldest_deadletter_msg: {
+      threshold: string;
+      list: string[];
+    };
+    size_msges: {
+      threshold: string;
+      list: string[];
+    };
   } = {
-    max_msg_list: [],
-    max_deadletter_msg_list: [],
-    oldest_msg_list: [],
-    oldest_deadletter_msg_list: [],
-    size_list: [],
+    max_msg: {
+      threshold: Number(get(process.env, 'QUEUE_TOPIC_MAX_MESSAGES', QUEUE_TOPIC_MAX_MESSAGES)),
+      list: [],
+    },
+    max_deadletter_msg: {
+      threshold: Number(get(process.env, 'QUEUE_TOPIC_MAX_DEAD_LETTER_MESSAGES', QUEUE_TOPIC_MAX_DEAD_LETTER_MESSAGES)),
+      list: [],
+    },
+    oldest_msg: {
+      threshold: `${get(process.env, 'QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN', QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN)} mins`,
+      list: [],
+    },
+    oldest_deadletter_msg: {
+      threshold: `${get(
+        process.env,
+        'QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_SEC',
+        QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_SEC,
+      )} mins`,
+      list: [],
+    },
+    size_msges: {
+      threshold: `${get(process.env, 'QUEUE_TOPIC_SIZE', QUEUE_TOPIC_SIZE)} MB`,
+      list: [],
+    },
   };
-  listToEmail.max_msg_list = uniq(qt_max_msg_list_to_report);
-  listToEmail.max_deadletter_msg_list = uniq(qt_max_deadletter_msg_list_to_report);
-  listToEmail.oldest_msg_list = uniq(qt_oldest_msg_list_to_report);
-  listToEmail.oldest_deadletter_msg_list = uniq(qt_oldest_deadletter_msg_list_to_report);
-  listToEmail.size_list = uniq(qt_size_list_to_report);
+  listToEmail.max_msg.list = uniq(qt_max_msg_list_to_report);
+  listToEmail.max_deadletter_msg.list = uniq(qt_max_deadletter_msg_list_to_report);
+  listToEmail.oldest_msg.list = uniq(qt_oldest_msg_list_to_report);
+  listToEmail.oldest_deadletter_msg.list = uniq(qt_oldest_deadletter_msg_list_to_report);
+  listToEmail.size_msges.list = uniq(qt_size_list_to_report);
   return listToEmail;
 };
 
