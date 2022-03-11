@@ -15,15 +15,11 @@ const QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN = 60; // in miniutes;
 const QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_TIME = 60; // in seconds => 1 mn. We use seconds as unit to be more accurate when comparing;
 const QUEUE_TOPIC_SIZE = 10000000; // in Bytes;
 // qt : queue_topic
-const qt_max_msg_list_to_report = [];
-const qt_max_deadletter_msg_list_to_report = [];
-const qt_oldest_msg_list_to_report = [];
-const qt_oldest_deadletter_msg_list_to_report = [];
-const qt_size_list_to_report = [];
-const mail: { trackingSummaryList: string; subject: string } = {
-  trackingSummaryList: '',
-  subject: 'Service Bus Resources Summary',
-};
+let qt_max_msg_list_to_report = [];
+let qt_max_deadletter_msg_list_to_report = [];
+let qt_oldest_msg_list_to_report = [];
+let qt_oldest_deadletter_msg_list_to_report = [];
+let qt_size_list_to_report = [];
 
 const ServiceBusResourceMonitorFunction: AzureFunction = async function (context: Context): Promise<void> {
   const serviceBusManager: ServiceBusManager = getServiceBusManager();
@@ -31,6 +27,13 @@ const ServiceBusResourceMonitorFunction: AzureFunction = async function (context
   context.log.info(
     `Executing function ServiceBusResourceMonitorFunction at new Date().toISOString() for ${serviceBusName}`,
   );
+  // initializing reports arrays at each schedule execution
+  qt_max_msg_list_to_report = [];
+  qt_max_deadletter_msg_list_to_report = [];
+  qt_oldest_msg_list_to_report = [];
+  qt_oldest_deadletter_msg_list_to_report = [];
+  qt_size_list_to_report = [];
+
   await handleQueueList(context, serviceBusManager);
   await handleTopicList(context, serviceBusManager);
 
@@ -43,8 +46,9 @@ const ServiceBusResourceMonitorFunction: AzureFunction = async function (context
   ) {
     context.log.info('Nothing to report, everything looks good!');
   } else {
+    const mail: { trackingSummaryList: string; subject: string } = { trackingSummaryList: '', subject: '' };
     const trackingListToSend = getQTListToReport();
-    if (serviceBusName) mail.subject += ` for ${serviceBusName}`;
+    if (serviceBusName) mail.subject = `Service Bus Resources Summary for ${serviceBusName}`;
     mail.trackingSummaryList = JSON.stringify(trackingListToSend);
     //emailing summary report
     await apiClient.sendTrackingQueueTopicMailSummary(mail);
