@@ -1,6 +1,6 @@
 import { AzureFunction, Context } from '@azure/functions';
 import moment from 'moment';
-import { uniq } from 'lodash';
+import { uniq, get } from 'lodash';
 import {
   getMessageLifecycleHandler,
   MessageLifecycleHandler,
@@ -13,7 +13,7 @@ const QUEUE_TOPIC_MAX_MESSAGES = 1000;
 const QUEUE_TOPIC_MAX_DEAD_LETTER_MESSAGES = 0;
 const QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN = 60; // in miniutes;
 const QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_SEC = 60; // in seconds => 1 mn. We use seconds as unit to be more accurate when comparing;
-const QUEUE_TOPIC_SIZE = 10000000; // in Bytes;
+const QUEUE_TOPIC_SIZE = 700; // in MB;
 // qt : queue_topic
 let qt_max_msg_list_to_report = [];
 let qt_max_deadletter_msg_list_to_report = [];
@@ -102,7 +102,7 @@ const handleMessageMetrics = async (
       ? (await serviceBusManager.getQueueRuntimeProperties(queueName)).totalMessageCount
       : (await serviceBusManager.getSubscriptionRuntimeProperties(topicAndSub?.topic, topicAndSub?.subscription))
           .totalMessageCount;
-  if (queueOrTopicTotalMessageCount > QUEUE_TOPIC_MAX_MESSAGES) {
+  if (queueOrTopicTotalMessageCount > get(process.env, 'QUEUE_TOPIC_MAX_MESSAGES', QUEUE_TOPIC_MAX_MESSAGES)) {
     const messageToDisplay = `Maximum total messages reached for the ${subject}: ${queueOrTopicSubDesc}`;
     context.log.info(messageToDisplay);
     qt_max_msg_list_to_report.push(queueOrTopicSubName);
@@ -116,7 +116,10 @@ const handleMessageMetrics = async (
       ? (await serviceBusManager.getQueueRuntimeProperties(queueName)).deadLetterMessageCount
       : (await serviceBusManager.getSubscriptionRuntimeProperties(topicAndSub?.topic, topicAndSub?.subscription))
           .deadLetterMessageCount;
-  if (queueOrTopicDeadLetterMessageCount > QUEUE_TOPIC_MAX_DEAD_LETTER_MESSAGES) {
+  if (
+    queueOrTopicDeadLetterMessageCount >
+    get(process.env, 'QUEUE_TOPIC_MAX_DEAD_LETTER_MESSAGES', QUEUE_TOPIC_MAX_DEAD_LETTER_MESSAGES)
+  ) {
     const messageToDisplay = `Maximum deadletter messages reached for the ${subject}: ${queueOrTopicSubName}`;
     context.log.info(messageToDisplay);
     qt_max_deadletter_msg_list_to_report.push(queueOrTopicSubName);
@@ -133,7 +136,8 @@ const handleMessageMetrics = async (
     const queueOrTopicMessages = await messageLifecycleHandler.getMessages(1); // getting oldest message
     if (
       queueOrTopicMessages.length > 0 &&
-      moment().diff(queueOrTopicMessages[0].enqueuedTimeUtc, 'minutes') > QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN
+      moment().diff(queueOrTopicMessages[0].enqueuedTimeUtc, 'minutes') >
+        get(process.env, 'QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN', QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN)
     ) {
       const messageToDisplay = `Oldest message on the ${subject} ${queueOrTopicSubName} is more than ${QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN} minutes`;
       context.log.info(messageToDisplay);
@@ -154,7 +158,12 @@ const handleMessageMetrics = async (
     const queueOrTopicMessages = await messageLifecycleHandler.getMessages(1, true); // getting oldest message on deadletter queue/topic
     if (
       queueOrTopicMessages.length > 0 &&
-      moment().diff(queueOrTopicMessages[0].enqueuedTimeUtc, 'seconds') > QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_SEC
+      moment().diff(queueOrTopicMessages[0].enqueuedTimeUtc, 'seconds') >
+        get(
+          process.env,
+          'QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_SEC',
+          QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_SEC,
+        )
     ) {
       const messageToDisplay = `Oldest deadletter message on the ${subject} ${queueOrTopicSubName} is more than ${QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_SEC} second(s)`;
       context.log.info(messageToDisplay);
@@ -175,11 +184,12 @@ const handleQueueOrTopicSize = async (
 ) => {
   for (const queueOrTopicName of queueOrTopicList) {
     //5- the size (MB) is greater than x. make x configurable
-    const queueOrTopicSize =
+    let queueOrTopicSize =
       subject == 'queue'
         ? (await serviceBusManager.getQueueRuntimeProperties(queueOrTopicName)).sizeInBytes
         : (await serviceBusManager.getTopicRuntimeProperties(queueOrTopicName)).sizeInBytes;
-    if (queueOrTopicSize > QUEUE_TOPIC_SIZE) {
+    queueOrTopicSize = queueOrTopicSize / 1000000; // converting from Bytes to MB
+    if (queueOrTopicSize > get(process.env, 'QUEUE_TOPIC_SIZE', QUEUE_TOPIC_SIZE)) {
       const messageToDisplay = `${subject} size ${QUEUE_TOPIC_SIZE} bytes is reached for the ${subject} ${queueOrTopicName} with size ${queueOrTopicSize} bytes`;
       context.log.info(messageToDisplay);
       qt_size_list_to_report.push(queueOrTopicName);
