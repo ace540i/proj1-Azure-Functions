@@ -88,8 +88,10 @@ const handleMessageMetrics = async (
 ) => {
   let queueOrTopicSubName = queueName;
   let queueOrTopicSubDesc = queueName;
-  if (subject === 'topic') queueOrTopicSubName = `${topicAndSub?.subscription} from ${topicAndSub?.topic}`;
-  queueOrTopicSubDesc = `${topicAndSub?.topic} with subscription: ${topicAndSub?.subscription}`;
+  if (subject == 'topic') {
+    queueOrTopicSubName = `${topicAndSub?.subscription} from ${topicAndSub?.topic}`;
+    queueOrTopicSubDesc = `${topicAndSub?.topic} with subscription: ${topicAndSub?.subscription}`;
+  }
   //1- number of messages on any queue/topic exceeds 1000. make this threshold value configurable.
   const queueOrTopicTotalMessageCount =
     subject == 'queue'
