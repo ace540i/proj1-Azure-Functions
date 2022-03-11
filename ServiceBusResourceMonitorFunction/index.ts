@@ -96,18 +96,22 @@ const handleMessageMetrics = async (
     queueOrTopicSubName = `${topicAndSub?.subscription} of ${topicAndSub?.topic}`;
     queueOrTopicSubDesc = `${topicAndSub?.topic} on subscription: ${topicAndSub?.subscription}`;
   }
+
   //1- number of messages on any queue/topic exceeds 1000. make this threshold value configurable.
   const queueOrTopicTotalMessageCount =
     subject == 'queue'
       ? (await serviceBusManager.getQueueRuntimeProperties(queueName)).totalMessageCount
       : (await serviceBusManager.getSubscriptionRuntimeProperties(topicAndSub?.topic, topicAndSub?.subscription))
           .totalMessageCount;
+
   if (queueOrTopicTotalMessageCount > get(process.env, 'QUEUE_TOPIC_MAX_MESSAGES', QUEUE_TOPIC_MAX_MESSAGES)) {
-    const messageToDisplay = `Maximum total messages reached for the ${subject}: ${queueOrTopicSubDesc}`;
+    const messageToDisplay = `Maximum total messages reached for the ${subject} ${queueOrTopicSubDesc} - ${queueOrTopicTotalMessageCount}`;
     context.log.info(messageToDisplay);
-    qt_max_msg_list_to_report.push(queueOrTopicSubName);
+    qt_max_msg_list_to_report.push(`${queueOrTopicSubName} - ${queueOrTopicTotalMessageCount}`);
   } else {
-    context.log.verbose(`Maximum messages not reached for the ${subject}: ${queueOrTopicSubDesc}`);
+    context.log.verbose(
+      `Maximum messages not reached for the ${subject} ${queueOrTopicSubDesc} - ${queueOrTopicTotalMessageCount}`,
+    );
   }
 
   //2- number of messages on any dead letter queue/topic exceeds 0. make this threshold value configurable.
@@ -120,11 +124,13 @@ const handleMessageMetrics = async (
     queueOrTopicDeadLetterMessageCount >
     get(process.env, 'QUEUE_TOPIC_MAX_DEAD_LETTER_MESSAGES', QUEUE_TOPIC_MAX_DEAD_LETTER_MESSAGES)
   ) {
-    const messageToDisplay = `Maximum deadletter messages reached for the ${subject}: ${queueOrTopicSubName}`;
+    const messageToDisplay = `Maximum deadletter messages reached for the ${subject} ${queueOrTopicSubName} - ${queueOrTopicDeadLetterMessageCount}`;
     context.log.info(messageToDisplay);
-    qt_max_deadletter_msg_list_to_report.push(queueOrTopicSubName);
+    qt_max_deadletter_msg_list_to_report.push(`${queueOrTopicSubName} - ${queueOrTopicDeadLetterMessageCount}`);
   } else {
-    context.log.verbose(`Maximum deadletter messages not reached for the ${subject}: ${queueOrTopicSubName}`);
+    context.log.verbose(
+      `Maximum deadletter messages not reached for the ${subject} ${queueOrTopicSubName} - ${queueOrTopicDeadLetterMessageCount}`,
+    );
   }
 
   //3-the oldest message on the queue/topic is more than x mins
@@ -139,12 +145,20 @@ const handleMessageMetrics = async (
       moment().diff(queueOrTopicMessages[0].enqueuedTimeUtc, 'minutes') >
         get(process.env, 'QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN', QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN)
     ) {
-      const messageToDisplay = `Oldest message on the ${subject} ${queueOrTopicSubName} is more than ${QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN} minutes`;
+      const messageToDisplay = `Oldest message on the ${subject} ${queueOrTopicSubName} is more than ${get(
+        process.env,
+        'QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN',
+        QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN,
+      )} mins`;
       context.log.info(messageToDisplay);
-      qt_oldest_msg_list_to_report.push(queueOrTopicSubName);
+      qt_oldest_msg_list_to_report.push(`${queueOrTopicSubName} - ${queueOrTopicMessages[0].enqueuedTimeUtc}`);
     } else {
       context.log.verbose(
-        `Oldest message on the ${subject}: ${queueOrTopicSubName} is less than ${QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN} minutes or no message found`,
+        `Oldest message on the ${subject} ${queueOrTopicSubName} is less than ${get(
+          process.env,
+          'QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN',
+          QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN,
+        )} mins or no message found`,
       );
     }
   }
@@ -155,22 +169,34 @@ const handleMessageMetrics = async (
       subject === 'queue'
         ? getMessageLifecycleHandler(queueName)
         : getMessageLifecycleHandler(topicAndSub?.topic, topicAndSub?.subscription);
-    const queueOrTopicMessages = await messageLifecycleHandler.getMessages(1, true); // getting oldest message on deadletter queue/topic
+    const queueOrTopicDLMessages = await messageLifecycleHandler.getMessages(1, true); // getting oldest message on deadletter queue/topic
     if (
-      queueOrTopicMessages.length > 0 &&
-      moment().diff(queueOrTopicMessages[0].enqueuedTimeUtc, 'seconds') >
+      queueOrTopicDLMessages.length > 0 &&
+      moment().diff(queueOrTopicDLMessages[0].enqueuedTimeUtc, 'seconds') >
         get(
           process.env,
           'QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_SEC',
           QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_SEC,
         )
     ) {
-      const messageToDisplay = `Oldest deadletter message on the ${subject} ${queueOrTopicSubName} is more than ${QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_SEC} second(s)`;
+      const messageToDisplay = `Oldest deadletter message on the ${subject} ${queueOrTopicSubName} is more than ${get(
+        process.env,
+        'QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_SEC',
+        QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_SEC,
+      )} sec(s)`;
       context.log.info(messageToDisplay);
-      qt_oldest_deadletter_msg_list_to_report.push(queueOrTopicSubName);
+      qt_oldest_deadletter_msg_list_to_report.push(
+        `${queueOrTopicSubName} - ${queueOrTopicDLMessages[0].enqueuedTimeUtc}`,
+      );
     } else {
       context.log.verbose(
-        `Oldest deadletter message on the ${subject}: ${queueOrTopicSubName} is less than ${QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_SEC} minutes or no message found`,
+        `Oldest deadletter message on the ${subject} ${queueOrTopicSubName} - ${
+          queueOrTopicDLMessages[0].enqueuedTimeUtc
+        } is less than ${get(
+          process.env,
+          'QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_SEC',
+          QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_SEC,
+        )} sec(s) or no message found`,
       );
     }
   }
@@ -190,11 +216,13 @@ const handleQueueOrTopicSize = async (
         : (await serviceBusManager.getTopicRuntimeProperties(queueOrTopicName)).sizeInBytes;
     queueOrTopicSize = queueOrTopicSize / 1000000; // converting from Bytes to MB
     if (queueOrTopicSize > get(process.env, 'QUEUE_TOPIC_SIZE', QUEUE_TOPIC_SIZE)) {
-      const messageToDisplay = `${subject} size ${QUEUE_TOPIC_SIZE} bytes is reached for the ${subject} ${queueOrTopicName} with size ${queueOrTopicSize} bytes`;
+      const messageToDisplay = `${subject} size is reached for the ${subject} ${queueOrTopicName} - ${queueOrTopicSize} MB`;
       context.log.info(messageToDisplay);
-      qt_size_list_to_report.push(queueOrTopicName);
+      qt_size_list_to_report.push(`${queueOrTopicName} - ${queueOrTopicSize}`);
     } else {
-      context.log.verbose(`${subject} size is not reached for the ${subject} ${queueOrTopicName}`);
+      context.log.verbose(
+        `${subject} size is not reached for the ${subject} ${queueOrTopicName} - ${queueOrTopicSize}`,
+      );
     }
   }
 };
