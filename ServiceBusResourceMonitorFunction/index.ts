@@ -175,7 +175,7 @@ const handleQueueOrTopicSize = async (
         ? (await serviceBusManager.getQueueRuntimeProperties(queueOrTopicName)).sizeInBytes
         : (await serviceBusManager.getTopicRuntimeProperties(queueOrTopicName)).sizeInBytes;
     if (queueOrTopicSize > QUEUE_TOPIC_SIZE) {
-      const messageToDisplay = `${subject} size ${QUEUE_TOPIC_SIZE} is reached for the ${subject} ${queueOrTopicName} with size ${queueOrTopicSize}`;
+      const messageToDisplay = `${subject} size ${QUEUE_TOPIC_SIZE} bytes is reached for the ${subject} ${queueOrTopicName} with size ${queueOrTopicSize} bytes`;
       context.log.info(messageToDisplay);
       qt_size_list_to_report.push(queueOrTopicName);
     } else {
