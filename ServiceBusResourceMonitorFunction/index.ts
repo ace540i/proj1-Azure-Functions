@@ -9,10 +9,10 @@ import {
 import ServiceBusManager from '../utils/service-bus/ServiceBusManager';
 import * as apiClient from '../services/api-client';
 let serviceBusName = null;
-const QUEUE_TOPIC_MAXIMUM_MESSAGES = 1000;
-const QUEUE_TOPIC_MAXIMUM_DEAD_LETTER_MESSAGES = 0;
+const QUEUE_TOPIC_MAX_MESSAGES = 1000;
+const QUEUE_TOPIC_MAX_DEAD_LETTER_MESSAGES = 0;
 const QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN = 60; // in miniutes;
-const QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_TIME = 60; // in seconds => 1 mn. We use seconds as unit to be more accurate when comparing;
+const QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_SEC = 60; // in seconds => 1 mn. We use seconds as unit to be more accurate when comparing;
 const QUEUE_TOPIC_SIZE = 10000000; // in Bytes;
 // qt : queue_topic
 let qt_max_msg_list_to_report = [];
@@ -93,8 +93,8 @@ const handleMessageMetrics = async (
   let queueOrTopicSubName = queueName;
   let queueOrTopicSubDesc = queueName;
   if (subject == 'topic') {
-    queueOrTopicSubName = `${topicAndSub?.subscription} from ${topicAndSub?.topic}`;
-    queueOrTopicSubDesc = `${topicAndSub?.topic} with subscription: ${topicAndSub?.subscription}`;
+    queueOrTopicSubName = `${topicAndSub?.subscription} of ${topicAndSub?.topic}`;
+    queueOrTopicSubDesc = `${topicAndSub?.topic} on subscription: ${topicAndSub?.subscription}`;
   }
   //1- number of messages on any queue/topic exceeds 1000. make this threshold value configurable.
   const queueOrTopicTotalMessageCount =
@@ -102,7 +102,7 @@ const handleMessageMetrics = async (
       ? (await serviceBusManager.getQueueRuntimeProperties(queueName)).totalMessageCount
       : (await serviceBusManager.getSubscriptionRuntimeProperties(topicAndSub?.topic, topicAndSub?.subscription))
           .totalMessageCount;
-  if (queueOrTopicTotalMessageCount > QUEUE_TOPIC_MAXIMUM_MESSAGES) {
+  if (queueOrTopicTotalMessageCount > QUEUE_TOPIC_MAX_MESSAGES) {
     const messageToDisplay = `Maximum total messages reached for the ${subject}: ${queueOrTopicSubDesc}`;
     context.log.info(messageToDisplay);
     qt_max_msg_list_to_report.push(queueOrTopicSubName);
@@ -116,7 +116,7 @@ const handleMessageMetrics = async (
       ? (await serviceBusManager.getQueueRuntimeProperties(queueName)).deadLetterMessageCount
       : (await serviceBusManager.getSubscriptionRuntimeProperties(topicAndSub?.topic, topicAndSub?.subscription))
           .deadLetterMessageCount;
-  if (queueOrTopicDeadLetterMessageCount > QUEUE_TOPIC_MAXIMUM_DEAD_LETTER_MESSAGES) {
+  if (queueOrTopicDeadLetterMessageCount > QUEUE_TOPIC_MAX_DEAD_LETTER_MESSAGES) {
     const messageToDisplay = `Maximum deadletter messages reached for the ${subject}: ${queueOrTopicSubName}`;
     context.log.info(messageToDisplay);
     qt_max_deadletter_msg_list_to_report.push(queueOrTopicSubName);
@@ -154,15 +154,14 @@ const handleMessageMetrics = async (
     const queueOrTopicMessages = await messageLifecycleHandler.getMessages(1, true); // getting oldest message on deadletter queue/topic
     if (
       queueOrTopicMessages.length > 0 &&
-      moment().diff(queueOrTopicMessages[0].enqueuedTimeUtc, 'seconds') >
-        QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_TIME
+      moment().diff(queueOrTopicMessages[0].enqueuedTimeUtc, 'seconds') > QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_SEC
     ) {
-      const messageToDisplay = `Oldest deadletter message on the ${subject} ${queueOrTopicSubName} is more than ${QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_TIME} second(s)`;
+      const messageToDisplay = `Oldest deadletter message on the ${subject} ${queueOrTopicSubName} is more than ${QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_SEC} second(s)`;
       context.log.info(messageToDisplay);
       qt_oldest_deadletter_msg_list_to_report.push(queueOrTopicSubName);
     } else {
       context.log.verbose(
-        `Oldest deadletter message on the ${subject}: ${queueOrTopicSubName} is less than ${QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_TIME} minutes or no message found`,
+        `Oldest deadletter message on the ${subject}: ${queueOrTopicSubName} is less than ${QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_SEC} minutes or no message found`,
       );
     }
   }
