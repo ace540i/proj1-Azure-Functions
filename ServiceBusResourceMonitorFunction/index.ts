@@ -151,7 +151,11 @@ const handleMessageMetrics = async (
         QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN,
       )} mins`;
       context.log.info(messageToDisplay);
-      qt_oldest_msg_list_to_report.push(`${queueOrTopicSubName} - ${queueOrTopicMessages[0].enqueuedTimeUtc}`);
+      qt_oldest_msg_list_to_report.push(
+        `${queueOrTopicSubName} - ${moment(queueOrTopicMessages[0].enqueuedTimeUtc)
+          .tz('America/New_York')
+          .format('MM/DD/YYYY hh:mm A z')}`,
+      );
     } else {
       context.log.verbose(
         `Oldest message on the ${subject} ${queueOrTopicSubName} is less than ${get(
@@ -186,13 +190,13 @@ const handleMessageMetrics = async (
       )} sec(s)`;
       context.log.info(messageToDisplay);
       qt_oldest_deadletter_msg_list_to_report.push(
-        `${queueOrTopicSubName} - ${queueOrTopicDLMessages[0].enqueuedTimeUtc}`,
+        `${queueOrTopicSubName} - ${moment(queueOrTopicDLMessages[0].enqueuedTimeUtc)
+          .tz('America/New_York')
+          .format('MM/DD/YYYY hh:mm A z')}`,
       );
     } else {
       context.log.verbose(
-        `Oldest deadletter message on the ${subject} ${queueOrTopicSubName} - ${
-          queueOrTopicDLMessages[0].enqueuedTimeUtc
-        } is less than ${get(
+        `Oldest deadletter message on the ${subject} ${queueOrTopicSubName} is less than ${get(
           process.env,
           'QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_SEC',
           QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_SEC,
@@ -267,7 +271,7 @@ const getAlertsListToReport = () => {
         process.env,
         'QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_SEC',
         QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_SEC,
-      )} mins`,
+      )} sec(s)`,
       list: [],
     },
     size_msges: {
