@@ -8,6 +8,10 @@ describe('Method: parseRules()', () => {
       // Given
       const rrResultItem = {
         textualResultFull: 'CANCELED',
+        testCode: 'RAD0',
+        resultTestName: 'Other',
+        orderMethod: 'MICRO',
+        receivingFacility1: 'A123456',
       };
 
       // When
@@ -24,6 +28,9 @@ describe('Method: parseRules()', () => {
       const rrResultItem = {
         textualResultFull: '',
         receivingFacility1: 'A100200',
+        testCode: 'RAD0',
+        resultTestName: 'Other',
+        orderMethod: 'MICRO',
       };
 
       // When
@@ -40,6 +47,9 @@ describe('Method: parseRules()', () => {
       const rrResultItem = {
         textualResultFull: 'Pending',
         receivingFacility1: 'X123456',
+        testCode: 'RAD0',
+        resultTestName: 'Other',
+        orderMethod: 'MICRO',
       };
 
       // When
@@ -57,6 +67,8 @@ describe('Method: parseRules()', () => {
         textualResultFull: '',
         receivingFacility1: 'X123456',
         testCode: '108J',
+        resultTestName: 'Other',
+        orderMethod: 'MICRO',
       };
 
       // When
@@ -75,6 +87,7 @@ describe('Method: parseRules()', () => {
         receivingFacility1: 'X123456',
         testCode: '710',
         resultTestName: 'Bacteria',
+        orderMethod: 'MICRO',
       };
 
       // When

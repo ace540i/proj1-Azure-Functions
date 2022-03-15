@@ -54,3 +54,11 @@ export const facilityMacroInformation: Record<'east' | 'west' | 'south', Locatio
     phoneNumber: '1-877-334-0021',
   },
 };
+
+//if a facility is part of this list of corporation acronyms, it should be candidate for covid19 negative results
+export const INCLUSION_CORP_ACRONYMS_LIST: string[] = [];
+
+// This hack is helpful to have multiple values of the constants during testing
+export const inclusionCorporationsAcronymsList = () => {
+  return INCLUSION_CORP_ACRONYMS_LIST;
+};

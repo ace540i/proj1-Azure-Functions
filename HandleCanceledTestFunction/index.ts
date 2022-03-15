@@ -18,7 +18,6 @@ const handleCanceledTest: AzureFunction = async function (
   }
 
   const orderControlReason = resultData[0].orderControlReason || '';
-  const resultComment = resultData[0].resultComment || '';
   const isStraightCancellation = resultData[0].resultStatus === 'X';
   const regexContainReleaseDate = /(The released value of)(.*?)(was canceled on)/i;
 

@@ -1,8 +1,9 @@
-import { Almanac, DynamicFactCallback, Engine } from 'json-rules-engine';
+import { Almanac, DynamicFactCallback, Engine, RuleProperties } from 'json-rules-engine';
 import { find, get } from 'lodash';
 import moment from 'moment-timezone';
 import { belongsToCorporations } from '../services/api-client';
 import { ResultDataDTO } from '../types';
+import { inclusionCorporationsAcronymsList } from './facilities';
 
 export type IRuleEngineOperator = (factValue: string, jsonValue: string | string[]) => boolean;
 
@@ -51,12 +52,16 @@ const customFacts: Record<string, DynamicFactCallback> = {
   },
 
   isCovidStaffNegReportable: async (params: ResultDataDTO, almanac: Almanac) => {
-    const corporateAcronyms = ['Azura', 'Spectra', 'GMQS'];
+    const INCLUSION_CORP_ACRONYMS_LIST = inclusionCorporationsAcronymsList();
+
     const patientType: string = await almanac.factValue('patientType');
     const resultTestCode: string = await almanac.factValue('resultTestCode');
     const textualResultFull: string = await almanac.factValue('textualResultFull');
     const hlabNumber: string = await almanac.factValue('hlabNumber');
-    const inCorporations: boolean = await belongsToCorporations(hlabNumber, corporateAcronyms);
+    const inCorporations: boolean =
+      INCLUSION_CORP_ACRONYMS_LIST.length > 0
+        ? await belongsToCorporations(hlabNumber, INCLUSION_CORP_ACRONYMS_LIST)
+        : false;
 
     return inCorporations && textualResultFull === 'Negative' && patientType === 'SF' && resultTestCode === 'RZ83';
   },
@@ -64,8 +69,8 @@ const customFacts: Record<string, DynamicFactCallback> = {
 
 const pathResolver = (object: Record<string, any>, path: string): unknown => get(object, path);
 
-export const getRulesEngine = (): Engine => {
-  const engine = new Engine([], {
+export const getRulesEngine = (rules?: RuleProperties[]): Engine => {
+  const engine = new Engine(rules ?? [], {
     pathResolver,
   });
 
