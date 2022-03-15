@@ -3,6 +3,7 @@ import { enumValueToIndex } from '../enumArray';
 import { PatientModalityValues, PatientTypeValues, ProblemTypesValues, HubLocationValues } from '../../types';
 
 export const mappingProblem = {
+  problemLogDataSourcePK: (data: Record<string, any>): number => data.problemLogDataPk,
   requisitionId: 'requisitionId',
   accessionNumber: 'accessionNumber',
   patientId: 'patientId',
