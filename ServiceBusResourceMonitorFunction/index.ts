@@ -15,6 +15,7 @@ const QUEUE_TOPIC_OLDEST_MESSAGE_MAX_MIN = 60; // in miniutes;
 const QUEUE_TOPIC_OLDEST_DEAD_LETTER_MESSAGE_MAX_SEC = 60; // in seconds => 1 mn. We use seconds as unit to be more accurate when comparing;
 const QUEUE_TOPIC_SIZE = 700; // in MB;
 // qt : queue_topic
+let missing_topic_subs_list_to_report = [];
 let qt_max_msg_list_to_report = [];
 let qt_max_deadletter_msg_list_to_report = [];
 let qt_oldest_msg_list_to_report = [];
@@ -28,6 +29,7 @@ const ServiceBusResourceMonitorFunction: AzureFunction = async function (context
     `Executing function ServiceBusResourceMonitorFunction at new Date().toISOString() for ${serviceBusName}`,
   );
   // initializing reports arrays at each schedule execution
+  missing_topic_subs_list_to_report = [];
   qt_max_msg_list_to_report = [];
   qt_max_deadletter_msg_list_to_report = [];
   qt_oldest_msg_list_to_report = [];
@@ -71,8 +73,12 @@ const handleTopicList = async (context: Context, serviceBusManager: ServiceBusMa
   const topicAndSubscriptionList: { topic: string; subscription: string }[] = [];
   for (const topic of topicList) {
     const subscriptionList = await serviceBusManager.getSubscriptions(topic);
-    for (const subscription of subscriptionList) {
-      topicAndSubscriptionList.push({ topic: topic, subscription: subscription });
+    if (subscriptionList.length > 0) {
+      for (const subscription of subscriptionList) {
+        topicAndSubscriptionList.push({ topic: topic, subscription: subscription });
+      }
+    } else {
+      missing_topic_subs_list_to_report.push(topic);
     }
   }
 
@@ -253,6 +259,7 @@ const getAlertsListToReport = () => {
       threshold: string;
       list: string[];
     };
+    missing_topic_subs_list: string[];
   } = {
     max_msg: {
       threshold: Number(get(process.env, 'QUEUE_TOPIC_MAX_MESSAGES', QUEUE_TOPIC_MAX_MESSAGES)),
@@ -278,12 +285,14 @@ const getAlertsListToReport = () => {
       threshold: `${get(process.env, 'QUEUE_TOPIC_SIZE', QUEUE_TOPIC_SIZE)} MB`,
       list: [],
     },
+    missing_topic_subs_list: [],
   };
   listToEmail.max_msg.list = uniq(qt_max_msg_list_to_report);
   listToEmail.max_deadletter_msg.list = uniq(qt_max_deadletter_msg_list_to_report);
   listToEmail.oldest_msg.list = uniq(qt_oldest_msg_list_to_report);
   listToEmail.oldest_deadletter_msg.list = uniq(qt_oldest_deadletter_msg_list_to_report);
   listToEmail.size_msges.list = uniq(qt_size_list_to_report);
+  listToEmail.missing_topic_subs_list = uniq(missing_topic_subs_list_to_report);
   return listToEmail;
 };
 
