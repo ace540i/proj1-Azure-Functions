@@ -1,6 +1,7 @@
 import { Context } from '@azure/functions';
 import {
   ServiceBusAdministrationClient,
+  NamespaceProperties,
   TopicRuntimeProperties,
   QueueRuntimeProperties,
   SubscriptionRuntimeProperties,
@@ -10,6 +11,10 @@ export default class ServiceBusManager {
   private sbAdminClient: ServiceBusAdministrationClient;
   constructor(public context?: Context) {
     this.sbAdminClient = new ServiceBusAdministrationClient(process.env['AzureWebJobsServiceBus']);
+  }
+
+  async getNamespaceProperties(): Promise<NamespaceProperties> {
+    return await this.sbAdminClient.getNamespaceProperties();
   }
 
   async getQueueRuntimeProperties(queue: string): Promise<QueueRuntimeProperties> {
