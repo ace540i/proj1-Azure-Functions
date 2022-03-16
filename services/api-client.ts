@@ -84,9 +84,9 @@ export const getPendingRightFaxJobs = async (fromDate: string, toDate: string): 
   }
 };
 
-export const emailRightFaxJobs = async (ids: number[]): Promise<{ status: 'success' }> => {
+export const emailRightFaxJobs = async (jobIdentifierIds: string[]): Promise<{ status: 'success' }> => {
   try {
-    const { data } = await httpClient.post('/api/v1/right-fax-jobs/email/jobs', { ids });
+    const { data } = await httpClient.post('/api/v1/right-fax-jobs/email/jobs', { jobIdentifierIds });
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);

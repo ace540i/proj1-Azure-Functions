@@ -20,10 +20,10 @@ const handleFailedRightFaxJobs: AzureFunction = async function (context: Context
       return;
     }
 
-    const ids = jobs.map((job) => job.id);
+    const jobIdentifierIds = jobs.map((job) => job.jobIdentifier);
 
     // send email for pending right fax jobs
-    await emailRightFaxJobs(ids);
+    await emailRightFaxJobs(jobIdentifierIds);
   } catch (e) {
     context.log.error('[ERROR] Unable to get/email the pending rightFax jobs.', e.message);
 
