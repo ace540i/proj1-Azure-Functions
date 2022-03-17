@@ -34,14 +34,14 @@ const handleCorrectedResult: AzureFunction = async function (
 
   if (groupedResults[0].testCategory && groupedResults[0].testCategory.toLowerCase() === 'micro') {
     if (isTestCodeExcluded(groupedResults)) {
-      await discardSubGroup(groupedResults);
+      discardSubGroup(groupedResults);
     } else {
       await processSubGroup(context, groupedResults, facilityInfo.facility, facilityInfo.facilityType, patientType);
     }
   } else {
     for (const subResult of groupedResults) {
       if (isTestCodeExcluded([subResult])) {
-        await discardSubGroup([subResult]);
+        discardSubGroup([subResult]);
         break;
       }
 
