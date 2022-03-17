@@ -32,7 +32,7 @@ describe('HandleCanceledTest', () => {
     resultData: testItems as ResultDataDTO[],
   };
 
-  const discardResultData = jest.spyOn(functions, 'discardResultData').mockResolvedValue();
+  const discardResultData = jest.spyOn(functions, 'discardResultData').mockReturnValue();
   const loadResultData = jest.spyOn(functions, 'loadResultData').mockResolvedValue();
 
   beforeEach(() => {
