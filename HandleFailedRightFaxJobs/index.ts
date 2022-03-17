@@ -13,7 +13,7 @@ const handleFailedRightFaxJobs: AzureFunction = async function (context: Context
     const lastTwoDays = moment.utc().startOf('day').subtract(2, 'days').toISOString();
 
     const jobs: IRightFaxJob[] = await getPendingRightFaxJobs(lastTwoDays, now);
-    context.log.info(`Get ${jobs.length} active jobs...`);
+    context.log.info(`Get ${jobs.length} pending jobs...`);
 
     if (!jobs.length) {
       context.log.info(`No jobs in pending status`);
