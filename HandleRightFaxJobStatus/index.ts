@@ -1,5 +1,6 @@
 import { AzureFunction, Context } from '@azure/functions';
 import moment from 'moment-timezone';
+import { get } from 'lodash';
 import * as apiClient from '../services/api-client';
 import { getActiveRightFaxJobs, getRightFaxStatus, updateRightFaxJobStatus } from '../services/api-client';
 import { IRightFax, IRightFaxItem, IRightFaxJob, RightFaxStatusEnum } from '../types/RightFax';
@@ -9,7 +10,7 @@ const ACTIVE_JOBS_HOURS = 24; // represent the amount of hours during which jobs
 
 const handleRightFaxJobStatus: AzureFunction = async function (context: Context): Promise<void> {
   serviceBusBuffer.context = context;
-  const activeHours = ACTIVE_JOBS_HOURS;
+  const activeHours = Number(get(process.env, 'ACTIVE_JOBS_HOURS', ACTIVE_JOBS_HOURS));
   try {
     context.log.info('Start job: ', moment().utc().seconds(0).milliseconds(0).toISOString());
 
