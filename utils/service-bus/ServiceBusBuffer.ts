@@ -24,7 +24,7 @@ export default class ServiceBusBuffer {
   public sendToServiceBusTopic(topic: string, body: Record<string, any>): ServiceBusBuffer {
     const topicBuffer = this.getTopicBuffer(topic);
     topicBuffer.push(body);
-    // create if not exist, else juste replace with the same
+    // create if not exist, else just replace with the same
     this.topicBufferMap.set(topic, topicBuffer);
     return this;
   }
