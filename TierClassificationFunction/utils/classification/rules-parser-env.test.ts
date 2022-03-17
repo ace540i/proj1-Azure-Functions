@@ -24,4 +24,23 @@ describe('Classification Methods', () => {
       expect(output).toBe(2);
     });
   });
+  describe('Method: getSubtestClassification()', () => {
+    it('should return Tier 1 if result >= .5 for Endotoxin Dialysate', async () => {
+      // given
+
+      const resultData = {
+        textualResultFull: '1',
+      };
+
+      const resultGroup = [resultData];
+
+      const rules = testRules.rulesFor851G;
+
+      // when
+      const output = await getSubtestClassification(resultData as ResultDataDTO, rules, resultGroup as ResultDataDTO[]);
+
+      // then
+      expect(output).toBe(2);
+    });
+  });
 });

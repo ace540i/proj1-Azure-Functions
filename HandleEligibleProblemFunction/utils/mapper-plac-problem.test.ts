@@ -33,7 +33,8 @@ const problemHubData: IProblemHubDataDTO = {
   collectionDate: '2018-09-11T00:00:00',
   problemStartDate: '2018-09-11T14:12:27',
   enteredBy: 'Johanne Doe',
-  lastUpdatedDate: '2020-11-13T14:52:26.865427',
+  createdDate: '2020-11-13T14:52:26.865Z',
+  lastUpdatedDate: '2020-11-13T14:52:26.865Z',
 } as IProblemHubDataDTO;
 
 const problemPlacData: ICreateProblemLogDTO = {
@@ -55,8 +56,8 @@ const problemPlacData: ICreateProblemLogDTO = {
   collectionDateTime: '2018-09-11T00:00:00.000Z',
   problemStartDateTime: '2018-09-11T14:12:27.000Z',
   createdBy: 'Johanne Doe',
+  hubTimeCreated: '2020-11-13T14:52:26.865Z',
   hubLastUpdateTime: '2020-11-13T14:52:26.865Z',
-  placLastUpdateTime: '2020-11-13T14:52:26.865Z',
 } as ICreateProblemLogDTO;
 
 describe('Method: createPlacProblemEntity()', () => {

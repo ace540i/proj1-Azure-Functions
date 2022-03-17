@@ -28,8 +28,8 @@ export interface ICreateProblemLogDTO {
   problemStartDateTime: string;
   createdBy: string;
   checkedOutBy: string;
+  hubTimeCreated: string;
   hubLastUpdateTime: string;
-  placLastUpdateTime: string;
   problemTypeDataJson?: string;
 }
 

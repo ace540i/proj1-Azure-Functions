@@ -9,6 +9,21 @@ const testRules = [
     conditions: {
       all: [
         {
+          fact: 'testCategory',
+          operator: 'notIn',
+          value: ['MICRO'],
+        },
+      ],
+    },
+    event: {
+      type: 'load',
+    },
+  },
+  {
+    priority: 10,
+    conditions: {
+      all: [
+        {
           fact: 'orderTestCode',
           operator: 'in',
           value: ['SCGH', 'SCIC', 'SCSHM'],
@@ -20,7 +35,7 @@ const testRules = [
     },
   },
   {
-    priority: 10,
+    priority: 20,
     conditions: {
       all: [
         {
@@ -35,7 +50,7 @@ const testRules = [
     },
   },
   {
-    priority: 20,
+    priority: 30,
     conditions: {
       all: [
         {
@@ -49,24 +64,10 @@ const testRules = [
       type: 'ignore',
     },
   },
-  {
-    priority: 30,
-    conditions: {
-      all: [
-        {
-          fact: 'testCategory',
-          operator: 'notIn',
-          value: ['MICRO'],
-        },
-      ],
-    },
-    event: {
-      type: 'load',
-    },
-  },
 ];
 
 const testItems: ResultDataDTO[] = [
+  // should be canceled
   {
     textualResultFull: 'CANCELLED',
     orderTestCode: '123',
@@ -79,6 +80,7 @@ const testItems: ResultDataDTO[] = [
     textualResultFull: 'abc',
     testCategory: 'CHEM',
   },
+  // should be canceled
   {
     textualResultFull: 'CANCELLED',
     orderTestCode: '456',
@@ -105,6 +107,7 @@ const testItems: ResultDataDTO[] = [
     textualResultFull: 'Specimen is slightly hemolyzed. Some test results may be affected.',
     testCategory: 'CHEM',
   },
+  // should be corrected (testCategory != MICRO)
   {
     patientId: '123',
     orderTestCode: '888',
@@ -114,6 +117,7 @@ const testItems: ResultDataDTO[] = [
     resultStatus: 'C',
     resultComment: 'The previously reported result of ...',
   },
+  // should be corrected (testCategory != MICRO)
   {
     patientId: '123',
     orderTestCode: '889',

@@ -6,7 +6,6 @@ import {
   IProblemLogDTO,
   ProblemTypesEnum,
 } from '../types';
-import { createOrUpdateProblem } from './utils/problems';
 import { createPlacProblemEntity } from './utils/mapper-plac-problem';
 import * as apiClient from '../services/api-client';
 import { getProblemTypeData } from './utils/problem-type-data';
@@ -37,7 +36,7 @@ const handleEligibleProblems: AzureFunction = async function (
     const payload: ICreateProblemLogDTO = createPlacProblemEntity(problemItem, facilityItem, lookupItem);
 
     // Step 2: push problem to PLAC database
-    const problem: IProblemLogDTO = await createOrUpdateProblem({
+    const problem: IProblemLogDTO = await apiClient.createOrReplaceProblem({
       ...payload,
       problemTypeDataJson: await getProblemTypeData(problemItem, context),
     });
