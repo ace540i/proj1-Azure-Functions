@@ -1,8 +1,11 @@
 import moment from 'moment-timezone';
 import { AzureFunction, Context } from '@azure/functions';
+import { get } from 'lodash';
 import * as apiClient from '../services/api-client';
 import { IRightFaxJob } from '../types/RightFax';
 import { emailRightFaxJobs, getPendingRightFaxJobs } from '../services/api-client';
+
+const RIGHTFAX_JOB_STATUS_FROM_TIME = 2880; // minutes for 2 days
 
 const handleFailedRightFaxJobs: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('Start job: ', moment().utc().seconds(0).milliseconds(0).toISOString());
@@ -10,7 +13,10 @@ const handleFailedRightFaxJobs: AzureFunction = async function (context: Context
   try {
     // get all pending right fax jobs for the last two days
     const now = moment.utc().toISOString();
-    const lastTwoDays = moment.utc().startOf('day').subtract(2, 'days').toISOString();
+    const rightJobStatusFromTime = Number(
+      get(process.env, 'RIGHTFAX_JOB_STATUS_FROM_TIME', RIGHTFAX_JOB_STATUS_FROM_TIME),
+    );
+    const lastTwoDays = moment.utc().startOf('day').subtract(rightJobStatusFromTime, 'minutes').toISOString();
 
     const jobs: IRightFaxJob[] = await getPendingRightFaxJobs(lastTwoDays, now);
     context.log.info(`Get ${jobs.length} pending jobs...`);
