@@ -38,9 +38,9 @@ export const isCancellationReasonReportable = (reason: string): boolean => {
   return !ignoredReasons.includes(reason);
 };
 const serviceBusBuffer = new ServiceBusBuffer();
-export const discardResultData = async (reason: string, resultData: ResultDataDTO[]): Promise<void> => {
+export const discardResultData = (reason: string, resultData: ResultDataDTO[]): void => {
   const nonEligibleMessage: INonEligibleMessage = { reason, resultData };
-  await serviceBusBuffer.sendToServiceBusTopic(process.env.NON_ELIGIBLE_TEST_TOPIC, nonEligibleMessage).execute();
+  serviceBusBuffer.sendToServiceBusTopic(process.env.NON_ELIGIBLE_TEST_TOPIC, nonEligibleMessage).execute();
 };
 
 export const loadResultData = async (context: Context, resultData: ResultDataDTO[]): Promise<void> => {

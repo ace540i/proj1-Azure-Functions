@@ -13,7 +13,7 @@ const handleCanceledTest: AzureFunction = async function (
   const { resultData } = message;
 
   if (isTestCodeExcluded(resultData)) {
-    await discardResultData('Test code of canceled test is in ignore list.', resultData);
+    discardResultData('Test code of canceled test is in ignore list.', resultData);
     return;
   }
 
