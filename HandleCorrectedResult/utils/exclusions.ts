@@ -1,6 +1,5 @@
 import { ResultDataDTO } from '../../types';
 
-const excludedTestCodes: string[] = [];
 const JOIN_TUPLE_SEPARATOR = '___';
 type TestCodeType = string;
 type ResultCodeType = string;
