@@ -2,6 +2,7 @@ import { AzureFunction, Context } from '@azure/functions';
 import * as apiClient from '../services/api-client';
 import PlPdfService from '../services/PlPdfService';
 import { ProblemReportEnum, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
+import { logQueueMessages } from '../utils/logger';
 import { getMessageLifecycleHandler } from '../utils/service-bus/serviceBus';
 import { groupProblemIds } from './utils/group-problems';
 const QUEUE = process.env.PL_REPORT_TNT_QUEUE;
@@ -9,6 +10,7 @@ const messageLifecycleHandler = getMessageLifecycleHandler(QUEUE);
 const generatePlTntPdf: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate PL TNT PDF');
   const queueMessages = await messageLifecycleHandler.getMessages();
+  logQueueMessages(context, queueMessages, 'TNT');
   const messages = queueMessages.map((message) => message.body);
   try {
     const { pdfIds, doneIds } = await groupProblemIds(context, messages);

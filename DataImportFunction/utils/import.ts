@@ -1,6 +1,6 @@
 import { Context } from '@azure/functions';
 import { processNewItemsFromRepository } from '../../services/api-ords';
-import { logLoadingRulesResults } from '../../TierClassificationFunction/utils/logger';
+import { logLoadingRulesResults } from '../../utils/logger';
 import { IHubDataImportParamDTO, ResultDataDTO } from '../../types';
 import ServiceBusBuffer from '../../utils/service-bus/ServiceBusBuffer';
 import loadingRules from '../rules/loading-rules.json';

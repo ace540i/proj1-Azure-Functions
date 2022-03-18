@@ -2,6 +2,7 @@ import { AzureFunction, Context } from '@azure/functions';
 import { uniq } from 'lodash';
 import * as apiClient from '../services/api-client';
 import { emailMissingFacilityPrintFaxNumbers } from '../services/api-client';
+import { logQueueMessages } from '../utils/logger';
 import { getMessageLifecycleHandler } from '../utils/service-bus/serviceBus';
 const QUEUE = process.env.FACILITY_MISSING_PRINT_FAX_QUEUE;
 const messageLifecycleHandler = getMessageLifecycleHandler(QUEUE);
@@ -11,6 +12,7 @@ const handleMissingFacilityPrintFaxNumbers: AzureFunction = async function (cont
   );
 
   const queueMessages = await messageLifecycleHandler.getMessages();
+  logQueueMessages(context, queueMessages, 'MissingFacilityPrintFaxNumbers');
   try {
     const messages = queueMessages.map((queueMessage) => queueMessage.body);
     // remove any duplicate facility hlab numbers
