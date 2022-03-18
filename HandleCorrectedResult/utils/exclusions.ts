@@ -2,9 +2,9 @@ import { ResultDataDTO } from '../../types';
 
 const JOIN_TUPLE_SEPARATOR = '___';
 type OrderTestCodeType = string;
-type ResultCodeType = string;
+type ResultTestCodeType = string;
 
-type TupleType = [OrderTestCodeType, ResultCodeType];
+type TupleType = [OrderTestCodeType, ResultTestCodeType];
 
 const exclusionTupleList: TupleType[] = [
   ['66F', '100I'],
@@ -191,7 +191,6 @@ const exclusionTupleList: TupleType[] = [
 ];
 
 class TupleSet {
-  private _tupleList: TupleType[];
   private _set: Set<string>;
 
   private tupleToString = (tuple: TupleType): string => {
@@ -201,7 +200,6 @@ class TupleSet {
   constructor(tupleList: TupleType[]) {
     const tupleListString: string[] = tupleList.map(this.tupleToString);
 
-    this._tupleList = tupleList;
     this._set = new Set(tupleListString);
   }
 
@@ -212,6 +210,6 @@ class TupleSet {
 
 const tupleSet = new TupleSet(exclusionTupleList);
 
-export const isTestCodeExcluded = (groupedResults: ResultDataDTO[]): boolean => {
+export const isTestCodeExcluded = (groupedResults: Partial<ResultDataDTO>[]): boolean => {
   return tupleSet.has([groupedResults[0].orderTestCode, groupedResults[0].resultTestCode]);
 };

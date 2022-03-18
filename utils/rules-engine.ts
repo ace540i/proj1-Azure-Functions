@@ -68,7 +68,10 @@ const customFacts: Record<string, DynamicFactCallback> = {
   },
 
   isTestCodesExcluded: async (params: ResultDataDTO, almanac: Almanac) => {
-    return isTestCodeExcluded([params]);
+    const resultTestCode: string = await almanac.factValue('resultTestCode');
+    const orderTestCode: string = await almanac.factValue('orderTestCode');
+
+    return isTestCodeExcluded([{ resultTestCode, orderTestCode }]);
   },
 };
 
