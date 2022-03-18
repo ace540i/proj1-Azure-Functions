@@ -408,5 +408,200 @@ describe('Method: parseResults()', () => {
         },
       ]);
     });
+
+    it('should not load tests with test codes in tuple exclusions code list', async () => {
+      // given
+
+      const testItems = [
+        // This one should be ignored due to PENDING status
+        {
+          requisitionId: 'REQ-111',
+          patientId: 'PAT-123',
+          accessionNumber: 'ACC-123',
+          orderTestCode: '124',
+          testCategory: 'CHEM',
+          resultTestCode: '124',
+          orderTestName: 'Potassium',
+          resultTestName: 'Potassium',
+          textualResultFull: 'PENDING',
+          hlabNumber: 'A100443',
+        },
+        // This one should be ignored due to resultTestCode
+        {
+          requisitionId: 'REQ-222',
+          patientId: 'PAT-123',
+          accessionNumber: 'ACC-123',
+          orderTestCode: '124',
+          testCategory: 'CHEM',
+          resultTestCode: '107J',
+          orderTestName: 'Calcium',
+          resultTestName: 'Calcium',
+          textualResultFull: '2',
+          hlabNumber: 'A100443',
+        },
+        // This one should be ignored due to resultTestCode
+        {
+          requisitionId: 'REQ-223',
+          patientId: 'PAT-123',
+          accessionNumber: 'ACC-123',
+          orderTestCode: '736',
+          testCategory: 'MICRO',
+          resultTestCode: '736B',
+          orderTestName: 'Culture, PD Fluid Aer T Anaer W/Gr Stain',
+          resultTestName: 'Gram Stain',
+          textualResultFull: 'Positive',
+          hlabNumber: 'A100443',
+        },
+        // This one should be ignored due to combination of test code and result in isLoadTestCodeExcluded customFact
+        {
+          requisitionId: 'REQ-224',
+          patientId: 'PAT-124',
+          accessionNumber: 'ACC-124',
+          orderTestCode: '331',
+          testCategory: 'MICRO',
+          resultTestCode: 'P102',
+          orderTestName: 'Culture, PD Fluid Aer T Anaer W/Gr Stain',
+          resultTestName: 'Gram Stain from Blood Culture Bottle(s)',
+          textualResultFull: 'Positive',
+          hlabNumber: 'A100443',
+        },
+        // This one should be ignored due to combination of test code and result
+        {
+          requisitionId: 'REQ-333',
+          patientId: 'PAT-123',
+          accessionNumber: 'ACC-123',
+          orderTestCode: '710',
+          testCategory: 'CHEM',
+          resultTestCode: '710',
+          orderTestName: 'Random name',
+          resultTestName: 'Amorphous Sediments',
+          textualResultFull: '2',
+          hlabNumber: 'A100443',
+        },
+        // This one should be loaded
+        {
+          requisitionId: 'REQ-444',
+          patientId: 'PAT-444',
+          accessionNumber: 'ACC-444',
+          orderTestCode: '115',
+          testCategory: 'CHEM',
+          resultTestCode: '115',
+          orderTestName: 'Albumin',
+          resultTestName: 'Albumin',
+          textualResultFull: '3',
+          hlabNumber: 'A100443',
+        },
+        // This one should be loaded
+        {
+          requisitionId: 'REQ-555',
+          patientId: 'PAT-555',
+          accessionNumber: 'ACC-555',
+          orderTestCode: '106',
+          testCategory: 'CHEM',
+          resultTestCode: '106',
+          orderTestName: 'Bicarbonate',
+          resultTestName: 'Bicarbonate',
+          textualResultFull: '30',
+          hlabNumber: 'A100443',
+        },
+      ] as ResultDataDTO[];
+
+      // when
+      const result = await parseResults(testItems, actualLoadingRules as ILoadingRule[]);
+
+      // then
+      expect(result.nonEligibleTests.length).toBe(5);
+      expect(result.eligibleTests.length).toBe(2);
+
+      expect(result.nonEligibleTests).toEqual([
+        {
+          requisitionId: 'REQ-111',
+          patientId: 'PAT-123',
+          accessionNumber: 'ACC-123',
+          orderTestCode: '124',
+          testCategory: 'CHEM',
+          resultTestCode: '124',
+          orderTestName: 'Potassium',
+          resultTestName: 'Potassium',
+          textualResultFull: 'PENDING',
+          hlabNumber: 'A100443',
+        },
+        {
+          requisitionId: 'REQ-222',
+          patientId: 'PAT-123',
+          accessionNumber: 'ACC-123',
+          orderTestCode: '124',
+          testCategory: 'CHEM',
+          resultTestCode: '107J',
+          orderTestName: 'Calcium',
+          resultTestName: 'Calcium',
+          textualResultFull: '2',
+          hlabNumber: 'A100443',
+        },
+        {
+          requisitionId: 'REQ-223',
+          patientId: 'PAT-123',
+          accessionNumber: 'ACC-123',
+          orderTestCode: '736',
+          testCategory: 'MICRO',
+          resultTestCode: '736B',
+          orderTestName: 'Culture, PD Fluid Aer T Anaer W/Gr Stain',
+          resultTestName: 'Gram Stain',
+          textualResultFull: 'Positive',
+          hlabNumber: 'A100443',
+        },
+        {
+          requisitionId: 'REQ-224',
+          patientId: 'PAT-124',
+          accessionNumber: 'ACC-124',
+          orderTestCode: '331',
+          testCategory: 'MICRO',
+          resultTestCode: 'P102',
+          orderTestName: 'Culture, PD Fluid Aer T Anaer W/Gr Stain',
+          resultTestName: 'Gram Stain from Blood Culture Bottle(s)',
+          textualResultFull: 'Positive',
+          hlabNumber: 'A100443',
+        },
+        {
+          requisitionId: 'REQ-333',
+          patientId: 'PAT-123',
+          accessionNumber: 'ACC-123',
+          orderTestCode: '710',
+          testCategory: 'CHEM',
+          resultTestCode: '710',
+          orderTestName: 'Random name',
+          resultTestName: 'Amorphous Sediments',
+          textualResultFull: '2',
+          hlabNumber: 'A100443',
+        },
+      ]);
+
+      expect(result.eligibleTests).toEqual([
+        {
+          requisitionId: 'REQ-444',
+          patientId: 'PAT-444',
+          accessionNumber: 'ACC-444',
+          orderTestCode: '115',
+          testCategory: 'CHEM',
+          resultTestCode: '115',
+          orderTestName: 'Albumin',
+          resultTestName: 'Albumin',
+          textualResultFull: '3',
+          hlabNumber: 'A100443',
+        },
+        {
+          requisitionId: 'REQ-555',
+          patientId: 'PAT-555',
+          accessionNumber: 'ACC-555',
+          orderTestCode: '106',
+          testCategory: 'CHEM',
+          resultTestCode: '106',
+          orderTestName: 'Bicarbonate',
+          resultTestName: 'Bicarbonate',
+          textualResultFull: '30',
+          hlabNumber: 'A100443',
+        },
+      ]);
+    });
   });
 });

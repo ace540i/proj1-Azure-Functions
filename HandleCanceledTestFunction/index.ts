@@ -1,8 +1,8 @@
 import { AzureFunction, Context } from '@azure/functions';
 import { toLower, partition } from 'lodash';
+import { isCancelCorrectedTestCodeExcluded } from '../utils/exclusions';
 import { CanceledTestMessage } from './types';
 import { discardResultData, isCancellationReasonReportable, loadResultData } from './utils/functions';
-import { isTestCodeExcluded } from '../HandleCorrectedResult/utils/exclusions';
 
 const handleCanceledTest: AzureFunction = async function (
   context: Context,
@@ -12,7 +12,7 @@ const handleCanceledTest: AzureFunction = async function (
 
   const { resultData } = message;
 
-  if (isTestCodeExcluded(resultData)) {
+  if (isCancelCorrectedTestCodeExcluded(resultData)) {
     discardResultData('Test code of canceled test is in ignore list.', resultData);
     return;
   }
