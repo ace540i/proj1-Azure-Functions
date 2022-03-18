@@ -23,7 +23,7 @@ const serviceBusBufferInstance = {
 };
 import handleCorrectedResult from './index';
 import * as entities from './utils/entities';
-import * as exclusions from './utils/exclusions';
+import * as exclusions from '../utils/exclusions';
 import * as functions from './utils/functions';
 jest.mock('../utils/service-bus/ServiceBusBuffer', () => {
   return jest.fn().mockImplementation(() => serviceBusBufferInstance);
@@ -53,7 +53,9 @@ describe('HandleCorrectedResult', () => {
   process.env.NON_ELIGIBLE_TEST_TOPIC = 'sbt-noneligible-test';
   process.env.TIER_CLASSIFICATION_TOPIC = 'sbt-eligible-test';
 
-  const isTestCodeExcluded = jest.spyOn(exclusions, 'isTestCodeExcluded').mockReturnValue(false);
+  const isCancelCorrectedTestCodeExcluded = jest
+    .spyOn(exclusions, 'isCancelCorrectedTestCodeExcluded')
+    .mockReturnValue(false);
 
   const getFacilityInfo = jest.spyOn(facilityUtils, 'getFacilityInfo').mockResolvedValue({
     facility: { hlabNum: '123' } as IFacilityDetails,
@@ -101,7 +103,7 @@ describe('HandleCorrectedResult', () => {
     it('should call the sendMessages at the end of the process', async () => {
       // given
 
-      isTestCodeExcluded.mockReset().mockReturnValue(true);
+      isCancelCorrectedTestCodeExcluded.mockReset().mockReturnValue(true);
       serviceBusBufferInstance.sendToServiceBusTopic.mockReset().mockResolvedValue(null);
 
       const group = [{ requisitionId: 'REQ-123' }] as ResultDataDTO[];
@@ -116,7 +118,7 @@ describe('HandleCorrectedResult', () => {
     it('should forward data to non-eligible topic if test code is excluded', async () => {
       // given
 
-      isTestCodeExcluded.mockReset().mockReturnValue(true);
+      isCancelCorrectedTestCodeExcluded.mockReset().mockReturnValue(true);
       serviceBusBufferInstance.sendToServiceBusTopic.mockReset().mockResolvedValue(null);
 
       const group = [{ requisitionId: 'REQ-123' }] as ResultDataDTO[];
@@ -139,7 +141,7 @@ describe('HandleCorrectedResult', () => {
       let group: ResultDataDTO[] = [];
 
       beforeEach(() => {
-        isTestCodeExcluded.mockReset().mockReturnValue(false);
+        isCancelCorrectedTestCodeExcluded.mockReset().mockReturnValue(false);
 
         getFacilityInfo.mockReset().mockResolvedValue({
           facility: { hlabNum: '123' } as IFacilityDetails,

@@ -192,7 +192,7 @@ export const rulesFor851G: IEngineRule[] = [
       all: [
         {
           fact: 'textualResultFull',
-          operator: 'greaterThan',
+          operator: 'greaterThanInclusive',
           value: 0.5,
         },
       ],

@@ -29,7 +29,7 @@ describe('Classification Methods', () => {
       // given
 
       const resultData = {
-        textualResultFull: '1',
+        textualResultFull: '0.500',
       };
 
       const resultGroup = [resultData];
