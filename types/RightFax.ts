@@ -8,7 +8,6 @@ export interface RightFax {
 }
 
 export interface IRightFaxJob {
-  id: number;
   jobIdentifier: string | null;
   fileIdentifier: string | null;
   fileName: string | null;
