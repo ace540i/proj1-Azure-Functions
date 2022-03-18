@@ -1,10 +1,10 @@
 import { ResultDataDTO } from '../../types';
 
 const JOIN_TUPLE_SEPARATOR = '___';
-type TestCodeType = string;
+type OrderTestCodeType = string;
 type ResultCodeType = string;
 
-type TupleType = [TestCodeType, ResultCodeType];
+type TupleType = [OrderTestCodeType, ResultCodeType];
 
 const exclusionTupleList: TupleType[] = [
   ['66F', '100I'],
