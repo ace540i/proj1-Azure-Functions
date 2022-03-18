@@ -27,6 +27,7 @@ export const sendMessages = async (context?: Context) => {
   serviceBusBuffer.context = context;
   await serviceBusBuffer.execute();
 };
+
 export const discardSubGroup = (groupedResults: ResultDataDTO[]): void => {
   serviceBusBuffer.sendToServiceBusTopic(process.env.NON_ELIGIBLE_TEST_TOPIC, {
     reason: 'Corrected result test code is in ignore list.',

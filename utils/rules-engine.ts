@@ -1,6 +1,7 @@
 import { Almanac, DynamicFactCallback, Engine, RuleProperties } from 'json-rules-engine';
 import { find, get } from 'lodash';
 import moment from 'moment-timezone';
+import { isTestCodeExcluded } from '../HandleCorrectedResult/utils/exclusions';
 import { belongsToCorporations } from '../services/api-client';
 import { ResultDataDTO } from '../types';
 import { inclusionCorporationsAcronymsList } from './facilities';
@@ -64,6 +65,10 @@ const customFacts: Record<string, DynamicFactCallback> = {
         : false;
 
     return inCorporations && textualResultFull === 'Negative' && patientType === 'SF' && resultTestCode === 'RZ83';
+  },
+
+  isTestCodesExcluded: async (params: ResultDataDTO, almanac: Almanac) => {
+    return isTestCodeExcluded([params]);
   },
 };
 

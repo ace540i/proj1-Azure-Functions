@@ -211,5 +211,21 @@
     "event": {
       "type": "ignore"
     }
+  },
+  {
+    "name": "ignored-combine-test-and-result-codes",
+    "priority": 110,
+    "conditions": {
+      "all": [
+        {
+          "fact": "isTestCodesExcluded",
+          "operator": "equal",
+          "value": true
+        }
+      ]
+    },
+    "event": {
+      "type": "ignore"
+    }
   }
 ]
