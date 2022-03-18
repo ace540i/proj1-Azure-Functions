@@ -443,21 +443,9 @@ export const getProblemById = async (id: number): Promise<IProblemLogDTO | null>
   }
 };
 
-export const getExistingProblem = async (problem: ICreateProblemLogDTO): Promise<IProblemLogDTO | null> => {
+export const createOrReplaceProblem = async (problem: ICreateProblemLogDTO): Promise<IProblemLogDTO> => {
   try {
-    const { orderTestCode, accessionNumber, problemType, requisitionId } = problem;
-    const { data } = await httpClient.get(
-      `/api/v1/problems/requisition/${requisitionId}/accession/${accessionNumber}/problemType/${problemType}/order-test-code/${orderTestCode}`,
-    );
-    return data;
-  } catch (e) {
-    throw new Error(`PLAC API Error: ${e.message}`);
-  }
-};
-
-export const updateProblem = async (id: number, problem: ICreateProblemLogDTO): Promise<IProblemLogDTO> => {
-  try {
-    const { data } = await httpClient.put(`/api/v1/problems/${id}`, problem);
+    const { data } = await httpClient.patch(`/api/v1/problems`, problem);
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);

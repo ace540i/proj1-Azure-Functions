@@ -8,26 +8,8 @@ describe('HandleCorrectedResult / utils / exclusions', () => {
 
       const resultGroup = [
         {
-          orderTestCode: '114',
-          resultTestCode: '114B',
-        },
-      ] as ResultDataDTO[];
-
-      // when
-      const output = isTestCodeExcluded(resultGroup);
-
-      // then
-      expect(output).toBeTruthy();
-    });
-
-    it('should use orderTestCode for micro tests', () => {
-      // given
-
-      const resultGroup = [
-        {
-          orderTestCode: '114B',
-          resultTestCode: 'AABB',
-          testCategory: 'micro',
+          orderTestCode: '66F',
+          resultTestCode: '100V',
         },
       ] as ResultDataDTO[];
 

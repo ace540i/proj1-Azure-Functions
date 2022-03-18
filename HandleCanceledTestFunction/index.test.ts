@@ -32,7 +32,7 @@ describe('HandleCanceledTest', () => {
     resultData: testItems as ResultDataDTO[],
   };
 
-  const discardResultData = jest.spyOn(functions, 'discardResultData').mockResolvedValue();
+  const discardResultData = jest.spyOn(functions, 'discardResultData').mockReturnValue();
   const loadResultData = jest.spyOn(functions, 'loadResultData').mockResolvedValue();
 
   beforeEach(() => {
@@ -116,6 +116,28 @@ describe('HandleCanceledTest', () => {
       expect(loadResultData).not.toHaveBeenCalled();
     });
 
+    it('should NOT load if regular result with comment is null', async () => {
+      // given
+
+      jest.spyOn(functions, 'isCancellationReasonReportable').mockReturnValue(false);
+
+      // when
+
+      await handleCanceledTest(context, {
+        ...message,
+        resultData: [
+          {
+            ...testItem,
+            orderControlReason: 'Some other good reason',
+          },
+        ],
+      });
+
+      // then
+      expect(discardResultData).toHaveBeenCalledTimes(1);
+      expect(loadResultData).not.toHaveBeenCalled();
+    });
+
     it('should NOT load if canceled per facility', async () => {
       // given
 
@@ -129,6 +151,7 @@ describe('HandleCanceledTest', () => {
           {
             ...testItem,
             orderControlReason: 'Test(s) canceled per facility',
+            resultComment: null,
           },
         ],
       });

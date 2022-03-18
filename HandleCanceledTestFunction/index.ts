@@ -13,12 +13,11 @@ const handleCanceledTest: AzureFunction = async function (
   const { resultData } = message;
 
   if (isTestCodeExcluded(resultData)) {
-    await discardResultData('Test code of canceled test is in ignore list.', resultData);
+    discardResultData('Test code of canceled test is in ignore list.', resultData);
     return;
   }
 
   const orderControlReason = resultData[0].orderControlReason || '';
-  const resultComment = resultData[0].resultComment || '';
   const isStraightCancellation = resultData[0].resultStatus === 'X';
   const regexContainReleaseDate = /(The released value of)(.*?)(was canceled on)/i;
 

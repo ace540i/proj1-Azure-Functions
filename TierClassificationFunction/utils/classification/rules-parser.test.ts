@@ -4,9 +4,14 @@ import { getExceptionTier, getSubtestClassification } from './rules-parser';
 import { ResultDataDTO } from '../../../types';
 import { TestResultTiers } from './types';
 import * as apiClient from '../../../services/api-client';
+import * as facilitiesUtils from '../../../utils/facilities';
 
 describe('Classification Methods', () => {
   describe('Method: getSubtestClassification()', () => {
+    afterEach(() => {
+      jest.clearAllMocks();
+    });
+
     it('should return Tier 2 if result < 3', async () => {
       // given
 
@@ -356,11 +361,12 @@ describe('Classification Methods', () => {
         expect(output).toBe(4);
       });
 
-      it('should return Tier 2 for Rule#2 if Negative result and part of Azura corporation', async () => {
-        // given
-
+      it('should return Tier 2 for Rule#2 if Negative result and part of custom corporations', async () => {
         const mock: any = Promise.resolve(true);
-        jest.spyOn(apiClient, 'belongsToCorporations').mockReturnValue(mock);
+        const mockAcronyms: string[] = ['Azura', 'FMC'];
+
+        const spyBelongsToCorporations = jest.spyOn(apiClient, 'belongsToCorporations').mockReturnValue(mock);
+        jest.spyOn(facilitiesUtils, 'inclusionCorporationsAcronymsList').mockReturnValue(mockAcronyms);
 
         const resultData = {
           patientType: 'SF',
@@ -381,6 +387,36 @@ describe('Classification Methods', () => {
 
         // then
         expect(output).toBe(2);
+        expect(spyBelongsToCorporations).toHaveBeenCalledTimes(1);
+      });
+
+      it('should return Tier 0 if Negative results and no custom corporation', async () => {
+        const mock: any = Promise.resolve(false);
+        const mockAcronyms: string[] = [];
+
+        const spyBelongsToCorporations = jest.spyOn(apiClient, 'belongsToCorporations').mockReturnValue(mock);
+        jest.spyOn(facilitiesUtils, 'inclusionCorporationsAcronymsList').mockReturnValue(mockAcronyms);
+
+        const resultData = {
+          patientType: 'SF',
+          resultTestCode: 'RZ83',
+          textualResultFull: 'Negative',
+          hlabNumber: 'A101789',
+        };
+
+        const resultGroup = [{}];
+        const rules = testRules.rulesForCovidStaffNegReport;
+
+        // when
+        const output = await getSubtestClassification(
+          resultData as ResultDataDTO,
+          rules,
+          resultGroup as ResultDataDTO[],
+        );
+
+        // then
+        expect(output).toBe(0);
+        expect(spyBelongsToCorporations).not.toHaveBeenCalled();
       });
 
       it('should return Tier 3 for Rule#3 if Isolate or Gram Stain and result is Methicillin or Vancomycin', async () => {
