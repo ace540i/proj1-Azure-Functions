@@ -452,7 +452,7 @@ describe('Method: parseResults()', () => {
           textualResultFull: 'Positive',
           hlabNumber: 'A100443',
         },
-        // This one should be loaded
+        // This one should be ignored due to combination of test code and result in isTestCodesExcluded customFact
         {
           requisitionId: 'REQ-224',
           patientId: 'PAT-124',
