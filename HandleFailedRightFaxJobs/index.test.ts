@@ -34,7 +34,11 @@ describe('Function: Handle Failed Right Fax Jobs', () => {
     // given
     const spyGetPendingRightFaxJobs = jest
       .spyOn(api, 'getPendingRightFaxJobs')
-      .mockResolvedValue([{ id: 123 } as IRightFaxJob, { id: 345 } as IRightFaxJob, { id: 456 } as IRightFaxJob]);
+      .mockResolvedValue([
+        { jobIdentifier: '123' } as IRightFaxJob,
+        { jobIdentifier: '345' } as IRightFaxJob,
+        { jobIdentifier: '456' } as IRightFaxJob,
+      ]);
     const spyEmailRightFaxJobs = jest.spyOn(api, 'emailRightFaxJobs').mockResolvedValue({ status: 'success' });
 
     // when
@@ -43,6 +47,6 @@ describe('Function: Handle Failed Right Fax Jobs', () => {
     // then
     expect(spyGetPendingRightFaxJobs).toHaveBeenCalledTimes(1);
     expect(spyEmailRightFaxJobs).toHaveBeenCalledTimes(1);
-    expect(spyEmailRightFaxJobs).toHaveBeenCalledWith([123, 345, 456]);
+    expect(spyEmailRightFaxJobs).toHaveBeenCalledWith(['123', '345', '456']);
   });
 });

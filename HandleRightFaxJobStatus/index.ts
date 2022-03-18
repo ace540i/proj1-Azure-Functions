@@ -1,17 +1,20 @@
 import { AzureFunction, Context } from '@azure/functions';
 import moment from 'moment-timezone';
+import { get } from 'lodash';
 import * as apiClient from '../services/api-client';
 import { getActiveRightFaxJobs, getRightFaxStatus, updateRightFaxJobStatus } from '../services/api-client';
 import { IRightFax, IRightFaxItem, IRightFaxJob, RightFaxStatusEnum } from '../types/RightFax';
 import ServiceBusBuffer from '../utils/service-bus/ServiceBusBuffer';
 const serviceBusBuffer = new ServiceBusBuffer();
+const ACTIVE_JOBS_HOURS = 24; // represent the amount of hours during which jobs are active
 
 const handleRightFaxJobStatus: AzureFunction = async function (context: Context): Promise<void> {
   serviceBusBuffer.context = context;
+  const activeHours = Number(get(process.env, 'ACTIVE_JOBS_HOURS', ACTIVE_JOBS_HOURS));
   try {
     context.log.info('Start job: ', moment().utc().seconds(0).milliseconds(0).toISOString());
 
-    const jobs: IRightFaxJob[] = await getActiveRightFaxJobs();
+    const jobs: IRightFaxJob[] = await getActiveRightFaxJobs(activeHours);
 
     context.log.info(`Get ${jobs.length} active jobs...`);
 
@@ -23,10 +26,10 @@ const handleRightFaxJobStatus: AzureFunction = async function (context: Context)
           const item: IRightFaxItem = rightFax.Items[0];
 
           if (item.Condition !== job.status) {
-            context.log.info(`Update status for job ${job.id}: status changed => ${item.Condition}`);
-            await updateRightFaxJobStatus(job.id, { status: item.Condition });
+            context.log.info(`Update status for job ${job.jobIdentifier}: status changed => ${item.Condition}`);
+            await updateRightFaxJobStatus(job.jobIdentifier, { status: item.Condition });
           } else {
-            context.log.warn(`Skip update job ${job.id}: status did not change => ${job.status}`);
+            context.log.warn(`Skip update job ${job.jobIdentifier}: status did not change => ${job.status}`);
           }
 
           if (item.Condition === RightFaxStatusEnum.FAILED) {
@@ -37,10 +40,10 @@ const handleRightFaxJobStatus: AzureFunction = async function (context: Context)
             });
           }
         } else {
-          context.log.warn(`Skip job ${job.id}: no right fax item`);
+          context.log.warn(`Skip job ${job.jobIdentifier}: no right fax item`);
         }
       } else {
-        context.log.warn(`Skip job ${job.id}: no jobIdentifier`);
+        context.log.warn(`Skip job! no jobIdentifier`);
       }
     }
     await serviceBusBuffer.execute();
