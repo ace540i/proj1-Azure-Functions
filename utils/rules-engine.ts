@@ -3,6 +3,7 @@ import { find, get } from 'lodash';
 import moment from 'moment-timezone';
 import { belongsToCorporations } from '../services/api-client';
 import { ResultDataDTO } from '../types';
+import { isLoadTestCodeExcluded } from './exclusions';
 import { inclusionCorporationsAcronymsList } from './facilities';
 
 export type IRuleEngineOperator = (factValue: string, jsonValue: string | string[]) => boolean;
@@ -64,6 +65,13 @@ const customFacts: Record<string, DynamicFactCallback> = {
         : false;
 
     return inCorporations && textualResultFull === 'Negative' && patientType === 'SF' && resultTestCode === 'RZ83';
+  },
+
+  isLoadTestCodeExcluded: async (params: ResultDataDTO, almanac: Almanac) => {
+    const resultTestCode: string = await almanac.factValue('resultTestCode');
+    const orderTestCode: string = await almanac.factValue('orderTestCode');
+
+    return isLoadTestCodeExcluded([{ resultTestCode, orderTestCode }]);
   },
 };
 
