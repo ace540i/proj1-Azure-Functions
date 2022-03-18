@@ -26,10 +26,10 @@ const handleRightFaxJobStatus: AzureFunction = async function (context: Context)
           const item: IRightFaxItem = rightFax.Items[0];
 
           if (item.Condition !== job.status) {
-            context.log.info(`Update status for job ${job.id}: status changed => ${item.Condition}`);
-            await updateRightFaxJobStatus(job.id, { status: item.Condition });
+            context.log.info(`Update status for job ${job.jobIdentifier}: status changed => ${item.Condition}`);
+            await updateRightFaxJobStatus(job.jobIdentifier, { status: item.Condition });
           } else {
-            context.log.warn(`Skip update job ${job.id}: status did not change => ${job.status}`);
+            context.log.warn(`Skip update job ${job.jobIdentifier}: status did not change => ${job.status}`);
           }
 
           if (item.Condition === RightFaxStatusEnum.FAILED) {
@@ -40,10 +40,10 @@ const handleRightFaxJobStatus: AzureFunction = async function (context: Context)
             });
           }
         } else {
-          context.log.warn(`Skip job ${job.id}: no right fax item`);
+          context.log.warn(`Skip job ${job.jobIdentifier}: no right fax item`);
         }
       } else {
-        context.log.warn(`Skip job ${job.id}: no jobIdentifier`);
+        context.log.warn(`Skip job! no jobIdentifier`);
       }
     }
     await serviceBusBuffer.execute();
