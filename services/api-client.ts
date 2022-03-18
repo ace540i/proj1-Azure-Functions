@@ -62,9 +62,11 @@ const rightFaxApiClient = axios.create({
 httpClient.defaults.headers.common['Content-Type'] = 'application/json';
 httpClient.defaults.headers.common['X-Api-Key'] = process.env.API_KEY;
 
-export const getActiveRightFaxJobs = async (): Promise<IRightFaxJob[]> => {
+export const getActiveRightFaxJobs = async (activeHours: number): Promise<IRightFaxJob[]> => {
   try {
-    const { data } = await httpClient.get<IRightFaxJob[]>('/api/v1/right-fax-jobs/actives');
+    const { data } = await httpClient.get<IRightFaxJob[]>('/api/v1/right-fax-jobs/actives', {
+      params: { activeHours },
+    });
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
@@ -82,18 +84,21 @@ export const getPendingRightFaxJobs = async (fromDate: string, toDate: string): 
   }
 };
 
-export const emailRightFaxJobs = async (ids: number[]): Promise<{ status: 'success' }> => {
+export const emailRightFaxJobs = async (jobIdentifierIds: string[]): Promise<{ status: 'success' }> => {
   try {
-    const { data } = await httpClient.post('/api/v1/right-fax-jobs/email/jobs', { ids });
+    const { data } = await httpClient.post('/api/v1/right-fax-jobs/email/jobs', { jobIdentifierIds });
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);
   }
 };
 
-export const updateRightFaxJobStatus = async (id: number, body: { status: string }): Promise<IRightFaxJob> => {
+export const updateRightFaxJobStatus = async (
+  jobIdentifier: string,
+  body: { status: string },
+): Promise<IRightFaxJob> => {
   try {
-    const { data } = await httpClient.patch<IRightFaxJob>(`/api/v1/right-fax-jobs/${id}/status`, body);
+    const { data } = await httpClient.patch<IRightFaxJob>(`/api/v1/right-fax-jobs/${jobIdentifier}/status`, body);
     return data;
   } catch (e) {
     throw new Error(`PLAC API Error: ${e.message}`);

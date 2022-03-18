@@ -16,6 +16,7 @@ const HandleGenerateHCVReportFunction: AzureFunction = async function (context: 
     if (!queueMessages.length) {
       context.log.info('No queue messages for HCV report creation');
     }
+
     await generateHCVReport(context, messages);
   } catch (e) {
     context.log.error('[ERROR] Unable to generate PDF.', e.message);
