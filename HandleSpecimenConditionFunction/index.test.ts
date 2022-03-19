@@ -35,6 +35,8 @@ describe('Function: Handle Specimen Condition', () => {
       resultTestCode: 'SC7',
       orderTestName: 'Some test',
       textualResultFull: 'Some comment',
+      createdDate: moment.utc('2022-03-19T09:00:00.000Z').valueOf().toString(),
+      lastUpdatedDate: moment.utc('2022-03-19T09:00:00.000Z').valueOf().toString(),
     } as ResultDataDTO;
 
     // when
@@ -50,18 +52,20 @@ describe('Function: Handle Specimen Condition', () => {
       resultTestCode: 'SC7',
       specimenName: 'Some test',
       comment: 'Some comment',
-      hubTimeCreated: moment.utc('2022-03-19T09:00:00.000Z').valueOf(),
-      hubTimeUpdated: moment.utc('2022-03-19T09:00:00.000Z').valueOf(),
+      hubTimeCreated: moment.utc('2022-03-19T09:00:00.000Z').valueOf().toString(),
+      hubTimeUpdated: moment.utc('2022-03-19T09:00:00.000Z').valueOf().toString(),
     });
   });
 
-  describe('Preventing duplicates', () => {
+  // this test became useless and should be removed since 'createOrReplaceSpecimenCondition' api
+  // replace createSpecimenCondition and updateSpecimenCondition API's
+  /*describe('Preventing duplicates', () => {
     let resultData: ResultDataDTO;
 
     beforeEach(() => {
       spyApi.getExistingSpecimenCondition.mockReset();
       spyApi.updateSpecimenCondition.mockReset();
-      spyApi.createOrReplaceSpecimenCondition.mockReset();
+      spyApi.createSpecimenCondition.mockReset();
 
       resultData = {
         alertCallDataPk: 534,
@@ -111,9 +115,9 @@ describe('Function: Handle Specimen Condition', () => {
         await handleSpecimenCondition(context, resultData);
 
         // then
-        expect(spyApi.updateSpecimenCondition).toHaveBeenCalledTimes(1);
+        expect(spyApi.createSpecimenCondition).toHaveBeenCalledTimes(1);
 
-        expect(spyApi.createOrReplaceSpecimenCondition).toHaveBeenCalledWith({
+        expect(spyApi.createSpecimenCondition).toHaveBeenCalledWith({
           id: 98765,
           specimenConditionKey: 534,
           requisitionId: 'REQ123',
@@ -150,5 +154,5 @@ describe('Function: Handle Specimen Condition', () => {
         expect(spyApi.createSpecimenCondition).not.toHaveBeenCalled();
       });
     });
-  });
+  });*/
 });
