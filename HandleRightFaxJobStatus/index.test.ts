@@ -84,7 +84,7 @@ describe('handleRightFaxJobStatus function', () => {
     it('Should update the job status on PLAC API if the status have been changed on RightFax API', async () => {
       const spyGetRightFaxJobs = jest
         .spyOn(api, 'getActiveRightFaxJobs')
-        .mockResolvedValue([{ id: 'testId', jobIdentifier: 'test', status: 'none' }] as any);
+        .mockResolvedValue([{ jobIdentifier: 'testId', status: 'none' }] as any);
       const spyGetRightFaxStatus = jest
         .spyOn(api, 'getRightFaxStatus')
         .mockResolvedValue({ Items: [{ Condition: 'error' }] } as any);
