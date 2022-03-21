@@ -32,7 +32,7 @@ export const logQueueMessages = (
   messageType: string,
 ): void => {
   queueMessages.forEach((message) => {
-    context.log.info(`${messageType} message plac ID  ${message.body.id}`);
-    context.log.info(`${messageType} message enqueuedTimeUtc ${message.enqueuedTimeUtc}`);
+    context.log.verbose(`${messageType} message plac ID  ${message.body.id}`);
+    context.log.verbose(`${messageType} message enqueuedTimeUtc ${message.enqueuedTimeUtc}`);
   });
 };
