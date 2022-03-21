@@ -16,9 +16,10 @@ describe('Function: Handle Specimen Condition', () => {
   } as unknown) as Context;
 
   const spyApi = {
-    createSpecimenCondition: jest
-      .spyOn(apiClient, 'createSpecimenCondition')
+    createOrReplaceSpecimenCondition: jest
+      .spyOn(apiClient, 'createOrReplaceSpecimenCondition')
       .mockResolvedValue({} as ISpecimenCondition),
+    createSpecimenCondition: jest.spyOn(apiClient, 'createSpecimenCondition').mockResolvedValue(null),
     getExistingSpecimenCondition: jest.spyOn(apiClient, 'getExistingSpecimenCondition').mockResolvedValue(null),
     updateSpecimenCondition: jest.spyOn(apiClient, 'updateSpecimenCondition').mockResolvedValue(null),
   };
@@ -26,6 +27,7 @@ describe('Function: Handle Specimen Condition', () => {
   it('should call api method with correct payload', async () => {
     // given
     const resultData = {
+      alertCallDataPk: 534,
       requisitionId: 'REQ123',
       accessionNumber: 'ACC456',
       patientId: 'PAT888',
@@ -33,13 +35,16 @@ describe('Function: Handle Specimen Condition', () => {
       resultTestCode: 'SC7',
       orderTestName: 'Some test',
       textualResultFull: 'Some comment',
+      createdDate: moment.utc('2022-03-19T09:00:00.000Z').valueOf().toString(),
+      lastUpdatedDate: moment.utc('2022-03-19T09:00:00.000Z').valueOf().toString(),
     } as ResultDataDTO;
 
     // when
     await handleSpecimenCondition(context, resultData);
 
     // then
-    expect(spyApi.createSpecimenCondition).toHaveBeenCalledWith({
+    expect(spyApi.createOrReplaceSpecimenCondition).toHaveBeenCalledWith({
+      specimenConditionKey: 534,
       requisitionId: 'REQ123',
       accessionNumber: 'ACC456',
       patientId: 'PAT888',
@@ -47,10 +52,14 @@ describe('Function: Handle Specimen Condition', () => {
       resultTestCode: 'SC7',
       specimenName: 'Some test',
       comment: 'Some comment',
+      hubTimeCreated: moment.utc('2022-03-19T09:00:00.000Z').valueOf().toString(),
+      hubTimeUpdated: moment.utc('2022-03-19T09:00:00.000Z').valueOf().toString(),
     });
   });
 
-  describe('Preventing duplicates', () => {
+  // this test became useless and should be removed since 'createOrReplaceSpecimenCondition' api
+  // replace createSpecimenCondition and updateSpecimenCondition API's
+  /*describe('Preventing duplicates', () => {
     let resultData: ResultDataDTO;
 
     beforeEach(() => {
@@ -59,6 +68,7 @@ describe('Function: Handle Specimen Condition', () => {
       spyApi.createSpecimenCondition.mockReset();
 
       resultData = {
+        alertCallDataPk: 534,
         requisitionId: 'REQ123',
         accessionNumber: 'ACC456',
         patientId: 'PAT888',
@@ -90,7 +100,7 @@ describe('Function: Handle Specimen Condition', () => {
 
         spyApi.getExistingSpecimenCondition.mockResolvedValue({
           id: 98765,
-          specimenConditionKey: 2,
+          specimenConditionKey: 534,
           requisitionId: 'REQ123',
           accessionNumber: 'ACC456',
           patientId: 'PAT888',
@@ -105,10 +115,11 @@ describe('Function: Handle Specimen Condition', () => {
         await handleSpecimenCondition(context, resultData);
 
         // then
-        expect(spyApi.updateSpecimenCondition).toHaveBeenCalledTimes(1);
+        expect(spyApi.createSpecimenCondition).toHaveBeenCalledTimes(1);
 
-        expect(spyApi.updateSpecimenCondition).toHaveBeenCalledWith({
+        expect(spyApi.createSpecimenCondition).toHaveBeenCalledWith({
           id: 98765,
+          specimenConditionKey: 534,
           requisitionId: 'REQ123',
           accessionNumber: 'ACC456',
           patientId: 'PAT888',
@@ -124,7 +135,7 @@ describe('Function: Handle Specimen Condition', () => {
 
         spyApi.getExistingSpecimenCondition.mockResolvedValue({
           id: 98765,
-          specimenConditionKey: 2,
+          specimenConditionKey: 534,
           requisitionId: 'REQ123',
           accessionNumber: 'ACC456',
           patientId: 'PAT888',
@@ -132,6 +143,7 @@ describe('Function: Handle Specimen Condition', () => {
           resultTestCode: 'SC7',
           specimenName: 'Icteric Sample',
           comment: 'Specimen is icteric. Some test results may be affected.',
+          hubTimeCreated: moment.utc().toISOString(),
           hubTimeUpdated: moment.utc().toISOString(),
         });
 
@@ -142,5 +154,5 @@ describe('Function: Handle Specimen Condition', () => {
         expect(spyApi.createSpecimenCondition).not.toHaveBeenCalled();
       });
     });
-  });
+  });*/
 });
