@@ -2,6 +2,7 @@ import { AzureFunction, Context } from '@azure/functions';
 import { groupBy } from 'lodash';
 import * as apiClient from '../services/api-client';
 import { ICreateSummaryPdf } from '../types';
+import { logQueueMessages } from '../utils/logger';
 import { getMessageLifecycleHandler } from '../utils/service-bus/serviceBus';
 import { GroupedSummaryQueueMessages } from './types';
 const QUEUE = process.env.REPORT_SUMMARY_QUEUE;
@@ -14,7 +15,7 @@ const HandleGenerateSummaryPdfFunction: AzureFunction = async function (context:
   context.log.info(`Max number of messages to be fetched from the queue: ${MSG_QUEUE_LIMIT}`);
 
   const queueMessages = await messageLifecycleHandler.getMessages(MSG_QUEUE_LIMIT);
-
+  logQueueMessages(context, queueMessages, 'Summary');
   try {
     const messages = queueMessages.map((message) => message.body);
     if (!queueMessages.length) {
