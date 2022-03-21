@@ -49,7 +49,7 @@ describe('Function: Handle Generate PL MPD PDF', () => {
     expect(spy.groupProblemIds).toHaveBeenCalledWith([{ id: 123 }, { id: 456 }]);
     expect(spy.getQueueMessages).toHaveBeenCalled();
     expect(spy.generatePlPdf).toHaveBeenCalledWith(pdf);
-    expect(spy.loggerInfo).toBeCalledTimes(3);
+    expect(spy.loggerInfo).toBeCalledTimes(7);
     expect(spy.completeMessage).toHaveBeenCalled();
   });
 

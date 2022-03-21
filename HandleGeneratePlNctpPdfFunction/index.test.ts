@@ -52,7 +52,7 @@ describe('Function: Handle Generate PL NCTP PDF', () => {
     expect(spy.patchProblemStatus).toHaveBeenCalledTimes(0);
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [123, 456], 'test', ProblemReportEnum.NCTP);
     expect(spy.generatePlPdf).toHaveBeenCalledWith(pdf);
-    expect(spy.loggerInfo).toBeCalledTimes(3);
+    expect(spy.loggerInfo).toBeCalledTimes(7);
     expect(spy.completeMessage).toHaveBeenCalled();
   });
 
@@ -83,7 +83,7 @@ describe('Function: Handle Generate PL NCTP PDF', () => {
     });
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.NCTP);
     expect(spy.generatePlPdf).toHaveBeenCalledTimes(0);
-    expect(spy.loggerInfo).toBeCalledTimes(2);
+    expect(spy.loggerInfo).toBeCalledTimes(6);
     expect(spy.completeMessage).toHaveBeenCalled();
   });
 

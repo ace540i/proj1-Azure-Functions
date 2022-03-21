@@ -53,7 +53,7 @@ describe('Function: Handle Generate PL MCC PDF', () => {
     expect(spy.groupProblemIds).toHaveBeenCalledWith(context, [{ id: 123 }, { id: 456 }]);
     expect(spy.patchProblemStatus).toHaveBeenCalledTimes(0);
     expect(spy.generatePlPdf).toHaveBeenCalledWith(pdf);
-    expect(spy.loggerInfo).toBeCalledTimes(3);
+    expect(spy.loggerInfo).toBeCalledTimes(7);
     expect(spy.completeMessages).toHaveBeenCalled();
   });
 
@@ -84,7 +84,7 @@ describe('Function: Handle Generate PL MCC PDF', () => {
     });
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.MCC);
     expect(spy.generatePlPdf).toHaveBeenCalledTimes(0);
-    expect(spy.loggerInfo).toBeCalledTimes(2);
+    expect(spy.loggerInfo).toBeCalledTimes(6);
     expect(spy.completeMessages).toHaveBeenCalled();
   });
 
