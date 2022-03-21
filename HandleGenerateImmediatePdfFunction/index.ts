@@ -6,12 +6,15 @@ import { RightFax } from '../types/RightFax';
 import { getMessageLifecycleHandler, MessageLifecycleHandler } from '../utils/service-bus/serviceBus';
 import ServiceBusBuffer from '../utils/service-bus/ServiceBusBuffer';
 import { GenerateImmediateReportMessage, GroupedImmediateQueueMessages } from './types';
+
 const QUEUE = process.env.IMMEDIATE_REPORT_QUEUE;
 const serviceBusBuffer: ServiceBusBuffer = new ServiceBusBuffer();
 const messageLifecycleHandler: MessageLifecycleHandler = getMessageLifecycleHandler(QUEUE);
+
 const HandleGenerateImmediatePdfFunction: AzureFunction = async function (context: Context): Promise<void> {
   context.log.info('ServiceBus queue trigger function for generate immediate PDF');
   serviceBusBuffer.context = context;
+
   const queueMessages = await messageLifecycleHandler.getMessages();
   const messages: GenerateImmediateReportMessage[] = queueMessages.map((queueMessage) => queueMessage.body);
 

@@ -20,6 +20,7 @@ export const groupProblemIds = async (
     const problem: IProblemLogDTO | null = await apiClient.getProblemById(message.id);
 
     if (!problem || problem.problemStatus !== ProblemStatusEnum.WAIT) {
+      // success
       continue;
     }
 
@@ -50,6 +51,7 @@ export const groupProblemIds = async (
         id: problem.id,
         newDate: moment.utc(foundOrdsProblem.collectionDateTime).toISOString(),
       });
+
       continue;
     }
 
