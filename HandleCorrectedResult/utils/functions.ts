@@ -113,7 +113,9 @@ export const updateExistingAlert = async (
     alertType: AlertTypesEnum.CORRECTED,
   };
 
-  await apiClient.updateAlert(alert.id, alert);
+  await apiClient.createOrReplaceAlerts([alert]);
+
+  /* await apiClient.updateAlert(alert.id, alert);
 
   if (hasAlertChanged(existingAlert, alert)) {
     await apiClient.createAlertHistoryItem({
@@ -125,7 +127,7 @@ export const updateExistingAlert = async (
       queueStatus: QueueStatusEnum.CALL,
       queueStatusReason: QueueStatusReasonEnum.RECEIVED,
     });
-  }
+  }*/
 
   const testResults = mapToACTestResult(groupedResults);
 
