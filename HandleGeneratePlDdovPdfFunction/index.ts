@@ -21,7 +21,6 @@ const generatePlDdovPdf: AzureFunction = async function (context: Context): Prom
       context.log.info('Move problems to done status (will not be included in report)', doneProblems);
 
       for (const problem of doneProblems) {
-        // successs / error here
         try {
           await apiClient.patchProblemStatus({
             problemIds: [problem.id],
@@ -36,11 +35,12 @@ const generatePlDdovPdf: AzureFunction = async function (context: Context): Prom
           );
         } catch (error) {
           context.log.error(
-            '[ERROR] Unable to generate PDF for problem: ',
+            '[ERROR] Unable to patchProblemStatus for problem: ',
             JSON.stringify(problem),
             ' - ',
             error.message,
           );
+
           messageLifecycleHandler.appendMessages(
             'error',
             queueMessages.filter((message) => message.body.id === problem.id),
@@ -49,12 +49,21 @@ const generatePlDdovPdf: AzureFunction = async function (context: Context): Prom
       }
     }
 
-    await PlPdfService.generatePdf(context, pdfIds, QUEUE, ProblemReportEnum.DDOV);
+    try {
+      await PlPdfService.generatePdf(context, pdfIds, QUEUE, ProblemReportEnum.DDOV);
 
-    messageLifecycleHandler.appendMessages(
-      'success',
-      queueMessages.filter((message) => pdfIds.includes(message.body.id)),
-    );
+      messageLifecycleHandler.appendMessages(
+        'success',
+        queueMessages.filter((message) => pdfIds.includes(message.body.id)),
+      );
+    } catch (error) {
+      context.log.error('[ERROR] Unable to generate PDF for pdfIds: ', JSON.stringify(pdfIds), ' - ', error.message);
+
+      messageLifecycleHandler.appendMessages(
+        'error',
+        queueMessages.filter((message) => pdfIds.includes(message.body.id)),
+      );
+    }
 
     context.log.info(
       'QueueMessages - Total: ',
