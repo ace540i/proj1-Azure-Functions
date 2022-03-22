@@ -36,12 +36,10 @@ export class PlPdfService {
       } else {
         context.log.warn(`No PL (${type}) PDF to create`);
       }
-      //to success
     } catch (e) {
       context.log.error('[ERROR] Unable to generate PDF: ', e.message);
 
-      // add to error list
-      await this.retryLater(context, queue, pdf); // to comment or remove
+      await this.retryLater(context, queue, pdf);
 
       try {
         await apiClient.logException({
