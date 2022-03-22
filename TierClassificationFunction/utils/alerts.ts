@@ -62,7 +62,7 @@ export const shouldBeIncludedInSummaryReport = (alert: IAlertDTO, patientType: n
   }
 
   // Ignore tier 3 and 4 for COVID results
-  return !(alert.orderTestCode === '8410' && [3, 4].includes(alert.tier));
+  return !((alert.orderTestCode === '8410' || alert.orderTestCode === '331') && [3, 4].includes(alert.tier));
 };
 
 export const createAlertHistoryItem = async (alertId: number): Promise<void> => {
