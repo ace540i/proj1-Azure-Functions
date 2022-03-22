@@ -1,5 +1,4 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { uniqBy } from 'lodash';
 import * as apiClient from '../services/api-client';
 import PlPdfService from '../services/PlPdfService';
 import { ProblemReportEnum, ProblemStatusEnum, ProblemStatusReasonEnum } from '../types';
