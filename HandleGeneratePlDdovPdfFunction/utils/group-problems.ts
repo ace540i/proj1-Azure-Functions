@@ -20,7 +20,6 @@ export const groupProblemIds = async (
     const problem: IProblemLogDTO | null = await apiClient.getProblemById(message.id);
 
     if (!problem || problem.problemStatus !== ProblemStatusEnum.WAIT) {
-      // success
       continue;
     }
 
