@@ -7,6 +7,7 @@ import * as apiClient from './api-client';
 export class PlPdfService {
   async retryLater(context: Context, queue: string, pdf: ICreatePlPdf): Promise<void> {
     const serviceBusBuffer = new ServiceBusBuffer(context);
+
     for (const id of pdf.ids) {
       serviceBusBuffer.sendToServiceBusQueue(queue, {
         id,
@@ -31,12 +32,12 @@ export class PlPdfService {
       const status = await apiClient.generatePlPdf(pdf);
 
       if (status) {
-        context.log.info(`PL (${type}) PDF was success created`);
+        context.log.info(`PL (${type}) PDF was successfully created`);
       } else {
         context.log.warn(`No PL (${type}) PDF to create`);
       }
     } catch (e) {
-      context.log.error('[ERROR] Unable to generate PDF.', e.message);
+      context.log.error('[ERROR] Unable to generate PDF: ', e.message);
 
       await this.retryLater(context, queue, pdf);
 

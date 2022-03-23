@@ -50,6 +50,7 @@ export const groupProblemIds = async (
         id: problem.id,
         newDate: moment.utc(foundOrdsProblem.collectionDateTime).toISOString(),
       });
+
       continue;
     }
 

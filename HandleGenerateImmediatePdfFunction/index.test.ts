@@ -111,7 +111,6 @@ describe('Function: Handle Generate Immediate PDF', () => {
 
     spy.generateImmediatePdf.mockImplementation((pdf) => {
       if (pdf.hlabNum === 'A123111') {
-        console.log(pdf);
         return Promise.reject(testError);
       }
 
