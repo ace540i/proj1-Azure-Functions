@@ -22,7 +22,7 @@ export class PlPdfService {
     const pdf: ICreatePlPdf = { ids: uniq(ids), type };
 
     if (!pdf.ids.length) {
-      context.log.warn(`No PL (${type}) PDF to create`);
+      context.log.warn(`No PL (${pdf}) PDF to create`);
       return;
     }
 
@@ -32,9 +32,9 @@ export class PlPdfService {
       const status = await apiClient.generatePlPdf(pdf);
 
       if (status) {
-        context.log.info(`PL (${type}) PDF was successfully created`);
+        context.log.info(`PL (${pdf}) PDF was successfully created`);
       } else {
-        context.log.warn(`No PL (${type}) PDF to create`);
+        context.log.warn(`No PL (${pdf}) PDF to create`);
       }
     } catch (e) {
       context.log.error('[ERROR] Unable to generate PDF: ', e.message);
