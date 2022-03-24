@@ -59,7 +59,7 @@ describe('Function: Handle Generate Immediate PDF', () => {
     ),
     completeMessages: messageLifecycleHandlerMock.completeMessages.mockResolvedValue(),
     getMessagesByType: messageLifecycleHandlerMock.getMessagesByType.mockImplementation(
-      (listType) => [] as ServiceBusReceivedMessage[],
+      () => [] as ServiceBusReceivedMessage[],
     ),
     appendMessages: messageLifecycleHandlerMock.appendMessages.mockImplementation(),
     generateImmediatePdf: jest.spyOn(apiClient, 'generateImmediatePdf').mockResolvedValue([{}] as RightFax[]),
