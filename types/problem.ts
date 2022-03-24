@@ -1,5 +1,7 @@
 import { ProblemStatusEnum } from './ProblemStatusEnum';
 import { ProblemTypesEnum } from './ProblemTypesEnum';
+import { IProblemHubDataDTO } from './ProblemDataDTO';
+import { IProblemTypeLookupInfo } from './IProblemTypeLookup';
 
 export interface ICreateProblemLogDTO {
   requisitionId: string;
@@ -36,4 +38,10 @@ export interface ICreateProblemLogDTO {
 export interface IProblemLogDTO extends ICreateProblemLogDTO {
   id: number;
   timeCreated: string;
+}
+
+export interface ICreateProblemLogApiDTO {
+  problemItem: IProblemHubDataDTO;
+  lookupItem: IProblemTypeLookupInfo;
+  problemTypeDataJson?: string;
 }
