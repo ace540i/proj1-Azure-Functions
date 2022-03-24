@@ -6,7 +6,6 @@ export * from './ECMPDProblemData';
 export * from './IFacilityDetails';
 export * from './GenderEnum';
 export * from './HLabCancelData';
-export * from './HubLocationEnum';
 export * from './INonEligibleMessage';
 export * from './INonEligibleProblem';
 export * from './IProblemTypeLookup';

@@ -1,9 +1,7 @@
 import { AzureFunction, Context } from '@azure/functions';
 import { IProblemHubDataDTO, IProblemTypeLookupInfo, IProblemLogDTO, ProblemTypesEnum } from '../types';
-import { createPlacProblemEntity } from './utils/mapper-plac-problem';
 import * as apiClient from '../services/api-client';
 import { getProblemTypeData } from './utils/problem-type-data';
-import { hubLocationMapper } from '../utils/mapper/location';
 import ServiceBusBuffer from '../utils/service-bus/ServiceBusBuffer';
 /*
  * in a servicebus function,
