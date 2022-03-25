@@ -29,6 +29,7 @@ import {
   ProblemStatusEnum,
   ProblemStatusReasonEnum,
   ProblemTypesEnum,
+  ICreateProblemLogApiDTO,
 } from '../types';
 import { IApplicationException } from '../types/IApplicationException';
 import { IIncontactCallLogDTO } from '../types/InContactCallLog';
@@ -448,7 +449,7 @@ export const getProblemById = async (id: number): Promise<IProblemLogDTO | null>
   }
 };
 
-export const createOrReplaceProblem = async (problem: ICreateProblemLogDTO): Promise<IProblemLogDTO> => {
+export const createOrReplaceProblem = async (problem: ICreateProblemLogApiDTO): Promise<IProblemLogDTO> => {
   try {
     const { data } = await httpClient.patch(`/api/v1/problems`, problem);
     return data;

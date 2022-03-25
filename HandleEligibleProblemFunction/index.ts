@@ -1,15 +1,7 @@
 import { AzureFunction, Context } from '@azure/functions';
-import {
-  IProblemHubDataDTO,
-  IProblemTypeLookupInfo,
-  ICreateProblemLogDTO,
-  IProblemLogDTO,
-  ProblemTypesEnum,
-} from '../types';
-import { createPlacProblemEntity } from './utils/mapper-plac-problem';
+import { IProblemHubDataDTO, IProblemTypeLookupInfo, IProblemLogDTO, ProblemTypesEnum } from '../types';
 import * as apiClient from '../services/api-client';
 import { getProblemTypeData } from './utils/problem-type-data';
-import { hubLocationMapper } from '../utils/mapper/location';
 import ServiceBusBuffer from '../utils/service-bus/ServiceBusBuffer';
 /*
  * in a servicebus function,
@@ -29,15 +21,10 @@ const handleEligibleProblems: AzureFunction = async function (
   }
 
   try {
-    // Step 1: create problem log entity
-    const location: string = hubLocationMapper[problemItem.labLocation.toLowerCase()];
-    const facilityItem = await apiClient.fetchPrimaryFacilityByHlabNum(problemItem.hlabFacilityNum);
-
-    const payload: ICreateProblemLogDTO = createPlacProblemEntity(problemItem, facilityItem, lookupItem);
-
-    // Step 2: push problem to PLAC database
+    // creating problem
     const problem: IProblemLogDTO = await apiClient.createOrReplaceProblem({
-      ...payload,
+      problemItem,
+      lookupItem,
       problemTypeDataJson: await getProblemTypeData(problemItem, context),
     });
 
