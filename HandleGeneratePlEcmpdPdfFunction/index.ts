@@ -1,8 +1,8 @@
 import { AzureFunction, Context } from '@azure/functions';
-import { uniq } from 'lodash';
 import PlPdfService from '../services/PlPdfService';
 import { ProblemReportEnum } from '../types';
 import { getMessageLifecycleHandler } from '../utils/service-bus/serviceBus';
+import { groupProblemIds } from './utils/group-problems';
 
 const QUEUE = process.env.PL_REPORT_ECMPD_QUEUE;
 const messageLifecycleHandler = getMessageLifecycleHandler(QUEUE);
@@ -13,22 +13,23 @@ const generatePlEcmpdPdf: AzureFunction = async function (context: Context): Pro
   const queue = process.env.PL_REPORT_ECMPD_QUEUE;
   const queueMessages = await messageLifecycleHandler.getMessages();
   const ids = queueMessages.map((message) => message.body.id);
-  const uniqIds = uniq(ids);
+
+  const facilitiesAndIdsMaps: Map<string, number[]> = await groupProblemIds(ids);
 
   try {
-    for (const uniqId of uniqIds) {
+    for (const [hlabNumber, idsOfFacility] of facilitiesAndIdsMaps) {
       try {
-        await PlPdfService.generatePdf(context, [uniqId], queue, ProblemReportEnum.ECMPD);
+        await PlPdfService.generatePdf(context, idsOfFacility, queue, ProblemReportEnum.ECMPD);
 
         messageLifecycleHandler.appendMessages(
           'success',
-          queueMessages.filter((message) => message.body.id === uniqId),
+          queueMessages.filter((message) => idsOfFacility.includes(message.body.id)),
         );
       } catch (error) {
-        context.log.error('[ERROR] Unable to generate PDF for uniqId: ', uniqId, ' - ', error.message);
+        context.log.error('[ERROR] Unable to generate PDF for hlabNumber: ', hlabNumber, ' - ', error.message);
         messageLifecycleHandler.appendMessages(
           'error',
-          queueMessages.filter((message) => message.body.id === uniqId),
+          queueMessages.filter((message) => idsOfFacility.includes(message.body.id)),
         );
       }
     }
@@ -53,6 +54,7 @@ const generatePlEcmpdPdf: AzureFunction = async function (context: Context): Pro
       ', Error: ',
       messageLifecycleHandler.getMessagesByType('error').length,
     );
+
     await messageLifecycleHandler.tryRetry(true);
 
     throw error;
