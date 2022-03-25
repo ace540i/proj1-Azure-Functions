@@ -13,6 +13,8 @@ describe('Function: Handle Generate PL TNT PDF', () => {
   const context = mock<Context>();
   context.log.warn = jest.fn();
   context.log.info = jest.fn();
+  context.log.verbose = jest.fn();
+
   // describe cant be async so dynamic module import is done in beforeAll
   let generatePlTntPdf: AzureFunction;
   beforeAll(async () => {
@@ -51,7 +53,7 @@ describe('Function: Handle Generate PL TNT PDF', () => {
     expect(spy.patchProblemStatus).toHaveBeenCalledTimes(0);
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [123, 456], 'test', ProblemReportEnum.TNT);
     expect(spy.generatePlPdf).toHaveBeenCalledWith(pdf);
-    expect(spy.loggerInfo).toBeCalledTimes(7);
+    expect(spy.loggerInfo).toBeCalledTimes(3);
     expect(spy.completeMessage).toHaveBeenCalled();
   });
 
@@ -82,7 +84,7 @@ describe('Function: Handle Generate PL TNT PDF', () => {
     });
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.TNT);
     expect(spy.generatePlPdf).toHaveBeenCalledTimes(0);
-    expect(spy.loggerInfo).toBeCalledTimes(6);
+    expect(spy.loggerInfo).toBeCalledTimes(2);
     expect(spy.completeMessage).toHaveBeenCalled();
   });
 
