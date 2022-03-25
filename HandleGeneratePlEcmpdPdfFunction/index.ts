@@ -14,9 +14,9 @@ const generatePlEcmpdPdf: AzureFunction = async function (context: Context): Pro
   const queueMessages = await messageLifecycleHandler.getMessages();
   const ids = queueMessages.map((message) => message.body.id);
 
-  const facilitiesAndIdsMaps: Map<string, number[]> = await groupProblemIds(ids);
-
   try {
+    const { facilitiesAndIdsMaps, errorIds } = await groupProblemIds(context, ids);
+
     for (const [hlabNumber, idsOfFacility] of facilitiesAndIdsMaps) {
       try {
         await PlPdfService.generatePdf(context, idsOfFacility, queue, ProblemReportEnum.ECMPD);
@@ -32,6 +32,13 @@ const generatePlEcmpdPdf: AzureFunction = async function (context: Context): Pro
           queueMessages.filter((message) => idsOfFacility.includes(message.body.id)),
         );
       }
+    }
+
+    if (errorIds.length) {
+      messageLifecycleHandler.appendMessages(
+        'error',
+        queueMessages.filter((message) => errorIds.includes(message.body.id)),
+      );
     }
 
     context.log.info(
