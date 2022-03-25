@@ -64,7 +64,12 @@ const customFacts: Record<string, DynamicFactCallback> = {
         ? await belongsToCorporations(hlabNumber, INCLUSION_CORP_ACRONYMS_LIST)
         : false;
 
-    return inCorporations && textualResultFull === 'Negative' && patientType === 'SF' && resultTestCode === 'RZ83';
+    return (
+      inCorporations &&
+      textualResultFull === 'Negative' &&
+      patientType === 'SF' &&
+      (resultTestCode === 'RZ83' || resultTestCode === '331')
+    );
   },
 
   isLoadTestCodeExcluded: async (params: ResultDataDTO, almanac: Almanac) => {
