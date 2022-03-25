@@ -26,7 +26,10 @@ const handleCanceledTest: AzureFunction = async function (
     !toLower(orderControlReason).includes('test(s) canceled per facility')
   ) {
     // partition result data for covid (resultTestCode = `RZ83`) and non-covid results
-    const [covidResults, regularResults] = partition(resultData, (result) => result.resultTestCode === 'RZ83');
+    const [covidResults, regularResults] = partition(
+      resultData,
+      (result) => result.resultTestCode === 'RZ83' || result.resultTestCode === '331',
+    );
 
     if (covidResults.length > 0) {
       await loadResultData(context, covidResults);

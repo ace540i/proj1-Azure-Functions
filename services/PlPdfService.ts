@@ -19,10 +19,12 @@ export class PlPdfService {
   }
 
   async generatePdf(context: Context, ids: number[], queue: string, type: ProblemReportEnum): Promise<void> {
+    console.log('id', ids);
     const pdf: ICreatePlPdf = { ids: uniq(ids), type };
+    console.log('id', pdf.ids);
 
     if (!pdf.ids.length) {
-      context.log.warn(`No PL (${type}) PDF to create`);
+      context.log.warn('No PL PDF to create, no IDs', pdf);
       return;
     }
 
@@ -32,9 +34,9 @@ export class PlPdfService {
       const status = await apiClient.generatePlPdf(pdf);
 
       if (status) {
-        context.log.info(`PL (${type}) PDF was successfully created`);
+        context.log.info('PL PDF was successfully created', pdf);
       } else {
-        context.log.warn(`No PL (${type}) PDF to create`);
+        context.log.warn('No PL PDF to create for this type', pdf);
       }
     } catch (e) {
       context.log.error('[ERROR] Unable to generate PDF: ', e.message);

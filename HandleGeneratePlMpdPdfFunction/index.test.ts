@@ -13,6 +13,7 @@ describe('Function: Handle Generate PL MPD PDF', () => {
   const context = mock<Context>();
   context.log.warn = jest.fn();
   context.log.info = jest.fn();
+  context.log.verbose = jest.fn();
 
   // describe cant be async so dynamic module import is done in beforeAll
   let generatePlMpdPdf: AzureFunction;
@@ -49,7 +50,7 @@ describe('Function: Handle Generate PL MPD PDF', () => {
     expect(spy.groupProblemIds).toHaveBeenCalledWith([{ id: 123 }, { id: 456 }]);
     expect(spy.getQueueMessages).toHaveBeenCalled();
     expect(spy.generatePlPdf).toHaveBeenCalledWith(pdf);
-    expect(spy.loggerInfo).toBeCalledTimes(7);
+    expect(spy.loggerInfo).toBeCalledTimes(3);
     expect(spy.completeMessage).toHaveBeenCalled();
   });
 

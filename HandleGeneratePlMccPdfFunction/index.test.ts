@@ -13,6 +13,7 @@ describe('Function: Handle Generate PL MCC PDF', () => {
   const context = mock<Context>();
   context.log.warn = jest.fn();
   context.log.info = jest.fn();
+  context.log.verbose = jest.fn();
 
   // describe cant be async so dynamic module import is done in beforeAll
   let generatePlMccPdf: AzureFunction;
@@ -53,7 +54,7 @@ describe('Function: Handle Generate PL MCC PDF', () => {
     expect(spy.groupProblemIds).toHaveBeenCalledWith(context, [{ id: 123 }, { id: 456 }]);
     expect(spy.patchProblemStatus).toHaveBeenCalledTimes(0);
     expect(spy.generatePlPdf).toHaveBeenCalledWith(pdf);
-    expect(spy.loggerInfo).toBeCalledTimes(7);
+    expect(spy.loggerInfo).toBeCalledTimes(3);
     expect(spy.completeMessages).toHaveBeenCalled();
   });
 
@@ -84,7 +85,7 @@ describe('Function: Handle Generate PL MCC PDF', () => {
     });
     expect(spy.PlPdfService).toHaveBeenCalledWith(context, [], 'test', ProblemReportEnum.MCC);
     expect(spy.generatePlPdf).toHaveBeenCalledTimes(0);
-    expect(spy.loggerInfo).toBeCalledTimes(6);
+    expect(spy.loggerInfo).toBeCalledTimes(2);
     expect(spy.completeMessages).toHaveBeenCalled();
   });
 
