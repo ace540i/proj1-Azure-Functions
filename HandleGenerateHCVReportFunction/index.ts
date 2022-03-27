@@ -19,11 +19,31 @@ const HandleGenerateHCVReportFunction: AzureFunction = async function (context: 
       context.log.info('No queue messages for HCV report creation');
     }
 
-    await generateHCVReport(context, messages);
+    const { errorIds, successIds } = await generateHCVReport(context, messages);
+
+    messageLifecycleHandler.appendMessages(
+      'success',
+      queueMessages.filter((message) => successIds.includes(message.body.id)),
+    );
+
+    messageLifecycleHandler.appendMessages(
+      'error',
+      queueMessages.filter((message) => errorIds.includes(message.body.id)),
+    );
+
+    context.log.info(
+      'QueueMessages - Total: ',
+      messageLifecycleHandler.getMessagesByType('total').length,
+      ', Success: ',
+      messageLifecycleHandler.getMessagesByType('success').length,
+      ', Error: ',
+      messageLifecycleHandler.getMessagesByType('error').length,
+    );
+
+    await messageLifecycleHandler.completeMessages(true);
+    await messageLifecycleHandler.tryRetry(true);
   } catch (e) {
     context.log.error('[ERROR] Unable to generate PDF.', e.message);
-
-    await messageLifecycleHandler.tryRetry();
 
     try {
       await apiClient.logException({
@@ -37,6 +57,17 @@ const HandleGenerateHCVReportFunction: AzureFunction = async function (context: 
     } catch {
       context.log.error('[ERROR] Unable to log exception.');
     }
+
+    context.log.info(
+      'QueueMessages - Total: ',
+      messageLifecycleHandler.getMessagesByType('total').length,
+      ', Success: ',
+      messageLifecycleHandler.getMessagesByType('success').length,
+      ', Error: ',
+      messageLifecycleHandler.getMessagesByType('error').length,
+    );
+
+    await messageLifecycleHandler.tryRetry(true);
 
     throw e;
   }
