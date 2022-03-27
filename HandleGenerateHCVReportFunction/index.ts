@@ -15,6 +15,7 @@ const HandleGenerateHCVReportFunction: AzureFunction = async function (context: 
   try {
     // messsages are HCV alerts
     const messages = queueMessages.map((message) => message.body);
+
     if (!queueMessages.length) {
       context.log.info('No queue messages for HCV report creation');
     }
