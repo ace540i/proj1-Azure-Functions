@@ -115,20 +115,6 @@ export const updateExistingAlert = async (
 
   await apiClient.createOrReplaceAlerts([alert]);
 
-  /* await apiClient.updateAlert(alert.id, alert);
-
-  if (hasAlertChanged(existingAlert, alert)) {
-    await apiClient.createAlertHistoryItem({
-      alertId: alert.id,
-      user: 'System',
-      contactName: null,
-      userNotes: `Alert/exception updated from ${existingAlert.tier} to ${newTier}`,
-      callBackByTime: newCallbackTime,
-      queueStatus: QueueStatusEnum.CALL,
-      queueStatusReason: QueueStatusReasonEnum.RECEIVED,
-    });
-  }*/
-
   const testResults = mapToACTestResult(groupedResults);
 
   await apiClient.createOrReplaceTestResults(alert.id, testResults);
