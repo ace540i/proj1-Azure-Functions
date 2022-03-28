@@ -28,7 +28,7 @@ export const sendToServiceBusCallback = async (problems: IProblemHubDataDTO[], c
         serviceBusBuffer.sendToServiceBusTopic(process.env.NON_ELIGIBLE_PROBLEM_TOPIC, problem);
       }
     } catch (e) {
-      console.log('Error delivering problem:', problem, e);
+      context.log.error('Error delivering problem:', problem, e);
       throw new Error(`Error delivering problem , ${e.message}`);
     }
   });

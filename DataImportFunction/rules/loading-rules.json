@@ -227,5 +227,21 @@
     "event": {
       "type": "ignore"
     }
+  },
+  {
+    "name": "ignore-is-covid-staff-neg-reportable",
+    "priority": 120,
+    "conditions": {
+      "all": [
+        {
+          "fact": "isCovidStaffNegReportable",
+          "operator": "equal",
+          "value": true
+        }
+      ]
+    },
+    "event": {
+      "type": "ignore"
+    }
   }
 ]

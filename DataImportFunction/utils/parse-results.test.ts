@@ -205,6 +205,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'GENTAMICIN',
           textualResultFull: '<0.5',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         {
           requisitionId: 'QS0916G',
@@ -217,6 +218,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Isolate #1',
           textualResultFull: 'Gram Negative Bacilli Isolated',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         {
           requisitionId: 'QS0916G',
@@ -229,6 +231,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Gram Stain from Blood Culture Bottle(s)',
           textualResultFull: 'Gram Negative BacilliDetected in Aerobic and Anaerobic Bottles',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
       ] as ResultDataDTO[];
 
@@ -250,6 +253,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Isolate #1',
           textualResultFull: 'Gram Negative Bacilli Isolated',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         {
           requisitionId: 'QS0916G',
@@ -262,6 +266,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Gram Stain from Blood Culture Bottle(s)',
           textualResultFull: 'Gram Negative BacilliDetected in Aerobic and Anaerobic Bottles',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
       ]);
     });
@@ -282,6 +287,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Potassium',
           textualResultFull: 'PENDING',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         // This one should be ignored due to resultTestCode
         {
@@ -295,6 +301,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Calcium',
           textualResultFull: '2',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         // This one should be ignored due to resultTestCode
         {
@@ -308,6 +315,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Gram Stain',
           textualResultFull: 'Positive',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         // This one should be loaded
         {
@@ -321,6 +329,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Gram Stain from Blood Culture Bottle(s)',
           textualResultFull: 'Positive',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         // This one should be ignored due to combination of test code and result
         {
@@ -334,6 +343,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Amorphous Sediments',
           textualResultFull: '2',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         // This one should be loaded
         {
@@ -347,6 +357,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Albumin',
           textualResultFull: '3',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         // This one should be loaded
         {
@@ -360,6 +371,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Bicarbonate',
           textualResultFull: '30',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
       ] as ResultDataDTO[];
 
@@ -381,6 +393,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Gram Stain from Blood Culture Bottle(s)',
           textualResultFull: 'Positive',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         {
           requisitionId: 'REQ-444',
@@ -393,6 +406,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Albumin',
           textualResultFull: '3',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         {
           requisitionId: 'REQ-555',
@@ -405,6 +419,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Bicarbonate',
           textualResultFull: '30',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
       ]);
     });
@@ -425,6 +440,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Potassium',
           textualResultFull: 'PENDING',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         // This one should be ignored due to resultTestCode
         {
@@ -438,6 +454,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Calcium',
           textualResultFull: '2',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         // This one should be ignored due to resultTestCode
         {
@@ -451,6 +468,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Gram Stain',
           textualResultFull: 'Positive',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         // This one should be ignored due to combination of test code and result in isLoadTestCodeExcluded customFact
         {
@@ -464,6 +482,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Gram Stain from Blood Culture Bottle(s)',
           textualResultFull: 'Positive',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         // This one should be ignored due to combination of test code and result
         {
@@ -477,6 +496,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Amorphous Sediments',
           textualResultFull: '2',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         // This one should be loaded
         {
@@ -490,6 +510,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Albumin',
           textualResultFull: '3',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         // This one should be loaded
         {
@@ -503,6 +524,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Bicarbonate',
           textualResultFull: '30',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
       ] as ResultDataDTO[];
 
@@ -525,6 +547,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Potassium',
           textualResultFull: 'PENDING',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         {
           requisitionId: 'REQ-222',
@@ -537,6 +560,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Calcium',
           textualResultFull: '2',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         {
           requisitionId: 'REQ-223',
@@ -549,6 +573,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Gram Stain',
           textualResultFull: 'Positive',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         {
           requisitionId: 'REQ-224',
@@ -561,6 +586,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Gram Stain from Blood Culture Bottle(s)',
           textualResultFull: 'Positive',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         {
           requisitionId: 'REQ-333',
@@ -573,6 +599,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Amorphous Sediments',
           textualResultFull: '2',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
       ]);
 
@@ -588,6 +615,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Albumin',
           textualResultFull: '3',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         {
           requisitionId: 'REQ-555',
@@ -600,6 +628,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Bicarbonate',
           textualResultFull: '30',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
       ]);
     });
