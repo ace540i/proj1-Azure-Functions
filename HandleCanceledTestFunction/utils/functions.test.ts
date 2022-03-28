@@ -9,7 +9,7 @@ import * as apiClient from '../../services/api-client';
 import { getServiceBusBufferMock } from '../../test-data/utils/service-bus';
 const serviceBusBufferInstance = getServiceBusBufferMock();
 import * as callbackTime from '../../TierClassificationFunction/utils/callback-time/compute-callback-time';
-import { IAlertDTO, IAlertHistoryItemDTO, IFacilityDetails, ResultDataDTO } from '../../types';
+import { IAlertDTO, IFacilityDetails, ResultDataDTO } from '../../types';
 import * as facilityUtils from '../../utils/facilities';
 import * as functions from './functions';
 /* eslint-enable */
@@ -30,15 +30,11 @@ describe('HandleCanceledTest / utils / functions', () => {
 
   const getFacilityInfo = jest.spyOn(facilityUtils, 'getFacilityInfo').mockResolvedValue(null);
   const getExistingAlert = jest.spyOn(entityUtils, 'getExistingAlert').mockResolvedValue({} as IAlertDTO);
-  const updateAlert = jest.spyOn(apiClient, 'updateAlert').mockResolvedValue({} as IAlertDTO);
   const computeCallbackTime = jest
     .spyOn(callbackTime, 'computeCallbackTime')
     .mockResolvedValue(callbackTimeMockResponse);
-  const createOrReplaceAlerts = jest.spyOn(apiClient, 'createOrReplaceAlerts').mockResolvedValue([]);
+  const createOrReplaceAlerts = jest.spyOn(apiClient, 'createOrReplaceAlerts').mockResolvedValue([] as IAlertDTO[]);
   const createOrReplaceTestResults = jest.spyOn(apiClient, 'createOrReplaceTestResults').mockResolvedValue([]);
-  const createAlertHistoryItem = jest
-    .spyOn(apiClient, 'createAlertHistoryItem')
-    .mockResolvedValue({} as IAlertHistoryItemDTO);
 
   describe('Method: isCancellationReasonReportable', () => {
     it('should return false if reason is in ignore list', () => {
@@ -307,7 +303,6 @@ describe('HandleCanceledTest / utils / functions', () => {
     beforeEach(() => {
       jest.spyOn(functions, 'updateExistingAlert').mockRestore();
       computeCallbackTime.mockReset().mockResolvedValue(callbackTimeMockResponse);
-      createAlertHistoryItem.mockReset();
     });
 
     it('should update alert with Tier 0', async () => {
@@ -318,7 +313,7 @@ describe('HandleCanceledTest / utils / functions', () => {
         tags: [],
       } as IAlertDTO;
 
-      updateAlert.mockReset();
+      createOrReplaceAlerts.mockReset();
 
       const facility = {
         hlabNum: 'A100200',
@@ -339,16 +334,20 @@ describe('HandleCanceledTest / utils / functions', () => {
       // then
       expect(computeCallbackTime).toBeCalledWith(2, 1, facility);
 
-      expect(updateAlert).toBeCalledTimes(1);
-      expect(updateAlert).toBeCalledWith(
-        123,
-        expect.objectContaining({
+      expect(createOrReplaceAlerts).toBeCalledTimes(1);
+      expect(createOrReplaceAlerts).toBeCalledWith([
+        {
+          id: 123,
           tier: 0,
           callBackByTime: callbackTimeMockResponse,
           queueStatus: 0,
-        }),
-      );
+          classificationReason: 'Reportable cancellation, updated as Tier 0.',
+          tags: [],
+        },
+      ]);
 
+      // createAlertHistoryItem api now part of createOrReplaceAlerts api
+      /*
       expect(createAlertHistoryItem).toHaveBeenCalledTimes(1);
       expect(createAlertHistoryItem).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -357,7 +356,7 @@ describe('HandleCanceledTest / utils / functions', () => {
           callBackByTime: callbackTimeMockResponse,
           queueStatus: 0,
         }),
-      );
+      );*/
     });
   });
 
@@ -369,7 +368,7 @@ describe('HandleCanceledTest / utils / functions', () => {
       tags: [],
     } as IAlertDTO;
 
-    updateAlert.mockReset();
+    createOrReplaceAlerts.mockReset();
 
     const facility = {
       hlabNum: 'A100200',
@@ -389,13 +388,19 @@ describe('HandleCanceledTest / utils / functions', () => {
     await functions.updateExistingAlert(existingAlert, groupedResults, facility);
 
     // then
+    expect(computeCallbackTime).toBeCalledWith(2, 1, facility);
 
-    expect(updateAlert).toBeCalledTimes(1);
-    expect(updateAlert).toBeCalledWith(
-      123,
-      expect.objectContaining({
+    // then
+    expect(createOrReplaceAlerts).toBeCalledTimes(1);
+    expect(createOrReplaceAlerts).toBeCalledWith([
+      {
+        id: 123,
+        callBackByTime: callbackTimeMockResponse,
+        classificationReason: 'Reportable cancellation, updated as Tier 0.',
         tags: ['Corrected'],
-      }),
-    );
+        queueStatus: 0,
+        tier: 0,
+      },
+    ]);
   });
 });

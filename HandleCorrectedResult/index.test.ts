@@ -1,16 +1,7 @@
 import { Context } from '@azure/functions';
 import * as apiClient from '../services/api-client';
 import { IClassificationRule } from '../TierClassificationFunction/types';
-import {
-  AlertTypesEnum,
-  DayTypeEnum,
-  IAlertDTO,
-  IAlertHistoryItemDTO,
-  IFacilityDetails,
-  QueueStatusEnum,
-  ResultDataDTO,
-} from '../types';
-import { QueueStatusReasonEnum } from '../types/AlertHistoryEnums';
+import { AlertTypesEnum, DayTypeEnum, IAlertDTO, IFacilityDetails, ResultDataDTO } from '../types';
 import * as facilityUtils from '../utils/facilities';
 /*
  * need to be instancied before  importing tested functions
@@ -25,6 +16,7 @@ import handleCorrectedResult from './index';
 import * as entities from './utils/entities';
 import * as exclusions from '../utils/exclusions';
 import * as functions from './utils/functions';
+import * as callbackTime from '../TierClassificationFunction/utils/callback-time/compute-callback-time';
 jest.mock('../utils/service-bus/ServiceBusBuffer', () => {
   return jest.fn().mockImplementation(() => serviceBusBufferInstance);
 });
@@ -63,6 +55,10 @@ describe('HandleCorrectedResult', () => {
   });
 
   const getExistingAlert = jest.spyOn(entities, 'getExistingAlert').mockResolvedValue({} as IAlertDTO);
+  const callbackTimeMockResponse = '2022-03-29T03:30:00.000Z';
+  const computeCallbackTime = jest
+    .spyOn(callbackTime, 'computeCallbackTime')
+    .mockResolvedValue(callbackTimeMockResponse);
 
   const spyApi = {
     fetchFacilityDetailByLocation: jest
@@ -75,11 +71,7 @@ describe('HandleCorrectedResult', () => {
       .spyOn(apiClient, 'fetchClassificationRules')
       .mockResolvedValue([] as IClassificationRule[]),
     logException: jest.spyOn(apiClient, 'logException').mockResolvedValue(),
-    updateAlert: jest.spyOn(apiClient, 'updateAlert').mockResolvedValue({} as IAlertDTO),
-    createAlertHistoryItem: jest
-      .spyOn(apiClient, 'createAlertHistoryItem')
-      .mockResolvedValue({} as IAlertHistoryItemDTO),
-    createOrReplaceAlerts: jest.spyOn(apiClient, 'createOrReplaceAlerts').mockResolvedValue([]),
+    createOrReplaceAlerts: jest.spyOn(apiClient, 'createOrReplaceAlerts').mockResolvedValue([] as IAlertDTO[]),
     createOrReplaceTestResults: jest.spyOn(apiClient, 'createOrReplaceTestResults').mockResolvedValue([]),
     fetchCSOperatingHours: jest.spyOn(apiClient, 'fetchCSOperatingHours'),
   };
@@ -375,11 +367,12 @@ describe('HandleCorrectedResult', () => {
 
     beforeAll(() => {
       updateExistingAlert.mockRestore();
+      computeCallbackTime.mockReset().mockResolvedValue(callbackTimeMockResponse);
     });
 
     it('should call update alerts', async () => {
       // given
-      spyApi.updateAlert.mockReset();
+      spyApi.createOrReplaceAlerts.mockReset();
       spyApi.fetchCSOperatingHours.mockResolvedValue({
         id: 3,
         dayType: DayTypeEnum.MONDAY,
@@ -391,22 +384,25 @@ describe('HandleCorrectedResult', () => {
       await functions.updateExistingAlert(existingAlert, newTier, subGroup, fakeFacility, reasoningSteps);
 
       // then
+      expect(computeCallbackTime).toBeCalledWith(2, 1, fakeFacility);
 
-      expect(spyApi.updateAlert).toHaveBeenCalledTimes(1);
+      // then
+      expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledTimes(1);
 
-      expect(spyApi.updateAlert).toHaveBeenCalledWith(
-        existingAlert.id,
-        expect.objectContaining({
+      expect(spyApi.createOrReplaceAlerts).toHaveBeenCalledWith([
+        {
+          id: existingAlert.id,
           tier: newTier,
           queueStatus: 0,
           tags: ['Custom', 'Corrected'],
           classificationReason: 'Loading rules. Result classified.',
           alertType: AlertTypesEnum.CORRECTED,
-        }),
-      );
+          callBackByTime: callbackTimeMockResponse,
+        },
+      ]);
     });
-
-    it('should create alert history item', async () => {
+    // createAlertHistoryItem api now part of createOrReplaceAlerts api
+    /*it('should create alert history item', async () => {
       // given
       spyApi.createAlertHistoryItem.mockReset();
       spyApi.fetchCSOperatingHours.mockResolvedValue({
@@ -433,7 +429,7 @@ describe('HandleCorrectedResult', () => {
           queueStatusReason: QueueStatusReasonEnum.RECEIVED,
         }),
       );
-    });
+    });*/
 
     it('should create/update each test result', async () => {
       // given
