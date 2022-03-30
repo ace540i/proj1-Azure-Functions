@@ -13,19 +13,18 @@ const handleEligibleProblems: AzureFunction = async function (
   context: Context,
   { problemItem, lookupItem }: { problemItem: IProblemHubDataDTO; lookupItem: IProblemTypeLookupInfo },
 ): Promise<void> {
-  context.log.info('[ServiceBus] Problem Log function processed message', problemItem);
-
   if (!problemItem) {
     context.log.error('Given problem data is not a valid object.');
     return;
   }
 
   try {
+    const problemTypeDataJson = await getProblemTypeData(problemItem, context);
     // creating problem
     const problem: IProblemLogDTO = await apiClient.createOrReplaceProblem({
       problemItem,
       lookupItem,
-      problemTypeDataJson: await getProblemTypeData(problemItem, context),
+      problemTypeDataJson,
     });
 
     if (problem.problemType === ProblemTypesEnum.DDOV) {
