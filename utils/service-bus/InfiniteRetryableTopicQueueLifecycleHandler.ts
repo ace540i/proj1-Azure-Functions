@@ -9,7 +9,9 @@ import {
   ServiceBusSender,
 } from '@azure/service-bus';
 import _, { chunk } from 'lodash';
-import { MessageLifecycleHandler } from './serviceBus';
+import queueOrTopicTotalMessageCount from '../../ServiceBusResourceMonitorFunction/utils/queueOrTopicTotalMessageCount';
+import { getServiceBusManager, MessageLifecycleHandler } from './serviceBus';
+import ServiceBusManager from './ServiceBusManager';
 
 /* eslint-disable prettier/prettier */
 /**
@@ -35,12 +37,19 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
   private receiversCache: { [queueOrTopic: string]: ServiceBusReceiver[] } = {};
   private sender: ServiceBusSender;
 
-  constructor(private topicOrQueue: string, private souscription?: string, public context?: Context) {
+  constructor(
+    private topicOrQueue: string,
+    private souscription?: string,
+    public context?: Context,
+    private subject?: 'topic' | 'queue',
+  ) {
     const sbClient = new ServiceBusClient(process.env['AzureWebJobsServiceBus']);
     // connection created one first use
     this.sender = sbClient.createSender(topicOrQueue);
     this.successMessages = [];
     this.errorMessages = [];
+    this.context = context;
+    this.subject = subject;
   }
 
   /**
@@ -60,6 +69,15 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
     try {
       do {
         const { receiver, lastIndex } = this.getNextMessageReceiver(data.length, isDeadLetteringActive);
+        const serviceBusManager: ServiceBusManager = getServiceBusManager();
+        const beforeCount = await queueOrTopicTotalMessageCount(
+          this.context,
+          serviceBusManager,
+          this.subject,
+          this.topicOrQueue,
+        );
+        this.context.log.info('before receiveMessages: ', this.topicOrQueue, 'count: ', beforeCount);
+
         const batchSize =
           data.length - 1 + InfiniteRetryableTopicQueueLifecycleHandler.BATCH_SIZE <= lastIndex
             ? InfiniteRetryableTopicQueueLifecycleHandler.BATCH_SIZE
@@ -67,6 +85,13 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
         const messages = await receiver.receiveMessages(batchSize, {
           maxWaitTimeInMs: InfiniteRetryableTopicQueueLifecycleHandler.MAX_WAIT_TIME_MS,
         });
+        const afterCount = await queueOrTopicTotalMessageCount(
+          this.context,
+          serviceBusManager,
+          this.subject,
+          this.topicOrQueue,
+        );
+        this.context.log.info('after receiveMessages: ', this.topicOrQueue, 'count: ', afterCount);
         for (const message of messages) {
           if (message) {
             data.push(message);
