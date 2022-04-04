@@ -16,6 +16,22 @@
     }
   },
   {
+    "name": "ignore-is-covid-staff-neg-reportable",
+    "priority": 8,
+    "conditions": {
+      "all": [
+        {
+          "fact": "isCovidStaffNegReportable",
+          "operator": "equal",
+          "value": true
+        }
+      ]
+    },
+    "event": {
+      "type": "load"
+    }
+  },
+  {
     "name": "test-specimen-condition-code",
     "priority": 10,
     "conditions": {
@@ -197,24 +213,8 @@
     }
   },
   {
-    "name": "test-ignored-test-codes",
-    "priority": 100,
-    "conditions": {
-      "all": [
-        {
-          "fact": "resultTestCode",
-          "operator": "in",
-          "value": ["107J", "108J", "736B", "851M", "851N", "80W"]
-        }
-      ]
-    },
-    "event": {
-      "type": "ignore"
-    }
-  },
-  {
     "name": "ignored-combine-test-and-result-codes",
-    "priority": 110,
+    "priority": 100,
     "conditions": {
       "all": [
         {

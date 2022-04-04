@@ -205,6 +205,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'GENTAMICIN',
           textualResultFull: '<0.5',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         {
           requisitionId: 'QS0916G',
@@ -217,6 +218,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Isolate #1',
           textualResultFull: 'Gram Negative Bacilli Isolated',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         {
           requisitionId: 'QS0916G',
@@ -229,6 +231,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Gram Stain from Blood Culture Bottle(s)',
           textualResultFull: 'Gram Negative BacilliDetected in Aerobic and Anaerobic Bottles',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
       ] as ResultDataDTO[];
 
@@ -250,6 +253,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Isolate #1',
           textualResultFull: 'Gram Negative Bacilli Isolated',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         {
           requisitionId: 'QS0916G',
@@ -262,6 +266,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Gram Stain from Blood Culture Bottle(s)',
           textualResultFull: 'Gram Negative BacilliDetected in Aerobic and Anaerobic Bottles',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
       ]);
     });
@@ -282,32 +287,35 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Potassium',
           textualResultFull: 'PENDING',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
-        // This one should be ignored due to resultTestCode
+        // This one should be ignored due to combination of test code and result
         {
           requisitionId: 'REQ-222',
           patientId: 'PAT-123',
           accessionNumber: 'ACC-123',
-          orderTestCode: '124',
+          orderTestCode: '851D',
           testCategory: 'CHEM',
-          resultTestCode: '107J',
+          resultTestCode: '851M',
           orderTestName: 'Calcium',
           resultTestName: 'Calcium',
           textualResultFull: '2',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
-        // This one should be ignored due to resultTestCode
+        // This one should be ignored due to combination of test code and result
         {
           requisitionId: 'REQ-223',
           patientId: 'PAT-123',
           accessionNumber: 'ACC-123',
-          orderTestCode: '736',
+          orderTestCode: '851D',
           testCategory: 'MICRO',
-          resultTestCode: '736B',
+          resultTestCode: '851M',
           orderTestName: 'Culture, PD Fluid Aer T Anaer W/Gr Stain',
           resultTestName: 'Gram Stain',
           textualResultFull: 'Positive',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         // This one should be loaded
         {
@@ -321,6 +329,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Gram Stain from Blood Culture Bottle(s)',
           textualResultFull: 'Positive',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         // This one should be ignored due to combination of test code and result
         {
@@ -334,6 +343,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Amorphous Sediments',
           textualResultFull: '2',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         // This one should be loaded
         {
@@ -347,6 +357,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Albumin',
           textualResultFull: '3',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         // This one should be loaded
         {
@@ -360,6 +371,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Bicarbonate',
           textualResultFull: '30',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
       ] as ResultDataDTO[];
 
@@ -381,6 +393,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Gram Stain from Blood Culture Bottle(s)',
           textualResultFull: 'Positive',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         {
           requisitionId: 'REQ-444',
@@ -393,6 +406,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Albumin',
           textualResultFull: '3',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         {
           requisitionId: 'REQ-555',
@@ -405,6 +419,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Bicarbonate',
           textualResultFull: '30',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
       ]);
     });
@@ -425,32 +440,35 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Potassium',
           textualResultFull: 'PENDING',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
-        // This one should be ignored due to resultTestCode
+        // This one should be ignored due to combination of test code and result
         {
           requisitionId: 'REQ-222',
           patientId: 'PAT-123',
           accessionNumber: 'ACC-123',
-          orderTestCode: '124',
+          orderTestCode: '851D',
           testCategory: 'CHEM',
-          resultTestCode: '107J',
+          resultTestCode: '851M',
           orderTestName: 'Calcium',
           resultTestName: 'Calcium',
           textualResultFull: '2',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
-        // This one should be ignored due to resultTestCode
+        // This one should be ignored due to combination of test code and result
         {
           requisitionId: 'REQ-223',
           patientId: 'PAT-123',
           accessionNumber: 'ACC-123',
-          orderTestCode: '736',
+          orderTestCode: '331',
           testCategory: 'MICRO',
-          resultTestCode: '736B',
+          resultTestCode: 'P102',
           orderTestName: 'Culture, PD Fluid Aer T Anaer W/Gr Stain',
           resultTestName: 'Gram Stain',
           textualResultFull: 'Positive',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         // This one should be ignored due to combination of test code and result in isLoadTestCodeExcluded customFact
         {
@@ -464,19 +482,21 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Gram Stain from Blood Culture Bottle(s)',
           textualResultFull: 'Positive',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         // This one should be ignored due to combination of test code and result
         {
           requisitionId: 'REQ-333',
           patientId: 'PAT-123',
           accessionNumber: 'ACC-123',
-          orderTestCode: '710',
+          orderTestCode: '331',
           testCategory: 'CHEM',
-          resultTestCode: '710',
+          resultTestCode: 'P102',
           orderTestName: 'Random name',
           resultTestName: 'Amorphous Sediments',
           textualResultFull: '2',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         // This one should be loaded
         {
@@ -490,6 +510,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Albumin',
           textualResultFull: '3',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         // This one should be loaded
         {
@@ -503,6 +524,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Bicarbonate',
           textualResultFull: '30',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
       ] as ResultDataDTO[];
 
@@ -525,30 +547,33 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Potassium',
           textualResultFull: 'PENDING',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         {
           requisitionId: 'REQ-222',
           patientId: 'PAT-123',
           accessionNumber: 'ACC-123',
-          orderTestCode: '124',
+          orderTestCode: '851D',
           testCategory: 'CHEM',
-          resultTestCode: '107J',
+          resultTestCode: '851M',
           orderTestName: 'Calcium',
           resultTestName: 'Calcium',
           textualResultFull: '2',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         {
           requisitionId: 'REQ-223',
           patientId: 'PAT-123',
           accessionNumber: 'ACC-123',
-          orderTestCode: '736',
+          orderTestCode: '331',
           testCategory: 'MICRO',
-          resultTestCode: '736B',
+          resultTestCode: 'P102',
           orderTestName: 'Culture, PD Fluid Aer T Anaer W/Gr Stain',
           resultTestName: 'Gram Stain',
           textualResultFull: 'Positive',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         {
           requisitionId: 'REQ-224',
@@ -561,18 +586,20 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Gram Stain from Blood Culture Bottle(s)',
           textualResultFull: 'Positive',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         {
           requisitionId: 'REQ-333',
           patientId: 'PAT-123',
           accessionNumber: 'ACC-123',
-          orderTestCode: '710',
+          orderTestCode: '331',
           testCategory: 'CHEM',
-          resultTestCode: '710',
+          resultTestCode: 'P102',
           orderTestName: 'Random name',
           resultTestName: 'Amorphous Sediments',
           textualResultFull: '2',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
       ]);
 
@@ -588,6 +615,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Albumin',
           textualResultFull: '3',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
         {
           requisitionId: 'REQ-555',
@@ -600,6 +628,7 @@ describe('Method: parseResults()', () => {
           resultTestName: 'Bicarbonate',
           textualResultFull: '30',
           hlabNumber: 'A100443',
+          patientType: 'SF',
         },
       ]);
     });

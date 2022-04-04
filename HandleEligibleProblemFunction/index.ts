@@ -21,11 +21,12 @@ const handleEligibleProblems: AzureFunction = async function (
   }
 
   try {
+    const problemTypeDataJson = await getProblemTypeData(problemItem, context);
     // creating problem
     const problem: IProblemLogDTO = await apiClient.createOrReplaceProblem({
       problemItem,
       lookupItem,
-      problemTypeDataJson: await getProblemTypeData(problemItem, context),
+      problemTypeDataJson,
     });
 
     if (problem.problemType === ProblemTypesEnum.DDOV) {

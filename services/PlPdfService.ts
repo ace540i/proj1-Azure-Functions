@@ -19,9 +19,7 @@ export class PlPdfService {
   }
 
   async generatePdf(context: Context, ids: number[], queue: string, type: ProblemReportEnum): Promise<void> {
-    console.log('id', ids);
     const pdf: ICreatePlPdf = { ids: uniq(ids), type };
-    console.log('id', pdf.ids);
 
     if (!pdf.ids.length) {
       context.log.warn('No PL PDF to create, no IDs', pdf);

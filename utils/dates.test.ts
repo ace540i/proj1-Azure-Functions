@@ -53,7 +53,6 @@ describe('Utils', () => {
         importDataType: 'AlertCall',
         lastOffSet: 0,
       };
-      console.log('output: ', output);
       // then
       expect(output).toEqual(hubParams);
     });
