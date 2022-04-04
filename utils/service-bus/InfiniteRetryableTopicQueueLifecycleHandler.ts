@@ -76,7 +76,7 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
           this.subject,
           this.topicOrQueue,
         );
-        this.context.log.info('before receiveMessages: ', this.topicOrQueue, 'count: ', beforeCount);
+        this.context.log.verbose('before receiveMessages: ', this.topicOrQueue, 'count: ', beforeCount);
 
         const batchSize =
           data.length - 1 + InfiniteRetryableTopicQueueLifecycleHandler.BATCH_SIZE <= lastIndex
@@ -85,13 +85,9 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
         const messages = await receiver.receiveMessages(batchSize, {
           maxWaitTimeInMs: InfiniteRetryableTopicQueueLifecycleHandler.MAX_WAIT_TIME_MS,
         });
-        const afterCount = await queueOrTopicTotalMessageCount(
-          this.context,
-          serviceBusManager,
-          this.subject,
-          this.topicOrQueue,
-        );
-        this.context.log.info('after receiveMessages: ', this.topicOrQueue, 'count: ', afterCount);
+
+        this.context.log.verbose('Received Messages: ', messages.length, ',data length: ', data.length);
+
         for (const message of messages) {
           if (message) {
             data.push(message);
