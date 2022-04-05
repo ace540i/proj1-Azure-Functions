@@ -40,8 +40,7 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
   constructor(
     private topicOrQueue: string,
     private souscription?: string,
-    public context?: Context,
-    private subject?: 'topic' | 'queue',
+    public context?: Context, // private subject?: 'topic' | 'queue',
   ) {
     const sbClient = new ServiceBusClient(process.env['AzureWebJobsServiceBus']);
     // connection created one first use
@@ -49,7 +48,7 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
     this.successMessages = [];
     this.errorMessages = [];
     this.context = context;
-    this.subject = subject;
+    // this.subject = subject;
   }
 
   /**
@@ -73,7 +72,7 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
         const beforeCount = await queueOrTopicTotalMessageCount(
           this.context,
           serviceBusManager,
-          this.subject,
+          // this.subject,
           this.topicOrQueue,
         );
         this.context.log.verbose('before receiveMessages: ', this.topicOrQueue, 'count: ', beforeCount);

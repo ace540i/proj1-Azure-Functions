@@ -5,8 +5,9 @@ import { emailMissingFacilityPrintFaxNumbers } from '../services/api-client';
 import { logQueueMessages } from '../utils/logger';
 import { getMessageLifecycleHandler } from '../utils/service-bus/serviceBus';
 const QUEUE = process.env.FACILITY_MISSING_PRINT_FAX_QUEUE;
-const messageLifecycleHandler = getMessageLifecycleHandler(QUEUE);
+
 const handleMissingFacilityPrintFaxNumbers: AzureFunction = async function (context: Context): Promise<void> {
+  const messageLifecycleHandler = getMessageLifecycleHandler(QUEUE, undefined, context, 'queue');
   context.log.info(
     'ServiceBus queue trigger function for sending email for Facilities with missing print and fax numbers',
   );

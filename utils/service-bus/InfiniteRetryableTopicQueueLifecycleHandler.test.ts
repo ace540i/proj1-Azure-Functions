@@ -32,6 +32,12 @@ describe('InfiniteRetryableTopicQueueLifecycleHandler', () => {
       );
       const secondMessages = firstMessages;
 
+      // jest.mock('./ServiceBusManager', () => {
+      //   return {
+      //     default: jest.fn()
+      //   };
+      // });
+
       // 2 batges with same data just for testing purpose
       serviceBusReceiverMock.receiveMessages.mockResolvedValueOnce(firstMessages);
       serviceBusReceiverMock.receiveMessages.mockResolvedValueOnce(secondMessages);

@@ -7,9 +7,9 @@ import { getMessageLifecycleHandler } from '../utils/service-bus/serviceBus';
 import { groupProblemIds } from './utils/group-problems';
 
 const QUEUE = process.env.PL_REPORT_NO_QUEUE;
-const messageLifecycleHandler = getMessageLifecycleHandler(QUEUE);
 
 const generatePlNoPdf: AzureFunction = async function (context: Context): Promise<void> {
+  const messageLifecycleHandler = getMessageLifecycleHandler(QUEUE, undefined, context, 'queue');
   context.log.info('ServiceBus queue trigger function for generate PL NO Problem PDF');
   const queueMessages = await messageLifecycleHandler.getMessages();
 
