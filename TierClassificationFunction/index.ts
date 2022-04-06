@@ -48,20 +48,14 @@ const INVOCATION_LIMIT = process.env.TIER_CLASSIFICATION_INVOCATION_LIMIT
 const MAX_CLASSIFICATION_PROMISES = 30;
 const MAX_ALERT_PROMISES = 3;
 const serviceBusBuffer: ServiceBusBuffer = new ServiceBusBuffer(); // initialized at each start
-// const messageLifecycleHandler = getMessageLifecycleHandler(
-//   process.env.TIER_CLASSIFICATION_TOPIC,
-//   process.env.TIER_CLASSIFICATION_SUBSCRIPTION,
-// );
 
+const messageLifecycleHandler = getMessageLifecycleHandler(
+  process.env.TIER_CLASSIFICATION_TOPIC,
+  process.env.TIER_CLASSIFICATION_SUBSCRIPTION,
+);
 const REPORT_HCV_QUEUE_DEFAULT = 'report-hcv-queue';
 
 const tierClassificationFunction: AzureFunction = async function (context: Context, myTimer: any): Promise<void> {
-  const messageLifecycleHandler = getMessageLifecycleHandler(
-    process.env.TIER_CLASSIFICATION_TOPIC,
-    process.env.TIER_CLASSIFICATION_SUBSCRIPTION,
-    context,
-    'topic',
-  );
   const timeStamp = new Date().toISOString();
 
   if (myTimer.isPastDue) {

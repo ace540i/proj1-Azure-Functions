@@ -6,9 +6,8 @@ import { logQueueMessages } from '../utils/logger';
 import { getMessageLifecycleHandler } from '../utils/service-bus/serviceBus';
 import { groupProblemIds } from './utils/group-problems';
 const QUEUE = process.env.PL_REPORT_MCC_QUEUE;
-
+const messageLifecycleHandler = getMessageLifecycleHandler(QUEUE);
 const generatePlMccPdf: AzureFunction = async function (context: Context): Promise<void> {
-  const messageLifecycleHandler = getMessageLifecycleHandler(QUEUE, undefined, context, 'queue');
   context.log.info('ServiceBus queue trigger function for generate PL MCC PDF');
 
   const queueMessages = await messageLifecycleHandler.getMessages();

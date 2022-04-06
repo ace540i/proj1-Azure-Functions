@@ -37,18 +37,12 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
   private receiversCache: { [queueOrTopic: string]: ServiceBusReceiver[] } = {};
   private sender: ServiceBusSender;
 
-  constructor(
-    private topicOrQueue: string,
-    private souscription?: string,
-    public context?: Context, // private subject?: 'topic' | 'queue',
-  ) {
+  constructor(private topicOrQueue: string, private subscription?: string, public context?: Context) {
     const sbClient = new ServiceBusClient(process.env['AzureWebJobsServiceBus']);
     // connection created one first use
     this.sender = sbClient.createSender(topicOrQueue);
     this.successMessages = [];
     this.errorMessages = [];
-    this.context = context;
-    // this.subject = subject;
   }
 
   /**
@@ -69,24 +63,25 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
       do {
         const { receiver, lastIndex } = this.getNextMessageReceiver(data.length, isDeadLetteringActive);
         const serviceBusManager: ServiceBusManager = getServiceBusManager();
-        const beforeCount = await queueOrTopicTotalMessageCount(
-          this.context,
-          serviceBusManager,
-          // this.subject,
-          this.topicOrQueue,
-        );
-        this.context.log.verbose('before receiveMessages: ', this.topicOrQueue, 'count: ', beforeCount);
+        const context = serviceBusManager.context;
 
+        const beforeCount = await queueOrTopicTotalMessageCount(
+          serviceBusManager,
+          this.topicOrQueue,
+          this.subscription,
+        );
+
+        this.context?.log.verbose('before receiveMessages: ', this.topicOrQueue, 'count: ', beforeCount);
         const batchSize =
           data.length - 1 + InfiniteRetryableTopicQueueLifecycleHandler.BATCH_SIZE <= lastIndex
             ? InfiniteRetryableTopicQueueLifecycleHandler.BATCH_SIZE
             : lastIndex - (data.length - 1);
+
         const messages = await receiver.receiveMessages(batchSize, {
           maxWaitTimeInMs: InfiniteRetryableTopicQueueLifecycleHandler.MAX_WAIT_TIME_MS,
         });
 
-        this.context.log.verbose('Received Messages: ', messages.length, ',data length: ', data.length);
-
+        this.context?.log.verbose('Received Messages: ', messages.length, ',data length: ', data.length);
         for (const message of messages) {
           if (message) {
             data.push(message);
@@ -137,6 +132,7 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
             // add a 12ms delay here to limit the service bus throughput under 1000 operations / second
             await delay(12);
           } catch (error) {
+            console.log(error);
             failing.push(message);
           }
         }),
@@ -250,8 +246,8 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
       };
       if (isDeadLetteringActive) options.subQueueType = 'deadLetter';
 
-      const receiver = this.souscription
-        ? sbClient.createReceiver(this.topicOrQueue, this.souscription, options)
+      const receiver = this.subscription
+        ? sbClient.createReceiver(this.topicOrQueue, this.subscription, options)
         : sbClient.createReceiver(this.topicOrQueue, options);
       updatedCachedReceivers.push(receiver);
       this.receiversCache[this.topicOrQueue] = updatedCachedReceivers;

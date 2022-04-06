@@ -16,7 +16,6 @@ export const getMessageLifecycleHandler = (
   topicOrQueue: string,
   souscription?: string,
   context?: Context,
-  subject?: 'topic' | 'queue',
 ): MessageLifecycleHandler => {
   return new InfiniteRetryableTopicQueueLifecycleHandler(topicOrQueue, souscription, context);
 };

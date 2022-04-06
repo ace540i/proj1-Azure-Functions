@@ -9,14 +9,9 @@ import { GenerateImmediateReportMessage, GroupedImmediateQueueMessages } from '.
 
 const QUEUE = process.env.IMMEDIATE_REPORT_QUEUE;
 const serviceBusBuffer: ServiceBusBuffer = new ServiceBusBuffer();
+const messageLifecycleHandler: MessageLifecycleHandler = getMessageLifecycleHandler(QUEUE);
 
 const HandleGenerateImmediatePdfFunction: AzureFunction = async function (context: Context): Promise<void> {
-  const messageLifecycleHandler: MessageLifecycleHandler = getMessageLifecycleHandler(
-    QUEUE,
-    undefined,
-    context,
-    'queue',
-  );
   context.log.info('ServiceBus queue trigger function for generate immediate PDF');
   serviceBusBuffer.context = context;
 

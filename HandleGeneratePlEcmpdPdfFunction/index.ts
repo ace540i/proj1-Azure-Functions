@@ -5,9 +5,9 @@ import { getMessageLifecycleHandler } from '../utils/service-bus/serviceBus';
 import { groupProblemIds } from './utils/group-problems';
 
 const QUEUE = process.env.PL_REPORT_ECMPD_QUEUE;
+const messageLifecycleHandler = getMessageLifecycleHandler(QUEUE);
 
 const generatePlEcmpdPdf: AzureFunction = async function (context: Context): Promise<void> {
-  const messageLifecycleHandler = getMessageLifecycleHandler(QUEUE, undefined, context, 'queue');
   context.log.info('ServiceBus queue trigger function for generate PL ECMPD PDF');
 
   const queue = process.env.PL_REPORT_ECMPD_QUEUE;

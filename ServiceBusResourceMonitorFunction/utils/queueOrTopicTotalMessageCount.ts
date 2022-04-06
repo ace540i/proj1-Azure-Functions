@@ -1,33 +1,17 @@
-import { Context } from '@azure/functions';
 import ServiceBusManager from '../../utils/service-bus/ServiceBusManager';
 const queueOrTopicTotalMessageCount = async (
-  context: Context,
   serviceBusManager: ServiceBusManager,
-  // subject: 'queue' | 'topic',
-  queueName: string,
-  // topicAndSub?: { topic: string; subscription: string },
+  queueOrTopic: string,
+  subscription?: string,
 ) => {
   try {
-    // let queueOrTopicSubName = queueName;
-    // let queueOrTopicSubDesc = queueName;
+    const queueOrTopicTotalMessageCount = subscription
+      ? (await serviceBusManager.getSubscriptionRuntimeProperties(queueOrTopic, subscription)).activeMessageCount
+      : (await serviceBusManager.getQueueRuntimeProperties(queueOrTopic)).activeMessageCount;
 
-    // if (subject == 'topic') {
-    //   const topicAndSub: string[] = await serviceBusManager.getSubscriptions(queueName)
-    //   // for (const topic of topicAndSub) {
-    //   queueOrTopicSubName = topicAndSub[0];
-    // queueOrTopicSubName = `${topicAndSub?.subscription} of ${topicAndSub?.topic}`;
-    // queueOrTopicSubDesc = `${topicAndSub?.topic} on subscription: ${topicAndSub?.subscription}`;
-    // }
-    // }
-
-    const totalMessageCount = (await serviceBusManager.getQueueRuntimeProperties(queueName)).activeMessageCount;
-    // subject == 'queue'
-    //   ? (await serviceBusManager.getQueueRuntimeProperties(queueName)).activeMessageCount
-    //   : (await serviceBusManager.getSubscriptionRuntimeProperties(queueName, queueOrTopicSubName))
-    //     .totalMessageCount;
-    return totalMessageCount;
+    return queueOrTopicTotalMessageCount;
   } catch (error) {
-    context?.log.error('[SERVICE_BUS] Error occurred: ', error);
+    serviceBusManager.context?.log.error('[SERVICE_BUS] Error occurred: ', error);
     throw error;
   }
 };
