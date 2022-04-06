@@ -1,0 +1,96 @@
+import { Context } from '@azure/functions';
+import { processNewItemsFromRepository } from '../../services/api-ords';
+import { logLoadingRulesResults } from '../../utils/logger';
+import { IHubDataImportParamDTO, ResultDataDTO } from '../../types';
+import ServiceBusBuffer from '../../utils/service-bus/ServiceBusBuffer';
+import loadingRules from '../rules/loading-rules.json';
+import { ILoadingRule } from '../types';
+import { groupResults } from './group-results';
+import { parseResults } from './parse-results';
+
+const serviceBusBuffer: ServiceBusBuffer = new ServiceBusBuffer();
+const DATA_IMPORT_INVOCATION_LIMIT = process.env.DATA_IMPORT_INVOCATION_LIMIT
+  ? +process.env.DATA_IMPORT_INVOCATION_LIMIT
+  : 5000;
+export const pullAndProcessDataFromORDS = async (
+  ordsRoute: string,
+  hubDataImportParams: IHubDataImportParamDTO,
+  context: Context,
+): Promise<void> => {
+  try {
+    context.log.info('Fetching items updated after: ', hubDataImportParams.sourceLastUpdatedDate);
+    serviceBusBuffer.context = context;
+
+    await processNewItemsFromRepository<ResultDataDTO>({
+      subRoute: ordsRoute,
+      context,
+      itemCountLimit: DATA_IMPORT_INVOCATION_LIMIT,
+      callback: (results, context) => sendToServiceBusCallback(results, context),
+      hubDataImportParams,
+    });
+  } catch (e) {
+    context.log.error(
+      `Error while fetching data from ORDS with startDate ${hubDataImportParams.sourceLastUpdatedDate}.`,
+    );
+    context.log.error(e);
+    throw e;
+  }
+};
+
+export const sendToServiceBusCallback = async (results: ResultDataDTO[], context: Context): Promise<void> => {
+  context.log.info('Found following number of test results: ', results.length);
+
+  for (const result of results) {
+    context.log.verbose(`Fetched requisitionId ${result.requisitionId} with order test code ${result.orderTestCode}`);
+  }
+
+  // Step 2 : apply rules to get lists of cancelled, eligible, non-eligible tests and specimen conditions
+  context.log.verbose(`parsing results`);
+  const { canceledTests, eligibleTests, nonEligibleTests, specimenConditions, correctedResults } = await parseResults(
+    results,
+    loadingRules as ILoadingRule[],
+  );
+
+  context.log.info('Found following number of canceled results: ', canceledTests.length);
+  context.log.info('Found following number of eligible results: ', eligibleTests.length);
+  context.log.info('Found following number of non-eligible results: ', nonEligibleTests.length);
+  context.log.info('Found following number of corrected results: ', correctedResults.length);
+  context.log.info('Found following number of specimen condition results: ', specimenConditions.length);
+  context.log.info(
+    'Found total number of results: ',
+    canceledTests.length +
+      eligibleTests.length +
+      nonEligibleTests.length +
+      correctedResults.length +
+      specimenConditions.length,
+  );
+
+  // Step 3 : group micro test results together
+  context.log.verbose(`grouping results`);
+  const groupedCanceledTests = groupResults(canceledTests);
+  const groupedEligibleTests = groupResults(eligibleTests);
+  const groupedNonEligibleTests = groupResults(nonEligibleTests);
+  const groupedCorrectedResults = groupResults(correctedResults);
+
+  context.log.info('Found following number of grouped canceled results: ', groupedCanceledTests.length);
+  context.log.info('Found following number of grouped eligible results: ', groupedEligibleTests.length);
+  context.log.info('Found following number of grouped non-eligible results: ', groupedNonEligibleTests.length);
+  context.log.info('Found following number of grouped corrected results: ', groupedCorrectedResults.length);
+
+  logLoadingRulesResults(context, groupedCanceledTests, groupedEligibleTests, groupedNonEligibleTests);
+
+  // Step 4 : send all tests to Azure Service Bus, starting with eligible tests
+  serviceBusBuffer.sendBatchToServiceBusTopic(process.env.TIER_CLASSIFICATION_TOPIC, groupedEligibleTests);
+  const groupedNonEligibleTestWithReason = groupedNonEligibleTests.map((nonEligibleTests) => ({
+    reason: 'No loading rule for this test',
+    resultData: nonEligibleTests,
+  }));
+  serviceBusBuffer.sendBatchToServiceBusTopic(process.env.NON_ELIGIBLE_TEST_TOPIC, groupedNonEligibleTestWithReason);
+  serviceBusBuffer.sendBatchToServiceBusTopic(
+    process.env.CANCELED_TEST_TOPIC,
+    groupedCanceledTests.map((group) => ({ resultData: group })),
+  );
+  serviceBusBuffer.sendBatchToServiceBusTopic(process.env.SPECIMEN_CONDITION_TOPIC, specimenConditions);
+  serviceBusBuffer.sendBatchToServiceBusTopic(process.env.CORRECTED_RESULT_TOPIC, groupedCorrectedResults);
+  await serviceBusBuffer.execute();
+};

@@ -21,6 +21,7 @@ project.lock.json
 .secrets
 appsettings.json
 local.settings.json
+local.settings.json.dev
 
 node_modules
 dist
@@ -46,4 +47,9 @@ __pycache__/
 .DS_Store
 .idea/
 .vscode/
+
 yarn-error.log
+
+coverage/
+
+local/

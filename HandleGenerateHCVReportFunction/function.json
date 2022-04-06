@@ -1,0 +1,11 @@
+{
+  "bindings": [
+    {
+      "name": "mySbMsg",
+      "type": "timerTrigger",
+      "direction": "in",
+      "schedule": "0 0 5 * * *"
+    }
+  ],
+  "scriptFile": "../dist/HandleGenerateHCVReportFunction/index.js"
+}

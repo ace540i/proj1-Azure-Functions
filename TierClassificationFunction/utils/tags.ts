@@ -1,0 +1,24 @@
+import { IFacilityDetails, ResultDataDTO } from '../../types';
+
+export const computeTags = (facility: IFacilityDetails, groupedResults: ResultDataDTO[]): string[] => {
+  const tags = [];
+
+  if (facility.customPagingNotes) {
+    tags.push('CustomPagingNotes');
+  }
+
+  if (groupedResults[0] && groupedResults[0].patientType === 'SF') {
+    tags.push('Staff');
+  }
+
+  if (
+    groupedResults[0] &&
+    groupedResults[0].resultComment &&
+    (groupedResults[0].resultComment.indexOf('Custom Exception') > -1 ||
+      groupedResults[0].resultComment.indexOf('Custom Alert') > -1)
+  ) {
+    tags.push('Custom');
+  }
+
+  return tags;
+};

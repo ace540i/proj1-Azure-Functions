@@ -1,0 +1,15 @@
+export enum InContactCallStatusEnum {
+  INITIATED = 0,
+  REQUESTED = 1,
+  ROUTING = 2,
+  ONGOING = 3,
+  ON_HOLD = 4,
+  CALL_BACK = 5,
+  COMPLETE = 6,
+  NOT_RESPONDED = 7,
+  CANCELLED = 8,
+  ERROR = 9,
+  ERROR_RETRIED = 10,
+  OUTBOUND = 11,
+  ACTIVE = 12,
+}

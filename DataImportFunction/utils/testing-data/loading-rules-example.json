@@ -1,0 +1,187 @@
+[
+  {
+    "name": "test-canceled-status",
+    "priority": 10,
+    "conditions": {
+      "all": [
+        {
+          "fact": "textualResultFull",
+          "operator": "in",
+          "value": ["CANCELLED", "CANCELED"]
+        }
+      ]
+    },
+    "event": {
+      "type": "cancel"
+    }
+  },
+  {
+    "name": "test-ignored-facilities",
+    "priority": 20,
+    "conditions": {
+      "any": [
+        {
+          "fact": "receivingFacility1",
+          "operator": "in",
+          "value": ["A100200", "B200200"]
+        }
+      ]
+    },
+    "event": {
+      "type": "ignore"
+    }
+  },
+  {
+    "name": "test-ignored-results",
+    "priority": 30,
+    "conditions": {
+      "any": [
+        {
+          "fact": "textualResultFull",
+          "operator": "in",
+          "value": ["PENDING", "COMPLETE", "Complete", "Pending"]
+        }
+      ]
+    },
+    "event": {
+      "type": "ignore"
+    }
+  },
+  {
+    "name": "test-ignored-test-codes",
+    "priority": 40,
+    "conditions": {
+      "all": [
+        {
+          "fact": "testCode",
+          "operator": "in",
+          "value": ["107J", "108J"]
+        }
+      ]
+    },
+    "event": {
+      "type": "ignore"
+    }
+  },
+  {
+    "name": "test-ignored-code-with-result",
+    "priority": 50,
+    "conditions": {
+      "all": [
+        {
+          "fact": "testCode",
+          "operator": "in",
+          "value": ["710", "712"]
+        },
+        {
+          "fact": "resultTestName",
+          "operator": "in",
+          "value": ["Amorphous Sediments", "Appearance", "Bacteria"]
+        }
+      ]
+    },
+    "event": {
+      "type": "ignore"
+    }
+  },
+  {
+    "name": "test-ignored-code-without-result",
+    "priority": 60,
+    "conditions": {
+      "all": [
+        {
+          "fact": "testCode",
+          "operator": "in",
+          "value": ["749"]
+        },
+        {
+          "fact": "resultTestName",
+          "operator": "notIn",
+          "value": ["WBC"]
+        }
+      ]
+    },
+    "event": {
+      "type": "ignore"
+    }
+  },
+  {
+    "name": "test-not-micro",
+    "priority": 70,
+    "conditions": {
+      "all": [
+        {
+          "fact": "orderMethod",
+          "operator": "notEqual",
+          "value": "MICRO"
+        }
+      ]
+    },
+    "event": {
+      "type": "load"
+    }
+  },
+  {
+    "name": "test-micro-result-name",
+    "priority": 80,
+    "conditions": {
+      "any": [
+        {
+          "fact": "resultTestName",
+          "operator": "in",
+          "value": ["Gram Stain", "Comment"]
+        },
+        {
+          "fact": "resultTestName",
+          "operator": "startsWith",
+          "value": "Isolate"
+        }
+      ]
+    },
+    "event": {
+      "type": "load"
+    }
+  },
+  {
+    "name": "test-micro-test-code-with-result",
+    "priority": 90,
+    "conditions": {
+      "all": [
+        {
+          "fact": "testCode",
+          "operator": "in",
+          "value": ["745M"]
+        },
+        {
+          "fact": "resultTestName",
+          "operator": "notIn",
+          "value": ["Culture Result"]
+        }
+      ]
+    },
+    "event": {
+      "type": "ignore"
+    }
+  },
+  {
+    "name": "test-micro-test-code-with-result",
+    "priority": 100,
+    "conditions": {
+      "all": [
+        {
+          "fact": "testCode",
+          "operator": "in",
+          "value": ["770"]
+        },
+        {
+          "fact": "resultTestName",
+          "operator": "notIn",
+          "value": ["Occult Blood Result"]
+        }
+      ]
+    },
+    "event": {
+      "type": "ignore"
+    }
+  }
+]

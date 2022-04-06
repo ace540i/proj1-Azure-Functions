@@ -1,0 +1,15 @@
+export const PatientModalityValues = [
+  null,
+  'HE',
+  'HH',
+  'QUALITY_CONTROL_SAMPLE',
+  'NC',
+  'TP',
+  'IP',
+  'CA',
+  'CC',
+  'OT',
+  'AL',
+  'NO',
+  'NA',
+];

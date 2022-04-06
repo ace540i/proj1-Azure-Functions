@@ -14,5 +14,6 @@ module.exports = {
   rules: {
     // Custom rules can be specified here
     'import/first': ['error', 'absolute-first'],
+    '@typescript-eslint/no-explicit-any': 0
   }
 };
