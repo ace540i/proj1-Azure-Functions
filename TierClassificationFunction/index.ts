@@ -48,7 +48,6 @@ const INVOCATION_LIMIT = process.env.TIER_CLASSIFICATION_INVOCATION_LIMIT
 const MAX_CLASSIFICATION_PROMISES = 30;
 const MAX_ALERT_PROMISES = 3;
 const serviceBusBuffer: ServiceBusBuffer = new ServiceBusBuffer(); // initialized at each start
-
 const messageLifecycleHandler = getMessageLifecycleHandler(
   process.env.TIER_CLASSIFICATION_TOPIC,
   process.env.TIER_CLASSIFICATION_SUBSCRIPTION,

@@ -132,7 +132,6 @@ export default class InfiniteRetryableTopicQueueLifecycleHandler implements Mess
             // add a 12ms delay here to limit the service bus throughput under 1000 operations / second
             await delay(12);
           } catch (error) {
-            console.log(error);
             failing.push(message);
           }
         }),
