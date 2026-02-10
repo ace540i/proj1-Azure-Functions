@@ -52,7 +52,7 @@
   "dependencies": {
     "@azure/service-bus": "^7.3.0",
     "@types/mssql": "^6.0.4",
-    "axios": "^0.20.0",
+    "axios": "^1.13.5",
     "json-rules-engine": "^6.0.0",
     "lodash": "^4.17.19",
     "moment": "^2.29.1",
